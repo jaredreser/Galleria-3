@@ -2115,6 +2115,7 @@ function openStillViews(){
  usingStillViews=true;ready=false;graphicsLifecycle?.dispose();graphicsViewport?.dispose();graphicsSettings.refresh({available:false});
  cinemaSlideshow?.dispose();cinemaSlideshow=null;
  const sheet=new Image(),still=$('store-still'),notice=$('loading');
+ notice.classList.remove('valley-opening');
  const views=['elevator-court','inside-comic-city','inside-kb-toys','inside-foot-locker','inside-millers-outpost',
   'inside-software-etc','inside-metropolis-clothing','inside-sam-goody','inside-radio-shack',
   'theatre',null,null,'comic-city','arcade','arcade-floor','arcade-fighters','arcade-favorites'];
@@ -2163,7 +2164,10 @@ function openStillViews(){
  roofNext.onclick=()=>{const next=roofHops.get(viewId);if(next)go(next[0])};
  redrawStill=()=>{
   notice.hidden=false;
-  const valleyPath=valleyStillPath(viewId,timeTravel.era,timeChoice.value);
+  // The two Ventura views facing Hayvenhurst ship with the private
+  // neighborhood hidden. Use the matching revealed sheet after unlocking.
+  const revealedStreet=isHayvenhurstRevealed()&&$(viewId+'-files')?.dataset.lockedModel;
+  const valleyPath=revealedStreet?undefined:valleyStillPath(viewId,timeTravel.era,timeChoice.value);
   if(!valleyPath)valleyFrame=null;
   if(inWilderness()){
    still.hidden=true;roofNext.hidden=true;notice.classList.remove('still-notice');

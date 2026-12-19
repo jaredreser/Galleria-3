@@ -1,5 +1,15 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#174b3d"><title>Galleria 3 · Sherman Oaks & the San Fernando Valley</title><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./progress.css"><link rel="stylesheet" href="./vehicle-unlocks.css"><link rel="stylesheet" href="./graphics.css"><link rel="stylesheet" href="./mobile-controls.css"><link rel="stylesheet" href="./graphics-recovery.css"><link rel="stylesheet" href="./valley-guide.css"></head><body>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#174b3d"><title>Galleria 3 · Sherman Oaks & the San Fernando Valley</title><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./progress.css"><link rel="stylesheet" href="./vehicle-unlocks.css"><link rel="stylesheet" href="./graphics.css"><link rel="stylesheet" href="./mobile-controls.css"><link rel="stylesheet" href="./graphics-recovery.css"><link rel="stylesheet" href="./valley-guide.css">
+<!-- Start the large scene and its independent import trees together. -->
+<link rel="modulepreload" href="./walk.mjs">
+<link rel="modulepreload" href="./vendor/three.module.min.js">
+<link rel="modulepreload" href="./architecture.mjs">
+<link rel="modulepreload" href="./exterior.mjs">
+<link rel="modulepreload" href="./valley-streetscape.mjs">
+<link rel="modulepreload" href="./motorcars.mjs">
+<link rel="modulepreload" href="./store-stock.mjs">
+<link rel="modulepreload" href="./food-signs-1990s.mjs">
+</head><body>
 <main id="galleria-window" data-start="elevator-court" data-fallback-views="./shop-views/court-and-shops.webp">
  <header class="mast">
   <h1 class="identity"><button id="galleria-logo" type="button" aria-label="Sherman Oaks Galleria"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33.5 33.5" fill="currentColor" class="mark" aria-hidden="true" focusable="false">
@@ -19,7 +29,11 @@
  <section class="view" aria-label="Three-dimensional mall walkthrough">
   <canvas id="walk" tabindex="0" aria-label="Interactive mall. Move with W A S D or arrow keys and drag to look. Tap forward or backward twice or three times, holding the last press, to move faster. Hold right mouse with left or right arrow to strafe. Press Space to interact."></canvas>
   <canvas id="store-still" hidden aria-hidden="true"></canvas>
-  <div id="loading" role="status">Opening Galleria 3…</div>
+  <div id="loading" role="status" class="valley-opening">
+   <div class="opening-title"><span>Los Angeles, California</span><strong>San Fernando Valley</strong></div>
+   <img src="./valley-horizon.svg" alt="" width="990" height="310">
+   <div class="opening-note">Opening Galleria 3…<small>Choose <b>Maps</b> to explore 57 stops.</small></div>
+  </div>
   <aside id="graphics-recovery" aria-label="3D view recovery" hidden>
    <p id="graphics-recovery-message" role="status" aria-live="polite"></p>
    <p id="graphics-recovery-detail"></p>

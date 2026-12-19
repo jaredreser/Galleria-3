@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="990" height="310" viewBox="0 0 990 310">
+ <title>Van Nuys Boulevard at sunset</title>
+ <defs>
+  <path id="leaf" d="M0 0Q29-25 53 6Q44 0 42 1L36-4L39 1L33 0L28-5L30 0L18 0L14-3L14 1L1 5Z"/>
+  <g id="palm" fill="#031f20">
+   <path d="M-10 199Q-2 109-3 4H3Q3 120 1 199Z"/>
+   <path d="M-7 2L-5 15L-1 20L0 15L3 20L7 7L7-2Z"/>
+   <use xlink:href="#leaf" transform="rotate(-79) scale(.76)"/>
+   <use xlink:href="#leaf" transform="rotate(-36) scale(.88)"/>
+   <use xlink:href="#leaf" transform="rotate(-6)"/>
+   <use xlink:href="#leaf" transform="rotate(24) scale(.87)"/>
+   <use xlink:href="#leaf" transform="rotate(53) scale(.79)"/>
+   <use xlink:href="#leaf" transform="rotate(92) scale(.53)"/>
+   <use xlink:href="#leaf" transform="scale(-1 1) rotate(57) scale(.81)"/>
+   <use xlink:href="#leaf" transform="scale(-1 1) rotate(25)"/>
+   <use xlink:href="#leaf" transform="scale(-1 1) rotate(-8) scale(.93)"/>
+   <use xlink:href="#leaf" transform="scale(-1 1) rotate(-40) scale(.83)"/>
+  </g>
+  <path id="window" d="M0 0h6v9H0zM0 12h6v9H0zM0 24h6v9H0zM0 36h6v9H0zM0 48h6v9H0z"/>
+  <path id="homes" d="M0 0v-24h11v-8h8v8h30v-14h41v9h17v-11h10v11h22v29Z"/>
+ </defs>
+ <!-- Striped sun, air traffic and the northern rim of the Valley. -->
+ <circle cx="481" cy="146" r="135" fill="#ffd378"/>
+ <path stroke="#143f36" d="M343 99H620" stroke-width="2"/>
+ <path stroke="#143f36" d="M343 122H620" stroke-width="4"/>
+ <path stroke="#143f36" d="M343 143H620" stroke-width="6"/>
+ <path stroke="#143f36" d="M343 162H620" stroke-width="9"/>
+ <path fill="#143f36" d="M448 73l9 1 22-4-26-13 8-2 38 11 16-3q14-2 18 2 1 3-18 7l-18 3-19 17-9 1 11-15-24 2-13-5z"/>
+ <path fill="#ef873e" d="M0 292L113 221l39-11 88-51 20 5 32-17 36-6 43 14 30-3 54 26 27-9 38 3 36-21 47-10 56-28 26 8 26-4 106 56 57 8L990 292Z"/>
+ <path fill="#ffab51" d="M250 166l42-19 36-6 43 14-36-2-45 15 14-12ZM491 183l65-32 47-10 56-28 26 8-15 4-24-2-46 34 8-10-51 16ZM687 126l24-9 106 56-43-13-54-26Z"/>
+ <path fill="#ba4d2c" d="M20 285l103-56 60-17 90-15 35-20 33-4 77 29 64-8 92-22 62-9 29-12 67 29 33 6 39 24 62 7 116 68Z"/>
+ <path fill="#893e30" d="M48 286l125-49 183-32 67 16 25-7 33 3 64-20 41 1 40-20 63 9 47 24 57 3 114 72Z"/>
+ <g fill="#613932">
+  <use xlink:href="#homes" x="163" y="251"/><use xlink:href="#homes" x="300" y="260"/>
+  <use xlink:href="#homes" x="428" y="266"/><use xlink:href="#homes" x="531" y="254"/>
+  <use xlink:href="#homes" x="714" y="258"/>
+ </g>
+ <!-- Art Deco civic tower, shopfronts and a boulevard in perspective. -->
+ <path fill="#e69c59" d="M575 260v-54h19v-79h11v-5h25v-5h13v5h25v5h11v79h21v54Z"/>
+ <path fill="#5a3732" d="M679 127l21 8v65l17 8v51h-17v-53h-21Z"/>
+ <g fill="#143f36">
+  <use xlink:href="#window" x="599" y="143"/><use xlink:href="#window" x="611" y="138"/>
+  <use xlink:href="#window" x="623" y="134"/><use xlink:href="#window" x="634" y="131"/>
+  <use xlink:href="#window" x="645" y="134"/><use xlink:href="#window" x="656" y="138"/>
+  <use xlink:href="#window" x="668" y="143"/>
+  <path d="M585 212h7v34h-7zM598 207h7v36h-7zM611 204h7v39h-7zM656 204h7v39h-7zM669 207h7v36h-7zM682 212h7v34h-7zM625 251v-26a12 12 0 0 1 24 0v26Z"/>
+ </g>
+ <path fill="#23443b" d="M86 289v-47h115v-14h19v-22l33-26h102v13h54v37h54v14h57v-13h51v11h134v-11h61v-31h60v29h68v60Z"/>
+ <path fill="#ffad54" d="M204 228h16v-22h102v-6h87v5h-74v24h-5v-16H227v15Zm-91 19h202v4H113Zm244-14h97v3h-97zm376 8h151v4H733z"/>
+ <path fill="#f7c06e" d="M179 142h35v87h-35Z"/>
+ <path fill="#663a30" d="M214 142l12 6v80h-12Z"/>
+ <path stroke="#143f36" stroke-width="6" stroke-dasharray="16 2" d="M179 149h35m-35 9h35m-35 9h35m-35 9h35m-35 9h35m-35 9h35m-35 9h35m-35 9h35m-35 9h35"/>
+ <path stroke="#f8b857" stroke-width="11" stroke-dasharray="13 3" d="M257 232h62m31-15h44m405 1h23"/>
+ <path fill="#f7c06e" d="M245 186l8-6h98l-8 6z"/>
+ <path fill="#072d2b" d="M0 292l100-41h45v7h81v-13h64v7h39v-17h24v12h41v9h31v-4h31v4h76v-6h58v7h55v-14h52v9h42v-28h55v10h41v17h50l105 41Z"/>
+ <path fill="#f49945" d="M475 255h27l134 37H314Z"/>
+ <path fill="#893e30" d="M480 255h18l108 37H349Z"/>
+ <path fill="#ffcb6a" d="M484 273h5l-3 19h-10Zm5-12h1l-1 7h-3Z"/>
+ <g>
+  <use xlink:href="#palm" transform="translate(154 156) rotate(-7) scale(.66)"/>
+  <use xlink:href="#palm" transform="translate(256 59) rotate(5) scale(1.15)"/>
+  <use xlink:href="#palm" transform="translate(318 116) rotate(-5) scale(.79)"/>
+  <use xlink:href="#palm" transform="translate(394 164) scale(.49)"/>
+  <use xlink:href="#palm" transform="translate(435 193) scale(.34)"/>
+  <use xlink:href="#palm" transform="translate(545 197) scale(-.31 .31)"/>
+  <use xlink:href="#palm" transform="translate(570 172) scale(.44)"/>
+  <use xlink:href="#palm" transform="translate(718 96) rotate(-4) scale(-.95 .95)"/>
+  <use xlink:href="#palm" transform="translate(790 64) rotate(8) scale(-1.12 1.12)"/>
+  <use xlink:href="#palm" transform="translate(863 136) rotate(-6) scale(.77)"/>
+ </g>
+ <path stroke="#db602e" stroke-width="6" d="M0 295h990"/>
+ <path stroke="#f5a43a" stroke-width="6" d="M0 301h990"/>
+ <path stroke="#ffd378" stroke-width="6" d="M0 307h990"/>
+</svg>
