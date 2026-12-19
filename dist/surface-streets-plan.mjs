@@ -13,7 +13,7 @@ let network;
 export function surfaceStreetNetwork(){
  if(network)return network;
  const roads=surfaceStreets.map(road=>({road,surface:streetSurface(road).rings,
-  shoulder:streetStroke(road.points,road.halfWidth+2),paintClearance:streetStroke(road.points,road.halfWidth+3),
+  shoulder:streetStroke(road.points,road.halfWidth+(road.halfWidth>=22?6.5:2.6)),paintClearance:streetStroke(road.points,road.halfWidth+(road.halfWidth>=22?12:4)),
   inner:streetStroke(road.points,road.halfWidth-2.6)}));
  const principal=combineStreetRegions(principalStreetRegions),surfaces=roads.map(r=>r.surface),shoulders=roads.map(r=>r.shoulder);
  // Airport access already has its own finished pavement. End the public

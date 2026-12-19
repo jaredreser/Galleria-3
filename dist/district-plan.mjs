@@ -1,3 +1,4 @@
+import {valleyHeight,valleyStops} from './valley-places-plan.mjs';
 import {tunnelSupport} from './valley-grid.mjs';
 import {junctionSolidHeight} from './ventura-junction-plan.mjs';
 import {valleyOutline,valleyGarageOutline,unionBounds,cornerOfficeGroundBlocked} from './ventura-office-corners-plan.mjs';
@@ -163,7 +164,7 @@ export const regionalPlaces=[
  montanaBank.visitorStop,montanaBank.interiorStop,
  ...executiveParkingStops,neighborhoodStop,
  ...northRetailStops,...neighborhoodRetailStops,...valleyCollegeStops,...fashionSquareStops,
- ...airportStops,airwolfStop,...basinStops,...regionalAccessStops,genestaPark.visitorStop,
+ ...airportStops,airwolfStop,...basinStops,...regionalAccessStops,...valleyStops,genestaPark.visitorStop,
  stCyril.visitorStop,ventura76.visitorStop,mcgeesStorage.visitorStop,casaDeCadillac.visitorStop,
  houseOfBilliards.visitorStop,houseOfBilliards.interiorStop,mulberryPizza.visitorStop,
  blockbusterVideo.visitorStop,blockbusterVideo.interiorStop,
@@ -238,6 +239,8 @@ export function districtHeight(x,z,previous,rise,openTunnel=false,modern=false){
  if(!inRect(x,z,regionalBounds))return null;
  const underpass=tunnelSupport(x,z,previous);
  if(underpass!==undefined)return underpass;
+ const site=valleyHeight(x,z,previous,modern);
+ if(site!==undefined)return site;
  if(barrysCarBlocked(x,z,previous))return null;
  if(encinoOakGroundBlocked(x,z,previous,1.64,modern?'modern':'brick'))return null;
  if(losEncinosParkContains(x,z)){

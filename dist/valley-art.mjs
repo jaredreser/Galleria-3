@@ -1,0 +1,96 @@
+import * as T from './vendor/three.module.min.js';
+import {paintCanvas} from './mobile-graphics.mjs';
+
+// A single small texture holds the original shop signs, street blades and
+// stylized glazing. All lettering is painted locally, including on mobile.
+export function createValleyArt(){
+ const tw=2048,th=1536,w=256,h=64,cache=new Map(),tiles=[];
+ function tile(key,draw){
+  if(cache.has(key))return cache.get(key);
+  const index=tiles.length,x=index%8*w,y=Math.floor(index/8)*h;
+  if(y+h>th)throw Error('Valley sign sheet full');
+  // Four pixels of bleed between panels keep distant lettering tidy.
+  const uv=[(x+4)/tw,1-(y+h-4)/th,(x+w-4)/tw,1-(y+4)/th];
+  cache.set(key,uv);tiles.push({x,y,draw});return uv;
+ }
+ const blank=tile('white',g=>{g.fillStyle='#fff';g.fillRect(0,0,w,h)});
+ blank[0]=blank[2]=.5*w/tw;blank[1]=blank[3]=1-.5*h/th;
+ function sign(label,bg='#183951',fg='#fff9da',style='bold'){
+  return tile([label,bg,fg,style].join('|'),g=>{
+   g.fillStyle=bg;g.fillRect(0,0,w,h);
+   const street=style==='street',script=style==='script',cinema=style==='cinema',framed=style==='frame'||street;
+   if(framed){g.lineWidth=1.7;g.strokeStyle=fg;g.strokeRect(8,8,w-16,h-16)}
+   if(cinema){
+    g.fillStyle='#231b252b';
+    for(let i=5;i<62;i+=7)g.fillRect(3,i,250,1);
+   }
+   const rows=String(label).split('|');
+   for(let i=0;i<rows.length;i++){
+    const size=(rows.length>1?24:street?34:script?42:39);
+    g.font=(script?'italic 700 ':style==='thin'?'500 ':'900 ')+size+'px '+(script||style==='serif'?'Georgia,serif':'Arial,sans-serif');
+    g.textAlign='center';g.textBaseline='middle';
+    g.save();g.translate(w/2,h/2+(i-(rows.length-1)/2)*25+1.5);
+    const width=g.measureText(rows[i]).width;
+    g.scale(Math.min(style==='letter'?4.2:1.34,(street?222:229)/Math.max(1,width)),1);
+    if(script||style==='shadow'){
+     g.fillStyle='#20152577';g.fillText(rows[i],2,2);
+    }
+    g.fillStyle=fg;g.fillText(rows[i],0,0);g.restore();
+   }
+  });
+ }
+ function pane(type='store',rows=1,cols=8){
+  return tile('pane-'+type+rows+'-'+cols,g=>{
+   const shop=type==='store'||type==='cafe',a=type==='condo',door=type==='door',bay=type==='bay';
+   g.fillStyle=a?'#f5ebd6':bay?'#dfdaca':'#1b343e';g.fillRect(0,0,w,h);
+   const dx=248/cols,dy=56/rows;
+   for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){
+    const x=4+i*dx,y=4+j*dy,alt=(i*17+j*11)%7;
+    if(bay){
+     g.fillStyle='#999687';g.fillRect(x,y,2,dy);
+     for(let k=5;k<dy;k+=8)g.fillRect(x,y+k,dx,1);
+     g.fillStyle='#36555f';g.fillRect(x+6,y+dy*.27,dx-10,dy*.15);
+     continue;
+    }
+    const grad=g.createLinearGradient(x,y,x+dx*.13,y+dy);
+    grad.addColorStop(0,shop?'#214154':'#315462');
+    grad.addColorStop(.37,alt%3?'#668894':'#85a3a8');
+    grad.addColorStop(.49,'#879f9c');
+    grad.addColorStop(.51,shop?'#41616a':'#3f6068');
+    grad.addColorStop(1,shop?'#172638':'#243c4d');
+    const mx=a?dx*.19:1.5,my=a?dy*.17:1;
+    g.fillStyle=alt===1&&!door&&!shop?'#c2b499':grad;g.fillRect(x+mx,y+my,dx-2*mx,dy-2*my);
+    g.fillStyle='#14252e68';g.fillRect(x+mx,y+my,dx-2*mx,dy*.13);
+    g.fillStyle='#fff7dc5e';g.fillRect(x+dx*.5,y+my,1.1,dy-2*my);
+    if(a&&alt%2)for(let l=0;l<6;l++)g.fillRect(x+mx,y+my+l*dy*.077,dx-2*mx,1);
+    if(shop){
+     g.fillStyle='#f2db9f';g.fillRect(x+dx*.18,y+5,dx*.62,1.2);
+     for(let k=0;k<3;k++){
+      g.fillStyle=['#d36f45','#a38654','#ecdfbe','#8bafab','#eba05f'][(i*3+k)%5];
+      g.fillRect(x+dx*(.15+.25*k),y+dy*.67+(alt%3)*2,dx*.19,dy*.13);
+     }
+     g.fillStyle=type==='cafe'?'#c98359':'#7d8c86';g.fillRect(x+1,y+dy*.85,dx-2,1.8);
+    }
+    if(door){
+     g.fillStyle='#dfceaa';g.fillRect(x+(i?dx*.12:dx*.84),y+dy*.42,3,dy*.26);
+     g.fillStyle='#879697';g.fillRect(x,y+dy-4,dx,3);
+    }
+   }
+   if(bay)return;
+   g.save();g.beginPath();g.moveTo(0,4);g.lineTo(120,4);g.lineTo(42,60);g.lineTo(0,60);g.closePath();g.fillStyle='#d9fdff18';g.fill();g.restore();
+  });
+ }
+ function paint(g){
+  for(const t of tiles){
+   g.save();g.translate(t.x,t.y);g.beginPath();g.rect(0,0,w,h);g.clip();t.draw(g);g.restore();
+  }
+ }
+ return {blank,sign,pane,tile,finish(){
+  const map=new T.CanvasTexture(paintCanvas(tw,th,paint));
+  map.name='Valley street lettering and windows';map.colorSpace=T.SRGBColorSpace;
+  map.anisotropy=4;
+  return {map,tileCount:tiles.length,restore(){
+   const c=map.image,g=c.getContext('2d');g.save();g.setTransform(c.width/tw,0,0,c.height/th,0,0);paint(g);g.restore();map.needsUpdate=true;
+  }};
+ }};
+}

@@ -10,9 +10,9 @@ const [west,north,east,south]=WORLD_DAMAGE_BOUNDS;
 assert.deepEqual(WORLD_DAMAGE_LEGACY_BOUNDS,oldBounds);
 assert.equal((east-west)/width,oldDx,'The original x cell pitch is exact');
 assert.equal((south-north)/rows,oldDz,'The original z cell pitch is exact');
-assert.equal(west+39*oldDx,oldBounds[0]);assert.equal(north+513*oldDz,oldBounds[1]);
-assert.equal(west+(39+768)*oldDx,oldBounds[2]);assert.equal(north+(513+768)*oldDz,oldBounds[3]);
-assert(west<=-1650&&north<=-3600&&east>=1595&&south>=1520,'The mask covers every playable edge');
+assert.equal(west+227*oldDx,oldBounds[0]);assert.equal(north+768*oldDz,oldBounds[1]);
+assert.equal(west+(227+768)*oldDx,oldBounds[2]);assert.equal(north+(768+768)*oldDz,oldBounds[3]);
+assert(west<=-2380&&north<=-4610&&east>=2870&&south>=1520,'The mask covers every playable edge');
 
 // These are literal v1 packed values, including underground, elevated and
 // extreme valid height codes. Runs cross row ends and touch every old edge.
@@ -25,7 +25,7 @@ const legacy={version:1,resolution:n,bounds:oldBounds,eras:{
 const raw=JSON.stringify(legacy);storage.setItem(WORLD_DAMAGE_STORAGE_KEY,raw);
 const damage=createWorldDamage({storage,saveDelay:-1});
 assert.equal(damage.persistenceError,null);
-assert.equal(damage.stats.textureBytes,4263168,'The extension adds only 1.816 MiB to the one GPU mask');
+assert.equal(damage.stats.textureBytes,1348*1536*4,'One padded GPU mask covers all eight streets');
 const oldCells=Object.fromEntries(Object.entries(legacy.eras).map(([era,runs])=>{
  const cells=new Uint32Array(oldCount);
  for(let i=0;i<runs.length;i+=3)cells.fill(runs[i+2],runs[i],runs[i]+runs[i+1]);
@@ -43,7 +43,7 @@ for(const [era,cells] of Object.entries(oldCells)){
  damage.setEra(era);
  const expected=new Uint8Array(width*rows*4);let size=0;
  for(let i=0;i<oldCount;i++)if(cells[i]){
-  const ix=i%n,iz=Math.floor(i/n),value=cells[i],at=((iz+513)*width+ix+39)*4;
+  const ix=i%n,iz=Math.floor(i/n),value=cells[i],at=((iz+768)*width+ix+227)*4;
   expected[at]=value>>>24;expected[at+1]=(value>>>16)&255;expected[at+2]=(value>>>8)&255;expected[at+3]=value&255;size++;
   const x=oldBounds[0]+(ix+.5)*oldDx,z=oldBounds[1]+(iz+.5)*oldDz;
   assert.equal(textureCode(damage,x,z),value,'Shader UVs select the unchanged packed legacy cell');
@@ -62,6 +62,21 @@ for(const [era,cells] of Object.entries(oldCells)){
  preservedCells+=size;
 }
 assert(damage.flush());assert.equal(storage.getItem(WORLD_DAMAGE_STORAGE_KEY),raw,'Reading/migrating does not overwrite the legacy save');
+
+// The previous rectangular v2 grid is padded on three sides. Check the
+// old corners and a run straddling rows, including an underground cut.
+const former=memory(),v2={version:2,width:832,height:1281,
+ bounds:[-1652.34375,-3600.6640625,1597.65625,1520],eras:{
+ brick:[0,1,ground,831,3,underground,832*1281-1,1,roof],photo:[],modern:[]
+}};
+former.setItem(WORLD_DAMAGE_STORAGE_KEY,JSON.stringify(v2));
+const v2damage=createWorldDamage({storage:former,saveDelay:-1});
+v2damage.setEra('brick');assert.equal(v2damage.persistenceError,null);
+for(const [ix,iz,code] of [[0,0,ground],[831,0,underground],[0,1,underground],[1,1,underground],[831,1280,roof]]){
+ const x=v2.bounds[0]+(ix+.5)*oldDx,z=v2.bounds[1]+(iz+.5)*oldDz;
+ assert.equal(textureCode(v2damage,x,z),code,'Saved v2 masks retain their exact physical position');
+}
+assert.equal(v2damage.stats.activeCells,5);
 
 // New damage uses the same sparse format across the enlarged northern area.
 const truck={halfLength:6.55,halfWidth:1.65,height:3.9};

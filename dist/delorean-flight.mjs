@@ -1,3 +1,4 @@
+import {valleyRoof} from './valley-places-plan.mjs';
 import {cornerOfficeRoofHeight} from './ventura-office-corners-plan.mjs';
 import {junctionSolidHeight} from './ventura-junction-plan.mjs';
 import {districtPalmSolidHeight} from './district-palms-plan.mjs';
@@ -148,6 +149,7 @@ export function baseFlightSolidHeight(x,z,modern=false,wilderness=false,ignoreSt
  const lift=h=>{if(Number.isFinite(h))top=Math.max(top,h)};
  lift(losEncinosFlightHeight(x,z,{ignoreTrees:ignoreStreetFixtures,vehicle}));
  lift(basinSolidHeight(x,z,{ignoreTrees:ignoreStreetFixtures,vehicle}));
+ lift(valleyRoof(x,z,modern));
  lift(regionalAccessSolidHeight(x,z,{vehicle}));
  lift(genestaParkFlightHeight(x,z,{ignoreTrees:ignoreStreetFixtures,vehicle}));
  if(!vehicle)lift(encinoOakFlightHeight(x,z,{era:modern?'modern':'brick',ignoreTrees:ignoreStreetFixtures}));
@@ -370,7 +372,7 @@ function landingSurface(car,blocked,modern,body,groundAt,wilderness=false){
  const collettHome=wilderness?undefined:collettHouseRoofHeight(car.x,car.z);
  const newcastle=wilderness?undefined:newcastleRoofHeight(car.x,car.z);
  const courtyard=wilderness?undefined:courtyardRoofHeight(car.x,car.z);
- const candidates=(wilderness?[wildernessHeightAt(car.x,car.z,0,{vehicle:true,bodyHeight:body.height}),historicRoof]:[...roadHeights(car.x,car.z),garageTop(car.x,car.z),executiveParkingSolidHeight(car.x,car.z,{vehicle:true}),roof,retail,video,historicRoof,college,fashion,residence,apartments,southernHouse,ranch,endHouse,easternHome,airportHome,collettHome,newcastle,courtyard,access,basin,vehicleRamp.surfaceAt(car.x,car.z),worldDamage.floorAt(car.x,car.z,car.y,{height:body.height}),0,-.11])
+ const candidates=(wilderness?[wildernessHeightAt(car.x,car.z,0,{vehicle:true,bodyHeight:body.height}),historicRoof]:[...roadHeights(car.x,car.z),valleyRoof(car.x,car.z,modern),garageTop(car.x,car.z),executiveParkingSolidHeight(car.x,car.z,{vehicle:true}),roof,retail,video,historicRoof,college,fashion,residence,apartments,southernHouse,ranch,endHouse,easternHome,airportHome,collettHome,newcastle,courtyard,access,basin,vehicleRamp.surfaceAt(car.x,car.z),worldDamage.floorAt(car.x,car.z,car.y,{height:body.height}),0,-.11])
   .filter(h=>Number.isFinite(h)&&h<=car.y+.3).sort((a,b)=>b-a);
  const solid=footprintFloor(car,car.x,car.z,car.yaw,modern,body,wilderness);
  if(!Number.isFinite(solid))return null;

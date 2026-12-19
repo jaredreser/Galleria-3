@@ -1,0 +1,17 @@
+import {valleyLots} from './valley-places-plan.mjs';
+import {createValleyMesh} from './valley-mesh.mjs';
+import {buildBlock} from './valley-storefronts.mjs';
+import {buildLandmark} from './valley-landmarks.mjs';
+import {buildGardens} from './valley-gardens.mjs';
+import {buildStreets} from './valley-streets.mjs';
+
+export function buildValley(parent,world){
+ const {at,finish}=createValleyMesh(parent,world);
+ for(const o of valleyLots){
+  const draw=o.name?buildLandmark:buildBlock;
+  draw(at(o.x,o.z,o.face),o);
+ }
+ buildGardens(at);
+ buildStreets(at);
+ return finish();
+}

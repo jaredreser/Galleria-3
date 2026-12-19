@@ -1,3 +1,4 @@
+import {valleyHeight} from './valley-places-plan.mjs';
 import {tunnelSupport,tunnelCeiling} from './valley-grid.mjs';
 import {cornerOfficeGroundBlocked} from './ventura-office-corners-plan.mjs';
 import {deloreanHome} from './delorean.mjs';
@@ -240,6 +241,8 @@ function support(x,z,previous,blocked,offroad=false,wilderness=false,modern=fals
  // An overhead slab removed by a truck below is not an invisible driving
  // surface, and its lower passage is usable only within a normal step.
  const existingSurface=(h,protectedSupport=true)=>h===null||worldDamage.surfaceRemoved(x,z,h,{support:protectedSupport})?passage??null:h;
+ const site=valleyHeight(x,z,previous,modern,true,bodyHeight);
+ if(site!==undefined)return existingSurface(site,false);
  // The retained studio tower has a real 49.60 m deck. The shared roof plan
  // rejects its service block, parapets and display before generic roof
  // support can mistake an obstacle's top for an adjacent drivable surface.

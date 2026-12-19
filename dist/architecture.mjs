@@ -1,3 +1,4 @@
+import {buildValley} from './valley-streetscape.mjs';
 import {paintCanvas} from './mobile-graphics.mjs';
 import {buildFilmShopping} from './film-shopping.mjs';
 import {buildFilmReflections} from './film-reflections.mjs';
@@ -64,11 +65,13 @@ export function buildMall(worldScene) {
  function setHayvenhurstRevealed(visible){setHayvenhurstRevealState(visible);hayvenhurstGroup.visible=isHayvenhurstRevealed()}
  const modernExterior=cacheStaticTransform(new T.Group());modernExterior.name='2000s neighborhood and parking details';modernExterior.visible=false;surroundings.add(modernExterior);
  const distantNeighborhood=createDistantNeighborhood(surroundings);
+ const valley=buildValley(surroundings,world);
  let redevelopment=null,snowEnabled=false,christmasEnabled=false,finishPhoto=true,modernEnabled=false;
  const snowGlazingMeshes=[],snowCapMeshes=[];
  function setModern(enabled){
   modernEnabled=!!enabled;
   exteriorDetails?.setEra(modernEnabled?'modern':finishPhoto?'photo':'brick');
+  valley.setEra(modernEnabled?'modern':finishPhoto?'photo':'brick');
   tributes.setEra(modernEnabled?'modern':finishPhoto?'photo':'brick');
   if(enabled&&!redevelopment){redevelopment=buildModernGalleria(worldScene);redevelopment.setSnow(snowEnabled)}
   scene.visible=!enabled;modernExterior.visible=enabled;
@@ -1243,13 +1246,14 @@ export function buildMall(worldScene) {
  }
  function setSnow(enabled){
   snowEnabled=!!enabled;applySnow();
-  distantNeighborhood.setSnow(snowEnabled);redevelopment?.setSnow(snowEnabled);
+  valley.setSnow(snowEnabled);distantNeighborhood.setSnow(snowEnabled);redevelopment?.setSnow(snowEnabled);
   exteriorDetails?.setBasinSnow?.(snowEnabled);
  }
  function setFinish(photo){
   finishPhoto=!!photo;
   billboards.setFinish(finishPhoto);
   exteriorDetails?.setEra(modernEnabled?'modern':finishPhoto?'photo':'brick');
+  valley.setEra(modernEnabled?'modern':finishPhoto?'photo':'brick');
   tributes.setEra(modernEnabled?'modern':finishPhoto?'photo':'brick');
   exteriorDetails?.setTreeGrowth(photo);
   timeOutRooms.brick.setFinish(false);timeOutRooms.photo.setFinish(true);
@@ -1270,11 +1274,12 @@ export function buildMall(worldScene) {
  [boxG,cylG,roundG,...temps].forEach(g=>g.dispose());
  return {
   setChristmas,setSnow,setBotScan,windowBooth,setModern,setHayvenhurstRevealed,
+  updateValley:valley.update,valleyStats:valley.stats,
   neighborhoodStats:distantNeighborhood.stats,scatteredHouseStats,tributes,
   bankCanyonSeat,bankCastleCanyonSeat,
   setFreewayVisible(visible){freewayGroup.visible=visible},
   setFinish,setCinemaProgram,showProjection,redrawStorefrontSigns:storefrontSigns.redraw,
-  restoreSigns(){storefrontSigns.redraw();for(const draw of labelPainters)draw();atlasTex.needsUpdate=true},
+  restoreSigns(){valley.restore();storefrontSigns.redraw();for(const draw of labelPainters)draw();atlasTex.needsUpdate=true},
   refreshScreens(frame){bankCanyonSeat(Math.sin(frame*.33)*.4);screenTextures.forEach((tex,i)=>tex.offset.x=((frame+i)%4)/4)},
   moveCabin(height){car.position.y=height;indicateFloor(height)}
  };

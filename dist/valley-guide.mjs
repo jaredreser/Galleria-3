@@ -1,0 +1,153 @@
+import {getValleyDirectory,valleyDistricts} from './valley-directory.mjs';
+import {paintValleyMap,valleyHit,valleyMidpoint} from './valley-map.mjs';
+
+const clean=v=>v.toLowerCase().replace(/['’.\s/-]/g,'');
+const limit=z=>Math.max(1,Math.min(6,z));
+const views=[
+ [1,valleyMidpoint],[1.81,[1100,-22]],[2.18,[-1440,-77]],[1.95,[-1007,-2130]],
+ [2.08,[-957,-3753]],[1.97,[1100,-3085]],[2.65,[2160,-2215]]
+];
+// The guide is constructed on first use. The 3D scene does no map work
+// while moving around the Valley. List buttons also provide keyboard access.
+export function createValleyGuide($,go){
+ const canvas=$('valley-chart'),g=canvas.getContext('2d'),container=$('valley-guide');
+ const query=$('valley-search'),areas=$('valley-area'),list=$('valley-places'),card=$('valley-card');
+ let entries=[],filtered=[],player,heading,center=valleyMidpoint,zoom=1,frame,active='',hover='',moved=false,pending=false;
+ let width=0,height=0,drag=null;
+ const rows=new Map(),pointers=new Map();
+ function draw(){
+  pending=false;if(container.hidden||!canvas.clientWidth)return;
+  width=canvas.clientWidth;height=canvas.clientHeight;
+  const density=Math.max(1.5,Math.min(3,window.devicePixelRatio||1));
+  if(canvas.width!==Math.round(width*density)||canvas.height!==Math.round(height*density)){
+   canvas.width=Math.round(width*density);canvas.height=Math.round(height*density);
+  }
+  g.setTransform(canvas.width/width,0,0,canvas.height/height,0,0);
+  frame=paintValleyMap(g,width,height,{center,zoom,entries:filtered,active:active||hover,player,heading});
+  center=frame.center;
+  $('valley-less').disabled=zoom<=1;$('valley-more').disabled=zoom>=6;
+ }
+ function redraw(){if(!pending){pending=true;requestAnimationFrame(draw)}}
+ function select(key){
+  if(active)rows.get(active)?.removeAttribute('aria-current');
+  active=key||'';hover='';
+  const place=filtered.find(q=>q.key===key);
+  card.hidden=!place;
+  if(place){
+   rows.get(key)?.setAttribute('aria-current','location');
+   $('valley-card-name').textContent=place.name;
+   $('valley-card-road').textContent=place.address;
+   $('valley-visit').setAttribute('aria-label','Visit '+place.name);
+  }
+  redraw();
+ }
+ function renderList(){
+  rows.clear();list.replaceChildren();
+  const region=Number(areas.value),input=clean(query.value);
+  filtered=entries.filter(o=>(!region||o.region===region)&&
+   (!input||clean(o.name+' '+o.address+' '+o.label+' '+valleyDistricts[o.region]).includes(input)));
+  $('valley-count').textContent=filtered.length+' '+(filtered.length===1?'place':'places');
+  if(!filtered.length){
+   const p=document.createElement('p');p.textContent='No places found. Try another street or choose All areas.';list.append(p);
+  }
+  for(const o of filtered){
+   const button=document.createElement('button'),name=document.createElement('strong'),road=document.createElement('span');
+   button.type='button';name.textContent=o.name;road.textContent=o.address;
+   button.append(name,road);button.dataset.featured=String(o.featured);
+   button.onclick=()=>go(o.source);
+   button.onpointerenter=e=>{if(e.pointerType==='mouse'){hover=o.key;redraw()}};
+   button.onpointerleave=()=>{hover='';redraw()};
+   button.onfocus=()=>{hover=o.key;redraw()};
+   button.onblur=()=>{hover='';redraw()};
+   list.append(button);rows.set(o.key,button);
+  }
+  list.scrollTop=0;select('');
+  if(input&&filtered.length===1){zoom=2.6;center=filtered[0].point;hover=filtered[0].key}
+  else [zoom,center]=views[region];
+  redraw();
+ }
+ function reset(){query.value='';areas.value='0';renderList()}
+ function point(e){const r=canvas.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
+ function magnify(next,x=width/2,y=height/2){
+  if(!frame)return;
+  const p=frame.local([x,y]),k=frame.scale*limit(next)/zoom;
+  zoom=limit(next);center=[p[0]-(x-width*.5)/k,p[1]-(y-height*.5)/k];
+  draw();
+ }
+ function stepZoom(factor){
+  const q=active?filtered.find(o=>o.key===active):null;
+  if(q){center=q.point;zoom=limit(zoom*factor);draw()}
+  else magnify(zoom*factor);
+ }
+ $('valley-less').onclick=()=>stepZoom(1/1.45);
+ $('valley-more').onclick=()=>stepZoom(1.45);
+ $('valley-reset').onclick=reset;
+ $('valley-here').onclick=()=>{reset();zoom=2.75;center=player;redraw()};
+ $('valley-dismiss').onclick=()=>select('');
+ $('valley-visit').onclick=()=>{const o=filtered.find(o=>o.key===active);if(o)go(o.source)};
+ query.oninput=renderList;areas.onchange=renderList;
+ query.onkeydown=e=>{if(e.key==='Enter'&&filtered.length===1){e.preventDefault();go(filtered[0].source)}};
+ for(const [i,name] of valleyDistricts.entries()){
+  const op=document.createElement('option');op.value=i;op.textContent=name;areas.append(op);
+ }
+ canvas.onwheel=e=>{
+  if(!frame||!e.deltaY)return;
+  e.preventDefault();magnify(zoom*(e.deltaY<0?1.19:1/1.19),...point(e));
+ };
+ function gesture(){
+  const [a,b]=[...pointers.values()];
+  if(!b)return [...a,0];
+  return [(a[0]+b[0])/2,(a[1]+b[1])/2,Math.hypot(a[0]-b[0],a[1]-b[1])];
+ }
+ function start(){
+  const [x,y,d]=gesture();drag={x,y,d,zoom,p:frame.local([x,y])};
+ }
+ canvas.onpointerdown=e=>{
+  if(e.button!==0||!frame)return;
+  canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,point(e));moved=pointers.size>1;start();
+ };
+ canvas.onpointermove=e=>{
+  if(!frame)return;
+  if(!pointers.has(e.pointerId)){
+   if(e.pointerType==='mouse'){
+    const pick=valleyHit(frame.marks,...point(e))||'';
+    canvas.style.cursor=pick?'pointer':zoom>1?'grab':'zoom-in';
+    if(pick!==hover){hover=pick;redraw()}
+   }
+   return;
+  }
+  pointers.set(e.pointerId,point(e));
+  const [x,y,d]=gesture();
+  if(!moved&&Math.hypot(x-drag.x,y-drag.y)<5)return;
+  moved=true;
+  const next=limit(drag.d?drag.zoom*d/drag.d:zoom),k=frame.scale*next/zoom;
+  zoom=next;center=[drag.p[0]-(x-width*.5)/k,drag.p[1]-(y-height*.5)/k];
+  canvas.style.cursor='grabbing';draw();
+ };
+ canvas.onpointerleave=()=>{hover='';redraw()};
+ canvas.onpointerup=e=>{
+  if(!pointers.delete(e.pointerId)||!frame)return;
+  if(pointers.size){start();return}
+  if(!moved){
+   const p=point(e),key=valleyHit(frame.marks,...p);
+   if(!key&&!active&&zoom<1.25){center=frame.local(p);zoom=2;draw()}
+   else select(key);
+  }
+  drag=null;
+ };
+ canvas.onpointercancel=()=>{pointers.clear();drag=null};
+ canvas.onkeydown=e=>{
+  const arrow={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
+  if(e.key==='+'||e.key==='=')stepZoom(1.45);
+  else if(e.key==='-')stepZoom(1/1.45);
+  else if(e.key==='Home')reset();
+  else if(arrow&&frame){center=center.map((x,i)=>x+arrow[i]*64/frame.scale);redraw()}
+  else return;
+  e.preventDefault();e.stopPropagation();
+ };
+ if(typeof ResizeObserver!=='undefined')new ResizeObserver(redraw).observe(canvas);
+ else window.addEventListener('resize',redraw);
+ return {show(era,p,yaw){
+  entries=getValleyDirectory(era);player=p;heading=yaw;pointers.clear();drag=null;reset();
+ }};
+}

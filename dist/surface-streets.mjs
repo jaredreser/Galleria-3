@@ -58,9 +58,15 @@ export function buildSurfaceStreets({add,at,shape,material,asphalt,buff,paint,go
  for(const own of network.roads){
   const {road}=own,others=network.roads.filter(r=>r!==own).map(r=>r.paintClearance);
   const exclusions=[...principalStreetRegions,...network.airport,...network.localConnections,...others];
-  if(!unmarked.has(road.id))for(const offset of road.id==='burbank'||road.id==='balboa'||road.id==='basin-west-access'?[-.6,.6]:[0]){
+  const boulevard=road.halfWidth>=22;
+  if(!unmarked.has(road.id))for(const offset of boulevard||road.id==='basin-west-access'?[-.76,.76]:[0]){
    const path=offsetStreetPath(road.points,offset);
-   for(const [a,b] of streetDashes(path))for(const [p,q] of clipStreetLine(a,b,exclusions))line(p,q,.11,yellow);
+   const runs=boulevard?path.slice(1).map((b,i)=>[path[i],b]):streetDashes(path);
+   for(const [a,b] of runs)for(const [p,q] of clipStreetLine(a,b,exclusions))line(p,q,boulevard?.14:.11,yellow);
+  }
+  if(boulevard&&road.halfWidth>23)for(const side of [-1,1]){
+   const lane=offsetStreetPath(road.points,side*road.halfWidth*.49);
+   for(const [a,b] of streetDashes(lane,{spacing:35,length:12}))for(const [p,q] of clipStreetLine(a,b,exclusions))line(p,q,.14,white);
   }
   for(const side of [-1,1]){
    const points=offsetStreetPath(road.points,side*(road.halfWidth-1.4));

@@ -9,7 +9,7 @@ const memory=()=>{const data=new Map();return {data,getItem:key=>data.get(key)??
 const storage=memory(),damage=createWorldDamage({storage,saveDelay:-1});
 const pose=(x,z,y=0,yaw=Math.PI/2)=>({x,z,y,yaw});
 const from=pose(130,200),to=pose(245,200);
-assert.equal(damage.stats.textureBytes,832*1281*4,'One rectangular RGBA8 mask covers the map without stretching legacy cells');
+assert.equal(damage.stats.textureBytes,1348*1536*4,'One rectangular RGBA8 mask covers the map without stretching legacy cells');
 assert.deepEqual([damage.texture.image.width,damage.texture.image.height],WORLD_DAMAGE_DIMENSIONS);
 assert.equal(damage.texture.magFilter,T.NearestFilter);
 assert.equal(damage.texture.minFilter,T.NearestFilter);

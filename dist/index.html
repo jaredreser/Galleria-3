@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#174b3d"><title>Sherman Oaks Galleria | Walkthrough</title><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./progress.css"><link rel="stylesheet" href="./vehicle-unlocks.css"><link rel="stylesheet" href="./graphics.css"><link rel="stylesheet" href="./mobile-controls.css"><link rel="stylesheet" href="./graphics-recovery.css"></head><body>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#174b3d"><title>Galleria 3 · Sherman Oaks & the San Fernando Valley</title><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./progress.css"><link rel="stylesheet" href="./vehicle-unlocks.css"><link rel="stylesheet" href="./graphics.css"><link rel="stylesheet" href="./mobile-controls.css"><link rel="stylesheet" href="./graphics-recovery.css"><link rel="stylesheet" href="./valley-guide.css"></head><body>
 <main id="galleria-window" data-start="elevator-court" data-fallback-views="./shop-views/court-and-shops.webp">
  <header class="mast">
   <h1 class="identity"><button id="galleria-logo" type="button" aria-label="Sherman Oaks Galleria"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33.5 33.5" fill="currentColor" class="mark" aria-hidden="true" focusable="false">
@@ -14,12 +14,12 @@
    <button type="button" data-finish="photo" aria-pressed="false"><span>1990s</span><small>Renovated</small></button>
    <button type="button" data-finish="modern" aria-pressed="false"><span>2000s</span><small>Open air</small></button>
   </div>
-  <nav aria-label="Explorer tools"><select id="street-switch" aria-label="Viewpoint" title="Choose a starting viewpoint"><option value="atrium">Atrium</option><option value="outside">Outside</option><option value="roof">Bird’s-eye view</option></select><select id="time-choice" aria-label="Time of day" title="Lighting, Christmas snow, and Retrowave"><option value="day">Day</option><option value="night">Night</option><option value="cloudy">Cloudy</option><option value="sunset">Sunset</option><option value="xmas">Xmas</option><option value="retrowave">Retrowave</option></select><button id="directory" aria-label="Open floor directory"><span class="map-glyph" aria-hidden="true">▥</span><span>Directory</span></button><button type="button" id="graphics" aria-haspopup="dialog" aria-controls="panel" title="Graphics settings">Graphics</button><button class="round" id="help" aria-label="Help and controls" aria-haspopup="dialog" title="Visitor guide and controls">?</button></nav>
+  <nav aria-label="Explorer tools"><select id="street-switch" aria-label="Viewpoint" title="Choose a starting viewpoint"><option value="atrium">Atrium</option><option value="outside">Outside</option><option value="roof">Bird’s-eye view</option></select><select id="time-choice" aria-label="Time of day" title="Lighting, Christmas snow, and Retrowave"><option value="day">Day</option><option value="night">Night</option><option value="cloudy">Cloudy</option><option value="sunset">Sunset</option><option value="xmas">Xmas</option><option value="retrowave">Retrowave</option></select><button id="directory" aria-label="Valley map and Galleria floor directory" aria-haspopup="dialog" title="Valley map and mall floors · M for your current level"><span class="map-glyph" aria-hidden="true">▥</span><span>Maps</span></button><button type="button" id="graphics" aria-haspopup="dialog" aria-controls="panel" title="Graphics settings">Graphics</button><button class="round" id="help" aria-label="Help and controls" aria-haspopup="dialog" title="Visitor guide and controls">?</button></nav>
  </header>
  <section class="view" aria-label="Three-dimensional mall walkthrough">
   <canvas id="walk" tabindex="0" aria-label="Interactive mall. Move with W A S D or arrow keys and drag to look. Tap forward or backward twice or three times, holding the last press, to move faster. Hold right mouse with left or right arrow to strafe. Press Space to interact."></canvas>
   <canvas id="store-still" hidden aria-hidden="true"></canvas>
-  <div id="loading" role="status">Opening the Galleria…</div>
+  <div id="loading" role="status">Opening Galleria 3…</div>
   <aside id="graphics-recovery" aria-label="3D view recovery" hidden>
    <p id="graphics-recovery-message" role="status" aria-live="polite"></p>
    <p id="graphics-recovery-detail"></p>
@@ -46,7 +46,33 @@
   <div class="foot-actions"><button class="footbutton" id="sound-switch" aria-pressed="true" title="Mute music and arcade sounds">Sound on</button><button class="footbutton" id="film-view" aria-keyshortcuts="H" title="Hide controls for recording. Press H, Esc, or tap to restore.">Hide controls</button><button class="footbutton" id="reset">Reset view</button><button type="button" class="footbutton" id="repair-scenery" title="Repair Optimus damage in this era" hidden>Repair scenery</button></div>
  </footer>
  <dialog id="panel" aria-labelledby="panel-title"><div class="panel-head"><div><p class="eyebrow" id="panel-kicker"></p><h2 id="panel-title">Floor directory</h2></div><div class="panel-actions"><button type="button" id="panel-back" aria-label="Back to visitor guide" hidden>Back</button><button type="button" class="round" id="close" aria-label="Close panel">×</button></div></div>
-  <section id="directory-content"><div class="level-tabs" aria-label="Choose directory level"><button data-floor="0">Level 1</button><button data-floor="1">Level 2</button><button data-floor="2">Level 3</button><button data-floor="-1">Lower Plaza</button><button data-floor="-2">Outside</button><button data-floor="-5">Region</button><button data-floor="-3">Roof</button></div><div class="map-layout" id="mall-map-layout"><canvas id="map" width="340" height="435" aria-label="Floor plan with viewpoint markers"></canvas><div class="place-list"><h3>11 places to start</h3><p class="directory-note">Choose a destination. Explore from there to find the rest.</p><div id="places"></div></div></div></section>
+  <section id="directory-content"><div class="level-tabs" aria-label="Choose directory level"><button data-floor="-5">Valley map</button><button data-floor="0">Level 1</button><button data-floor="1">Level 2</button><button data-floor="2">Level 3</button><button data-floor="-1">Lower Plaza</button><button data-floor="-2">Outside</button><button data-floor="-3">Roof</button></div>
+   <div id="valley-guide" hidden>
+    <div>
+     <div class="valley-chart-wrap">
+      <canvas id="valley-chart" width="600" height="630" tabindex="0" aria-label="North-up map from Balboa to Van Nuys and Sherman Way to Ventura. Use plus and minus to zoom, the arrow keys to pan and Home to reset. All destinations have buttons in the list."></canvas>
+      <div class="valley-north" aria-hidden="true">N</div>
+      <div id="valley-card" hidden>
+       <div aria-live="polite"><strong id="valley-card-name"></strong><span id="valley-card-road"></span></div>
+       <button type="button" id="valley-visit">Visit</button>
+       <button type="button" id="valley-dismiss" aria-label="Close place details">×</button>
+      </div>
+     </div>
+     <div class="valley-controls" role="group" aria-label="Valley map controls">
+      <button id="valley-less" type="button" aria-label="Zoom out">−</button>
+      <button id="valley-more" type="button" aria-label="Zoom in">+</button>
+      <button id="valley-here" type="button">Find me</button>
+      <button id="valley-reset" type="button">Full map</button>
+     </div>
+    </div>
+    <div class="valley-list">
+     <input type="search" id="valley-search" placeholder="Search places or streets" aria-label="Search places or streets">
+     <div><select id="valley-area" aria-label="Neighborhood"></select><span id="valley-count" role="status"></span></div>
+     <div id="valley-places" aria-label="Valley destinations"></div>
+    </div>
+    <p class="valley-note">Tap a pin for details or choose a place to visit. The blue arrow shows your position. Distances are condensed.</p>
+   </div>
+   <div class="map-layout" id="mall-map-layout"><canvas id="map" width="340" height="435" aria-label="Floor plan with viewpoint markers"></canvas><div class="place-list"><h3>11 places to start</h3><p class="directory-note">Choose a destination. Explore from there to find the rest.</p><div id="places"></div></div></div></section>
   <section id="tribute-content" hidden aria-label="Local history"><p id="tribute-story"></p><a id="tribute-source" target="_blank" rel="noopener noreferrer"></a><div id="tribute-extra-sources"></div></section>
   <section id="progress-content" hidden aria-label="Exploration progress"></section>
   <section id="graphics-content" hidden aria-label="Graphics settings">

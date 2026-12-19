@@ -1,3 +1,5 @@
+import {valleyLots} from './valley-places-plan.mjs';
+import {scatteredHouses} from './scattered-house-layout.mjs';
 import {venturaCenterZ,sepulvedaCenterX,hayvenhurstRoad,hayvenhurstPlantingEnvelope} from './road-grid.mjs';
 import {isHayvenhurstRevealed} from './hayvenhurst-reveal.mjs';
 import {regionalRoads,pointNearRiver} from './regional-roads-plan.mjs';
@@ -42,8 +44,7 @@ import {billboardSites} from './billboards.mjs';
 import {basinReservedAt,basinWorldBounds,basinInsideRect} from './sepulveda-basin-plan.mjs';
 import {genestaParkSeedContains} from './genesta-park-plan.mjs';
 import {regionalAccessReservedAt} from './regional-access-plan.mjs';
-import {losEncinosReservedAt,losEncinosParkPoint} from './los-encinos-plan.mjs';
-import {encinoOakPoint,encinoOakLocal} from './encino-oak-plan.mjs';
+import {losEncinosReservedAt} from './los-encinos-plan.mjs';
 
 // One deterministic planting plan supplies rendering and every collision path.
 // The broad frontage rows alternate tall fan, arching feather and stout date
@@ -151,23 +152,15 @@ for(const {p,zone,gelsons} of candidates){
   radius:style==='date'?.34:style==='feather'?.22:.19,crown:style==='date'?3.25:style==='feather'?2.95:2.2,
   yaw:t*Math.PI*2,tint:i%4}));
 }
-// Filter the completed original list so reserving this new garden does not
-// renumber or restyle a single retained tree elsewhere. Authored feather palms
-// share the existing five draw batches and precise stem-only collision.
-// Move the one trunk inside the north dam run-up to the open western verge
-// after seeding. Its identity and shape, and every other palm, stay exact.
-const clearNorthRunup=p=>p.id==='district-palm-303'?freeze({...p,p:freeze([-745,p.p[1]])}):p;
-// Relocate only these two existing trunks after deterministic generation. One
-// clears the park sign's standing area; the other clears its adobe promenade.
-// The original candidates remain the spacing seeds, so no other tree changes.
-const clearLosEncinos=p=>{
- const local=p.id==='district-palm-20'?[12,5.5]:p.id==='district-palm-235'?[29.3,53]:undefined;
- return local?freeze({...p,p:freeze(losEncinosParkPoint(...local))}):p;
-};
-// Keep the feather palm on the same verge, west of the oak's spreading crown.
-// Moving it after generation preserves every palm's identity and appearance.
-const clearEncinoOak=p=>p.id==='district-palm-1'?freeze({...p,p:freeze(encinoOakPoint(-18,encinoOakLocal(...p.p)[1]))}):p;
-export const districtPalms=freeze([...palms.filter(p=>!apartmentReservedAt(...p.p,6)&&!southernHouseReservedAt(...p.p,6)&&!ranchReservedAt(...p.p,6)&&!endHouseReservedAt(...p.p,6)&&!twentyVideoReservedAt(...p.p,6)).map(clearNorthRunup).map(clearLosEncinos).map(clearEncinoOak),...sepulvedaApartments.palms,...hayvenhurstHouse.palms]);
+// Keep deterministic styles and spacing. Reserve actual lots instead of
+// special-casing palm numbers, which change when a road moves.
+const reservedLots=[...valleyLots.map(b=>b.lot),...scatteredHouses.map(h=>h.bounds)];
+function vergeClear({p}){
+ return !reservedLots.some(b=>basinInsideRect(...p,b,4))&&!losEncinosReservedAt(...p,3)&&
+  !apartmentReservedAt(...p,6)&&!southernHouseReservedAt(...p,6)&&!ranchReservedAt(...p,6)&&
+  !endHouseReservedAt(...p,6)&&!twentyVideoReservedAt(...p,6);
+}
+export const districtPalms=freeze([...palms.filter(vergeClear),...sepulvedaApartments.palms,...hayvenhurstHouse.palms]);
 
 // Constant-time neighbourhood lookup. Cars and walkers only test nearby stems;
 // crowns are airy scenery, rather than invisible solid cylinders from the sky.

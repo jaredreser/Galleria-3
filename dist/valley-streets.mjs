@@ -1,0 +1,143 @@
+import {valleyJunctions} from './valley-junctions.mjs';
+import {valleyLots,valleyStops,valleyPoint} from './valley-places-plan.mjs';
+import {regionalAccessRoadAt,regionalRiverBridges} from './regional-access-plan.mjs';
+import {surfaceStreetHeight} from './surface-streets-plan.mjs';
+import {onBoulevard,venturaCenterZ} from './road-grid.mjs';
+import {pointNearRiver,regionalRoads} from './regional-roads-plan.mjs';
+import {streetSegmentDistance} from './street-geometry.mjs';
+import {districtPalms} from './district-palms-plan.mjs';
+import {tunnel} from './valley-grid.mjs';
+import {ink,white,chrome,steel,palm,shadeTree} from './valley-fixtures.mjs';
+
+const curbColor=0xb9b2a4;
+function lampHead(k,x,z,green){
+ const plate=0x202624;
+ k.block(x,z,4.67,2.17,1.16,1.42,plate);
+ k.wall(x,z+.63,4.69,2.02,1.36,undefined,0,0xe5b854);
+ k.wall(x,z+.72,4.73,1.79,1.29,undefined,0,plate);
+ const lights=k.art.tile(green?'go':'stop',g=>{
+  g.fillStyle='#1f251f';g.fillRect(0,0,256,64);
+  for(let j=0;j<3;j++){
+   g.beginPath();g.ellipse(128,15.5+j*16.5,90,6.8,0,0,Math.PI*2);
+   g.fillStyle=j===0&&!green?'#ff4623':j===2&&green?'#65ffb6':'#111312';g.fill();
+  }
+ });
+ k.label(x,z+.81,4.76,1.39,1.22,lights);
+}
+function junction(at,o,index){
+ const {north,east,x,z,halfX,halfZ,slope,missing}=o;
+ for(const [i,face] of ['S','N','E','W'].entries()){
+  if(face===missing)continue;
+  const ns=i<2,side=i%2?-1:1,w=ns?halfX:halfZ,d=ns?halfZ:halfX;
+  const cross=ns?east:north;
+  const k=at(x,z,face);
+  // Mast and arm go on the far corner, facing approaching traffic.
+  const u=w+4,v=-d-4+(ns?slope*u:0),post=0x777d76;
+  const a=ns?u:u+slope*d;
+  k.block(a,v,-.14,1.76,1.76,.68,0x928d80);
+  k.bar([a,0,v],[a,7.34,v],.21,post);
+  k.bar([a,5.87,v],[a-6,6.29,v],.162,post);
+  k.bar([a-6,6.29,v],[w*.18,6.29,v],.16,post);
+  k.bar([a,6.32,v],[w*.28,6.29,v],.064,steel);
+  const go=ns===(index%3!==0);
+  lampHead(k,w*.27,v,go);
+  k.block(a-12.3,v+.34,5.37,17.44,.71,.87,0xe6eddc);
+  k.label(a-12.3,v+.81,5.41,17.11,.79,k.art.sign(cross,'#115a80','#f4f6dc','street'));
+  k.trim(()=>{
+   k.bar([a,7.3,v],[a-4,8.34,v],.107,post);
+   k.bar([a-4,8.34,v],[a-10,8.48,v],.094,post);
+   k.block(a-10,v,8.24,2.71,1.01,.27,chrome);
+   k.block(a,v+.62,2.29,1.4,1.31,.53,ink);
+   k.wall(a,v+1.4,2.34,.8,.38,undefined,0,go?0xf4f5db:0xff8044);
+   k.block(a,v+.46,1.2,.72,.64,.27,0xf5c347);
+  });
+  // Crosswalks follow the local grade into the older depressed boulevards.
+  const q=(u,v)=>{
+   if(ns)v+=slope*u;else u-=slope*v;
+   const [a,b]=valleyPoint({x,z,face},u,v);
+   return [u,surfaceStreetHeight(a,b)+.027,v];
+  };
+  const line=(u,l,r,f,c)=>k.quad(q(u,f),q(r,f),q(r,l),q(u,l),c);
+  const n=Math.round((w-2)/2.27);
+  for(let j=0;j<n;j++){
+   const base=(2*j+1-n)*(w-1)/n;
+   line(base-1.07,d+2.4,base+1.07,d+11,0xe0dece);
+  }
+  line(1.29,d+14.8,w-1.4,d+16.29,white);
+ }
+}
+function light(k,x,z,s){
+ const color=0x827f72;
+ k.bar([x,-.14,z],[x,6.37,z],.16,color);
+ k.bar([x,6.37,z],[x-4*s,7.51,z],.13,color);
+ k.bar([x-4*s,7.51,z],[x-10*s,7.67,z],.096,color);
+ k.block(x-10*s,z,7.49,3.66,1.21,.22,chrome);
+ k.slab(x-10*s,z,3.5,1.2,0xffefd1,7.46);
+}
+function streetside(at){
+ // Keep public passages, the river, existing visitor entrances and the
+ // runway approach clear. Gaps in the trees open views across the basin.
+ const near=(x,z,[w,n,e,s],m)=>x>w-m&&x<e+m&&z>n-m&&z<s+m;
+ function reserved(x,z){
+  return valleyStops.some(v=>streetSegmentDistance(x,z,v.p,v.target)<14)||
+   pointNearRiver(x,z)||onBoulevard(x,z)||regionalAccessRoadAt(x,z,4)||
+   valleyLots.some(o=>near(x,z,o.bounds,4))||regionalRiverBridges.some(b=>near(x,z,b.bounds,7))||
+   valleyJunctions.some(o=>Math.abs(x-o.x)<o.halfX+18&&Math.abs(z-o.z)<o.halfZ+19)||
+   districtPalms.some(p=>Math.abs(x-p.p[0])<18&&Math.abs(z-p.p[1])<18)||
+   regionalRoads.some(r=>r.points.some((p,j)=>j&&Math.abs(p[0]-x)<180&&streetSegmentDistance(x,z,r.points[j-1],p)<r.halfWidth+5));
+ }
+ function row(x,z,end,axis,w,spacing=67){
+  for(let i=0,j=axis?x:z;j<end;i++,j+=spacing){
+   for(const s of [-1,1]){
+    const shift=(s===1?19:0)+5*Math.sin(i*9.3+x),off=s*(w+5.6+i%3);
+    const a=axis?j+shift:x+off,b=axis?z+off:j+shift;
+    if(reserved(a,b))continue;
+    if(axis&&z===tunnel.z&&a>tunnel.west&&a<tunnel.east)continue;
+    const k=at(a,b,axis?'W':'S');
+    if((i+(s===1?1:0))%3===0){
+     k.trim(()=>light(k,0,0,s));continue;
+    }
+    if(axis&&z===-3110&&a<50&&a>-1100)continue;
+    if((i+s)%5===0)continue;
+    const h=9.6+Math.sin(a*2.77+b)*3+i%6;
+    if(i%4===1&&z!==-4150)shadeTree(k,0,0,h*.65,i);
+    else palm(k,0,0,h,i*s);
+   }
+  }
+ }
+ row(-1850,-4570,350,0,30);row(1660,-4570,595,0,32,61);
+ row(-1200,-4150,-3150,0,23);row(-1060,-1250,-14,0,22);
+ row(501,-4550,-1940,0,38,71);
+ row(-2330,-4150,2810,1,29,69);row(-2320,-3110,2800,1,31,85);
+ row(-330,-1480,2810,1,26,91);
+ for(let x=-2280;x<2830;x+=66){
+  if(x>-1435&&x<1530)continue;
+  for(const i of [-1,1]){
+   const z=venturaCenterZ(x)+i*52;
+   if(!reserved(x,z))palm(at(x,z),0,0,13+2*Math.sin(x),x);
+  }
+ }
+}
+// Narrow concrete walks on the two original principal streets. Their
+// pavement is slightly lower than the other arteries at every intersection.
+function principalWalks(at){
+ const k=at(0,0);
+ for(const route of ['sep','ventura']){
+  const vert=route==='sep',half=vert?38:40;
+  for(const s of [-1,1])for(let i=vert?-4600:-2375;i<(vert?-166:2853);i+=12){
+   if(!vert&&i>-1446&&i<1577)continue;
+   const point=(t,u)=>{
+    const off=s*(half+u),x=vert?501+off:t,z=vert?t:venturaCenterZ(t)+off;
+    return [x,-.047,z];
+   };
+   const [x,,z]=point(i+6,4.5);
+   if(regionalAccessRoadAt(x,z,6.2)||pointNearRiver(x,z))continue;
+   k.quad(point(i,0),point(i+12,0),point(i+12,8.5),point(i,8.5),curbColor);
+   if(i%24===0)k.quad(point(i,.3),point(i+12,.3),point(i+12,.75),point(i,.75),white);
+  }
+ }
+}
+export function buildStreets(at){
+ valleyJunctions.forEach((o,i)=>junction(at,o,i));
+ streetside(at);principalWalks(at);
+}

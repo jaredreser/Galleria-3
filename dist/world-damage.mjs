@@ -10,8 +10,8 @@ export const WORLD_DAMAGE_STORAGE_KEY='galleria-world-damage-v1';
 export const WORLD_DAMAGE_RESOLUTION=768;
 export const WORLD_DAMAGE_LEGACY_BOUNDS=Object.freeze([-1500,-1550,1500,1520]);
 const previousBounds=[-1652.34375,-3600.6640625,1597.65625,1520];
-const addedColumns=188,addedRows=256;
-export const WORLD_DAMAGE_DIMENSIONS=Object.freeze([1348,1537]);
+const addedColumns=188,addedRows=255;
+export const WORLD_DAMAGE_DIMENSIONS=Object.freeze([1348,1536]);
 export const WORLD_DAMAGE_BOUNDS=Object.freeze([
  previousBounds[0]-addedColumns*3000/768,previousBounds[1]-addedRows*3070/768,previousBounds[2]+328*3000/768,1520]);
 export const WORLD_DAMAGE_FLOOR_SKIN=.03;

@@ -1,0 +1,56 @@
+#galleria-window dialog.valley-open{
+ width:min(1000px,96%);max-height:96vh;max-height:96dvh;padding:16px 22px 20px;
+}
+#galleria-window dialog.valley-open .panel-head{top:-16px;padding-block:4px 11px;margin-bottom:8px}
+#galleria-window .valley-open .panel-head h2{font-size:clamp(26px,3.2vw,36px)}
+#galleria-window #valley-guide[hidden],#galleria-window #valley-card[hidden],#galleria-window #mall-map-layout[hidden]{display:none}
+#galleria-window #valley-guide{display:grid;grid-template-columns:minmax(0,1.66fr) minmax(258px,1fr);gap:18px;margin-top:12px;--atlas-h:clamp(344px,calc(94dvh - 200px),680px)}
+#galleria-window .valley-chart-wrap{position:relative;height:var(--atlas-h);border:1px solid #9fa58f;background:#e6e6ce;overflow:hidden}
+#galleria-window #valley-chart{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#galleria-window #valley-chart:focus-visible{outline:3px solid #285895;outline-offset:-3px}
+#galleria-window .valley-north{position:absolute;top:12px;left:9px;pointer-events:none;display:grid;justify-items:center;font:bold 11px Arial}
+#galleria-window .valley-north:after{content:"";height:18px;width:12px;background:#224a43;clip-path:polygon(50% 0,100% 100%,50% 76%,0 100%)}
+#galleria-window .valley-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}
+#galleria-window .valley-controls button,#galleria-window #valley-dismiss,#galleria-window #valley-visit{border:1px solid #95a190;text-align:center;border-radius:4px;min-width:40px;min-height:40px;padding:6px 12px;font:700 14px/1.2 Arial}
+#galleria-window #valley-more,#galleria-window #valley-less,#galleria-window #valley-dismiss{font-size:21px;line-height:1}
+#galleria-window .valley-controls button:disabled{opacity:.5;cursor:default}
+#galleria-window #valley-here{color:#1c4a89}
+#galleria-window #valley-here:before{content:"";display:inline-block;width:10px;height:13px;background:currentColor;clip-path:polygon(50% 0,100% 100%,50% 76%,0 100%);margin-right:6px;vertical-align:middle;transform:rotate(20deg)}
+#galleria-window #valley-card{display:flex;align-items:center;gap:8px;position:absolute;bottom:8px;left:8px;right:8px;color:var(--ink);background:var(--paper);border:1px solid currentColor;box-shadow:0 3px 14px #172e2930;padding:8px 10px;border-radius:4px}
+#galleria-window #valley-card>div{margin-right:auto;font-size:15px}
+#galleria-window #valley-card-road{display:block;font-size:12px;margin-top:3px}
+#galleria-window #valley-visit{background:var(--ink);color:var(--paper)}
+#galleria-window #valley-dismiss{border-color:transparent;padding:2px;min-width:30px}
+#galleria-window .valley-list{display:flex;flex-direction:column;min-width:0;max-height:calc(var(--atlas-h) + 47px)}
+#galleria-window .valley-list input,#galleria-window .valley-list select{border:1px solid #98a292;border-radius:4px;padding:10px 9px;min-width:0;max-width:100%;font:16px Arial;color:var(--ink);background:#fffcf0}
+#galleria-window .valley-list>div:first-of-type{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:8px;padding-bottom:9px;border-bottom:2px solid var(--ink)}
+#galleria-window #valley-area{flex:1;max-width:min(76%,220px);font-size:14px;padding-block:9px}
+#galleria-window #valley-count{font:bold 12px Arial;white-space:nowrap}
+#galleria-window #valley-places{overflow:auto;overscroll-behavior:contain;scrollbar-color:#9da68e transparent;padding-right:2px;scrollbar-width:thin}
+#galleria-window #valley-places button{display:block;position:relative;text-align:left;width:100%;font:15px/1.32 Arial;min-height:57px;padding:10px 17px 10px 22px;border-bottom:1px solid #c9cdbb}
+#galleria-window #valley-places button:before{position:absolute;left:4px;top:15px;content:"";width:8px;height:8px;border-radius:50%;background:#53614b}
+#galleria-window #valley-places [data-featured=true]:before{background:#ab3e27;box-shadow:inset 0 0 0 2px #ab3e27,inset 0 0 0 3px #fff7de;width:10px;height:10px;left:3px}
+#galleria-window #valley-places button:after{content:"›";position:absolute;right:7px;top:12px;font:21px Georgia}
+#galleria-window #valley-places button:hover,#galleria-window #valley-places [aria-current],#galleria-window .valley-controls button:hover:not(:disabled){background:#e3e8d7}
+#galleria-window #valley-places span{display:block;margin-top:2px;color:#50645a;font-size:13px}
+#galleria-window .valley-note{font:13px/1.4 Arial;color:#50645a;margin:10px 0 0;grid-column:1/-1}
+@media(max-width:700px){
+ #galleria-window dialog.valley-open{padding:11px 12px 15px}
+ #galleria-window dialog.valley-open .panel-head{top:-11px}
+ #galleria-window #valley-guide{grid-template-columns:1fr;gap:10px;--atlas-h:clamp(294px,min(102vw,51dvh),520px)}
+ #galleria-window #valley-guide .valley-list{max-height:none}
+ #galleria-window #valley-places{max-height:none;overflow:visible;padding:0}
+ #galleria-window .valley-controls{gap:4px}
+ #galleria-window .valley-controls button{font-size:13px;min-height:44px;padding-inline:9px}
+ #galleria-window .valley-north{top:3px;left:4px;font-size:9px}
+ #galleria-window .valley-north:after{height:14px;width:9px}
+ #galleria-window #valley-card{padding:6px;gap:4px}
+ #galleria-window #valley-card>div{font-size:14px}
+ #galleria-window #valley-guide .valley-note{grid-row:2;font-size:12px;margin-top:0}
+}
+@media(max-height:500px) and (min-width:601px){
+ #galleria-window #valley-guide{grid-template-columns:1fr 1fr;--atlas-h:clamp(244px,68vh,346px)}
+ #galleria-window #valley-guide .valley-list{max-height:calc(var(--atlas-h) + 47px)}
+ #galleria-window #valley-places{overflow:auto}
+ #galleria-window .valley-open .panel-head{position:static}
+}
