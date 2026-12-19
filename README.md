@@ -16,6 +16,12 @@ Choose **Maps**, then select a place from the list or tap a pin and choose **Vis
 
 Use **W A S D** or the arrow keys to walk. Drag the scene to look around. Stand beside an unlocked car and press **Space** or **Drive**. Use **W** to accelerate, **A** and **D** to steer, and **B** to brake. Stop before getting out. **M** opens the current map. Open **?** for touch controls, flight, the bicycle, films and the exploration journal.
 
+### Inside the enclosed Galleria
+
+In the 1980s or 1990s, choose **Central atrium** on the mall map. Walk around to the back of the glass elevator or open the `#glass-lift` bookmark. Select **Call elevator**, walk through the open doors or choose **Step inside**, then select a floor. Turn around to leave. For a view of the car from outside, try `#elevator-court` downstairs or `#court-overlook` upstairs.
+
+Visit **Robinson’s** for fragrance, handbags and gifts on Level 1, fashion and shoes on Level 2, and children’s clothing and toys on Level 3. The store stairs connect all three floors. See the [photographs and reconstruction notes](tools/reference/glass-lift-and-robinsons.md).
+
 ### A loop from the Galleria
 
 Allow about five minutes to cover 2.3 miles at 28 mph, slowing down at turns. The twelve pictures on the back of the guide follow this drive.

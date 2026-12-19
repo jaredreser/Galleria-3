@@ -232,7 +232,7 @@ function harness(){
   deloreanSlot:driving.fleetHomes.findIndex(car=>car.profile==='DeLorean'),
   x:0,z:0,y:0,eyeY:0,yaw:0,pitch:0,viewId:null,driving:-1,carNearby:-1,
   walkFov:69,lensShift:0,leavingPhoto:false,boothReturn:null,dirty:false,ready:false,restartingGame:false,newGamePreferences:null,cinemaSlideshow:null,
-  liftY:0,liftTarget:0,nearVisit:null,currentShop:null,browsing:null,botGreeted:false,scanStart:null,
+  liftY:0,liftTarget:0,liftDoors:1,liftSpeed:0,nearVisit:null,currentShop:null,browsing:null,botGreeted:false,scanStart:null,
   towerRide:null,towerLiftY:0,executiveLift:{height:0,setHeight(value){this.height=value}},
   mayFootprint:district.districtBuildings.find(b=>b.id==='may').bounds,
   keys:new Set(),held:new Set(),buttonHolds:new Map(),tapSpeeds:createTapSpeed(),wheel:{rate:1,clear(){}},
@@ -272,7 +272,7 @@ function harness(){
  ctx.roofPlaces=[roofAccess,roofSkylight];
  ctx.atLiftElevation=()=>!ctx.inWilderness()&&!ctx.in2000s()&&ctx.y>=-.05&&ctx.y<=2*plan.RISE+.05;
  canvas.focus=()=>{document.activeElement=canvas};
- ctx.liftMoving=()=>ctx.liftY!==ctx.liftTarget;
+ ctx.liftMoving=()=>ctx.liftY!==ctx.liftTarget||ctx.liftDoors<1;
  ctx.level=()=>Math.max(-1,Math.min(2,Math.round(ctx.y/plan.RISE)));
  vm.createContext(ctx);vm.runInContext(controllerSource,ctx,{filename:'walk-controller-flow.mjs'});
  return {ctx,get,calls,flow:ctx.flow};

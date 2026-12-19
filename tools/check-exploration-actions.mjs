@@ -50,7 +50,7 @@ function setup({ready=true,era='photo'}={}){
  e.requestAnimationFrame=()=>{};e.wheel.advance=()=>0;e.motors.advance=()=>false;
  e.motors.vehicleAt=()=>null;e.discoveryObserver={recordDriving(){}};
  e.model.windowBooth={advance:()=>false};e.model.setFreewayVisible=()=>{};
- e.model.moveCabin=height=>{h.calls.cabinHeight=height};
+ e.model.moveCabin=(height,doors)=>{h.calls.cabinHeight=height;h.calls.doors=doors};
  e.model.setBotScan=phase=>{(h.calls.scans??=[]).push(phase)};
  e.model.tributes={find:()=>null};e.applyLighting=()=>{};e.renderer.render=()=>{};
  e.sound.update=()=>{};e.renderSoundSwitch=()=>{h.calls.soundChanges=(h.calls.soundChanges||0)+1};
@@ -232,12 +232,61 @@ for(const scenario of ['remote','wrong-height','modern','wilderness','fallback',
  pass('Window seat rejects '+scenario+' credit');
 }
 
+// Test the visible controls at each actual waiting area, including a direct
+// 1→3 and 3→1. Model arguments and the rider must agree on every frame.
+for(const era of ['brick','photo'])for(const [from,to] of [[0,2],[2,0],[1,2],[1,0]]){
+ const h=setup({era}),e=h.ctx,action=h.get('lift-action');
+ const start=from*e.RISE,finish=to*e.RISE;
+ e.liftY=e.liftTarget=from===1?0:e.RISE;
+ const refresh=()=>h.flow.updateLift(...e.grid([e.x,e.z]));
+ place(h,e.liftPoint(0,-3.3),start);refresh();
+ assert(h.get('lift-controls').hidden);
+ const initial=e.liftY;action.onclick();assert.equal(e.liftTarget,initial,'No boarding from the glass or the information desk');
+ place(h,e.liftPoint(.38,4.5),start);refresh();
+ assert.equal(h.get('lift-controls').hidden,false);assert.equal(action.textContent,'Call elevator');
+ action.onclick();assert.equal(e.liftTarget,start);
+ for(let i=0;e.liftMoving()&&i<180;i++){
+  h.frame();assert.equal(e.y,start,'Calling the car leaves the visitor on the landing');
+ }
+ assert(!e.liftMoving());assert.equal(e.liftY,start);none(h,'An empty recall is not a ride');refresh();
+ assert.equal(action.textContent,'Step inside');
+ if(from===1)place(h,e.liftPoint(.11,.74),start); // Manual boarding, stopped on the sill.
+ else action.onclick();
+ refresh();assert.equal(h.get('lift-levels').hidden,false);assert(h.liftButtons[from].disabled);
+ h.liftButtons[to].onclick();assert.equal(e.liftTarget,finish);
+ assert(Math.hypot(e.x-e.world(e.liftCenter)[0],e.z-e.world(e.liftCenter)[1])<.001);
+ let closed=false,passed=false,opening=false;
+ for(let i=0;e.liftMoving()&&i<200;i++){
+  const prev=e.liftY;
+  h.frame();refresh();
+  assert.equal(e.y,e.liftY);assert.equal(h.calls.cabinHeight,e.y);assert.equal(h.calls.doors,e.liftDoors);
+  if(e.liftMoving())assert(h.liftButtons.every(b=>b.disabled));
+  if(e.liftDoors===0)closed=true;
+  if(prev!==e.y){
+   assert.equal(e.liftDoors,0,'Both sets of doors must be shut in motion');
+   assert((e.y-prev)*(finish-start)>0&&Math.abs(e.y-prev)<=2.1*.05+1e-8);
+   if(Math.abs(e.y-e.RISE)<.11)passed=true;
+  }
+  if(e.liftDoors>0&&e.liftDoors<1&&e.y===finish)opening=true;
+ }
+ assert(closed&&opening&&!e.liftMoving());if(Math.abs(to-from)===2)assert(passed);
+ assert.equal(e.liftDoors,1);assert.equal(e.y,finish);single(h,'ride-glass-lift');
+ const dx=.047*Math.sin(e.liftYaw),dz=.047*Math.cos(e.liftYaw);
+ for(let i=0;i<200;i++)h.flow.step(dx,dz);
+ refresh();
+ const [u,v]=e.liftLocal(...e.grid([e.x,e.z]));
+ assert(Math.abs(u)<.002&&Math.abs(v-9.4)<.002,'Walk through both open doors and back onto the balcony');
+ assert.equal(e.y,finish);assert.equal(h.get('lift-controls').hidden,true);
+ pass(era+' glass lift call, board, ride, doors and exit on '+(from+1)+' → '+(to+1));
+}
+
 // Run actual frame movement from the actual floor button. Empty-cabin travel,
 // a mismatched elevation and partial rides cannot supply completed-ride credit.
 {
  const h=setup(),e=h.ctx;place(h,e.liftCenter);h.liftButtons[1].onclick();
  assert.equal(e.liftTarget,e.RISE);none(h,'Choosing a floor alone is not a ride');
- h.frame(8);assert(e.y>=.5&&e.liftY<e.liftTarget);none(h,'The selected ride must finish');
+ h.frame(8);assert.equal(e.y,0);assert(e.liftDoors>0&&e.liftDoors<1,'The doors close while stationary');
+ h.frame(20);assert.equal(e.liftDoors,0);assert(e.y>=.5&&e.liftY<e.liftTarget);none(h,'The selected ride must finish');
  for(let i=0;e.liftMoving()&&i<160;i++)h.frame();
  assert.equal(e.y,e.RISE);single(h,'ride-glass-lift');
  const before=e.progress.snapshot();h.liftButtons[0].onclick();h.frame(160);
@@ -250,7 +299,7 @@ for(const scenario of ['idle','empty-cabin','phantom-height','short-trip','left-
  if(scenario==='empty-cabin')place(h,[166,232]);
  if(scenario==='phantom-height')e.y=e.eyeY=2*e.RISE;
  if(scenario==='short-trip')e.liftTarget=.45;
- if(scenario==='left-cabin'){h.frame(8);place(h,[500,1100],e.y)}
+ if(scenario==='left-cabin'){h.frame(28);place(h,[500,1100],e.y)}
  if(scenario==='modern'||scenario==='wilderness')setEra(h,scenario);
  if(scenario==='fallback')e.ready=false;
  if(scenario==='hidden')e.document.hidden=true;

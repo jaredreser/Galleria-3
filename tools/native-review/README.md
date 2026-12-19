@@ -70,7 +70,7 @@ argument. A locked capture must not replace a fallback intended for a revealed
 house. Suppress those house fallbacks in the controller until the mailbox has
 been used.
 
-An optional final argument selects the Pacific Four screen image in a classic
+The next optional argument selects the Pacific Four screen image in a classic
 era. Index `0` (the default) keeps the original Back to the Sherman Oaks
 Galleria title. Indices `1` onward follow `cinema-slides-data.mjs`. The exporter
 loads that exact image and calls the production `showProjection` painter,
@@ -80,6 +80,15 @@ fallbacks; other indices are QA captures of individual slideshow frames.
 
 ```sh
 node tools/native-review/export.mjs /tmp/galleria-slide-one photo /tmp/frozen-dist ordinary locked 1
+```
+
+An optional vehicle collection argument selects `all` (default) or `starters`.
+For enclosed eras, a final optional landing number (`1`, `2`, `3`) parks the
+glass car at that floor with the doors open. Omit it for the production
+starting pose on Level 2. The scene and manifest record an explicit override.
+
+```sh
+node tools/native-review/export.mjs /tmp/galleria-door brick dist ordinary locked 0 starters 3
 ```
 
 The export contains `scene.bin`, `scene.json`, `lighting.json`, the complete
@@ -128,8 +137,12 @@ The packer preserves each existing WebP and AVIF file's own dimensions,
 including smaller AVIF alternatives. It retains horizontal three-era strips,
 historic/modern pairs, vertical photo/brick pairs and two-by-two weather
 sheets. It decodes every result and checks image dimensions and compression
-error. Sky, Retrowave, holiday and combined atlas files require their own
-explicit layout and are excluded from automatic bookmark packing.
+error. The camera tool also reads `data-sky-eras` and `data-retro-eras`
+in row order, and the seasonal pairs marked `data-current-xmas`. Sky columns
+run day, night, cloudy, sunset. Use ordinary exports for sky columns and
+separate matching exposures for Retrowave and Christmas. Use the original
+cell aspect for the two archive comparisons. Only their model images are
+packed. Shared atlases still require a separate layout.
 
 ## Valley street guide
 

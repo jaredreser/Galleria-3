@@ -25,16 +25,32 @@ const placeForEra=plan.placeForEra||((place)=>place);
 const html=await readFile(resolve(dist,'index.html'),'utf8');
 const stops=new Map([...places,...modernPlaces,...movieStops,retrowaveHorizon].map(p=>[p.id,p]));
 const cameras={},layouts={};
+// Seasonal stops have their own IDs. Older snapshots may predate them.
+if(html.includes('id="xmas-christmas-court-files"')){
+ const {christmasCourt}=await mod('holiday-court.mjs');
+ if(christmasCourt)stops.set(christmasCourt.id,christmasCourt);
+}
 for(const match of html.matchAll(/<i\b[^>]*\bid="([^"]+)-files"[^>]*>/g)){
- const id=match[1],base=stops.get(id),p=base&&placeForEra(base,era);if(!p?.p||!p.target)continue;
+ const id=match[1];
  const data=Object.fromEntries([...match[0].matchAll(/data-([\w-]+)="([^"]*)"/g)].map(m=>[m[1],m[2]]));
  if(!data.model||data.times==='era'||data.junction)continue;
+ const special=data['sky-eras']?'sky':data['retro-eras']?'retro':data['current-xmas']==='true'?'xmas':null;
+ const base=stops.get(special?id.slice(special.length+1):id),p=base&&placeForEra(base,era);
+ if(!p?.p||!p.target)continue;
  const [x,z]=world(p.p),[tx,tz]=world(p.target),height=(p.height??p.level*RISE)+1.64;
- cameras[id]={eye:[x,height,z],look:[tx,height+Math.hypot(tx-x,tz-z)*Math.tan(p.pitch??0),tz],fov:p.fov||69,near:cameraNear,far:cameraFar,area:p.outdoor?'outdoor':'indoor',mode:'day',lensShift:p.lensShift||0};
+ cameras[id]={eye:[x,height,z],look:[tx,height+Math.hypot(tx-x,tz-z)*Math.tan(p.pitch??0),tz],fov:p.fov||69,near:cameraNear,far:cameraFar,area:p.outdoor?'outdoor':'indoor',mode:special==='retro'?'retrowave':special==='xmas'?'xmas':'day',lensShift:p.lensShift||0};
+ // Sky and Retrowave sheets use the explicit HTML row order, which is
+ // different from the older photo-over-brick pairs. Keep era and mode.
+ if(special==='sky'||special==='retro'){
+  const rows=data[special+'-eras'].split(' '),modes=special==='retro'?['retrowave']:['day','night','cloudy','sunset'];
+  layouts[id]={file:data.model.slice(2),columns:modes.length,rows:rows.length,cells:rows.flatMap(e=>modes.map(m=>[e,m]))};
+  continue;
+ }
+ const mode=cameras[id].mode;
  const cells=data.eras==='all-developed'?[['brick','day'],['photo','day'],['modern','day']]:
   data.eras==='historic-modern'?[['photo','day'],['modern','day']]:
-  data.paired==='true'?[['photo','day'],['brick','day']]:
-  data.times==='true'?['day','night','cloudy','sunset'].map(mode=>['photo',mode]):[[id.startsWith('modern-')?'modern':'photo','day']];
+  data.paired==='true'?[['photo',mode],['brick',mode]]:
+  data.times==='true'?['day','night','cloudy','sunset'].map(mode=>['photo',mode]):[[id==='photo-north-stairs'?'brick':id.startsWith('modern-')||data['era-modern']==='true'?'modern':'photo',mode]];
  layouts[id]={file:data.model.replace(/^\.\//,''),columns:data.eras==='all-developed'?3:data.eras==='historic-modern'||data.times==='true'?2:1,rows:data.paired==='true'||data.times==='true'?2:1,cells};
 }
 await mkdir(dirname(output),{recursive:true});

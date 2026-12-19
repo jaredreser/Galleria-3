@@ -10,7 +10,7 @@ import {lowerEscalatorPoint,lowerOpening,plazaCover,plazaHalfWidth} from '../dis
 import assert from 'node:assert/strict';
 import {createWheelWalk} from '../dist/wheel-walk.mjs';
 import {carContains,createDriveState,fleetHomes} from '../dist/driving.mjs';
-import {heightAt,stairPoint,northPier,flights,flightPoint,blocks,shopFace,RISE,SCALE,retailRooms,courtBenches,places,suiteName,placeName,placeForEra,cinema,cinemaEntrance,cinemaBooth,arcade,inside,holes,escalatorEnds,escalatorPoint,liftCenter,arcadeCabinetsForEra} from '../dist/plan.mjs';
+import {heightAt,stairPoint,northPier,flights,flightPoint,blocks,shopFace,RISE,SCALE,retailRooms,courtBenches,places,suiteName,placeName,placeForEra,cinema,cinemaEntrance,cinemaBooth,arcade,inside,holes,escalatorEnds,escalatorPoint,liftCenter,liftPoint,arcadeCabinetsForEra} from '../dist/plan.mjs';
 const [entry,leftLower,rightUpper,leftUpper]=flights;
 const foot=flightPoint(entry,entry.start+2),middle=stairPoint(24,0),top=stairPoint(24,0);
 const floorStarts=[foot,middle,top];
@@ -218,7 +218,7 @@ for(const side of [-.42,0,.42]){
  }
 }
 for(let f=0;f<3;f++){
- const y=f*RISE,route=[[143,232],liftCenter];
+ const y=f*RISE,route=[liftPoint(0,9.4),liftCenter];
  assert.equal(walkPath(route,y,y),y);
  assert.equal(walkPath([...route].reverse(),y,y),y);
  assert.equal(heightAt(...liftCenter,y,((f+1)%3)*RISE),null);
@@ -315,14 +315,16 @@ assert(fleetHomes.some(home=>carContains(createDriveState(home),...northStall,0)
 console.log('Verified the rear garage crossing and both May Co. entrances in each direction.');
 
 // Reach the compact escalator from the glass lift or from the jewelry store.
-const lowerApproach=[[165,232],[161,238],[162,244],[166,254],[166,264]];
+const lowerApproach=[liftPoint(0,4.5),[172,241],[168,240],[162,239],[162,244],[166,254],[166,264]];
 const lowerFoot=lowerEscalatorPoint(1.07);
 const downstairs=[lowerFoot,[139,233],[126,232],[139,233],[139,245],[143,252],[152,256],[152,264],[151,268]];
 for(const side of [-.36,0,.36]){
  const axis=[-.09,0,1,1.055].map(t=>lowerEscalatorPoint(t,side));
  const path=[...lowerApproach,...axis,...downstairs];
- assert.equal(walkPath(path,0),-RISE);
- assert.equal(walkPath([...path].reverse(),-RISE),0);
+ for(const original of [true,false])for(const level of [0,RISE,2*RISE]){
+  assert.equal(walkPath(path,0,level,original),-RISE);
+  assert.equal(walkPath([...path].reverse(),-RISE,level,original),0);
+ }
  assert.equal(heightAt(...lowerEscalatorPoint(.37,side),0),null);
  assert.equal(heightAt(...lowerEscalatorPoint(plazaCover+.05,side),0),0);
 }

@@ -41,6 +41,8 @@ import {buildFelixPinballCabinet} from './felix-pinball-cabinet.mjs';
 import {buildTimeOutRoom} from './time-out-room.mjs';
 import {buildExterior} from './exterior.mjs';
 import {robinsonsStairs} from './robinsons-stairs-plan.mjs';
+import {buildGlassLift} from './glass-lift.mjs';
+import {buildRobinsonsSales} from './robinsons-sales.mjs';
 import {buildRobinsonsStairs} from './robinsons-stairs.mjs';
 import {isHayvenhurstRevealed,setHayvenhurstRevealed as setHayvenhurstRevealState} from './hayvenhurst-reveal.mjs';
 import {createValleyTributes} from './valley-tributes.mjs';
@@ -49,7 +51,7 @@ import {buildModernGalleria} from './modern-galleria.mjs';
 import {createDistantNeighborhood} from './distant-neighborhood.mjs';
 import {buildScatteredHouses} from './scattered-houses.mjs';
 import {createBarrysCars} from './barrys-cars.mjs';
-import {world,grid,SCALE,RISE,outer,mallWalls,holes,groundCourtOutline,blocks,blocksForEra,inside,stairPoint,northPier,flights,flightPoint,halfLandings,bridgeRims,landings,liftDock,floorEscalatorDocks,nearEscalatorDock,nearNorthStairAccess,escalatorEnds,escalatorPoint,isDeck,lookouts,treadHeight,shopFace,retailRooms,courtBenches,arcadeCabinetsForEra,arcadeForEra,isArcadeBlock,liftCenter,suiteName,arcade,cinema,cinemaEntrance,backWalls} from './plan.mjs';
+import {world,grid,SCALE,RISE,outer,mallWalls,holes,groundCourtOutline,blocks,blocksForEra,inside,stairPoint,northPier,flights,flightPoint,halfLandings,bridgeRims,landings,floorEscalatorDocks,nearEscalatorDock,nearNorthStairAccess,escalatorEnds,escalatorPoint,isDeck,lookouts,treadHeight,shopFace,retailRooms,courtBenches,arcadeCabinetsForEra,arcadeForEra,isArcadeBlock,suiteName,arcade,cinema,cinemaEntrance,backWalls} from './plan.mjs';
 
 import {holidayTreePoint,santaPoint,santaYaw} from './holiday-court.mjs';
 import {buildHolidayTree} from './holiday-tree.mjs';
@@ -193,18 +195,15 @@ export function buildMall(worldScene) {
  const brickMap=tileTexture(),stoneMap=polishedStone(),reflections=courtReflection();
  const tiles=material('court floor',0xffffff,{map:stoneMap,roughness:.24,envMap:reflections,envMapIntensity:.45});
  const mirror=material('elevator chrome',0xc7d0db,{metalness:.86,roughness:.19,envMap:reflections});
- const gunmetal=material('graphite steel',0x424852,{metalness:.6,roughness:.29,envMap:reflections});
  const darkRail=material('balcony handrail',0x272b30,{metalness:.32,roughness:.32,envMap:reflections});
  const smoked=material('smoked balcony glass',0x9ab8b5,{transparent:true,opacity:.19,side:T.DoubleSide,depthWrite:false,roughness:.19,envMap:reflections,envMapIntensity:.48});
  const guardBrass=material('renovated balcony brass rail',0xb59b62,{metalness:.66,roughness:.29,envMap:reflections,envMapIntensity:.52});
  const courtGreen=material('renovated court green stone',0x47705f,{roughness:.28,envMap:reflections,envMapIntensity:.30});
  const courtStone=material('renovated court cream stone',0xeee5d1,{map:stoneMap,roughness:.29});
- const graphiteGlass=material('shaft glazing',0x344254,{transparent:true,opacity:.65,side:T.DoubleSide,depthWrite:false,roughness:.18,metalness:.28,envMap:reflections});
  const trough=material('brushed planter',0xbcbac0,{metalness:.44,roughness:.40,envMap:reflections});
  const neon=material('rose storefront lighting',0xffb7ba,{emissive:0xff546e,emissiveIntensity:.98});
  const carpet=material('carpet',0xb5b4b4);
  const redCarpet=material('original rust carpet',0xffffff,{map:rustCarpet(),roughness:.98});
- const silverPaint=material('original lift cladding',0xd6d8d4,{metalness:.24,roughness:.36,envMap:reflections,envMapIntensity:.43});
  const paving=material('terrazzo edging',0xe5cfae);
  const atlas=paintCanvas(2048,2048,()=>{});
  const signHeight=56;
@@ -221,7 +220,7 @@ export function buildMall(worldScene) {
    const fg=['#ffebb7','#e8f2db','#ffe7c5','#4b3833','#fbd89d','#ffdec3','#ffd67d','#fcf3d9'][style%8];
    const drawLabel=()=>{
    if(anchor){
-    ctx.save();ctx.translate(x,sy);paintAnchorStoreSign(ctx,512,signHeight,anchor.brand,{aspect:width/h,caption:anchor.caption});ctx.restore();
+    ctx.save();ctx.translate(x,sy);paintAnchorStoreSign(ctx,512,signHeight,anchor.brand,{aspect:width/h,caption:anchor.caption,background:anchor.background,ink:anchor.ink});ctx.restore();
    }else{
     ctx.fillStyle=bg;ctx.fillRect(x,sy,512,signHeight);ctx.fillStyle=fg;ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.font=(style%3===0?'bold 37px Georgia':'bold 37px Arial');ctx.fillText(label,x+256,sy+signHeight/2,484);
@@ -566,17 +565,29 @@ export function buildMall(worldScene) {
     }
     continue;
    }
-   if(f===0 && name==='ROBINSON’S'){
-    panel([183,z],[217,z],4.08,1.52,.30,cream);
-    sign([214,z-.6],[186,z-.6],3.98,.75,'Robinson’s',3,{brand:'robinsons'});
-    sign([209,z-.7],[191,z-.7],3.40,.32,'EXIT TO VENTURA BLVD',1);
+   // The corridor still shows a pale raised mark on a continuous walnut fascia.
+   const mark={brand:'robinsons',ink:'#fff6df',background:'#713c28'};
+   const labelWidth=(f?24:28)*SCALE,labelY=f?3.806:4.097,labelHeight=f?1.143:1.037;
+   box([xx,z-.455],y+labelY,labelWidth+.106,labelHeight+.092,.044,brass);
+   if(f===0){
+    panel([183,z],[217,z],4.014,1.494,.30,wood);
+    panel([183,z],[217,z],3.292,.064,.352,brass);
+    sign([214,z-.596],[186,z-.596],labelY,labelHeight,'Robinson’s',3,mark);
+    sign([209,z-.7],[191,z-.7],3.449,.237,'EXIT TO VENTURA BLVD',1);
     sign([186,z+.6],[214,z+.6],3.87,.63,'GALLERIA  •  ATRIUM',1);
-    for(const xx of [184,216])box([xx,z],1.67,.22,3.34,.22,trim);
+    for(const x of [184,216]){
+     box([x,z],1.67,.22,3.34,.22,wood);
+     box([x,z-.377],1.66,.102,3.32,.028,brass);
+     box([x,z],.12,.254,.24,.252,brass);
+    }
     continue;
    }
-   const a=[xx-side*12,z],b=[xx+side*12,z];panel(a,b,y+2.1,4.2,.3,palette[0]);
-   sign([a[0],z+side*.53],[b[0],z+side*.53],y+3.2,.73,name,3,{brand:'robinsons'});
-   for(let i=-2;i<=2;i++)box([xx+i*4,z+side*.7],y+1,.07,2,.08,brass);
+   const a=[xx-side*12,z],b=[xx+side*12,z];
+   // The upper anchor signs span open entrances, like the street-level sign.
+   panel([183,z],[217,z],y+3.841,1.814,.30,wood);
+   panel([183,z],[217,z],y+2.954,.068,.36,brass);
+   sign([a[0],z+side*.596],[b[0],z+side*.596],y+labelY,labelHeight,name,3,mark);
+   for(const x of [183.42,216.58])box([x,z],y+1.506,.147,3.012,.223,brass);
   }
  }
  // Keep later procedural details deterministic when the extra era is built.
@@ -711,126 +722,14 @@ export function buildMall(worldScene) {
  }
  for(let f=0;f<3;f++){
   const y=f*RISE;
-  for(const deck of [liftDock,...floorEscalatorDocks(f)]){
+  for(const deck of floorEscalatorDocks(f)){
    variant(original,()=>shape(deck,[],y+.011,f?redCarpet:tiles));
    variant(renovated,()=>shape(deck,[],y+.002,cream));
    if(f)for(const [a,b] of edges(deck))panel(a,b,y-.10,.2,.085,cream);
   }
-  if(f)for(const z of [229,235]){
-   const segs=24;
-   for(let i=0;i<segs;i++){
-    const xx=142+i*29/segs;
-    if(inside(xx+.5,z,holes[f]))railBetween([xx,z],[xx+29/segs,z],y);
-   }
-  }
  }
- const liftCorners=[[-4,-4],[4,-4],[4,4],[-4,4]].map(([x,z])=>[175+x,232+z]);
- edges(liftCorners).forEach(([a,b],i)=>{
-  variant(original,()=>beam(a,0,a,roofBase-.32,.11,silverPaint,true));
-  variant(renovated,()=>beam(a,0,a,roofBase-.32,.13,mirror,true));
-  if(i===3)return;
-  variant(original,()=>{
-   panel(a,b,roofBase/2,roofBase,.02,glass);
-   for(const [lo,hi] of [[0,.18],[.82,1]])panel(mix(a,b,lo),mix(a,b,hi),roofBase/2,roofBase,.10,silverPaint);
-   if(i===1)panel(mix(a,b,.18),mix(a,b,.82),roofBase/2,roofBase,.072,silverPaint);
-   if(i===0)panel(mix(a,b,.36),mix(a,b,.64),roofBase/2,roofBase,.072,silverPaint);
-   for(const u of [.35,.65])beam(mix(a,b,u),.06,mix(a,b,u),roofBase-.14,.046,silverPaint,true);
-   for(let f=0;f<3;f++)panel(a,b,f*RISE+2.55,.13,.11,silverPaint);
-  });
-  variant(renovated,()=>{
-   panel(a,b,roofBase/2,roofBase,.036,graphiteGlass);
-   for(const [start,end] of [[0,.17],[.83,1]])panel(mix(a,b,start),mix(a,b,end),roofBase/2,roofBase,.10,mirror);
-   for(let f=0;f<3;f++){
-    const base=f*RISE;
-    panel(mix(a,b,.17),mix(a,b,.83),base+3.79,2.5,.065,gunmetal);
-    panel(a,b,base+2.51,.13,.12,darkRail);panel(a,b,base+.18,.29,.12,mirror);
-    for(const u of [.35,.65])beam(mix(a,b,u),base+.26,mix(a,b,u),base+2.46,.035,gunmetal,true);
-   }
-  });
- });
- // Short white guards flank the original lift. Leave the boarding side open.
- for(const [a,b] of [[[170,226],[181,226]],[[181,226],[181,238]],[[181,238],[170,238]]]){
-  variant(original,()=>{
-   const posts=Math.ceil(at(a,0).distanceTo(at(b,0))/1.3);
-   for(let j=0;j<=posts;j++){const p=mix(a,b,j/posts);beam(p,.02,p,1,.032,rail)}
-   for(const h of [.22,.47,.72,.99])beam(a,h,b,h,h===.99?.04:.024,rail);
-  });
- }
- // Rolled stainless kick plate wraps the tower and stops at its west door.
- variant(renovated,()=>{
-  const [cx,cz]=liftCenter;
-  const ring=(angle,r)=>[cx+r*Math.cos(angle),cz+r*Math.sin(angle)];
-  for(let i=0;i<36;i++){
-   const a=-2.37+4.74*i/36,b=-2.37+4.74*(i+1)/36;
-   for(const [lower,upper,inner,outer,mat] of [[.025,.10,5.75,5.75,darkRail],[.10,.14,5.75,5.58,mirror],[.14,.43,5.58,5.31,mirror],[.43,.47,5.31,5.19,gunmetal],[.47,.60,5.19,5.03,mirror]]){
-    quad([at(ring(a,inner),lower),at(ring(a,outer),upper),at(ring(b,outer),upper),at(ring(b,inner),lower)],mat);
-   }
-  }
- });
- // A common position display serves every landing and the inside of the car.
- const lens=document.createElement('canvas');lens.width=256;lens.height=64;
- const lensInk=lens.getContext('2d'),lensMap=new T.CanvasTexture(lens);
- lensMap.colorSpace=T.SRGBColorSpace;lensMap.anisotropy=4;
- const lensFace=new T.MeshBasicMaterial({map:lensMap,toneMapped:false});
- let indicatedFloor=-1;
- function indicateFloor(height){
-  const floor=Math.round(height/RISE);if(indicatedFloor===floor)return;
-  indicatedFloor=floor;
-  lensInk.fillStyle='#241e19';lensInk.fillRect(0,0,256,64);
-  lensInk.textAlign='center';lensInk.textBaseline='middle';lensInk.font='bold 46px Arial';
-  for(let i=0;i<3;i++){
-   const x=12+i*79,lit=i===floor;
-   lensInk.fillStyle='#544437';lensInk.fillRect(x,6,74,52);
-   lensInk.fillStyle=lit?'#e6a550':'#36302b';lensInk.fillRect(x+2,8,70,48);
-   lensInk.fillStyle=lit?'#fff4cb':'#938071';lensInk.fillText(String(i+1),x+37,34);
-  }
-  lensMap.needsUpdate=true;
- }
- indicateFloor(0);
- // All dimensions below are in metres relative to the centre of the car.
- const liftPoint=(east,south)=>[liftCenter[0]+east/SCALE,liftCenter[1]+south/SCALE];
- const liftPart=(x,y,z,w,h,d,mat)=>box(liftPoint(x,z),y,w,h,d,mat);
- const lensGeo=new T.PlaneGeometry(.67,.168);
- function positionLens(x,y){
-  add(lensGeo,lensFace,at(liftPoint(x,0),y),qYaw(-Math.PI/2));
- }
- for(let f=0;f<3;f++){
-  const y=f*RISE;
-  for(const z of [-1.16,1.16]){
-   liftPart(-1.265,y+1.23,z,.12,2.46,.16,brass);
-   liftPart(-1.332,y+1.23,z,.018,2.46,.043,trim);
-  }
-  liftPart(-1.265,y+2.57,0,.14,.29,2.48,brass);
-  liftPart(-1.343,y+2.57,0,.027,.215,1.01,darkRail);
-  positionLens(-1.36,y+2.57);
- }
- // Batch the moving fixtures on their own parent so that they ride together.
- const car=new T.Group(),carParts=new Map();scene.add(car);
- variant(carParts,()=>{
-  liftPart(0,-.04,0,2.42,.15,2.42,brass);
-  liftPart(0,.044,0,2.28,.016,2.28,black);
-  for(let k=0;k<4;k++)liftPart(-1.164+k*.028,.053,0,.012,.009,2.25,trim);
-  liftPart(0,2.47,0,2.42,.15,2.42,cream);
-  liftPart(0,2.393,0,2.33,.015,2.33,brass);
-  liftPart(0,2.38,0,2.19,.023,2.19,underside);
-  for(const side of [-1,1]){
-   liftPart(0,1.25,side*1.18,2.36,2.38,.028,glass);
-   liftPart(0,.16,side*1.167,2.34,.235,.037,brass);
-   liftPart(0,.97,side*1.095,2.25,.047,.055,brass);
-   for(const xx of [-.82,.82])liftPart(xx,.97,side*1.137,.043,.042,.078,brass);
-   for(const xx of [-1.17,1.17])liftPart(xx,1.22,side*1.17,.045,2.44,.045,brass);
-   liftPart(0,2.36,side*.89,1.87,.03,.16,glow);
-  }
-  liftPart(1.17,1.22,0,.025,2.44,2.31,glass);
-  liftPart(1.15,.16,0,.04,.235,2.32,brass);
-  liftPart(1.06,.97,0,.055,.047,2.17,brass);
-  for(const z of [-.82,.82])liftPart(1.115,.97,z,.11,.042,.043,brass);
-  liftPart(1.145,2.12,0,.046,.265,.90,brass);
-  liftPart(1.115,2.12,0,.02,.214,.83,darkRail);
-  positionLens(1.102,2.12);
- });
- lensGeo.dispose();
- emit(carParts,car);
+ const lift=buildGlassLift({scene,add,at,box,beam,panel,cylinder,shape,quad,variant,emit,material,glassGuard,
+  original,renovated,cream,rail,trim,black,glow,mirror,darkRail,guardBrass,tiles,reflections,soil,leaf,lilyBlade});
  const escalatorSkirt=material('escalator enamel',0xf0eee8,{side:T.DoubleSide,roughness:.39});
  const [ea,eb]=escalatorEnds,angle=-Math.atan2(eb[1]-ea[1],eb[0]-ea[0]);
  for(let f=0;f<2;f++){
@@ -901,8 +800,8 @@ export function buildMall(worldScene) {
    }
   }
  }
- for(const [p,sz] of [[[122,201],1.45],[[168,220],1.50],[[193,248],1.50],[[132,157],1.46],[[115,109],1.49],[[194,276],1.52]]){
-  if(p[0]===168||p[0]===193)variant(original,()=>tree(p,0,sz));else tree(p,0,sz);
+ for(const [p,sz] of [[[122,201],1.45],[[145,231.5],1.50],[[193,248],1.50],[[132,157],1.46],[[115,109],1.49],[[194,276],1.52]]){
+  if(p[0]===145||p[0]===193)variant(original,()=>tree(p,0,sz));else tree(p,0,sz);
  }
  // Broad-leaved plants sit in low pots at the edges of the elevator court.
  variant(renovated,()=>{
@@ -1206,6 +1105,8 @@ export function buildMall(worldScene) {
   source.clear();
  }
  const filmKit=createFilmKit({add,at,variant,material,reflections});
+ buildRobinsonsSales({scene,at,add,material,variant,emit,combinePaints:filmKit.combinePaints,
+  glow,cream,brass,wood,black,whiteGlass:shopGlass,SCALE,RISE});
  // Each display keeps its own bounds for culling. Consolidate opaque paint
  // while retaining artwork, glass and the glove's individually shaded sequins.
  const tributes=createValleyTributes(surroundings,group=>{
@@ -1260,7 +1161,7 @@ export function buildMall(worldScene) {
   exteriorDetails?.setTreeGrowth(photo);
   timeOutRooms.brick.setFinish(false);timeOutRooms.photo.setFinish(true);
   openRoad.visible=!photo;closedRoad.visible=photo;
-  earlyGroup.visible=!photo;photoGroup.visible=photo;
+  earlyGroup.visible=!photo;photoGroup.visible=photo;lift.setFinish(photo);
   tiles.map=photo?stoneMap:brickMap;tiles.color.set(photo?0xffffff:0xd3cac3);tiles.roughness=photo ? .23 : .75;tiles.envMapIntensity=photo ? .52 : 0;
   if(!!carpet.map!==!!photo){carpet.map=photo?stoneMap:null;carpet.needsUpdate=true}
   carpet.color.set(photo?0xffffff:0x974528);carpet.roughness=photo?.25:.76;paving.color.set(photo?0xe8e0cc:0xc7bda9);
@@ -1289,6 +1190,6 @@ export function buildMall(worldScene) {
   setFinish,setCinemaProgram,showProjection,redrawStorefrontSigns:storefrontSigns.redraw,
   restoreSigns(){valley.restore();storefrontSigns.redraw();for(const draw of labelPainters)draw();atlasTex.needsUpdate=true},
   refreshScreens(frame){bankCanyonSeat(Math.sin(frame*.33)*.4);screenTextures.forEach((tex,i)=>tex.offset.x=((frame+i)%4)/4)},
-  moveCabin(height){car.position.y=height;indicateFloor(height)}
+  moveCabin:lift.moveCabin
  };
 }

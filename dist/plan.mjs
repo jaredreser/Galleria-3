@@ -1,3 +1,6 @@
+import {liftCenter,liftDock,liftSupport,liftPoint,liftHalfWidth,liftFace} from './glass-lift-plan.mjs';
+export {liftCenter,liftDock};
+export {inCabin,nearLift,liftYaw,liftLocal,liftPoint} from './glass-lift-plan.mjs';
 import {inCut} from './valley-grid.mjs';
 import {protectorStop,protectorBlocks} from './protector-display.mjs';
 import {roofWalkHeight,roofAccess,roofSkylight} from './roof-walk.mjs';
@@ -5,6 +8,7 @@ import {boothView,boothFurniture} from './window-booth.mjs';
 import {makeAuditoriumPlan} from './auditorium.mjs';
 import {mayDoor,northGarageHeight} from './north-parking.mjs';
 import {northLinkHeight,mallFloorRise} from './north-garage-stairs.mjs';
+import {salesFixture} from './robinsons-sales-plan.mjs';
 import {robinsonsStairHeight} from './robinsons-stairs-plan.mjs';
 import {lowerPlazaHeight,lowerPlaces,onParkingDrive,lowerParking} from './lower-plaza-plan.mjs';
 import {historyWallStop} from './history-wall.mjs';
@@ -474,14 +478,22 @@ const middleLandingRim=[[.85,-.83],[1,-.83],[1,.83],[.72,.83]].map(([t,s])=>esca
 // Keep the original ground-court inset and the upper opening unchanged.
 const secondFloorNorthRim=[stairPoint(21,-17.2),stairPoint(9,-16.4)];
 export const holes=[[],[...secondFloorNorthRim,...atriumOpening(1,middleLandingRim).slice(2)],atriumOpening(2)];
+// End both handrails exactly where their edges meet the angled balcony.
+// The bridge builder and pedestrian clearance use the same intersections.
+export function liftDeckEnd(f,u){
+ let lo=liftFace,hi=8.6;
+ for(let i=0;i<18;i++){
+  const v=(lo+hi)/2;
+  if(inside(...liftPoint(u,v),holes[f]))lo=v;else hi=v;
+ }
+ return hi;
+}
+const liftRailEnds=[null,...[1,2].map(f=>[-liftHalfWidth,liftHalfWidth].map(u=>liftDeckEnd(f,u)))];
 export const groundCourtOutline=atriumOpening(1,[[175,207]]);
-export const liftCenter=[175,232];
-export function inCabin(x,z){return x>=170.95&&x<=178.4&&Math.abs(z-232)<=3.44}
 // Set the southeast support back onto the balcony so the whole approach to
 // the upper escalator remains clear. The same centers place the columns,
 // rounded lookout decks, curved guards, and walking obstacles.
 export const lookouts=[[111,152],stairPoint(9,17.8),[132,213],[159,193],[191,213],[194,243]];
-export const liftDock=[[142,229],[171.4,229],[171.4,235],[142,235]];
 function escalatorLanding(start,end,left,right){
  return [[start,left],[start,right],[end,right],[end,left]].map(([t,s])=>escalatorPoint(t,s));
 }
@@ -542,6 +554,7 @@ export function baseHeightAt(x,z,previous,liftY=0,openTunnel=false,modern=false)
  if(garage!==undefined)return garage;
  const lower=lowerPlazaHeight(x,z,previous,RISE);
  if(lower!==undefined)return lower;
+ if(salesFixture(x,z,previous))return null;
  const robinsons=robinsonsStairHeight(x,z,previous);
  if(robinsons!==undefined)return robinsons;
  const [ax,az]=escalatorEnds[0],[bx,bz]=escalatorEnds[1],dx=bx-ax,dz=bz-az,d2=dx*dx+dz*dz;
@@ -552,10 +565,8 @@ export function baseHeightAt(x,z,previous,liftY=0,openTunnel=false,modern=false)
    if(Math.abs(h-previous)<.34)return h;
   }
  }
- if(x>=170.95&&x<=179.2&&Math.abs(z-232)<4.2){
-  if(!inCabin(x,z))return null;
-  return Math.abs(liftY-previous)<.22?liftY:null;
- }
+ const lift=liftSupport(x,z,previous,liftY,openTunnel,liftRailEnds);
+ if(lift!==undefined)return lift;
  const dxPier=x-northPier[0],dzPier=z-northPier[1];
  if(Math.hypot(dxPier,dzPier)<1.65)return null;
  const t=dxPier*courtX+dzPier*courtZ,s=dxPier*courtZ-dzPier*courtX;
@@ -618,16 +629,16 @@ export const places=[
  {id:"theatre",name:suiteName(350),directoryName:"Pacific Four Theaters · beside Kay Jewelers",level:2,p:[123,216.2],target:[123.5,235],pitch:.11},
  {id:"escalator-landing",name:"Escalator landing",level:1,p:[171,193.1],target:[182.7,229],pitch:-.38,fov:76},
  {id:"ritz-camera",name:"Ritz Camera · 35 mm film window",level:0,p:[130.6538,152.7397],target:[137.7961,150.8719],pitch:.085,fov:48},
- {id:"glass-lift",name:"Glass elevator",level:0,p:[165,232],target:[175,232],pitch:.04},
+ {id:"glass-lift",name:"Glass elevator",level:0,p:liftPoint(.38,4.5),target:liftCenter,pitch:.026},
  {id:"canyon-flight",name:"Time-Out · Thunder Blade",level:2,p:[258.5,205.4],target:[268,201.6],pitch:-.16,fov:68},
  {id:"arcade-floor",name:"Inside Time-Out",level:2,p:[247.0,203.0],target:[254.0,222],pitch:-.055,fov:80},
  {id:"arcade-favorites",name:"Time-Out multiplayer cabinets",level:2,p:[262.5,210.5],target:[254.8,218.4],pitch:-.045,fov:74},
  {id:"arcade-fighters",name:"Time-Out fighting games",level:2,p:[261.6,214],target:[268.4,218.2],pitch:-.045,fov:74},
- {id:"court-overlook",name:"Elevator court overlook",level:2,p:[142,191],target:[175,232],pitch:-.11},
+ {id:"court-overlook",name:"Elevator court overlook",level:2,p:[142,191],target:liftCenter,pitch:-.21},
  historyWallStop,
  // Start on the open court floor, with a full approach to the first stair tread.
  // The former [149,201] point sat over the third tread while arriving at y=0.
- {id:"elevator-court",name:"Elevator court",level:0,p:[160,222],target:[175,232],pitch:.14},
+ {id:"elevator-court",name:"Elevator court",level:0,p:[152,216.5],target:liftCenter,pitch:.36,fov:74},
  // Eye-level approaches to the remembered shops keep each name in the floor directory.
  ...[
   ['comic-city',144,0,[147,188],[159,178],.31],

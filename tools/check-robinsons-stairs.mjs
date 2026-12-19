@@ -4,9 +4,11 @@ import assert from 'node:assert/strict';
 import {readFile,writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import * as T from '../dist/vendor/three.module.min.js';
-import {SCALE,RISE,world,grid,heightAt} from '../dist/plan.mjs';
+import {SCALE,RISE,world,grid,heightAt,places} from '../dist/plan.mjs';
 import {districtHeight} from '../dist/district-plan.mjs';
 import {robinsonsStairs as s,robinsonsStairFlights,robinsonsStairLandings,robinsonsStairGuards,robinsonsTreadHeight,robinsonsTreadPoint} from '../dist/robinsons-stairs-plan.mjs';
+import {atWindowBooth} from '../dist/window-booth.mjs';
+import {salesFloors,salesFixture} from '../dist/robinsons-sales-plan.mjs';
 import {buildRobinsonsStairs} from '../dist/robinsons-stairs.mjs';
 
 const flowURL=new URL('./check-time-travel-flow.mjs',import.meta.url),flowText=await readFile(flowURL,'utf8');
@@ -17,8 +19,9 @@ const foundation=flowText.slice(0,flowText.indexOf(boundary))
  .replaceAll('import.meta.url',JSON.stringify(flowURL.href));
 const {harness}=await import('data:text/javascript;base64,'+Buffer.from(foundation+'\nexport {harness};').toString('base64'));
 const h=harness(),e=h.ctx,counts={routes:0,walkingSteps:0,railStops:0,preservedRoutes:0,modernSamples:0,
- supportRays:0,clearanceRays:0,landingRays:0,labelChecks:0};
+ salesFixtures:0,salesRoutes:0,supportRays:0,clearanceRays:0,landingRays:0,labelChecks:0};
 const close=(actual,expected,label,tolerance=1e-7)=>assert(Number.isFinite(actual)&&Math.abs(actual-expected)<=tolerance,`${label}: ${actual} / ${expected}`);
+e.atWindowBooth=atWindowBooth;
 function era(finish){
  e.timeTravel={...e.timeTravel,era:finish};e.finishChoice.value=finish;e.ready=true;e.driving=-1;e.towerRide=null;
  e.worldDamage.setEra(finish);e.worldDamage.restoreCurrentEra();e.vehicleRamp.setEra(finish);e.vehicleRamp.clear({force:true});
@@ -42,8 +45,35 @@ function walk(route,height,label,spacing=.085){
 }
 function flightLoop(side=0){return [[s.westCenter+side,s.north-3],[s.westCenter+side,s.turn+3.5],
  [s.eastCenter+side,s.turn+3.5],[s.eastCenter+side,s.north-3]]}
+for(const [level,fixtures] of salesFloors.entries()){
+ for(const [i,a] of fixtures.entries()){
+  assert(salesFixture(...a.p,level*RISE),'Fixture must block its footprint');
+  assert.equal(heightAt(...a.p,level*RISE),null,'Walkable space cannot overlap a fixture');
+  for(const b of fixtures.slice(i+1)){
+   assert(Math.abs(a.p[0]-b.p[0])>a.dx+b.dx||Math.abs(a.p[1]-b.p[1])>a.dz+b.dz,
+    'Overlapping fixtures on level '+(level+1)+' at '+a.p+' and '+b.p);
+  }
+  counts.salesFixtures++;
+ }
+}
 for(const finish of ['brick','photo']){
  era(finish);
+ for(const level of [0,1,2]){
+  const y=level*RISE;
+  // Main, stair and window aisles, with both walking directions.
+  for(const route of [
+   [[200,366],[200,390],[200,420]],
+   [[200,386],[220,386],[232,386],[240.2,386]],
+   [[200,403],[200,395],[200,386],[181,386]]
+  ])for(const path of [route,[...route].reverse()]){
+   close(walk(path,y,finish+' department '+(level+1)),y,'Selling floor stays level');
+   counts.salesRoutes++;
+  }
+  place([200,401],y);h.flow.actualUpdateLabels();
+  assert.match(h.get('location-name').textContent,/Robinson/);
+  if(level>0)assert.equal(heightAt(200,424.97,y),null,'Upper rear wall is solid');
+ }
+
  for(const offset of [-2.7,0,2.7])for(const spacing of [.055,.16]){
   const loop=flightLoop(offset),up=[...loop,...loop],down=[...up].reverse();
   close(walk(up,0,finish+' complete ascent '+offset,spacing),2*RISE,'First to third floor');
@@ -100,39 +130,40 @@ buildRobinsonsStairs({SCALE,stairMat:'treads',cream:'porcelain',trim:'anodized m
 assert(resource.triangles<5000,'The complete three-floor connection remains a small static addition');
 assert.equal(resource.signs,3);assert.equal(resource.materials.size,6);
 
-function makeCanvas(){
- const canvas={width:0,height:0},noop=()=>{},gradient=()=>({addColorStop:noop});
- const state={canvas,createLinearGradient:gradient,createRadialGradient:gradient,
-  createImageData:(w,h)=>({width:w,height:h,data:new Uint8ClampedArray(w*h*4)}),
-  measureText:text=>({width:String(text).length*(parseFloat(String(state.font).match(/([\d.]+)px/)?.[1])||16)*.55,
-   actualBoundingBoxAscent:73,actualBoundingBoxDescent:0})};
- const context=new Proxy(state,{get:(o,k)=>k in o?o[k]:noop,set:(o,k,v)=>(o[k]=v,true)});
- canvas.getContext=()=>context;return canvas;
-}
-globalThis.document={createElement:tag=>{assert.equal(tag,'canvas');return makeCanvas()},
- createElementNS:(_namespace,tag)=>{assert.equal(tag,'img');return {addEventListener(){},removeEventListener(){}}}};
-const {buildMall}=await import('../dist/architecture.mjs');
-const parent=new T.Group(),model=buildMall(parent),enclosed=parent.getObjectByName('Original enclosed Galleria');
-parent.updateMatrixWorld(true);
+const {model,enclosed,localMeshes}=await import('./enclosed-scene-check.mjs');
 const [wx,wz]=world([s.west-3,s.north-4]),[ex,ez]=world([s.east+3,s.south+3]);
-const bounds=new T.Box3(new T.Vector3(wx,-.1,wz),new T.Vector3(ex,2*RISE+2.15,ez)),cache=new Map();
-function subset(node){
- if(cache.has(node))return cache.get(node);
- if(node.isInstancedMesh)return node;
- const p=node.geometry.attributes.position,index=node.geometry.index,vertices=[],count=index?index.count:p.count;
- const v=[new T.Vector3(),new T.Vector3(),new T.Vector3()],triangle=new T.Box3();
- for(let i=0;i<count;i+=3){
-  triangle.makeEmpty();
-  for(let j=0;j<3;j++){v[j].fromBufferAttribute(p,index?index.getX(i+j):i+j).applyMatrix4(node.matrixWorld);triangle.expandByPoint(v[j])}
-  if(triangle.intersectsBox(bounds))for(const q of v)vertices.push(q.x,q.y,q.z);
+const bounds=new T.Box3(new T.Vector3(wx,-.1,wz),new T.Vector3(ex,2*RISE+2.15,ez));
+const visibleMeshes=localMeshes(bounds);
+const camera=new T.PerspectiveCamera(),entry=places.find(p=>p.id==='elevator-court');
+const shopDetails=[];
+for(const [f,fixtures] of salesFloors.entries()){
+ const level=enclosed.getObjectByName('Robinson’s • Level '+(f+1));
+ assert(level?.isLOD);
+ let draws=0,instances=0,bytes=0;
+ level.levels[0].object.traverse(mesh=>{
+  if(!mesh.isMesh)return;
+  draws++;
+  if(mesh.isInstancedMesh){
+   instances+=mesh.count;
+   bytes+=mesh.instanceMatrix.array.byteLength+(mesh.instanceColor?.array.byteLength||0);
+  }
+ });
+ assert(instances>500&&draws<=20,'Each floor shares its repeated geometry');
+ shopDetails.push({draws,instances,bytes});
+ function visible(p,y){
+  const [x,z]=world(p);camera.position.set(x,y+1.64,z);camera.updateMatrixWorld();
+  level.update(camera);return level.levels[0].object.visible;
  }
- const mesh=vertices.length?new T.Mesh(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(vertices,3)),node.material):null;
- mesh?.updateMatrixWorld();cache.set(node,mesh);return mesh;
+ assert(!visible(entry.p,0),'No department draws on the opening view');
+ for(const p of [[200,332],[200,364],[200,374],...(f===0?[[200,526]]:[]),...fixtures.map(spec=>spec.p)]){
+  assert(visible(p,f*RISE),'Sales fixtures visible on the approach and throughout the store');
+ }
+ assert(!visible(entry.p,0),'Returning to the opening view culls merchandise');
+ assert(visible([200,401],f*RISE));
 }
 const ray=new T.Raycaster();ray.near=.001;
 for(const finish of ['brick','photo']){
- model.setFinish(finish==='photo');parent.updateMatrixWorld(true);const meshes=[];
- enclosed.traverseVisible(node=>{if(node.isMesh){const mesh=subset(node);if(mesh)meshes.push(mesh)}});
+ model.setFinish(finish==='photo');const meshes=visibleMeshes();
  function cast(a,b){const delta=b.clone().sub(a);ray.far=delta.length();ray.set(a,delta.normalize());return ray.intersectObjects(meshes,false)[0]}
  function support(p,height,label){
   const [x,z]=world(p),hit=cast(new T.Vector3(x,height+.07,z),new T.Vector3(x,height-.10,z));
@@ -163,9 +194,9 @@ for(const finish of ['brick','photo']){
 }
 model.setModern(true);assert.equal(enclosed.visible,false,'The classic staircase is hidden with the vanished enclosed mall');
 const hashes={};
-for(const file of ['dist/robinsons-stairs-plan.mjs','dist/robinsons-stairs.mjs','dist/plan.mjs','dist/architecture.mjs','dist/walk.mjs'])
+for(const file of ['dist/robinsons-stairs-plan.mjs','dist/robinsons-stairs.mjs','dist/robinsons-sales-plan.mjs','dist/robinsons-sales.mjs','dist/plan.mjs','dist/architecture.mjs','dist/walk.mjs'])
  hashes[file]=createHash('sha256').update(await readFile(new URL('../'+file,import.meta.url))).digest('hex');
-const receipt={ok:true,eras:['1980s','1990s'],...counts,flights:robinsonsStairFlights.length,treads:robinsonsStairFlights.length*s.steps,
+const receipt={ok:true,shopDetails,eras:['1980s','1990s'],...counts,flights:robinsonsStairFlights.length,treads:robinsonsStairFlights.length*s.steps,
  intermediateLandings:robinsonsStairLandings.length,guards:robinsonsStairGuards.length,
  addedComponent:{...resource,materials:[...resource.materials]},hashes};
 if(process.argv[2])await writeFile(process.argv[2],JSON.stringify(receipt,null,2)+'\n');

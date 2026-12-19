@@ -14,8 +14,10 @@ const hash=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex
 // Release 125 appends the two requested west-alcove shops. Preserve the
 // original nine level-three blocks rather than treating new infill as a loss.
 const originalBlocks=blocks.map((rows,level)=>level===2?rows.slice(0,9):rows);
+// The court-facing bay moves the lift bridge to the south balcony.
+// The remaining shell and all 23,973 floor samples are still frozen.
 const shell=Object.fromEntries(['outer','mallWalls','groundCourtOutline','flights','halfLandings','bridgeRims','landings','liftDock','escalatorEnds','lookouts'].map(key=>[key,plan[key]]));
-assert.equal(hash(shell),'95e618942452c9fff6762a230e05cdcec725157384bd00f1a44b89071321cffe','The shell, columns and stair flight geometry remain exact');
+assert.equal(hash(shell),'7ac979562eba869b4d01b0c160f47b98c59f231a4caf61db8dd6f1261c002a25','The shell, columns and stair flight geometry remain exact');
 assert.equal(hash([holes[0],holes[1].slice(2),holes[2]]),'68fad646ca45b8f6b17f62d0a147a3bf60e8b2abedf2f5a70459985408dfa5ad',
  'Only the two Level 2 north stair-opening vertices may change');
 const untouchedBlocks=originalBlocks.map((rows,level)=>rows.filter((b,index)=>level!==2||index!==4));
@@ -41,7 +43,12 @@ for(let x=108;x<=282;x++)for(let z=88;z<=246;z++){
  if(x>=125&&x<=231&&z>=92&&z<=127)continue;
  originalSamples.push([x,z,heightAt(x,z,RISE*2,0,true)]);
 }
-assert.equal(hash(originalSamples),'059bd5a9da20f565f8f318503591428891a54811cfec88f27bd48a7ff8f7b21c','All 23,973 unaffected original food-area floor samples remain exact');
+// First verify the unchanged pre-lift baseline outside the union of the
+// former and new approaches. Then lock the entire sample set including both.
+const outsideLift=originalSamples.filter(([x,z])=>x<141||x>188||z<225);
+assert.equal(outsideLift.length,22917);
+assert.equal(hash(outsideLift),'25ff3c8e02f6ae17fef75c2b164f7812c647ed6b96e3b539ddd99e7235cb4018','Unaffected Food Park floors still match the pre-lift model');
+assert.equal(hash(originalSamples),'405162ec822e57c84c2948d11180ac4ae6e7e8531b9f107ce1aa64912954aed5','Original Food Park floors and the south elevator bridge remain exact');
 
 const renovated=blocksForEra('photo');
 assert.notEqual(renovated,blocks,'The renovated era requires a distinct food-court plan');

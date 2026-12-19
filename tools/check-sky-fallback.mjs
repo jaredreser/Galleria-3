@@ -298,6 +298,19 @@ setHayvenhurstRevealed(false);
 for(const id of hayvenhurstHouseIds){
  assert.equal(show('photo','day',id),undefined,'Cached house images do not bypass the reveal state');assert(still.hidden);mailboxChecks++;
 }
+for(const [row,era] of ['photo','brick'].entries()){
+ for(const id of ['robinsons-counters','court-overlook','escalator-landing','glass-lift','atrium']){
+  const result=show(era,'day',id,false);
+  assert.equal(result?.src,$(id+'-files').dataset.model,id+' loads its own current model');
+  assert.equal(result.values[1],row*result.values[3],id+' selects the correct era');
+ }
+ for(const id of ['elevator-court','court-overlook','atrium','north-stairs','christmas-court']){
+  const result=show(era,'xmas',id,false);
+  assert.equal(result?.src,'./photo-views/xmas-'+id+'.webp');
+  assert.deepEqual(Array.from(result.values.slice(0,4)),[0,row*576,960,576]);
+  assert(still.classList.contains('rendered-light'));
+ }
+}
 const holiday=show('modern','xmas','modern-christmas-court');
 assert.equal(holiday?.src,'./photo-views/xmas-modern-christmas-court.webp');
 assert.equal(still.hidden,false);assert(still.classList.contains('rendered-light'));

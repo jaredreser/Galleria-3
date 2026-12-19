@@ -6,6 +6,12 @@ Keep all development and publication in **jaredreser/Galleria-3**, branch **main
 
 The source snapshot was imported from release 181, commit `a2995f689361ddc9422230c5d62c482654316b55`. The predecessor and its Site are separate projects. Archived handoff files preserve historical technical information only.
 
+## Enclosed mall
+
+The 1980s and 1990s glass elevator now shares a single set of physical landings with two period finishes. The observation bay faces the open court, and the boarding side faces the bridges. The public `glass-lift` bookmark starts beside the call controls. The car starts at Level 2. See [court photographs, retail references and reconstruction choices](tools/reference/glass-lift-and-robinsons.md).
+
+`glass-lift-plan.mjs` defines the local coordinates, cabin and access limits. `glass-lift.mjs` builds the moving car and fixed architecture. `robinsons-sales-plan.mjs` defines fixture locations for both the visible shop and collisions. `robinsons-sales.mjs` builds and groups the nearby sales floors. Keep the route from the mall to Ventura and the cross aisles to the stairs clear.
+
 ## Compact Valley
 
 The playable rectangle is 3,850 × 4,570 tracing units, about 1.19 × 1.42 km. It covers 55% of the initial Galleria 3 area and 135% of the imported mall game area. The 101 and 405 keep their ramps. The eight main surface streets use 14 new junctions and the two detailed Ventura crossings at Hayvenhurst and Sepulveda. Remaining access pavement serves properties, the airfield, parks and the dam jump. The small map follows these same roads.
@@ -26,7 +32,7 @@ The 75 public stops include the original guide’s 57 destinations. The 66 named
 
 The entry page requests the main scene modules early. The small sunset drawing in `valley-horizon.svg` appears while the scene loads. The first render hides it and the still-view controller removes the title styling. The scene uses the original animation loop. Distant palms switch to simplified meshes and enclosed shop details drop out of exterior views when walls are intact.
 
-The compact 1980s map uses about 112 MiB of unique geometry buffers, down from 122 MiB in the first Valley release. The compact texture check estimates 143 MiB for its separate mobile workload. These figures exclude some browser and driver costs.
+The compact 1980s map uses about 112.2 MiB of unique geometry buffers, up from 111.7 MiB before the enclosed-mall changes. The compact texture check estimates 144.5 MiB for its separate mobile workload. These figures exclude some browser and driver costs.
 
 When a desktop browser offers idle callbacks and Three.js supports early texture upload, `drive-textures.mjs` prepares the existing sign and campus textures one sheet at a time. A pending job yields to movement, input or a busy frame. Performance mode, compact graphics, coarse pointers and devices reporting under 4 GB of memory use normal on-demand uploads. No extra scene is rendered. Check actual navigation on the target device for frame timing.
 
@@ -42,6 +48,8 @@ Run the relevant Node scripts from the repository root. The game is buildless. T
 
 | Coverage | Command |
 | --- | --- |
+| Elevator geometry, bridges, boarding and rides | `node tools/check-glass-lift.mjs`, `node tools/check-exploration-actions.mjs` |
+| Robinson’s aisles and the food court | `node tools/check-robinsons-stairs.mjs`, `node tools/check-food-court-renovation.mjs` |
 | Map interaction, search, floor tabs, labels, links and visits | `node tools/check-valley-guide.mjs` |
 | All bookmark arrivals, saved discovery IDs and vehicle rewards | `node tools/check-valley-bookmarks.mjs` |
 | Opening screen, daylight stills, lighting modes and unlocks | `node tools/check-sky-fallback.mjs` |

@@ -80,7 +80,7 @@ import {stockFor} from './store-stock.mjs';
 import {shopFontFamilies} from './shop-signs.mjs';
 import {buildMall} from './architecture.mjs';
 import {modernPlaces,modernBuildings,modernSiteBounds,modernSurfaces,modernStairs,modernFountain,modernRotunda,modernCourtyards,modernCanopies,modernSourcePoint,modernFloorHeights,modernSiteObstacle} from './modern-galleria-plan.mjs';
-import {world,grid,RISE,arcadeForEra,outer,holes,blocksForEra,inside,retailRooms,retailRoomActive,places,placeName,placeForEra,suiteName,heightAt,baseHeightAt,landings,halfLandings,flights,flightPoint,liftDock,floorEscalatorDocks,liftCenter,inCabin,pacificAuditorium} from './plan.mjs';
+import {world,grid,RISE,arcadeForEra,outer,holes,blocksForEra,inside,retailRooms,retailRoomActive,places,placeName,placeForEra,suiteName,heightAt,baseHeightAt,landings,halfLandings,flights,flightPoint,liftDock,floorEscalatorDocks,liftCenter,inCabin,nearLift,liftYaw,liftLocal,pacificAuditorium} from './plan.mjs';
 import {archiveViews,createVisits} from './visits.mjs';
 import {createCinemaSlideshow} from './cinema-slideshow.mjs';
 import {carContains,carBody,canEnterCar,canRevealCar,createDriveState,advanceCar,nearestParkedCar,carExitPoint,fleetHomes,toggleVehicleFlight,activateCarPower,slideAlongObstacles,vehicleGroundHeight} from './driving.mjs';
@@ -1043,8 +1043,8 @@ function changeTime(time,bookmark=false){
  root.dataset.light=timeChoice.value;dirty=true;redrawStill?.();if(bookmark)updateBookmark();
 }
 timeChoice.onchange=()=>changeTime(timeChoice.value,true);
-let liftY=0,liftTarget=0,eyeY=0,glassLiftDistance=0;
-const liftMoving=()=>liftY!==liftTarget;
+let liftY=RISE,liftTarget=RISE,eyeY=0,glassLiftDistance=0,liftDoors=1,liftSpeed=0;
+const liftMoving=()=>liftY!==liftTarget||liftDoors<1;
 const atLiftElevation=()=>!inWilderness()&&!in2000s()&&y>=-.05&&y<=2*RISE+.05;
 const level=()=>Math.max(-1,Math.min(2,Math.round(y/RISE)));
 const go=(p,bookmark=true)=>{
@@ -1242,7 +1242,7 @@ function atHistoryWall(){
   gx>=p.target[0]-(finishChoice.value==='photo'?22:8)&&gx<=p.target[0]&&Math.abs(gz-p.target[1])<=12.5&&Math.hypot(gx-p.p[0],gz-p.p[1])<18;
 }
 function updateLift(gx,gz){
- const aboard=atLiftElevation()&&inCabin(gx,gz),near=aboard||(atLiftElevation()&&gx>159&&gx<171.4&&Math.abs(gz-232)<3);
+ const aboard=atLiftElevation()&&inCabin(gx,gz),near=aboard||(atLiftElevation()&&nearLift(gx,gz));
  const controls=$('lift-controls');setHudProperty(controls,'hidden',!near);
  if(!near)return;
  const docked=!liftMoving()&&Math.abs(liftY-y)<.02;
@@ -1255,13 +1255,15 @@ function updateLift(gx,gz){
  for(const b of $('lift-levels').querySelectorAll('button'))setHudProperty(b,'disabled',liftMoving()||Number(b.value)===level());
 }
 $('lift-action').onclick=()=>{
- if(liftMoving())return;
- if(Math.abs(liftY-y)<.02){[x,z]=world(liftCenter);yaw=-Math.PI/2;pitch=.03}
+ if(liftMoving()||!atLiftElevation()||!nearLift(...grid([x,z])))return;
+ if(Math.abs(liftY-y)<.02){[x,z]=world(liftCenter);yaw=-liftYaw;pitch=.03}
  else liftTarget=level()*RISE;
  dirty=true;canvas.focus({preventScroll:true});
 };
 for(const b of $('lift-levels').querySelectorAll('button'))b.onclick=()=>{
- if(liftMoving()||!inCabin(...grid([x,z])))return;
+ if(liftMoving()||!atLiftElevation()||Math.abs(liftY-y)>.08||!inCabin(...grid([x,z])))return;
+ // Step clear of the sliding panels if a walker stopped on the sill.
+ if(liftLocal(...grid([x,z]))[1]>.55)[x,z]=world(liftCenter);
  liftTarget=Number(b.value)*RISE;dirty=true;canvas.focus({preventScroll:true});
 };
 function updateLabels(){
@@ -1343,7 +1345,7 @@ function updateLabels(){
  else if(y<-.05&&!outside)name=y> -RISE+.2?'Lower Plaza escalator':inRect(gx,gz,lowerRestaurant)?'P. Eye McFly’s restaurant':inRect(gx,gz,lowerParking)?'Lower Plaza parking':'Lower Plaza';
  else if(outside)name=Math.abs(y)<.34&&insideCornerOffice(gx,gz)?'Corner offices · Lobby':site&&Math.hypot(site.p[0]-gx,site.p[1]-gz)<12?site.name:streetLocation(gx,gz);
  else if(inside(gx,gz,robinsonsStairs.cutout)&&y>=0&&y<=2*RISE+.1)name='Robinson’s stairs';
- else if(f===0&&gz>=376)name=site?.id==='robinsons-counters'&&Math.hypot(site.p[0]-gx,site.p[1]-gz)<22?site.name:'Robinson’s';
+ else if(gz>=376&&gx>=55&&gx<=301&&gz<=501&&f>=0&&f<=2)name=f===1?'Robinson’s · Fashion & shoes':f===2?'Robinson’s · Children’s center':site?.id==='robinsons-counters'&&Math.hypot(site.p[0]-gx,site.p[1]-gz)<22?site.name:'Robinson’s';
  else if(inRect(gx,gz,mayFootprint))name=f===0?'May Co.':'May Co. · north parking passage';
  else if(inCabin(gx,gz))name='Glass elevator';
  else if(Math.abs(y-f*RISE)>.32)name=gx>173?'Escalators':'North stairs';
@@ -1999,9 +2001,20 @@ function tick(time){
  if(!ridingGlass)glassLiftDistance=0;
  if(!inWilderness()&&!in2000s()&&liftMoving()){
   const remaining=liftTarget-liftY,beforeLiftY=liftY;
-  liftY=Math.abs(remaining)<=dt*1.95?liftTarget:liftY+Math.sign(remaining)*dt*1.95;
-  model.moveCabin(liftY);if(ridingGlass){y=liftY;glassLiftDistance+=Math.abs(liftY-beforeLiftY)}dirty=true;
-  if(ridingGlass&&liftY===liftTarget){if(glassLiftDistance>=.5)recordInteraction('ride-glass-lift');glassLiftDistance=0}
+  if(!remaining)liftDoors=Math.min(1,liftDoors+dt/.46);
+  else if(liftDoors>0)liftDoors=Math.max(0,liftDoors-dt/.46);
+  else{
+   // A short acceleration and braking ramp keeps both the rider and the
+   // sill still until the landing doors are shut. Through rides stay closed.
+   const distance=Math.abs(remaining),accel=3.6;
+   liftSpeed=Math.min(2.1,liftSpeed+accel*dt,Math.sqrt(2*accel*distance));
+   liftY=distance<=dt*liftSpeed?liftTarget:liftY+Math.sign(remaining)*dt*liftSpeed;
+   if(liftY===liftTarget)liftSpeed=0;
+  }
+  model.moveCabin(liftY,liftDoors);
+  if(ridingGlass){y=liftY;glassLiftDistance+=Math.abs(liftY-beforeLiftY)}
+  dirty=true;
+  if(ridingGlass&&!liftMoving()){if(glassLiftDistance>=.5)recordInteraction('ride-glass-lift');glassLiftDistance=0}
  }
  if(!panel.open&&driving>=0){
   const car=cars[driving];
