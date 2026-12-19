@@ -14,6 +14,12 @@ The source snapshot was imported from release 181, commit `a2995f689361ddc942223
 - `valley-directory.mjs`, `valley-guide.mjs`, `valley-map.mjs` and `valley-guide.css` provide the regional guide. A pin may sit on the building while its visit starts across the street. Keep landmark names and addresses separate from reward and discovery identifiers. The mall directory and roof rules still come from `curated-directory.mjs` and `walk.mjs`.
 - Changes to an existing location may also require moving its rigid model, parking, route, collision geometry, viewpoints, bookmarks, exploration hints, nearby poles and screenshots. Keep saved IDs stable. The damage grid migrates earlier extents in world coordinates.
 
+## Visitor guide
+
+Run `node tools/print-valley-guide.mjs` from the repository root to regenerate the 1980s PDF and PNG included in the README. It requires the same Canvas library and Liberation fonts as the native renderer. The script uses the in-game road projection and directory. Review close pins on Ventura when locations change. Supply an absolute output prefix outside the checkout followed by an HTTPS site origin to generate a personal PDF with visit links. Keep private addresses out of the distributed files.
+
+The street guide stills come from the [native review workflow](tools/native-review/README.md). Only a visitor without WebGL who selects a stop requests the corresponding WebP. The street guide does not add the entire set to scene memory.
+
 ## Checks
 
 Run the relevant Node scripts from the repository root. The game is buildless. Tests requiring an installed Canvas implementation use `@napi-rs/canvas`. See [native review](tools/native-review/README.md) for the offline GLES renderer and its lighting limitations.
@@ -21,10 +27,12 @@ Run the relevant Node scripts from the repository root. The game is buildless. T
 | Coverage | Command |
 | --- | --- |
 | Map interaction, search, floor tabs, labels, links and visits | `node tools/check-valley-guide.mjs` |
+| Continuous rides, parcels, recreation surfaces and parking | `node tools/check-valley-3.mjs` |
 | Roads, turns, bridge clearances and truck bodies | `node tools/check-surface-streets.mjs` |
 | 101, 405 and ramps | `node tools/check-regional-roads.mjs` |
 | Airport, parked aircraft and runway access | `node tools/check-van-nuys-airport.mjs` |
 | Dam, trails and launch physics | `node tools/check-sepulveda-basin-physics.mjs`, `node tools/check-sepulveda-basin-scene.mjs`, `node tools/check-dam-runup.mjs` |
+| Vehicle unlocks, exits and the 1880s trails | `node tools/check-hidden-vehicles.mjs`, `node tools/check-wilderness-driving.mjs` |
 | Era transitions, fleet and damage migration | `node tools/check-time-travel-flow.mjs`, `node tools/check-vehicle-scenery.mjs`, `node tools/check-world-damage-migration.mjs` |
 | Art and buffer allocations | `node tools/check-mobile-scene.mjs --mobile`, `node --expose-gc tools/check-geometry-memory.mjs` |
 

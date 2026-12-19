@@ -130,3 +130,34 @@ historic/modern pairs, vertical photo/brick pairs and two-by-two weather
 sheets. It decodes every result and checks image dimensions and compression
 error. Sky, Retrowave, holiday and combined atlas files require their own
 explicit layout and are excluded from automatic bookmark packing.
+
+## Valley street guide
+
+Generate all the daytime views from the current directory. Start with a
+clean output folder outside the repository. Use starter vehicles so the guide
+keeps discoveries hidden. The camera exporter uses one name for the Galleria
+corner across all three developed eras.
+
+```sh
+review=../valley-review
+for era in brick photo modern
+do
+  node tools/native-review/valley-cameras.mjs "$review/$era.json" "$era" dist &&
+  node tools/native-review/export.mjs "$review/$era" "$era" dist ordinary locked 0 starters &&
+  python3 tools/native-review/render.py "$review/$era" \
+    --cameras "$review/$era.json" --lighting "$review/$era/lighting.json" \
+    --output-dir "$review/frames" --prefix "$era" --receipt "$review/$era-receipt.json" \
+    --width 1920 --height 1152 --output-width 1120 --output-height 672 || exit 1
+done
+```
+
+Review the frames, including the legibility of signs on both sides of major
+streets. Then pack the selected views. The packer shares near-identical
+frames between eras and writes the lookup module and WebP files in `dist/`.
+Check for obsolete files if destinations or era variants have changed.
+
+```sh
+node tools/native-review/valley-stills.mjs \
+  "$review/frames/brick" "$review/frames/photo" "$review/frames/modern"
+node tools/check-valley-guide.mjs
+```

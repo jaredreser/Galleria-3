@@ -2,6 +2,12 @@
 
 Explore a compact, playable San Fernando Valley around the Sherman Oaks Galleria. Walk through the original mall in the 1980s or 1990s, switch to the open-air 2000s, or unlock a trip back to the 1880s. The developed eras share a road network and 57 public destinations. The 1880s landscape keeps its own trails.
 
+| Ventura & Sepulveda | Sherman Way at Woodley |
+| --- | --- |
+| ![The Galleria at the intersection of Ventura and Sepulveda](dist/valley-views/galleria.webp) | ![The neon Beeps sign by the diner at Sherman Way](dist/valley-views/beeps.webp) |
+| **Van Nuys City Hall** | **The Japanese Garden** |
+| ![The Art Deco tower and palms outside Van Nuys City Hall](dist/valley-views/van-nuys-city-hall.webp) | ![The red arched garden bridge over the pond](dist/valley-views/japanese-garden.webp) |
+
 ## Start exploring
 
 Choose **Maps**, then select a place from the list or tap a pin and choose **Visit**. Search by street or landmark, narrow the list to a neighborhood, or use **Find me** to center the map on your position. Drag to pan and pinch, scroll, or use the zoom buttons. **Full map** restores the overview. The blue arrow shows which direction you face. The other tabs open the Galleria floor plans.
@@ -12,6 +18,12 @@ Use **W A S D** or the arrow keys to walk. Drag the scene to look around. Stand 
 
 - From Ventura and Sepulveda, drive west on Ventura past the shops in Encino. Turn north on Balboa. Watch for Los Encinos on the east side, Fire Station 83 on the west and the green expanse of the basin beyond the freeway. Continue to Victory for Lake Balboa, the Japanese Garden and the velodrome.
 - Continue north to Sherman Way and turn east. Follow the road under the airport runway, stop at Beeps by Woodley, then turn south on Van Nuys Boulevard. Pass the Fox, City Hall, Auto Row and the hospitals before returning to Ventura. Casa de Cadillac is just east of the corner.
+
+### Take a map along
+
+The [printable 1980s street guide](docs/valley-guide.pdf) shows every public stop, grouped by neighborhood. Print it on 11 × 17 inch paper or choose **Fit** for letter size. Open Maps in the game and search for a name from the guide. Some signs and stores change when you switch decades.
+
+[![Map of the San Fernando Valley with 57 numbered stops](docs/valley-guide.png)](docs/valley-guide.pdf)
 
 ## Geography
 
@@ -30,7 +42,7 @@ The map draws on [geographic data](tools/reference/valley/SOURCES.md) and [archi
 
 ## Run locally
 
-Serve the contents of `dist/` from a static HTTP server with JavaScript modules enabled. For example, run `python3 -m http.server 8000 --bind 127.0.0.1 --directory dist` and visit [the local game](http://127.0.0.1:8000/). No build step or external map API is needed. Full movement requires WebGL. The **Graphics** menu includes a Performance setting.
+Serve the contents of `dist/` from a static HTTP server with JavaScript modules enabled. For example, run `python3 -m http.server 8000 --bind 127.0.0.1 --directory dist` and visit [the local game](http://127.0.0.1:8000/). No build step or external map API is needed. With WebGL disabled, the Valley directory can still show daytime views. These use the game’s models and viewpoints with approximate lighting. They load individually on demand. Full movement requires WebGL. The **Graphics** menu includes a Performance setting.
 
 Progress is stored in the current browser and site origin. A separate Galleria 3 site starts with its own save. The project does not modify a Galleria 2 save or deployment.
 
