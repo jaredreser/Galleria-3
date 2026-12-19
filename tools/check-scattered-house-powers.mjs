@@ -9,12 +9,12 @@ const [{scatteredHouses,scatteredHousePoint:point},{createDriveState,advanceCar,
 // Exercise the northern, western and eastern padded regions, plus an original
 // southern cell. Every trip uses actual houses and the production controller.
 const cases=[
- {id:'scattered-house-6-6',axis:'u',region:'north'},
- {id:'scattered-house-23-0',axis:'u',region:'west'},
- {id:'scattered-house-24-15',axis:'v',region:'east'},
+ {id:'scattered-house-11-5',axis:'u',region:'north'},
+ {id:'scattered-house-6-6',axis:'u',region:'west'},
+ {id:'scattered-house-17-1',axis:'v',region:'east'},
  {id:'scattered-house-21-12',axis:'u',region:'legacy'},
  ...['5-0','7-2','7-3','5-5','7-0','9-2','7-4','7-5'].map(id=>({
-  id:'scattered-house-'+id,axis:'u',region:'restored northwest '+id
+  id:'scattered-house-'+id,axis:id==='9-2'?'v':'u',region:'relocated '+id
  }))
 ].map(test=>{
  const h=scatteredHouses.find(h=>h.id===test.id);assert(h);

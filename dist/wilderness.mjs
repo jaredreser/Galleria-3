@@ -2,9 +2,9 @@ import * as T from './vendor/three.module.min.js';
 import {SCALE,world} from './plan.mjs';
 import {districtBounds,inRect} from './district-plan.mjs';
 import {venturaTrailZ,venturaTrailHalfWidth,trailSign,trailArrival,createVenturaTrail,losEncinosTrailReservedAt} from './ventura-trail.mjs';
-import {wildernessBounds,wildernessGeneralStore,wildernessReservedArea,wildernessSettlementObstacle,wildernessSettlementSolidHeight} from './wilderness-plan.mjs';
+import {wildernessBounds,wildernessRiver,wildernessGeneralStore,wildernessReservedArea,wildernessSettlementObstacle,wildernessSettlementSolidHeight} from './wilderness-plan.mjs';
 import {createWildernessSettlement} from './wilderness-settlement.mjs';
-import {ridgeVertex} from './distant-ridge-plan.mjs';
+import {ridgeSection,ridgeColors,ridgeSegments} from './distant-ridge-plan.mjs';
 import {losEncinosParkContains,losEncinosReservedAt,losEncinosParkHeight,losEncinosGroundBlocked,losEncinosFlightHeight} from './los-encinos-plan.mjs';
 import {encinoOakReservedAt,encinoOakGroundBlocked,encinoOakFlightHeight} from './encino-oak-plan.mjs';
 // Keep the visitor beside the marker and DeLorean, while making the welcoming
@@ -35,6 +35,19 @@ for(let attempt=0;trees.length<290&&attempt<12000;attempt++){
  const x=-1150+rnd()*2400,z=-1100+rnd()*2350;
  if(inRect(x,z,[west-24,north-24,east+24,south+24]))continue;
  plant(x,z,true);
+}
+// Loose groves along the natural channel mark the future Sepulveda Basin.
+// Leave the broad wash, the historic grounds and Ventura trail open.
+const [valleyW,valleyN,valleyE,valleyS]=wildernessBounds;
+for(let i=0;i<104&&trees.length<356;i++){
+ const [x,z]=wildernessRiver.points[Math.floor(rnd()*wildernessRiver.points.length)];
+ const u=x+(rnd()-.5)*200,v=z+(rnd()<.5?-1:1)*(65+rnd()*123);
+ if(inRect(u,v,[valleyW+20,valleyN+20,valleyE-20,valleyS-20]))plant(u,v,true);
+}
+for(let i=0;i<45&&trees.length<396;i++){
+ const x=valleyW+90+rnd()*(valleyE-valleyW-180),z=valleyN+90+rnd()*(valleyS-valleyN-180);
+ if(z>-1150&&x>-1150&&x<1250)continue;
+ for(let j=0;j<3&&trees.length<396;j++)plant(x+(rnd()-.5)*130,z+(rnd()-.5)*150,true);
 }
 // Remove only trees that overlap the new historic grounds or connecting trail.
 // Filtering after generation preserves every other tree's seeded position/form.
@@ -108,14 +121,14 @@ export function createWilderness(scene,makeCanvas){
  grassMap.colorSpace=T.SRGBColorSpace;grassMap.wrapS=grassMap.wrapT=T.RepeatWrapping;
  grassMap.repeat.set(150,150);grassMap.magFilter=T.LinearFilter;grassMap.minFilter=T.LinearMipmapLinearFilter;
  grassMap.generateMipmaps=true;grassMap.needsUpdate=true;
- const grass=new T.Mesh(new T.PlaneGeometry(3300,3300),new T.MeshStandardMaterial({map:grassMap,roughness:1}));
+ const grass=new T.Mesh(new T.PlaneGeometry(3920,4070),new T.MeshStandardMaterial({map:grassMap,roughness:1}));
  grass.name='Open grassland';grass.rotation.x=-Math.PI/2;grass.receiveShadow=true;root.add(grass);
  createVenturaTrail(root,makeCanvas);
  createWildernessSettlement(root,makeCanvas);
 
  const barkMaterial=new T.MeshStandardMaterial({color:0x6f6354,roughness:.76});
  const crownMaterial=new T.MeshStandardMaterial({color:0xffffff,roughness:.76});
- const crowns=[],stems=[];
+ const crowns=[],farCrowns=[],stems=[];
  const palette=[0x3a5844,0x526b46,0x5e774b,0x748653];
  for(const tree of trees){
   const {x,z,size,height,distant}=tree,randomLobe=random(tree.seed);
@@ -129,11 +142,13 @@ export function createWilderness(scene,makeCanvas){
    const cy=height+(randomLobe()*.8-(j>4?.45:0))*size;
    if(j<4)stems.push({from:fork,to:[px,cy-.35*size,pz],radius:.11*size});
    // Fewer, wider lobes give an irregular spreading oak canopy at lower cost.
-   crowns.push({p:[px,cy,pz],scale:[(1.6+randomLobe()*.5)*size,(.75+randomLobe()*.38)*size,(1.45+randomLobe()*.5)*size],color:palette[j%4]});
+   (distant?farCrowns:crowns).push({p:[px,cy,pz],scale:[(1.6+randomLobe()*.5)*size,(.75+randomLobe()*.38)*size,(1.45+randomLobe()*.5)*size],color:palette[j%4]});
   }
  }
  const stemMesh=new T.InstancedMesh(new T.CylinderGeometry(.55,1,1,7),barkMaterial,stems.length);
  const crownMesh=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),crownMaterial,crowns.length);
+ const farCrownMesh=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),crownMaterial,farCrowns.length);
+ farCrownMesh.name="River and valley groves";
  stemMesh.name='Valley tree trunks and branches';crownMesh.name='Valley tree crowns';
  const matrix=new T.Matrix4(),position=new T.Vector3(),rotation=new T.Quaternion(),scale=new T.Vector3(),up=new T.Vector3(0,1,0);
  const from=new T.Vector3(),to=new T.Vector3(),color=new T.Color();
@@ -144,30 +159,30 @@ export function createWilderness(scene,makeCanvas){
   scale.set(stem.radius,length,stem.radius);matrix.compose(position,rotation,scale);stemMesh.setMatrixAt(index,matrix);
  });
  rotation.identity();
- crowns.forEach((crown,index)=>{
-  position.fromArray(crown.p);scale.fromArray(crown.scale);matrix.compose(position,rotation,scale);
-  crownMesh.setMatrixAt(index,matrix);crownMesh.setColorAt(index,color.setHex(crown.color));
- });
- for(const mesh of [stemMesh,crownMesh]){
+ for(const [mesh,list] of [[crownMesh,crowns],[farCrownMesh,farCrowns]]){
+  list.forEach((crown,index)=>{
+   position.fromArray(crown.p);scale.fromArray(crown.scale);matrix.compose(position,rotation,scale);
+   mesh.setMatrixAt(index,matrix);mesh.setColorAt(index,color.setHex(crown.color));
+  });
+  mesh.instanceColor.needsUpdate=true;
+ }
+ for(const mesh of [stemMesh,crownMesh,farCrownMesh]){
   mesh.instanceMatrix.needsUpdate=true;mesh.castShadow=true;mesh.receiveShadow=true;mesh.computeBoundingSphere();root.add(mesh);
  }
- crownMesh.instanceColor.needsUpdate=true;
 
- // These are the original three ridge profiles, with no urban frontage.
+ // Use the same mountain skyline in every era.
  for(let layer=0;layer<3;layer++){
   const points=[],positions=[];
-  for(let i=0;i<=120;i++){
-   const vertex=ridgeVertex(layer,i),h=vertex.height;
-   const [x,z]=world(vertex.p);
-   points.push([[x,h,z],[x,-3,z]]);
-  }
-  for(let i=1;i<points.length;i++){
-   const a=points[i-1][0],b=points[i][0],c=points[i][1],d=points[i-1][1];
+  for(let i=0;i<=ridgeSegments;i++)points.push(ridgeSection(layer,i).map(([p,h])=>{
+   const [x,z]=world(p);return [x,h,z];
+  }));
+  for(let i=1;i<points.length;i++)for(let j=1;j<points[i].length;j++){
+   const a=points[i-1][j-1],b=points[i][j-1],c=points[i][j],d=points[i-1][j];
    positions.push(...a,...b,...c,...a,...c,...d);
   }
   const geometry=new T.BufferGeometry();geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3));
   geometry.computeVertexNormals();geometry.computeBoundingSphere();
-  const ridge=new T.Mesh(geometry,new T.MeshStandardMaterial({color:[0xa5b2a0,0x929e8e,0x858f76][layer],roughness:.76,side:T.DoubleSide}));
+  const ridge=new T.Mesh(geometry,new T.MeshStandardMaterial({color:ridgeColors[layer],roughness:.76,side:T.DoubleSide}));
   ridge.name='Distant ridgeline '+(layer+1);root.add(ridge);
  }
  return {root,setVisible(visible){root.visible=visible}};

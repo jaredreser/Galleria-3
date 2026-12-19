@@ -39,16 +39,16 @@ function zAt(points,x){
 }
 
 const freeway101Trace=smoothPoints([
- [-2350,-1480,11.8],[-1890,-1450,11.8],[-1670,-1250,11.8],[-1380,-920,11.8],
+ [-2315,-1480,11.8],[-1890,-1450,11.8],[-1670,-1250,11.8],[-1380,-920,11.8],
  [-1060,-798,11.8],[-650,-750,11.8],[-450,-726,11.8],[-215,-615,11.8],[0,-545,11.8],
  [501,-500,11.8],[960,-505,11.8],[1380,-433,11.8],[1660,-345,11.8],
- [2010,-189,11.8],[2390,-150,11.8],[2830,-170,11.8]
+ [2010,-189,11.8],[2390,-150,11.8],[2805,-170,11.8]
 ],45);
 // Descend inside the existing model footprint and leave a level, unfenced
 // landing before each world boundary. The interchange remains at deck height.
 export const freeway101Ends=Object.freeze({
- west:Object.freeze({crest:-1920,foot:-2300,end:-2350}),
- east:Object.freeze({crest:2390,foot:2780,end:2830})
+ west:Object.freeze({crest:-1920,foot:-2265,end:-2315}),
+ east:Object.freeze({crest:2390,foot:2755,end:2805})
 });
 export function freeway101HeightAtX(x){
  const end=x<0?freeway101Ends.west:freeway101Ends.east;

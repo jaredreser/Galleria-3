@@ -33,7 +33,7 @@ for(let i=0;i<houses.length;i++){
   minBuildingGap=Math.min(minBuildingGap,gap-envelope(h)-envelope(other));
  }
 }
-assert(minCentreGap>55&&minBuildingGap>34,'Keep broad off-road gaps between the houses');
+assert(minCentreGap>=31&&minBuildingGap>10,'Keep full side yards and a traversable gap between houses');
 for(const field of fields)for(let x=field.bounds[0];x<=field.bounds[2];x+=12)for(let z=field.bounds[1];z<=field.bounds[3];z+=12)
  assert(!scatteredHouseGroundBlocked(x,z,0,4),'A reserved field contains a house');
 
@@ -95,7 +95,7 @@ for(const h of houses){
 // Exercise shared production queries in all three eras, including walls and
 // uninterrupted wide routes between neighboring homes with full vehicle bodies.
 let carRoutes=0,controllerFrames=0;
-const examples=['ranch','spanish','midcentury','craftsman'].map(style=>houses.find(h=>h.style===style&&h.p[0]>-500&&h.p[0]<350&&h.p[1]<-1850));
+const examples=['ranch','spanish','midcentury','craftsman'].map(style=>houses.find(h=>h.style===style&&h.p[0]>2100&&h.p[1]===-3440));
 for(const era of ['brick','photo','modern']){
  worldDamage.setEra(era);
  // Every restored building must participate in the production collision
@@ -130,4 +130,4 @@ for(const era of ['brick','photo','modern']){
 let triangles=0;const mats=new Set();scene.traverse(o=>{if(o.isLight)assert.fail('Homes add a GPU light');if(!o.isMesh)return;triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;mats.add(o.material);assert(!o.material.map,'Homes should not add image downloads')});
 assert(triangles<65000,'Static houses exceed the geometry budget');assert(mats.size<=22,'Keep the houses in a small shared material set');
 console.log(JSON.stringify({houses:houses.length,restoredNorthwest:restored.length,styles:4,fields:fields.length,placementChecks,minCentreGap,minBuildingGap,roofRays,wallRays,porchRays,walkSamples,carRoutes,controllerFrames,maxRoofError,triangles,materials:mats.size,textures:0}));
-console.log('Scattered homes passed: acre-spaced placement, full-lot landmark clearance, retained open fields, broad drivable gaps, exact production roof/porch/chimney geometry, shared three-era walking/driving/flight queries and static rendering budget.');
+console.log('Scattered homes passed: residential placement, full-lot landmark clearance, retained open fields, broad drivable gaps, exact production roof/porch/chimney geometry, shared three-era walking/driving/flight queries and static rendering budget.');

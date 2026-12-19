@@ -20,6 +20,7 @@ import {hayvenhurstHouse,southernHouseReservedAt} from './hayvenhurst-house-plan
 import {ranchReservedAt} from './hayvenhurst-ranch-plan.mjs';
 import {endHouseReservedAt} from './hayvenhurst-end-house-plan.mjs';
 import {twentyVideoReservedAt} from './twenty-video-plan.mjs';
+import {encinoOakPoint} from './encino-oak-plan.mjs';
 import {encinoMcdonalds} from './encino-mcdonalds-plan.mjs';
 import {encinoIhop} from './encino-ihop-plan.mjs';
 import {encinoCarWash} from './encino-car-wash-plan.mjs';
@@ -148,7 +149,10 @@ for(const {p,zone,gelsons} of candidates){
  const i=palms.length,style=gelsons?'fan':i%7===1?'feather':i%7===4?'date':'fan';
  const variation=(Math.sin(p[0]*12.17+p[1]*.71)*43758.5453)%1;
  const t=Math.abs(variation),height=style==='fan'?9.8+t*8.8:style==='date'?5.1+t*3.8:7.4+t*6.0;
- palms.push(freeze({id:'district-palm-'+i,p:freeze(p),zone,style,height,
+ // The Encino Oak's companion palm travels with it, keeping its original
+ // profile and a clear sight line from the opposite side of Ventura.
+ const site=p[0]===-1430&&p[1]>venturaCenterZ(p[0])?encinoOakPoint(-18,12.365093292655265):p;
+ palms.push(freeze({id:'district-palm-'+i,p:freeze(site),zone,style,height,
   radius:style==='date'?.34:style==='feather'?.22:.19,crown:style==='date'?3.25:style==='feather'?2.95:2.2,
   yaw:t*Math.PI*2,tint:i%4}));
 }

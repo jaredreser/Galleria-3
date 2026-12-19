@@ -96,7 +96,11 @@ for(const road of regionalRoads.filter(road=>road.kind==='ramp')){
 }
 
 // Median tests use points away from any connecting ramp.
-for(const i of [4,7,55,62])assert.equal(regionalRoadHeight(...main.points[i],true),undefined,'The 101 median cannot be bypassed through a neighbouring segment');
+for(const x of [-1750,-1190,1050,1550]){
+ const p=main.points.reduce((a,b)=>Math.abs(a[0]-x)<Math.abs(b[0]-x)?a:b);
+ assert.equal(regionalRoadHeight(...p,false),undefined,'The raised median blocks walking across the 101');
+ assert.equal(regionalRoadHeight(...p,true),p[2],'Vehicles retain their fixture exemption');
+}
 // The terminal ramps now descend to open ground. Exercise the whole grade in
 // both directions and actually leave the pavement, rather than expecting the
 // old elevated turnaround barrier that predates the freeway-end update.

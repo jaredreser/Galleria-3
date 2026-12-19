@@ -25,7 +25,7 @@ const round=value=>Number(value.toFixed(3));
 async function sourceDigest(dist){
  const hash=createHash('sha256');
  for(const file of ['driving.mjs','delorean-flight.mjs','walk.mjs','neighborhood-infill-plan.mjs',
-  'district-palms-plan.mjs','hayvenhurst-estate-plan.mjs','flight-height-index.mjs','vehicle-obstacle-index.mjs']){
+  'district-palms-plan.mjs','hayvenhurst-estate-plan.mjs','flight-height-index.mjs','vehicle-obstacle-index.mjs','barrys-cars-plan.mjs','regional-access-plan.mjs','valley-places-plan.mjs']){
   let content;
   try{content=await readFile(resolve(dist,file))}
   catch(error){if(error.code==='ENOENT')continue;throw error}
@@ -43,8 +43,9 @@ async function worker(dist){
  ].map(load));
  const beforeDigest=await sourceDigest(dist);
  const source=await readFile(resolve(dist,'walk.mjs'),'utf8');
- const start=source.indexOf('function otherObstacle('),end=source.indexOf('\n}',start);
- assert(start>=0&&end>start,'Production otherObstacle must remain extractable');
+ const callback=source.includes('function vehicleObstacle(')?'vehicleObstacle':'otherObstacle';
+ const start=source.indexOf('function '+callback+'('),end=source.indexOf('\n}',start);
+ assert(start>=0&&end>start,'Production vehicleObstacle must remain extractable');
  const callbackSource=source.slice(start,end+2),indexed=callbackSource.includes('vehicleObstacles.blocked(');
  const cars=drive.fleetHomes.map(home=>({...drive.createDriveState(home),available:true}));
  const slot=cars.findIndex(car=>car.profile==='Airwolf');
@@ -55,7 +56,7 @@ async function worker(dist){
  const vehicleObstacles=indexed?(await load('vehicle-obstacle-index.mjs')).createVehicleObstacleIndex(cars,{contains:countedContains}):null;
  // Compile each tree's actual production callback so all scenery guards,
  // current-height semantics and driver exclusions remain identical to walk.
- const bindings={encinoOakGroundBlocked:oak.encinoOakGroundBlocked,
+ const bindings={barrysCarBlocked:callbackSource.includes('barrysCarBlocked')?(await load('barrys-cars-plan.mjs')).barrysCarBlocked:null,encinoOakGroundBlocked:oak.encinoOakGroundBlocked,
   losEncinosGroundBlocked:losEncinos.losEncinosGroundBlocked,
   timeTravel:{era:settings.era},inWilderness:()=>false,wildernessObstacle:()=>false,
   driving:slot,deloreanSlot:cars.findIndex(item=>item.profile==='DeLorean'),cars,
@@ -64,8 +65,8 @@ async function worker(dist){
   timeChoice:{value:settings.time},modernHolidayObstacle:modernHoliday.modernHolidayObstacle,
   holidayObstacle:holiday.holidayObstacle,filmObstacle:movies.filmObstacle,
   finishChoice:{value:settings.era},worldDamage:damage.worldDamage,vehicleObstacles};
- const otherObstacle=compileFunction(`return (${callbackSource});`,Object.keys(bindings))(...Object.values(bindings));
- const blocked=(...args)=>{callbackCalls++;const result=otherObstacle(...args);if(result)blockedCalls++;return result};
+ const vehicleObstacle=compileFunction(`return (${callbackSource});`,Object.keys(bindings))(...Object.values(bindings));
+ const blocked=(...args)=>{callbackCalls++;const result=vehicleObstacle(...args);if(result)blockedCalls++;return result};
  damage.worldDamage.setEra(settings.era);
 
  function run(height,frames){
@@ -171,12 +172,12 @@ if(args[0]==='--worker'){
   environment:{node:process.version,platform:platform(),architecture:arch(),cpu:cpus()[0]?.model},
   command:['node','tools/check-airwolf-performance.mjs',...(baselinePath?['--baseline',baselinePath]:[]),
    ...(outputPath?['--output',outputPath]:[])].join(' '),settings,
-  scope:'Actual advanceCar with unchanged hull/rotor probes, production otherObstacle scenery and fleet collision, and driven-vehicle index update.',
+  scope:'Actual advanceCar with unchanged hull/rotor probes, production vehicleObstacle scenery and fleet collision, and driven-vehicle index update.',
   trajectoryCheck:baseline?'All 30 sampled poses and flight states at each height match baseline within 1e-9; observed maximum delta is recorded per height.':
    'Repeated current-build trajectories match exactly; no baseline was supplied.',
   baseline,current,comparisons,
   limitations:['CPU-only Node benchmark; no browser FPS, GPU, rendering, memory-leak or crash-stability claim.',
-   'Short unobstructed westbound flight from the actual Ventura curb home in the brick era during daytime, with all 56 vehicles available.',
+   'Short unobstructed westbound flight from the actual Ventura curb home in the brick era during daytime, with the entire fleet available.',
    'Does not measure loading, takeoff, landing, turning, Christmas props, saved destruction, other eras or wilderness.',
    'Wall-clock timing includes callback counters and trajectory capture; timing varies with host load and JIT/GC. Work counts and trajectory comparisons are deterministic.',
    'The 70 m ceiling is tested separately; the benchmark remains below it at 10, 40 and 65 m.']}};

@@ -15,7 +15,7 @@ assert(truckHome?.body?.halfLength>6&&truckHome.body.height>3.5,'Exercise a genu
 const homes=[fleetHomes[0],{...truckHome,id:'periphery-truck',profile:'periphery-truck',power:null}];
 const edges=[
  {name:'west',p:[west+80,-2200],yaw:-Math.PI/2,distance:c=>c.x-west,axis:'x'},
- {name:'east',p:[east-80,-1080],yaw:Math.PI/2,distance:c=>east-c.x,axis:'x'},
+ {name:'east',p:[east-80,-2650],yaw:Math.PI/2,distance:c=>east-c.x,axis:'x'},
  {name:'north',p:[0,north+80],yaw:0,distance:c=>c.z-north,axis:'z'},
  {name:'south',p:[-1200,south-80],yaw:Math.PI,distance:c=>south-c.z,axis:'z'}
 ];
@@ -81,11 +81,11 @@ for(const era of ['brick','photo','modern']){
  const seams=[];
  for(const z of [-2300,-1400,1000])for(const x of [west-2,west+2])seams.push([[x,z],x>west]);
  for(const x of [-1400,-800,700])for(const z of [south-2,south+2])seams.push([[x,z],z<south]);
- for(const z of [-1490,-1050,-480])for(const x of [east-2,east+2])seams.push([[x,z],x<east]);
+ for(const z of [-1555,-1050,-480])for(const x of [east-2,east+2])seams.push([[x,z],x<east]);
  for(const x of [-1400,0,700])for(const z of [north-2,north+2])seams.push([[x,z],z>north]);
  for(const [p,playable] of seams){
   const hit=surfaceAt(p);assert(hit,'Missing '+era+' perimeter ground at '+p);
-  assert(Math.abs(hit.point.y+.19)<.025,'The perimeter ground must remain continuous');
+  assert(Math.abs(hit.point.y+.19)<.025,'The perimeter ground must remain continuous at '+p+' — '+hit.object.name+' '+hit.point.y);
   if(playable)assert.equal(hit.object.material.name,'planted strips','Visible green must meet the movement edge');
   else assert.equal(hit.object.name,'Distant roof caps and terrain','Gray must start immediately outside the movement edge');
   assert.equal(heightAt(...p,0,0,era==='brick',era==='modern')!==null,playable,'Walking and visible edge disagree');

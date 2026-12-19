@@ -24,16 +24,16 @@ function addBuilding(sector,x,z,row,column){
 // Offset rows and varied gaps suggest ordinary city blocks, leaving the
 // foothills visible behind a predominantly low-rise neighborhood.
 for(const [row,x] of [85,305,535,765].map(offset=>regionalBounds[2]+offset).entries()){
- for(let column=0;column<9;column++)addBuilding('east',x+(rnd()-.5)*45,-1310+column*344+(row%2)*85+(rnd()-.5)*36,row,column);
+ for(let column=-9;column<9;column++)addBuilding('east',x+(rnd()-.5)*45,-1310+column*344+(row%2)*85+(rnd()-.5)*36,row,column);
 }
 for(const [row,x] of [165,365,565].map(offset=>regionalBounds[0]-offset).entries()){
- for(let column=0;column<9;column++)addBuilding('west',x+(rnd()-.5)*36,-1300+column*352+(row%2)*90+(rnd()-.5)*36,row,column);
+ for(let column=-9;column<9;column++)addBuilding('west',x+(rnd()-.5)*36,-1300+column*352+(row%2)*90+(rnd()-.5)*36,row,column);
 }
 for(const [row,z] of [230,410,590].map(offset=>regionalBounds[1]-offset).entries()){
- for(let column=0;column<11;column++)addBuilding('north',-1420+column*282+(row%2)*60+(rnd()-.5)*30,z+(rnd()-.5)*28,row,column);
+ for(let column=-3;column<16;column++)addBuilding('north',-1420+column*282+(row%2)*60+(rnd()-.5)*30,z+(rnd()-.5)*28,row,column);
 }
 for(const [row,z] of [1700,1940,2180,2420].entries()){
- for(let column=0;column<10;column++)addBuilding('south',-1420+column*310+(row%2)*75+(rnd()-.5)*32,z+(rnd()-.5)*30,row,column);
+ for(let column=-3;column<14;column++)addBuilding('south',-1420+column*310+(row%2)*75+(rnd()-.5)*32,z+(rnd()-.5)*30,row,column);
 }
 export const distantBuildings=Object.freeze(buildings);
 

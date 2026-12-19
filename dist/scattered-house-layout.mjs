@@ -50,9 +50,8 @@ function makeHouse(row,col,p){
 }
 // The accepted cells are an authored, stable layout. Full-lot reservations are
 // checked in tools/check-scattered-houses.mjs, not rescanned during page load.
-// The original fixed lattice keeps every retained home and saved hole in place.
-// Eight homes displaced by the earlier map trim/airport move return on clear
-// northwest lots. Their original row/column IDs keep each house's design.
+// Retain the southern lattice and use closer street frontage spacing by
+// the basin and airport. Original row/column IDs keep each house's design.
 // This preserves deterministic identities and avoids a costly browser startup.
 const acceptedCells=freeze([
  [6,0],[6,6],[6,7],[6,8],[6,9],[6,11],
@@ -77,8 +76,8 @@ const movedCells=acceptedCells.filter(([r,c])=>r<18||r===23&&c===15);
 const replacementLots=[
  ...[-2180,-2070,-1960,-1740,-1630,-1520,-1410,-1300,-1190].map(x=>[x,-573]),
  ...[-2170,-2060,-1950,-1740,-1630,-1520,-1410,-1300,-1190].map(x=>[x,-397]),
- ...[2150,2255,2360,2465,2570,2675,2780].map(x=>[x,-3440]),
- ...[2140,2245,2350,2455,2560,2665,2770].map(x=>[x,-3620]),
+ ...[2122,2225,2328,2431,2600,2700,2800].map(x=>[x,-3440]),
+ ...[2122,2225,2328,2431,2600,2700,2800].map(x=>[x,-3620]),
  ...[2140,2245,2350,2455,2560,2665,2770].map(x=>[x,-4050])
 ];
 const authoredHouseCenters=freeze(Object.fromEntries([['18,5',[-580,60]],

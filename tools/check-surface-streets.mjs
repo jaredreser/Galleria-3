@@ -140,8 +140,9 @@ for(const center of [[-1060,-415],[-1060,-300],[-1515,-300],[501,-415],[501,569]
   assert.equal(found.length,1,'Overlapping pavement faces at '+p);stats.duplicatePavementSamples++;stats.junctionRays++;
  }
 }
-for(const [id,x,z] of [['student-union',1363,-1067],['athletic-center',1412,-1775]]){
- for(const side of [-4,0,4]){assert(hits([x,z+side],walks).length,id+' flat threshold remains connected');stats.doorwayRays++}
+for(const id of ['student-union','athletic-center']){
+ const {p:[x,z],normal:[nx,nz]}=valleyCollege.buildings.find(b=>b.id===id).door;
+ for(const side of [-4,0,4]){assert(hits([x+2*nx-side*nz,z+2*nz+side*nx],walks).length,id+' flat threshold remains connected');stats.doorwayRays++}
 }
 for(const door of gymnasticsBuilding.doors)for(const side of [-4,0,4]){
  assert(hits([door.p[0]+side,door.p[1]+door.normal[1]*.1],walks).length,'Gym '+door.id+' flat threshold remains connected');stats.doorwayRays++;

@@ -1,5 +1,5 @@
 import {SCALE} from './plan.mjs';
-import {regionalBounds,riverPoints} from './regional-roads-plan.mjs';
+import {regionalBounds,riverPoints,riverCenterZ} from './regional-roads-plan.mjs';
 import {trailArrival,venturaTrailZ} from './ventura-trail.mjs';
 
 // A playful, imagined 1880s landscape. These buildings and the unnamed creek
@@ -78,7 +78,7 @@ export const wildernessCreek=Object.freeze({
  id:'seasonal-creek',name:'Seasonal creek',bankHalfWidth:3.35,waterHalfWidth:1.38,
  points:smooth([[130,1450],[110,1050],[80,800],[10,650],[10,595],[20,550],
   [55,485],[15,410],[50,330],[90,240],[50,130],[80,-20],[25,-220],
-  [105,-400],[80,-600],[100,-850]])
+  [105,-400],[80,-600],[100,riverCenterZ(100)]])
 });
 export const wildernessRiver=Object.freeze({
  id:'natural-los-angeles-river',name:'Los Angeles River',bankHalfWidth:10.5,waterHalfWidth:3.9,

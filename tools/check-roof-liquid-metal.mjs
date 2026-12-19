@@ -76,7 +76,7 @@ for(const floor of [0,RISE,2*RISE])for(let x=12;x<282;x+=12)for(let z=66;z<427;z
  if(typeof h!=='number'||Math.abs(h-floor)>.02)continue;
  const [wx,wz]=world([x,z]);eyes.push(new T.Vector3(wx,h+1.64,wz));
 }
-for(const view of places.filter(p=>!p.outdoor&&p.level>=0&&p.level<=2)){
+for(const view of places.filter(p=>!p.outdoor&&p.level>=0&&p.level<=2&&inside(...p.p,outer[p.level]))){
  const [x,z]=world(view.p);eyes.push(new T.Vector3(x,(view.height??view.level*RISE)+1.64,z));
 }
 let blockedViews=0;

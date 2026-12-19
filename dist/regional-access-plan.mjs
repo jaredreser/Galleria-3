@@ -3,7 +3,7 @@ import {freewayVehiclePassages,freewayDeck,freewayPassageCeiling,westShift} from
 import {riverCenterZ,riverHalfWidth,pointNearRiver} from './regional-roads-plan.mjs';
 import {sepulvedaCenterX,venturaCenterZ} from './road-grid.mjs';
 import {vanNuysAirport,airportPoint} from './van-nuys-airport-plan.mjs';
-import {roundStreetPath,onStreetSurface} from './street-geometry.mjs';
+import {roundStreetPath,onStreetSurface,streetSurface} from './street-geometry.mjs';
 
 // Extra roads join existing streets on both ends. These are gameplay links in
 // the compressed district, not claims about historical street alignments.
@@ -30,7 +30,7 @@ export const regionalAccessRoads=freeze([
  road('fulton','Fulton Avenue',[[2649,-2240],[2649,burbankZ],[2750,-1280],[2750,-402]],18),
  road('fulton-south','Fulton Avenue',[[2260,-402],[2260,venturaCenterZ(2260)]],18),
  road('fashion-north','Fashion Square north drive',[[vanNuysX,-1265],[2750,-1265]],16),
- road('riverside','Riverside Drive',[[vanNuysX,-125],[1800,-110],[1878,-142],[1878,-340],[1930,-402],[e,-402]],18),
+ road('riverside','Riverside Drive',[[vanNuysX,-125],[1732,-123],[1760,-192],[1760,-525],[1818,-552],[1882,-552],[1945,-402],[e,-402]],18),
  road('vanowen','Vanowen Street',[[w,-3530],[airportHayvenhurstX,-3530]],19),
  road('vanowen-east','Vanowen Street',[[-250,-3530],[e,-3530]],19),
  road('kester','Kester Avenue',[[1160,n],[1160,-225],[1160,320]],18),
@@ -73,7 +73,7 @@ export const regionalRiverBridges=freeze([
      ['balboa-river-bridge','Balboa bridge','balboa',balboaX,30],
      ['van-nuys-bridge','Van Nuys bridge','van-nuys',vanNuysX,32],
      ['fulton-bridge','Fulton bridge','fulton-south',2260,18],
-     ['riverside-bridge','Riverside bridge','riverside',1878,18],
+     ['riverside-bridge','Riverside bridge','riverside',1760,18],
      ['white-oak-bridge','White Oak bridge','valley-west',-2300,17]].map(([id,name,road,x,half])=>
   freeze({id,name,road,axis:'z',bounds:rect(verticalRiverSpan(x,half)),height:0}))
 ]);
@@ -89,8 +89,22 @@ function nearest(x,z,{segments}){
  }
  return distance;
 }
+// Frequent wheel, foot and flight probes need only the roads close to them.
+// Preserve the original road order at junctions, including curved sections.
+const cells=new Map(),binSize=160,padding=24,empty=freeze([]);
+const bin=(x,z)=>x+z*128;
+for(const road of regionalAccessRoads){
+ const [w,n,e,s]=streetSurface(road).bounds;
+ for(let x=Math.floor((w-padding)/binSize);x<=Math.floor((e+padding)/binSize);x++)
+  for(let z=Math.floor((n-padding)/binSize);z<=Math.floor((s+padding)/binSize);z++){
+   const key=bin(x,z);
+   if(!cells.has(key))cells.set(key,[]);
+   cells.get(key).push(road);
+  }
+}
 export function regionalAccessRoadAt(x,z,margin=0){
- for(const road of regionalAccessRoads)if(onStreetSurface(road,x,z,margin))return road;
+ const roads=margin>padding?regionalAccessRoads:cells.get(bin(Math.floor(x/binSize),Math.floor(z/binSize)))??empty;
+ for(const road of roads)if(onStreetSurface(road,x,z,margin))return road;
  return null;
 }
 // Keep the established broad planting reservation while actual support uses

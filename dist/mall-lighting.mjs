@@ -78,7 +78,7 @@ export function createMallLighting(scene,renderer){
   sun.color.set(tileDay?0xfff8ec:p.sun);sun.intensity=lower?.38:p.key;
   renderer.toneMappingExposure=p.exposure;
   scene.background=new T.Color(p.horizon);
-  scene.fog=outside?new T.Fog(p.fog,retrowave?220:mode==='cloudy'?70:140,retrowave?1900:mode==='night'?730:1500):new T.FogExp2(p.haze,lower?.010:.0053);
+  scene.fog=outside?new T.Fog(p.fog,retrowave?220:mode==='cloudy'?70:140,retrowave?1900:mode==='night'?730:mode==='day'?2180:mode==='sunset'?1950:1500):new T.FogExp2(p.haze,lower?.010:.0053);
   const span=outside?138:38;
   const focus=natural?world(trailArrival.p):outside?world([365,405]):indoorFocus[area]??[0,-2];
   const dir=new T.Vector3(...p.direction);

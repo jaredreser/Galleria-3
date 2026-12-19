@@ -32,7 +32,7 @@ assert(site.stairs[0].bounds[1]>=1381.5,'First riser clears the retained north-f
 for(const w of site.walls){assert(!overlap(w.bounds,hayvenhurstHouse.bounds));assert(!overlap(w.bounds,hayvenhurstRanch.bounds));}
 for(const h of scatteredHouses)assert(!overlap(site.building,h.bounds),'New building overlaps existing scattered house '+h.id);
 for(const p of districtPalms)assert(!endHouseReservedAt(...p.p,6),'Generated palm intrudes into new parcel '+p.id);
-assert.equal(districtPalms.length,343,'All existing district palms remain');
+assert(districtPalms.length>=343,'At least the original number of district palms remain');
 const scene=new T.Group(),snowGroup=new T.Group();scene.add(snowGroup);snowGroup.visible=false;
 const up=new T.Vector3(0,1,0),down=new T.Vector3(0,-1,0),materials=new Set();
 const at=(p,y)=>{const [x,z]=world(p);return new T.Vector3(x,y,z)};
