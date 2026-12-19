@@ -65,6 +65,16 @@ export function door(k,x,z,width=8,h=2.6){
  k.wall(x,z+.12,.04,width+1,h+.2,undefined,0,ink);
  k.wall(x,z+.24,.04,width,h,k.art.pane('door',1,2));
 }
+// Side elevation of a wheel, with a flat contact patch. The two large
+// faces and a central strip make an octagon with only six triangles.
+export function wheel(k,x,z,r,side,lateral=true){
+ const point=(u,y,off=0)=>lateral?[x+side*off,.032+r*(1+y),z-u*r/.31*side]:[x+u*r/.31*side,.032+r*(1+y),z+side*off];
+ function strip(a,b,y,v,off,color){
+  k.quad(point(-a,y,off),point(a,y,off),point(b,v,off),point(-b,v,off),color);
+ }
+ strip(.46,1,-1,-.43,0,0x1d2221);strip(1,1,-.43,.43,0,0x1d2221);strip(1,.46,.43,1,0,0x1d2221);
+ strip(.49,.49,-.48,.48,.055,0xa8aaa1);
+}
 const finishes=[0x984333,0xeaddc3,0x396887,0x6c3934,0x286461,0xb0b0a7,0xe0b64b,0x322f32,0x6595a1];
 // Static showroom models are deliberately much cheaper than driveable cars.
 export function parkedCar(k,x,z,index=0,tint=finishes[index%finishes.length]){
@@ -82,8 +92,7 @@ export function parkedCar(k,x,z,index=0,tint=finishes[index%finishes.length]){
   k.wall(x+i*W*.65,z-L-.1,.49,1.15,.18,undefined,2,0xab2121);
   for(const j of [-1,1]){
    const a=z+j*length*.31;
-   k.wall(x+i*(W+.06),a,.03,1.88,.56,undefined,i>0?1:3,0x1d2221);
-   k.wall(x+i*(W+.13),a,.14,1,.29,undefined,i>0?1:3,chrome);
+   wheel(k,x+i*(W+.068),a,.287,i);
   }
  }
  k.slab(x,z-.74,width-1.1,L*.65,tint,top+.01,true);

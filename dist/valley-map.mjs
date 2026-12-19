@@ -30,6 +30,18 @@ const roads=[...surfaceStreets,
  {id:'sepulveda',points:range(160,t=>[sepulvedaCenterX(n+(s-n)*t),n+(s-n)*t]),halfWidth:38},
  {id:'hayvenhurst',points:[[-1060,195],[-1060,1356]],halfWidth:22}
 ];
+const streetLines=new Map(roads.map(r=>[r.id,r.points]));
+streetLines.set('hayvenhurst',[...streetLines.get('hayvenhurst-south')].reverse().concat(streetLines.get('hayvenhurst').slice(1)));
+streetLines.set('sherman',[...streetLines.get('sherman-west'),...streetLines.get('sherman-east')]);
+// Interpolate along a principal road's increasing or decreasing axis.
+// Use its actual polyline when panning past the usual label position.
+function station(points,axis,t){
+ for(let i=1;i<points.length;i++){
+  const a=points[i-1],b=points[i],f=(t-a[axis])/(b[axis]-a[axis]);
+  if(f>=0&&f<=1)return [a[0]+f*(b[0]-a[0]),a[1]+f*(b[1]-a[1])];
+ }
+ return points.at(-1);
+}
 const ellipse=(x,z,rx,rz)=>range(64,t=>[x+rx*Math.cos(t*2*Math.PI),z+rz*Math.sin(t*2*Math.PI)]);
 const garden=range(73,t=>pondEdge(t*2*Math.PI));
 const oval=ellipse(velodrome.x,velodrome.z,velodrome.rx*.89,velodrome.rz*.89);
@@ -120,49 +132,59 @@ export function paintValleyMap(g,width,height,{center,zoom=1,entries=[],active,p
  const reserve=(x,y,a,b)=>taken.push([x-a/2,y-b/2,x+a/2,y+b/2]);
  const clear=(x,y,a,b)=>x-a/2>3&&x+a/2<width-3&&y-b/2>3&&y+b/2<height-3&&
   !taken.some(r=>r[0]<x+a/2&&r[2]>x-a/2&&r[1]<y+b/2&&r[3]>y-b/2);
- function street(name,point,vertical=false,angle=0){
-  let [x,y]=P(point);
+ const inside=entries.map(o=>({...o,xy:P(o.point)})).filter(({xy})=>fits(...xy,5));
+ const selected=inside.find(e=>e.key===active);
+ const fullLabels=zoom>1.36||width>790;
+ // Make room for the north arrow, player and pins before placing names.
+ reserve(15,26,20,37);
+ if(player)reserve(...P(player),20,21);
+ for(const o of inside)if(o.featured||fullLabels||o===selected)reserve(...o.xy,11,11);
+ function street(name,id,anchor,axis=0){
+  const points=streetLines.get(id),a=points[0][axis],b=points.at(-1)[axis];
   const fs=font*(small?1:1.015);
-  g.font='700 '+fs+'px Arial';const len=g.measureText(name).width+8,h=fs+4;
-  if(vertical)y=clamp(y,len/2+10,height-len/2-10);else x=clamp(x,len/2+10,width-len/2-10);
-  if(!fits(x,y))return;
-  text(name,x,y,'#54452e',fs,700,vertical?-Math.PI/2:angle,'#fff2ca');
-  reserve(x,y,vertical?h:len,vertical?len:h);
+  g.font='700 '+fs+'px Arial';const len=g.measureText(name).width+7,h=fs+3;
+  const gap=len/(2*k),lo=Math.max(frame.local([6,6])[axis]+gap,Math.min(a,b)+gap*.79);
+  const hi=Math.min(frame.local([width-6,height-6])[axis]-gap,Math.max(a,b)-gap*.79);
+  if(hi<lo)return;
+  const target=clamp(anchor,lo,hi);
+  // Slide around other names and stops. Never slide past a terminus or
+  // carry the southern Hayvenhurst label across the recreation area.
+  for(let i=0;i<35;i++){
+   const t=target+Math.ceil(i/2)*(i%2?1:-1)*h*.81/k;
+   if(t<lo||t>hi)continue;
+   const [x,y]=P(station(points,axis,t));
+   if(!fits(x,y))continue;
+   const p=station(points,axis,Math.max(Math.min(a,b),t-gap)),q=station(points,axis,Math.min(Math.max(a,b),t+gap));
+   const angle=axis?Math.atan2(p[1]-q[1],p[0]-q[0]):Math.atan2(q[1]-p[1],q[0]-p[0]);
+   const c=Math.abs(Math.cos(angle)),d=Math.abs(Math.sin(angle)),l=c*len+d*h,r=c*h+d*len;
+   if(!clear(x,y,l,r))continue;
+   text(name,x,y,'#54452e',fs,700,angle,'#fff2ca');reserve(x,y,l,r);return;
+  }
  }
- street('Balboa',[-1850,-970],true);
- street('Hayvenhurst',[-1060,-259],true);
- if(height>444||zoom>1.2)street('Hayvenhurst',[-1200,-3641],true);
- street('Sepulveda',[501,-2633],true);
- street('Van Nuys',[1660,-1841],true);
- street('Sherman Way',[1093,-4150]);street('Victory',[-818,-3110]);
- street('Burbank',[965,-1480]);street('Ventura',[-333,venturaCenterZ(-333)],false,.06);
+ street('Balboa','balboa',-970,1);
+ street('Hayvenhurst','hayvenhurst',-259,1);
+ street('Sepulveda','sepulveda',-2633,1);
+ street('Van Nuys','van-nuys',-1841,1);
+ street('Sherman Way','sherman',1093);street('Victory','victory',-818);
+ street('Burbank','burbank',965);street('Ventura','ventura',-333);
+ if(height>444||zoom>1.2)street('Hayvenhurst','hayvenhurst-north',-3641,1);
  function shield(num,pos){
-  const [x,y]=P(pos);if(!fits(x,y))return;
-  const a=font*1.1;
+  const [x,y]=P(pos),a=font*1.1;if(!clear(x,y,a*2+3,21))return;
   g.save();g.translate(x,y);g.beginPath();g.moveTo(-a,-7.5);g.lineTo(a,-7.5);
   g.quadraticCurveTo(a,7,0,10);g.quadraticCurveTo(-a,7,-a,-7.5);
   g.fillStyle=num===405?'#2e526d':'#faf7e9';g.fill();g.lineWidth=1.23;g.strokeStyle=num===405?'#fcf6e0':ink;g.stroke();
   if(num===405){g.fillStyle='#b14738';g.fillRect(-a,-7.6,2*a,3.5)}g.restore();
   text(num+'',x,y+1,num===405?'#fff':ink,font*.81,800,0,null);reserve(x,y,a*2+3,22);
  }
- shield(405,[westShift(-3295)-142,-3295]);shield(101,[1060,-490]);
+ shield(405,[westShift(-3295)-142,-3295]);shield(101,station(main,0,1060));
  if(zoom>1.4){
-  shield(405,[westShift(-1030)-142,-1030]);shield(101,[-1130,-820]);
+  shield(405,[westShift(-1030)-142,-1030]);shield(101,station(main,0,-1130));
   for(const [str,u,v,vertical] of [['Woodley',-790,-2250,1],['Kester',1160,-3628,1],['Vanowen',-1825,-3530],['Oxnard',1748,-2240],['Fulton',2649,-1901,1],['Moorpark',1225,135],['Riverside',2357,-402]]){
    const [x,y]=P([u,v]);
    if(!clear(x,y,vertical?14:70,vertical?64:14))continue;
    text(str,x,y,'#74694d',font*.87,600,vertical?-Math.PI/2:0);reserve(x,y,vertical?13:70,vertical?64:13);
   }
  }
- if(player){
-  const [x,y]=P(player);reserve(x,y,20,21);
- }
- const inside=entries.map(o=>({...o,xy:P(o.point)})).filter(({xy})=>fits(...xy,5));
- const selected=inside.find(e=>e.key===active);
- const fullLabels=zoom>1.36||width>790;
- // Reserve every visible dot before fitting a neighboring label. At the
- // smallest scale, place the major landmarks before filling in minor pins.
- for(const o of inside)if(o.featured||fullLabels||o===selected)reserve(...o.xy,11,11);
  function marker(o,highlight){
   const {xy:[x,y],label,featured}=o,r=highlight?7:featured?4.65:zoom>1.4?4.2:3.25;
   const color=highlight?'#a12c18':featured?brick:'#53614b';

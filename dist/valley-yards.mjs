@@ -1,3 +1,4 @@
+import {retailStalls} from './valley-places-plan.mjs';
 import {scatteredHouses} from './scattered-house-layout.mjs';
 import {shadeTree,palm,hedge,parkedCar,cream,steel} from './valley-fixtures.mjs';
 
@@ -77,6 +78,12 @@ function powerLine(at,start,end,z){
  }
 }
 export function buildYards(at){
+ for(const [x,z,i] of retailStalls)parkedCar(at(x,z,i%2?'E':'W'),0,0,i);
+ // Queue markings and a fire lane at the warehouse.
+ const lot=at(655,-1660);
+ for(const x of [-8,8])lot.slab(x,-59,.29,108,0xecc764,.034);
+ lot.slab(41,0,2,62,0xa74430,.04);
+ for(let j=0;j<8;j++)lot.slab(-4.23-j*4.98,0,1.64,9,0xe9e5d1,.034);
  for(const [i,h] of scatteredHouses.entries()){
   const street=frontages.get(h.p[1]);
   if(street)yard(at,h,i,street);

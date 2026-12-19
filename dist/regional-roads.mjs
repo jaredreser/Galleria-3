@@ -3,14 +3,14 @@ import {regionalAccessReservedAt} from './regional-access-plan.mjs';
 import * as T from './vendor/three.module.min.js';
 import {SCALE} from './plan.mjs';
 import {freewayDeck,westShift} from './freeway-plan.mjs';
-import {regionalRoads,riverPoints,riverBankNorth,riverBankSouth,riverHalfWidth,waterHalfWidth,riverbedHeight} from './regional-roads-plan.mjs';
+import {regionalRoads,riverPoints,riverBankNorth,riverBankSouth,riverHalfWidth,waterHalfWidth,riverbedHeight,riverRim,riverBedHalf} from './regional-roads-plan.mjs';
 
 // The regional roads are intentionally simple. Their sampled centre lines also
 // supply vehicle support; all visible surfaces join the existing static batches.
 export function buildRegionalRoads(api){
  const {add,at,box,panel,beam,material,sign,asphalt,curb,buff,paint,gold,iron,metal}=api;
  const concrete=material('Los Angeles River concrete',0xa8ada7,{roughness:1});
- const water=material('Los Angeles River low flow',0x4e879e,{roughness:.58});
+ const water=material('Los Angeles River low flow',0x40768a,{roughness:.58});
  const mesh=()=>({positions:[],indices:[],uv:[]});
  function quad(target,vertices){
   const base=target.positions.length/3;
@@ -133,11 +133,11 @@ export function buildRegionalRoads(api){
 
  // A dry-weather concrete channel with a narrow blue low-flow ribbon.
  // Bank edges match the terrain cutout exactly. No moving water or texture.
- const channel=mesh(),flow=mesh(),bedHalf=waterHalfWidth*2.6;
+ const channel=mesh(),flow=mesh(),bedHalf=riverBedHalf;
  for(let i=1;i<riverPoints.length;i++){
   const a=riverPoints[i-1],b=riverPoints[i];
-  const northA=at(riverBankNorth[i-1],-.19),northB=at(riverBankNorth[i],-.19);
-  const southA=at(riverBankSouth[i-1],-.19),southB=at(riverBankSouth[i],-.19);
+  const northA=at(riverBankNorth[i-1],riverRim),northB=at(riverBankNorth[i],riverRim);
+  const southA=at(riverBankSouth[i-1],riverRim),southB=at(riverBankSouth[i],riverRim);
   const an=at([a[0],a[1]-bedHalf],riverbedHeight),bn=at([b[0],b[1]-bedHalf],riverbedHeight);
   const as=at([a[0],a[1]+bedHalf],riverbedHeight),bs=at([b[0],b[1]+bedHalf],riverbedHeight);
   quad(channel,[northA,an,bn,northB]);quad(channel,[an,as,bs,bn]);quad(channel,[as,southA,southB,bs]);

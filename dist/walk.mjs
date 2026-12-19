@@ -1,3 +1,4 @@
+import {valleyStillPath} from './valley-stills.mjs';
 import {valleyLocation,valleyArea} from './valley-directory.mjs';
 import {createValleyGuide} from './valley-guide.mjs';
 import {tunnelCeiling,inCut} from './valley-grid.mjs';
@@ -1276,7 +1277,7 @@ function updateLabels(){
   currentShop=null;nearVisit=null;bikeAction='';botGreeted=false;
   for(const id of ['browse-stock','arcade-lineup','visit-action','bot-message','holiday-visit','roof-next','booth-seat','pop-fries','lift-controls','bike-controls','tower-controls','screen-portal-hint'])setHudProperty($(id),'hidden',true);
   setHudProperty($('level'),'textContent',(in2000s()?'2000s':finishChoice.value==='brick'?'1980s':'1990s')+' · FLIGHT');
-  setHudProperty($('location-name'),'textContent',fleetHomes[driving].profile+' · Above Sherman Oaks');
+  setHudProperty($('location-name'),'textContent',fleetHomes[driving].profile+' · Above '+valleyArea(towerX,towerZ));
   updateCarPrompt(towerX,towerZ);return;
  }
  if(imperialRooftopHeight(towerX,towerZ,y)===imperialRooftop.height){
@@ -2121,6 +2122,35 @@ function openStillViews(){
   'north-parking','may-north-entrance','robinsons-bikes','north-garage-stairs','north-garage-landing','valley-executive-tower',
   'camarillo-renovated','camarillo-original','corner-sign','intersection'];
  const extraViews=new Map();
+ // Only request a Valley frame in still mode, and retain a single decoded
+ // photograph. Ignore slow responses when the visitor has moved on.
+ let valleyFrame;
+ function drawValleyFrame(path){
+  roofNext.hidden=true;
+  if(valleyFrame?.path!==path){
+   const image=new Image(),frame=valleyFrame={path,image};
+   image.onload=()=>{if(frame===valleyFrame)redrawStill()};
+   image.onerror=()=>{if(frame===valleyFrame){frame.failed=true;redrawStill()}};
+   image.src=path;
+  }
+  const {image,failed}=valleyFrame;
+  const loaded=!!image.naturalWidth&&!failed;
+  still.hidden=!loaded;still.classList.add('rendered-light');
+  notice.classList.toggle('still-notice',loaded);
+  if(!loaded){
+   notice.textContent=failed?'This view could not load. Open Maps to try another stop.':'Loading Valley view…';return;
+  }
+  notice.textContent='Daytime still · Walking and driving require WebGL';
+  const w=still.clientWidth,h=still.clientHeight;if(!w||!h)return;
+  const scale=Math.min(w/image.naturalWidth,h/image.naturalHeight);
+  const width=image.naturalWidth*scale,height=image.naturalHeight*scale;
+  const dpr=Math.min(2,window.devicePixelRatio||1,1/scale);
+  still.width=Math.round(w*dpr);still.height=Math.round(h*dpr);
+  const ctx=still.getContext('2d');
+  ctx.setTransform(still.width/w,0,0,still.height/h,0,0);
+  ctx.fillStyle='#1c2a2d';ctx.fillRect(0,0,w,h);
+  ctx.drawImage(image,(w-width)/2,(h-height)/2,width,height);
+ }
  const roofHops=new Map([
   [roofAccess.id,[roofSkylight,'Visit the skylight']],
   [roofSkylight.id,[roofServiceLanding,'Visit the roof cabinet']],
@@ -2130,6 +2160,9 @@ function openStillViews(){
  const roofNext=$('roof-next');
  roofNext.onclick=()=>{const next=roofHops.get(viewId);if(next)go(next[0])};
  redrawStill=()=>{
+  notice.hidden=false;
+  const valleyPath=valleyStillPath(viewId,timeTravel.era,timeChoice.value);
+  if(!valleyPath)valleyFrame=null;
   if(inWilderness()){
    still.hidden=true;roofNext.hidden=true;notice.classList.remove('still-notice');
    notice.textContent='The 1880s trail and oak landscape need WebGL. Choose another era to return to the Galleria.';return;
@@ -2138,6 +2171,7 @@ function openStillViews(){
    still.hidden=true;roofNext.hidden=true;notice.classList.remove('still-notice');
    notice.textContent='The Hayvenhurst mailbox needs the 3D view. Walk to the end of Hayvenhurst and press Space at the mailbox to reveal the three homes.';return;
   }
+  if(valleyPath){drawValleyFrame(valleyPath);return}
   // Old Christmas stills predate the opaque snow roof and white landscape.
   // Keep the current guide/directory usable without showing those old views.
   if(timeChoice.value==='xmas'&&!$('xmas-'+viewId+'-files')?.dataset.currentXmas){
@@ -2192,7 +2226,7 @@ function openStillViews(){
   }
   const next=roofHops.get(viewId);
   roofNext.hidden=!next;if(next)roofNext.textContent=next[1];
-  if(next||viewId==='liquid-metal'||movieById.get(viewId)?.roof){still.hidden=true;notice.classList.remove('still-notice');notice.textContent='Walk freely across the roof and skylight in the 3D view. WebGL is needed here; Directory shows the roof layout.';return}
+  if(next||viewId==='liquid-metal'||movieById.get(viewId)?.roof){still.hidden=true;notice.classList.remove('still-notice');notice.textContent='Walk freely across the roof and skylight in the 3D view. This view requires WebGL. Open Maps for the roof layout.';return}
   const stillPlace=places.find(place=>place.id===viewId)||modernPlaces.find(place=>place.id===viewId);
   const outdoorStill=!currentSky&&timeChoice.value!=='day'&&timeChoice.value!=='xmas'&&
    stillPlace?.outdoor!==false&&lightingArea(...grid([x,z]))==='outdoor';

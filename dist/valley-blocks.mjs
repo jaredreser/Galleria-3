@@ -7,7 +7,7 @@ const types={
  c:['store',61,4.6],s:['strip',74,5.7],w:['warehouse',91,6.9],
  g:['garage',69,5.2],o:['office',80,11.8],m:['motel',74,7.9]
 };
-function row(face,curb,start,end,pattern){
+function row(face,curb,start,end,pattern,lotDepth=Infinity){
  const ns=face==='E'||face==='W',sign=face==='E'||face==='S'?-1:1;
  const span=(end-start)/pattern.length;
  for(let i=0;i<pattern.length;i++){
@@ -15,7 +15,7 @@ function row(face,curb,start,end,pattern){
   const [kind,depth,height]=types[pattern[i]];
   // Seed in street space so inserting a shop cannot recolor the next block.
   const seed=Math.abs(curb*7+start*23+i*37),apron=(kind==='store'?11:kind==='bungalow'?21:kind==='office'?27:32)+seed%10;
-  const d=depth+seed%9-5,w=Math.floor(span)-(kind==='bungalow'?26:kind==='store'?9:18);
+  const d=Math.min(lotDepth-apron,depth+seed%9-5),w=Math.floor(span)-(kind==='bungalow'?26:kind==='store'?9:18);
   const along=start+span*(i+.5),cross=curb+sign*(apron+d/2);
   const h=height+(kind==='office'?seed%4*3.1:kind==='stucco'?seed%2*3:seed%6*.14);
   valleyBlocks.push([kind,ns?cross:along,ns?along:cross,face,w,d,h,apron,{pad:3,seed}]);
@@ -128,7 +128,7 @@ row('E',1125,-870,-779,'r');
 row('W',1200,-1267,-880,'arar');
 row('N',-1281,1374,1617,'ar');
 row('S',-1516,2716,2848,'g');
-row('W',2784,-1233,-479,'arrarrrr');
+row('W',2784,-1233,-479,'arrarrrr',83); // Shallow lots along the eastern boundary.
 row('S',90,1201,1354,'rr');
 row('S',90,1387,1630,'rrr');
 row('N',176,1211,1610,'rrac');

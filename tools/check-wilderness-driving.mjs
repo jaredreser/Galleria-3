@@ -6,6 +6,7 @@ import {SCALE} from '../dist/plan.mjs';
 import {fleetHomes,createDriveState,advanceCar,toggleDeLoreanFlight,canEnterCar,carExitPoint} from '../dist/driving.mjs';
 import {flightSolidHeight} from '../dist/delorean-flight.mjs';
 import {createMotorcars} from '../dist/motorcars.mjs';
+import {wildernessTuleDwellings} from '../dist/wilderness-plan.mjs';
 import {wildernessArrival,wildernessCarHome,wildernessBounds,wildernessHeightAt,wildernessObstacle,wildernessSolidHeight} from '../dist/wilderness.mjs';
 
 const context={fillRect(){},fillText(){},beginPath(){},moveTo(){},lineTo(){},fill(){}};
@@ -22,7 +23,8 @@ const hasShadow=i=>{shade.getMatrixAt(i,matrix);return Math.abs(matrix.determina
 
 // Only the time machine travels with the visitor. Stale fleet pose updates
 // cannot expose any other car or its contact shadow in this era.
-cars[0].visible=false;
+motors.setAvailable(0,false);
+assert(!cars[0].visible&&!hasShadow(0),'Unavailable cars leave no visible body or contact shadow');
 motors.setWilderness(true);
 assert.equal(cars.filter(car=>car.visible).length,1);
 assert(cars[slot].visible);
@@ -79,14 +81,11 @@ for(const [name,bounds] of [['mall',[70,60,270,400]],['garage',[-55,-140,210,-90
  tick(c,3);assert(Math.abs(c.y-1.2)<.015,`No phantom ${name} floor`);
 }
 
-// The visible buildings and trees remain solid in flight. Sample a real low
-// obstacle and verify a landing there is refused above its roof/crown.
-let obstacle;
-for(let z=100;z<550&&!obstacle;z+=10)for(let x=-240;x<500&&!obstacle;x+=10){
- const top=wildernessSolidHeight(x,z);
- if(top>2&&top<15)obstacle={p:[x,z],y:top+2,yaw:0};
-}
-assert(obstacle,'The populated scene exposes a visible flight obstacle');
+// Structural collision in the 1880s disregards ornamental tree crowns.
+// Use a real settlement roof, which has no supported flat landing surface.
+const {p}=wildernessTuleDwellings[0],top=wildernessSolidHeight(...p,{vehicle:true});
+assert(top>2&&top<15,'The 1880s settlement exposes a real structural obstacle');
+const obstacle={p,y:top+2,yaw:0};
 const overRoof=makeCar(obstacle);overRoof.flightMode='hover';overRoof.hoverTarget=overRoof.y;
 assert.equal(toggleDeLoreanFlight(overRoof,wildernessObstacle,false,true).ok,false);
 assert.equal(overRoof.flightMode,'hover');

@@ -5,6 +5,7 @@ import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import vm from 'node:vm';
+import {valleyStillPath} from '../dist/valley-stills.mjs';
 import {createValleyGuide} from '../dist/valley-guide.mjs';
 import {getValleyDirectory,valleyDistricts} from '../dist/valley-directory.mjs';
 import {valleyProjection,paintValleyMap,valleyHit} from '../dist/valley-map.mjs';
@@ -49,7 +50,7 @@ function flush(){
 const makeElement=()=>Object.assign(element(),{children:[],append(...nodes){this.children.push(...nodes)}});
 globalThis.document={createElement:makeElement};
 globalThis.window={devicePixelRatio:2,addEventListener:noop};
-const counts={destinations:0,maps:0,hits:0,cards:0,searches:0,gestures:0,floors:0,labels:0};
+const counts={destinations:0,maps:0,hits:0,cards:0,searches:0,gestures:0,floors:0,labels:0,stills:0};
 const [w,n,e,s]=valleyBounds;
 const sizes=[[286,295],[344,390],[450,300],[575,546],[790,680],[966,1026]];
 const near=(a,b)=>assert(Math.abs(a-b)<1e-6,a+' vs '+b);
@@ -114,6 +115,15 @@ for(const era of ['brick','photo','modern']){
   search.value=term;search.oninput();flush();
   assert(list.children[0]?.onclick,'No result for '+term);counts.searches++;
  }
+ for(const [term,key] of [
+  ['Havenhurst Ave.','gelsons-market'],['Balboa Blvd','station-83'],['Van Nuys Boulevard','van-nuys-city-hall'],
+  ['VNY','van-nuys-airport'],['LAVC','valley-college'],['I-405','interchange-overlook'],
+  ['LA River','los-angeles-river'],['Civic Center','van-nuys-city-hall'],['Ventura and Sepulveda','galleria']
+ ]){
+  search.value=term;search.oninput();flush();
+  const name=entries.find(q=>q.key===key).name;
+  assert(list.children.some(row=>row.children?.[0]?.textContent===name),term+' should include '+name);counts.searches++;
+ }
  search.value='nowhere on earth';search.oninput();flush();assert(!list.children[0].onclick);
  get('valley-reset').onclick();flush();
  assert.equal(get('valley-less').disabled,true);
@@ -155,6 +165,45 @@ for(const era of ['brick','photo','modern']){
  }
  open();search.value='Japanese Garden';search.oninput();flush();
  search.onkeydown({key:'Enter',preventDefault:noop});assert.equal(ctx.viewId,'japanese-garden');
+ // Exercise the production fallback with the same controller, including an
+ // intentionally delayed response to a request for the previous location.
+ const still=get('store-still'),notice=get('loading'),requests=[],painted=[];
+ still.classList.add=key=>still.classList.toggle(key,true);
+ notice.classList.remove=key=>notice.classList.toggle(key,false);
+ Object.assign(still,{clientWidth:390,clientHeight:510,getContext:()=>({
+  setTransform:noop,fillRect:noop,drawImage(image,...xy){
+   assert(xy.every(Number.isFinite));painted.push(image.url);
+  }
+ })});
+ Object.assign(ctx,{cinemaSlideshow:null,window:globalThis.window,valleyStillPath,
+  Image:class{
+   set src(url){this.url=url;requests.push(this)}
+   complete(){this.naturalWidth=1120;this.naturalHeight=672;this.onload()}
+  },ResizeObserver:class{observe(){}}
+ });
+ ctx.timeChoice.value='day';
+ vm.runInContext(controller('openStillViews')+'\nopenStillViews()',ctx);
+ assert.equal(requests.length,1);assert(still.hidden);assert(!notice.hidden);
+ for(const entry of entries){
+  const url=valleyStillPath(entry.id,era,'day');
+  assert.match(url,/^\.\/valley-views\/[a-z0-9-]+\.webp$/);
+  const image=await readFile(new URL(url,new URL('../dist/',import.meta.url)));
+  assert.equal(image.toString('ascii',8,12),'WEBP');assert(image.length>2000&&image.length<240000);
+  assert(flow.go(entry.source));flush();
+  assert.equal(requests.at(-1).url,url);assert(still.hidden);
+  requests.at(-1).complete();assert(!still.hidden&&still.classList.contains('rendered-light'));
+  assert.equal(painted.at(-1),url);
+  assert.match(notice.textContent,/Daytime still/);counts.stills++;
+  if(entry.key!=='galleria')assert.equal(valleyStillPath(entry.id,era,'night'),url);
+ }
+ const before=painted.length;
+ requests[0].complete();assert.equal(painted.length,before);
+ assert(flow.go(entries[0].source));requests.at(-1).onerror();
+ assert(still.hidden);assert.match(notice.textContent,/could not load/);
+ assert.equal(valleyStillPath(entries[0].id,era,'night'),undefined);
+ assert.equal(valleyStillPath('lake-balboa','wilderness','day'),undefined);
+ assert.equal(valleyStillPath('../../secret',era,'day'),undefined);
+
 }
 assert.deepEqual(getValleyDirectory('wilderness'),[]);
 console.log('Valley Maps checks passed',counts);

@@ -130,10 +130,10 @@ export const basinParkSolids=freeze(parkSolids);
 const physicalSolids=freeze([...basinStructures,...basinParkSolids]);
 export const basinPlaces=freeze([
  freeze({id:'sepulveda-dam',name:'Sepulveda Dam',label:'Sepulveda Dam',kind:'basin',point:point([-1305,-1020]),spawn:point([-529,-901]),look:point([-646,-987]),area:'Sepulveda Basin',description:'Climb the western approach, then take the north jump or follow the east-facing boost arrows to leap over the 405.'}),
- freeze({id:'lake-balboa',name:'Lake Balboa',label:'Lake Balboa',kind:'basin',point:point([-1460,-2475]),spawn:point([-1440,-2493]),look:point([-1402,-2548]),area:'Sepulveda Basin',description:'Waterfront promenade, picnic lawns and recreation grounds east of Balboa Boulevard.'}),
+ freeze({id:'lake-balboa',name:'Lake Balboa',label:'Lake Balboa',kind:'basin',point:point([-1460,-2475]),spawn:point([-1416,-2500]),look:point([-1393,-2545]),height:.16,area:'Sepulveda Basin',description:'Waterfront promenade, picnic lawns and recreation grounds east of Balboa Boulevard.'}),
  freeze({id:'wildlife-lake',name:'Wildlife Lake & Reserve',label:'Wildlife Lake & Reserve',kind:'basin',point:point([-628.5,-2176]),spawn:point([-628.5,-2176]),look:point([-560,-2230]),height:.12,area:'Sepulveda Basin',description:'A quieter lake with a nesting island, reeds, birds and nature trails.'})
 ]);
-export const basinStops=freeze(basinPlaces.map(p=>freeze({id:p.id,name:p.name,p:p.spawn,target:p.look,height:p.height??0,level:0,pitch:p.id==='sepulveda-dam'?.091:p.id==='wildlife-lake'?.014:-.057,fov:p.id==='sepulveda-dam'?63:p.id==='wildlife-lake'?66:72,outdoor:true,regional:true,shared:true})));
+export const basinStops=freeze(basinPlaces.map(p=>freeze({id:p.id,name:p.name,p:p.spawn,target:p.look,height:p.height??0,level:0,pitch:p.id==='sepulveda-dam'?.091:p.id==='wildlife-lake'?.014:-.077,fov:p.id==='sepulveda-dam'?63:p.id==='wildlife-lake'?66:59,outdoor:true,regional:true,shared:true})));
 export function basinWaterAt(x,z){
  if(!basinInsideRect(x,z,physicsBounds))return null;
  for(const lake of basinLakes)if(basinInsideRect(x,z,lake.bounds)&&basinInsidePolygon(x,z,lake.outline)&&!lake.islands.some(p=>basinInsidePolygon(x,z,p)))return lake;

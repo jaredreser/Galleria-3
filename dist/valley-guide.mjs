@@ -1,7 +1,24 @@
 import {getValleyDirectory,valleyDistricts} from './valley-directory.mjs';
 import {paintValleyMap,valleyHit,valleyMidpoint} from './valley-map.mjs';
 
-const clean=v=>v.toLowerCase().replace(/['’.\s/-]/g,'');
+// Search the words visitors use, keeping official spellings on the map.
+const clean=v=>v.toLowerCase().replace(/\band\b/g,'').replace(/\bhavenhurst\b/g,'hayvenhurst')
+ .replace(/\b(avenue|ave|av|boulevard|blvd|bl)\b/g,'').replace(/[^a-z0-9]+/g,'');
+const aliases={
+ 'van-nuys-airport':'VNY KVNY Van Nuys airfield runway',
+ 'sherman-tunnel':'VNY Sherman Way underpass',
+ 'japanese-garden':'SuihoEn',
+ 'castle-park':'Malibu Castle Sherman Oaks Castle Park',
+ 'valley-college':'LAVC Los Angeles Valley College',
+ 'monarch-stadium':'LAVC Los Angeles Valley College',
+ 'gymnastics-building':'LAVC Los Angeles Valley College',
+ 'van-nuys-city-hall':'Van Nuys Civic Center Municipal Building',
+ 'lake-balboa':'Anthony C Beilenson Park',
+ 'interchange-overlook':'US 101 I 405 Ventura Freeway San Diego Freeway',
+ 'sepulveda-dam':'Sepulveda Basin flood control',
+ 'los-angeles-river':'LA River'
+};
+const searchText=o=>clean([o.name,o.address,o.label,valleyDistricts[o.region],aliases[o.key]||''].join(' '));
 const limit=z=>Math.max(1,Math.min(6,z));
 const views=[
  [1,valleyMidpoint],[1.81,[1100,-22]],[2.18,[-1440,-77]],[1.95,[-1007,-2130]],
@@ -45,7 +62,7 @@ export function createValleyGuide($,go){
   rows.clear();list.replaceChildren();
   const region=Number(areas.value),input=clean(query.value);
   filtered=entries.filter(o=>(!region||o.region===region)&&
-   (!input||clean(o.name+' '+o.address+' '+o.label+' '+valleyDistricts[o.region]).includes(input)));
+   (!input||searchText(o).includes(input)));
   $('valley-count').textContent=filtered.length+' '+(filtered.length===1?'place':'places');
   if(!filtered.length){
    const p=document.createElement('p');p.textContent='No places found. Try another street or choose All areas.';list.append(p);

@@ -118,7 +118,7 @@ const names=['travelNotice','syncTimeControls','walkHeight','enterWilderness','l
  'toggleCar','updateCarPrompt','nearbyLockedCar','inspectBarrysCar','isFlying','updateFlightControls','updateVehiclePowerControls','toggleFlightMode','otherObstacle','vehicleObstacle','returnToTrail','screenPortal','step','releaseMovement',
  'gymRopeAvailable','updateGymRopeControls','stopGymRope','useGymRope','advanceGymRope','lightingArea',
  'rampOccupied','rampEnvironment','activateCurrentVehiclePower','settleRampForEra','restoreDamagedScenery','syncSceneryRepair',
- 'openVisit','openPanel','closeArcadeGames','settleEraPose','legacyPlace','mapPlaces','recordDiscovery','recordInteraction',
+ 'atHistoryWall','openVisit','openPanel','closeArcadeGames','settleEraPose','legacyPlace','mapPlaces','recordDiscovery','recordInteraction',
  'atHayvenhurstMailbox','openHayvenhurstMailbox',
  'onTowerRoof','inTowerLobby','setTowerCabin','syncViewChoice','updateTowerControls','useTowerLift','isOutside','streetLocation','nearestPlace','nearbyBrowseShop','updateLift',
  'advanceTowerRide','arriveTower','stopTowerRide','chooseView',
@@ -373,7 +373,12 @@ assert(flow.screenPortal(...from,...to));
 assert.equal(ctx.viewId,'time-machine');assert.equal(ctx.y,deloreanHome.y);
 assert.equal(ctx.timeTravel.unlocked,false,'Portal arrival alone must not unlock time travel');
 assert.equal(ctx.timeTravel.switches,5,'The portal must not consume an era change');
-assert.deepEqual([ctx.x,ctx.z],plan.world(deloreanStop.p));
+// A bookmarked vehicle follows the car's actual safe door. The fixed
+// source viewpoint predates current fleet parking and can be stale.
+const portalCar=ctx.cars[ctx.deloreanSlot];
+const portalDoor=driving.carExitPoint(portalCar,true,(x,z,y,m)=>flow.otherObstacle(x,z,y,m,ctx.deloreanSlot));
+assert(portalDoor&&driving.canEnterCar(portalCar,...portalDoor.p,portalDoor.height));
+assert.deepEqual([ctx.x,ctx.z],plan.world(portalDoor.p));
 assert.equal(ctx.eraButtons.find(b=>b.dataset.finish==='wilderness').hidden,true);
 
 // Enter the actual car from its collision-tested door position.
@@ -602,10 +607,17 @@ for(const era of ['brick','photo','modern'])for(const id of ['house-of-billiards
  assert.equal(storeFlow.legacyPlace(stop),false,'Shared storefront must not request the old mall: '+id);
  assert(storeFlow.go(stop,false));
  assert.equal(store.timeTravel.era,era,'Storefront visit changed era: '+id);
+ if(id==='hayvenhurst-house'){
+  assert.equal(store.viewId,store.hayvenhurstMailboxStop.id,'Unrevealed home routes to the mailbox');
+  assert.equal(store.y,store.hayvenhurstMailboxStop.height);
+  store.setHayvenhurstRevealed(true);
+  try{assert(storeFlow.go(stop,false));assert.equal(store.viewId,id)}
+  finally{store.setHayvenhurstRevealed(false)}
+ }
  assert.equal(store.y,stop.height??0,'Storefront arrival height: '+id);
  if(id==='valley-college'||id==='monarch-stadium'){
   storeFlow.actualUpdateLabels();
-  assert.equal(storefronts.get('location-name').textContent,id==='monarch-stadium'?'Los Angeles Valley College · Monarch Stadium':valleyCollege.name,'The north/south campus layout retains the correct location label');
+  assert.equal(storefronts.get('location-name').textContent,id==='monarch-stadium'?valleyCollege.stadiumStop.name:valleyCollege.name,'The north/south campus layout retains the correct location label');
  }
  if(id==='fashion-square-court'){
   storeFlow.actualUpdateLabels();
@@ -893,6 +905,7 @@ for(const mode of ['roof','moving-lift']){
 {
  const test=modernControlHarness(),q=test.ctx,car=q.cars[0];
  Object.assign(car,{x:frontArrival.p[0],z:frontArrival.p[1],y:0,yaw:0,speed:0,steer:0});
+ q.vehicleObstacles.update(0);
  const parked={...car};assert(clickModern(test));assertFrontArrival(test,'Occupied corner arrival',true);modernArrivals++;
  assert.deepEqual({...car},parked,'Arrival must avoid a parked vehicle without moving it');
 }
@@ -1210,7 +1223,7 @@ console.log('Castle Park controller passed: five era-preserving bookmarks, both 
 const retail=harness(),r=retail.ctx,rf=retail.flow;
 for(const finish of ['brick','photo']){
  rf.changeFinish(finish);
- assert.equal(getDirectoryPlaces(finish).length,10);
+ assert.equal(getDirectoryPlaces(finish).length,11);
  const activePlaces=plan.places.filter(p=>!p.suite||!!plan.suiteName(p.suite,finish));
  const names=activePlaces.filter(p=>!p.shopInterior||plan.retailRoomActive(plan.retailRooms.find(room=>room.view===p),finish))
   .map(p=>plan.placeName(p,finish)).join('\n');
@@ -1242,11 +1255,20 @@ for(const finish of ['brick','photo']){
 }
 console.log('Retail controller passed: correct era tenant catalogs and shelf dialogs, compact public directory, 1990s-only trade counter, safe doorway placement and closed stale dialogs when tenants change.');
 
+// These scenarios start with the saved rewards already earned. showCar()
+// reads the journal each time a vehicle moves or returns from another era.
+function earnedFleetHarness(){
+ const test=harness(),unlockedVehicles=driving.fleetHomes.map(h=>h.id).filter(Boolean);
+ test.ctx.progress=createExplorationProgress({catalog:explorationCatalog,storage:{
+  getItem:()=>JSON.stringify({version:2,unlockedVehicles}),setItem(){}
+ }});
+ return test;
+}
 // Film-car bookmarks remain compatible and follow the parked car after a
 // drive, while the public directory reveals none of them. Exercise the real
 // E control and go() handler, including a seated wilderness round-trip.
 for(const era of ['brick','photo','modern'])for(const home of movieVehicleHomes){
- const test=harness(),v=test.ctx,vf=test.flow;v.ready=true;
+ const test=earnedFleetHarness(),v=test.ctx,vf=test.flow;v.ready=true;
  assert(vf.changeFinish(era));
  const slot=driving.fleetHomes.findIndex(h=>h.id===home.id),car=v.cars[slot];
  const stop=movieVehicleStops.find(p=>p.vehicleId===home.id);
@@ -1276,7 +1298,7 @@ for(const era of ['brick','photo','modern'])for(const home of movieVehicleHomes)
  assert.deepEqual({x:car.x,z:car.z,y:car.y,yaw:car.yaw},parked,'The shortcut must follow a moved car without resetting it');
  assert.equal(vf.nearbyCar(...plan.grid([v.x,v.z])),slot,'An old bookmark must arrive beside the moved car');
  assert(!driving.carContains(car,...plan.grid([v.x,v.z]),v.y),'A moved-car bookmark arrival must be outside its body');
- assert.deepEqual(movieVehicleStops.find(p=>p.vehicleId===home.id).target,home.p,'Live destinations must not mutate their home metadata');
+ assert.deepEqual(movieVehicleStops.find(p=>p.vehicleId===home.id).target,driving.fleetHomes[slot].p,'Live destinations must not mutate their home metadata');
  vf.toggleCar();assert.equal(v.driving,slot,'The moved vehicle must be reenterable through E');
  v.timeTravel=travel.unlockTimeTravel(v.timeTravel);
  assert(vf.changeFinish('wilderness'));assert.equal(v.driving,-1);assert.equal(v.motors.natural,true);
@@ -1288,7 +1310,7 @@ for(const era of ['brick','photo','modern'])for(const home of movieVehicleHomes)
 }
 console.log('Film vehicle controllers passed: vehicles hidden from all three directories, old bookmarks preserved, E pickup/stop/exit/reentry, moved-car destinations, and safe 1800s hiding/restoration.');
 
-// The ten public links resolve through the real arrival controller. The map
+// The eleven public links resolve through the real arrival controller. The map
 // shows only that floor's numbered subset, never an alternate hidden catalog.
 assert(!/data-floor="-4"/.test(html),'The movie-prop directory tab must be removed');
 assert(!/id="movie-directory"/.test(html),'The hidden-destination link list must be removed');
@@ -1296,9 +1318,10 @@ for(const era of ['brick','photo','modern']){
  const test=harness(),d=test.ctx,df=test.flow;
  assert(df.changeFinish(era));
  const entries=getDirectoryPlaces(era);
- assert.equal(entries.length,10);
- assert.equal(new Set(entries.map(p=>p.id)).size,10);
- assert.equal(entries.filter(p=>p.id==='castle-park').length,1,'Castle Park is one of the ten public landmarks');
+ assert.equal(entries.length,11);
+ assert.equal(new Set(entries.map(p=>p.id)).size,11);
+ assert.equal(entries.filter(p=>p.id==='castle-park').length,1,'Castle Park is one of the eleven public landmarks');
+ assert.equal(entries.filter(p=>p.id==='los-encinos').length,1,'Los Encinos retains its shared public link');
  assert(!entries.some(p=>p.id==='intersection'),'Castle Park replaces the intersection directory link');
  for(const floor of [-5,-4,-3,-2,-1,0,1,2]){
   assert.deepEqual(df.mapPlaces(floor),directoryMapPlaces(era,floor));
@@ -1310,7 +1333,7 @@ for(const era of ['brick','photo','modern']){
   assert.equal(df.walkHeight(...plan.grid([d.x,d.z]),d.y),d.y,'Curated arrival needs its own real floor: '+era+' '+p.id);
  }
 }
-console.log('Curated directory controller passed: ten public links per built era, stable floor-marker numbering, supported arrivals, and no vehicle or movie-prop destinations.');
+console.log('Curated directory controller passed: eleven public links per built era, stable floor-marker numbering, supported arrivals, and no vehicle or movie-prop destinations.');
 
 // Run the production discovery hooks against the real journal. A preview,
 // wrong-floor crossing or unopened dashboard must award nothing; interaction
@@ -1324,7 +1347,7 @@ console.log('Curated directory controller passed: ten public links per built era
   assert.equal(counts.portals.found,0,label+' must not award a portal');
  };
  ef.openPanel('progress');
- assert.equal(test.get('panel-title').textContent,'Your progress');
+ assert.equal(test.get('panel-title').textContent,'Exploration journal');
  assert.equal(test.get('progress-content').hidden,false);
  assert.equal(test.calls.progressSnapshot.percent,e.progress.snapshot().percent);
  assertNothing('Opening the progress panel');
@@ -1411,7 +1434,7 @@ console.log('DeLorean flight controller passed: contextual controls, no airborne
 // Airwolf uses the same actual UI and flight controller while remaining separate
 // from the DeLorean's time-circuit identity and wilderness-only vehicle.
 for(const era of ['brick','photo','modern']){
- const test=harness(),e=test.ctx,ef=test.flow,ag=test.get;
+ const test=earnedFleetHarness(),e=test.ctx,ef=test.flow,ag=test.get;
  e.ready=true;e.gaze=new T.Vector3();ef.changeFinish(era);const initialTrips=e.timeTravel.switches;
  const slot=driving.fleetHomes.findIndex(home=>home.id==='airwolf'),car=e.cars[slot];
  assert(slot>=0,'Airwolf is registered as a pilotable vehicle');
@@ -1438,7 +1461,7 @@ for(const era of ['brick','photo','modern']){
  assert(car.y>5,'Airwolf rises using the shared flight controls');
  [e.x,e.z]=plan.world([car.x,car.z]);e.y=e.eyeY=car.y;
  ef.updateCarPrompt(car.x,car.z);ef.actualUpdateLabels();
- assert.equal(ag('location-name').textContent,'Airwolf · Above Sherman Oaks');
+ assert.equal(ag('location-name').textContent,'Airwolf · Above Van Nuys Airport');
  assert.equal(ag('car-action').textContent,'Land to exit');
  assert.equal(ag('flight-rise').hidden,false);
  ef.toggleCar();assert.equal(e.driving,slot,'Airborne exit is blocked');
@@ -1571,7 +1594,7 @@ for(const era of ['brick','photo','modern']){
  assert(!driving.carContains(truck,...plan.grid([e.x,e.z]),e.y));
  assert(ef.go(ef.linkedPlace('fire-station-88'),false),'The station bookmark works in every built era');
  assert.deepEqual([e.x,e.z],plan.world(fireStationPlan.visitorStop.p));
- assert.equal(getDirectoryPlaces(era).length,10,'The public directory remains ten destinations');
+ assert.equal(getDirectoryPlaces(era).length,11,'The public directory retains eleven destinations');
  // Enter again, visit the past, and come back. No high camera state leaks into
  // the trail arrival; the truck is restored with the other parked vehicles.
  [e.x,e.z]=plan.world(door.p);e.y=e.eyeY=door.height;ef.toggleCar();assert.equal(e.driving,slot);
@@ -1598,7 +1621,7 @@ const powerBindings=[
 assert(powerBindings.every(Boolean),'The actual power and scenery-restore buttons must remain wired');
 function powerControllerHarness(){
  for(const era of ['brick','photo','modern']){worldDamage.setEra(era);worldDamage.restoreCurrentEra()}
- const test=harness(),e=test.ctx;
+ const test=earnedFleetHarness(),e=test.ctx;
  e.gaze=new T.Vector3();
  vm.runInContext(powerBindings.join('\n'),e,{filename:'walk-power-button-bindings.mjs'});
  e.ready=true;e.timeTravel=travel.unlockTimeTravel(e.timeTravel);
@@ -1796,16 +1819,20 @@ console.log('Damage lifecycle controller passed: safe driver/walker era transiti
  let arrivals=0;
  for(const era of ['brick','photo'])for(const id of ids){
   assert(f.changeFinish(era));
-  const source=plan.places.find(p=>p.id===id)||movieById.get(id),stop=plan.placeForEra(source,era);
+  const source=plan.places.find(p=>p.id===id)||movieById.get(id);
+  const homeEra=source.finish||era,stop=plan.placeForEra(source,homeEra);
   assert(f.go(source,false));
+  assert.equal(e.timeTravel.era,homeEra,id+' obeys the original tenant era');
   assert.deepEqual([e.x,e.z],plan.world(stop.p),id+' uses the selected era arrival');
-  assert.equal(e.y,2*plan.RISE);assert(!filmObstacle(...stop.p,e.y,era));
+  assert.equal(e.y,2*plan.RISE);assert(!filmObstacle(...stop.p,e.y,homeEra));
   assert(f.go(stop,false));
   assert.deepEqual([e.x,e.z],plan.world(stop.p),'An already resolved directory/link entry keeps its arrival');
-  const other=era==='brick'?'photo':'brick',next=plan.placeForEra(source,other);
+  const other=homeEra==='brick'?'photo':'brick';
+  // Retired original-only restaurants transfer to the new dining room.
+  const next=plan.placeForEra(source.finish?plan.places.find(o=>o.id==='food'):source,other);
   assert(f.changeFinish(other));
-  assert.deepEqual([e.x,e.z],plan.world(next.p),id+' follows its restaurant across eras');
-  assert.equal(e.viewId,id);assert.equal(e.y,2*plan.RISE);arrivals++;
+  assert.deepEqual([e.x,e.z],plan.world(next.p),id+' follows its restaurant or replacement dining room');
+  assert.equal(e.viewId,next.id);assert.equal(e.y,2*plan.RISE);arrivals++;
  }
  for(const [from,to,p] of [['brick','photo',[202,224]],['photo','brick',[201,175]]]){
   assert(f.changeFinish(from));
@@ -1825,7 +1852,8 @@ console.log('Damage lifecycle controller passed: safe driver/walker era transiti
   assert.equal(e.yaw,.4);assert.equal(e.pitch,-.1);
  }
  assert(f.changeFinish('photo'));
- const start=[150,168],end=[249,168],dx=(end[0]-start[0])*plan.SCALE;
+ // The renovated counter extends through z=168. Follow the clear aisle.
+ const start=[150,163],end=[249,163],dx=(end[0]-start[0])*plan.SCALE;
  [e.x,e.z]=plan.world(start);e.y=e.eyeY=2*plan.RISE;e.viewId=null;
  for(let i=0;i<200;i++)f.step(dx/200,0);
  const arrived=plan.grid([e.x,e.z]);
@@ -1834,15 +1862,15 @@ console.log('Damage lifecycle controller passed: safe driver/walker era transiti
  console.log('Food-court controller passed: '+arrivals+' era-resolved bookmark pairs, both wall-appearance rescues, unchanged clear poses, and a continuous third-floor walk.');
 }
 
-// The old history board's supporting island disappears from the later room.
-// Its physical approach and interaction now follow the east perimeter display.
+// The remodeled history display moves along the same side of the food
+// court. Walk down the gallery from the north in the later era.
 {
  const test=harness(),a=test.ctx,f=test.flow,base=plan.places.find(p=>p.id==='galleria-history');
  a.ready=true;a.timeTravel=travel.unlockTimeTravel(a.timeTravel);
  assert.deepEqual(base.p,[193.9,227.5]);assert.deepEqual(base.target,[201,227.5]);
  for(const era of ['brick','photo']){
   f.changeFinish(era);const stop=plan.placeForEra(base,era);
-  const start=era==='photo'?[266,215]:[193.9,231];
+  const start=era==='photo'?[193.9,212]:[193.9,231];
   [a.x,a.z]=plan.world(start);a.y=a.eyeY=2*plan.RISE;a.viewId=null;
   const end=plan.world(stop.p),dx=end[0]-a.x,dz=end[1]-a.z;
   assert.equal(f.walkHeight(...start,a.y),a.y,'History approach starts on supported floor');
@@ -1851,10 +1879,10 @@ console.log('Damage lifecycle controller passed: safe driver/walker era transiti
   f.actualUpdateLabels();assert.equal(a.nearVisit?.id,'galleria-history','The selected history display supplies its read action');
   f.openVisit();assert.equal(test.get('history-content').hidden,false,'The physical display opens the history panel');a.panel.close();
  }
- f.changeFinish('photo');[a.x,a.z]=plan.world(base.p);a.y=a.eyeY=2*plan.RISE;a.viewId=null;
+ f.changeFinish('photo');[a.x,a.z]=plan.world([266,215]);a.y=a.eyeY=2*plan.RISE;a.viewId=null;
  assert.equal(f.walkHeight(...base.p,a.y),a.y,'The removed display location is supported public floor');
  f.actualUpdateLabels();assert.notEqual(a.nearVisit?.id,'galleria-history','The removed display has no stale history action');
- console.log('History display passed: original pose retained, both physical approaches and read actions, and no stale action at the removed later-era board.');
+ console.log('History display passed: original pose retained, both physical approaches and read actions, and no stale action at the former east approach.');
 }
 
 // Walk the last stretch from the public side of every street, shop, or roof

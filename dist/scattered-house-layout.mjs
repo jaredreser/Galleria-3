@@ -80,7 +80,7 @@ const replacementLots=[
  ...[2122,2225,2328,2431,2600,2700,2800].map(x=>[x,-3620]),
  ...[2140,2245,2350,2455,2560,2665,2770].map(x=>[x,-4050])
 ];
-const authoredHouseCenters=freeze(Object.fromEntries([['18,5',[-580,60]],
+const authoredHouseCenters=freeze(Object.fromEntries([['18,3',[-946,183]],['18,5',[-580,60]],
  ...movedCells.map(([r,c],i)=>[r+','+c,replacementLots[i]])]));
 const homes=acceptedCells.map(([row,col])=>makeHouse(row,col,authoredHouseCenters[row+','+col]??[
  -1650+100+col*step+(hash(row,col,0)-.5)*23,

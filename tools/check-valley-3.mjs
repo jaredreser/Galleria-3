@@ -1,0 +1,135 @@
+// End-to-end Valley smoke test. The surface-streets suite also drives the
+// bends and side streets and raycasts the actual pavement. Here we exercise
+// full-length drives without respawning at intersections or bridge portals.
+import assert from 'node:assert/strict';
+import {SCALE,heightAt} from '../dist/plan.mjs';
+import {advanceCar,createDriveState,fleetHomes,vehicleGroundHeight} from '../dist/driving.mjs';
+import {worldDamage} from '../dist/world-damage.mjs';
+import {valleyBounds,balboaX,vanNuysX,shermanZ,victoryZ,burbankZ,airportHayvenhurstX,tunnel,tunnelHeight} from '../dist/valley-grid.mjs';
+import {hayvenhurstRoad,onBoulevard,venturaCenterZ,sepulvedaCenterX} from '../dist/road-grid.mjs';
+import {valleyLots,valleyLandmarks} from '../dist/valley-places-plan.mjs';
+import {valleyJunctions} from '../dist/valley-junctions.mjs';
+import {moonBridge,gardenBridgeHeight,velodrome,trackHeight} from '../dist/valley-recreation-plan.mjs';
+import {regionalAccessRoadAt,regionalAccessRoads,regionalRiverBridges} from '../dist/regional-access-plan.mjs';
+import {regionalRoads,riverCenterZ,riverHalfWidth} from '../dist/regional-roads-plan.mjs';
+import {streetSegmentDistance} from '../dist/street-geometry.mjs';
+import {freewayDeck,westShift} from '../dist/freeway-plan.mjs';
+import {districtBuildings} from '../dist/district-plan.mjs';
+import {districtPalms} from '../dist/district-palms-plan.mjs';
+import {scatteredHouses} from '../dist/scattered-houses-plan.mjs';
+import {sceneryBuildingBounds} from '../dist/district-scenery.mjs';
+import {neighborhoodBuildings} from '../dist/neighborhood-infill-plan.mjs';
+import {northRetailSites} from '../dist/north-retail-plan.mjs';
+import {genestaPark} from '../dist/genesta-park-plan.mjs';
+import {losEncinosPark} from '../dist/los-encinos-plan.mjs';
+import {basinDam} from '../dist/sepulveda-basin-plan.mjs';
+import {valleyCollege} from '../dist/valley-college-plan.mjs';
+import {fashionSquare} from '../dist/fashion-square-plan.mjs';
+import {vanNuysAirport} from '../dist/van-nuys-airport-plan.mjs';
+
+const [west,north,east,south]=valleyBounds,sep=sepulvedaCenterX(0),hay=hayvenhurstRoad.centerX;
+const stats={landmarks:valleyLandmarks.length,lots:valleyLots.length,intersections:valleyJunctions.length,
+ bridges:regionalRiverBridges.length,parkingChecks:0,footAndWheelProbes:0,drives:0,frames:0};
+assert((east-west)*SCALE<2000&&(south-north)*SCALE<2000,'Keep the travel area compact');
+assert(balboaX<airportHayvenhurstX&&airportHayvenhurstX<hay&&hay<sep&&sep<vanNuysX);
+assert(shermanZ<victoryZ&&victoryZ<burbankZ&&burbankZ<venturaCenterZ(balboaX));
+const named=id=>regionalAccessRoads.find(r=>r.id===id).controlPoints;
+assert.equal(Math.max(...named('hayvenhurst-north').map(p=>p[1])),victoryZ);
+assert(Math.min(...named('hayvenhurst-south').map(p=>p[1]))>=burbankZ,'Keep the middle basin open');
+assert(!regionalAccessRoadAt(hay,-2100)?.name.startsWith('Hayvenhurst'));
+for(const blvd of ['Balboa Bl','Hayvenhurst Av','Sepulveda Bl','Van Nuys Bl']){
+ for(const cross of ['Sherman Way','Victory Bl','Burbank Bl','Ventura Bl']){
+  // Original mall and mansion signals have their own detailed models.
+  if(cross==='Ventura Bl'&&['Hayvenhurst Av','Sepulveda Bl'].includes(blvd))continue;
+  const j=valleyJunctions.filter(v=>v.north===blvd&&v.east===cross);
+  assert.equal(j.length,1,blvd+' & '+cross);
+ }
+}
+assert.equal(stats.bridges,8);
+const overlaps=([w,n,e,s],[a,b,c,d],pad=0)=>w<c+pad&&e>a-pad&&n<d+pad&&s>b-pad;
+const occupied=[...sceneryBuildingBounds,...northRetailSites.map(o=>o.lot),genestaPark.lot,losEncinosPark.lot,
+ basinDam.bounds,vanNuysAirport.bounds,vanNuysAirport.runway.bounds,fashionSquare.bounds,...valleyCollege.grounds,
+ ...[...districtBuildings,...neighborhoodBuildings,...scatteredHouses,...valleyCollege.buildings,
+  ...fashionSquare.buildings,...vanNuysAirport.buildings].map(o=>o.bounds)].filter(Boolean);
+const freewaySegments=regionalRoads.flatMap(({points,halfWidth})=>points.slice(1).map((p,i)=>[p,points[i],halfWidth+4]));
+assert.equal(new Set(valleyLots.map(o=>o.id)).size,valleyLots.length);
+for(const {id,lot} of valleyLots){
+ const [w,n,e,s]=lot;
+ assert(w>=west&&n>=north&&e<=east&&s<=south&&w<e&&n<s,id+' leaves world');
+ const b=occupied.find(rect=>overlaps(lot,rect));
+ assert(!b,id+' overlaps '+b);
+ for(const {p:[x,z]} of districtPalms)assert(!overlaps(lot,[x,z,x,z],1.25),id+' covers a palm');
+ for(const {p:[x,z],name} of fleetHomes)assert(!overlaps(lot,[x,z,x,z],12),id+' crowds '+name);
+ // Inspect all four edges and the interior. Reject intrusions even when
+ // only the driveway, or a single corner, intersects the travel corridor.
+ const candidates=freewaySegments.filter(([a,b,h])=>w<Math.max(a[0],b[0])+h&&e>Math.min(a[0],b[0])-h&&
+  n<Math.max(a[1],b[1])+h&&s>Math.min(a[1],b[1])-h);
+ for(let u=w;u<e+5;u+=5)for(let v=n;v<s+5;v+=5){
+  const x=Math.min(u,e),z=Math.min(v,s),q=x-westShift(z);
+  assert(!onBoulevard(x,z)&&!regionalAccessRoadAt(x,z),id+' crosses a street');
+  assert(Math.abs(z-riverCenterZ(x))>=riverHalfWidth+3,id+' crosses the channel');
+  assert(q<freewayDeck.west-2||q>freewayDeck.east+2,id+' crosses I-405');
+  assert(!candidates.some(([a,b,h])=>streetSegmentDistance(x,z,a,b)<h),id+' covers freeway or ramp');
+ }
+ occupied.push(lot);
+}
+console.log('Lot and grid checks passed.');
+function support(x,z,y,modern){
+ for(const h of [heightAt(x,z,y,0,true,modern),vehicleGroundHeight(x,z,y,{modern})]){
+  assert(h!=null&&Math.abs(h-y)<.04,'Unexpected floor '+h+' at '+[x,z,y]+' modern='+modern);
+ }
+ stats.footAndWheelProbes++;
+}
+const legs=[
+ ['Balboa',[balboaX,north+78],[balboaX,355]],
+ ['Hayvenhurst (airport)',[airportHayvenhurstX,shermanZ-28],[airportHayvenhurstX,victoryZ-18]],
+ ['Hayvenhurst (Encino)',[hay,-1324],[hay,1320]],
+ ['Sepulveda',[sep,north+78],[sep,727]],['Van Nuys',[vanNuysX,north+78],[vanNuysX,607]],
+ ['Sherman Way',[west+75,shermanZ],[east-75,shermanZ]],
+ ['Victory',[west+75,victoryZ],[east-75,victoryZ]],
+ ['Burbank',[-488,burbankZ],[east-75,burbankZ]],
+ ['Ventura',...[west+75,east-75].map(x=>[x,venturaCenterZ(x)])]
+];
+function drive(label,start,end,home,modern){
+ const dx=end[0]-start[0],dz=end[1]-start[1],len=Math.hypot(dx,dz);
+ const p=[start[0]-dz/len*9,start[1]+dx/len*9]; // right-hand traffic
+ const car=createDriveState({...home,p,y:0,yaw:Math.atan2(dx,-dz)});
+ car.speed=13;
+ let low=0;
+ for(let i=0;i<len*1.25;i++){
+  advanceCar(car,{forward:car.speed<13},1/30,true,()=>false,false,modern);
+  stats.frames++;
+  assert(car.speed>5&&Number.isFinite(car.y)&&!car.airborne,label+' obstruction at '+[car.x,car.z,car.y]);
+  low=Math.min(low,car.y);
+  if(((car.x-p[0])*dx+(car.z-p[1])*dz)/len>=len-1){
+   if(label==='Sherman Way')assert(Math.abs(low-tunnel.floor)<.02&&Math.abs(car.y)<.01,'Must descend into and leave runway tunnel');
+   stats.drives++;return;
+  }
+ }
+ assert.fail(label+' did not reach end of route');
+}
+const truck=fleetHomes.find(v=>v.body?.height===3.9&&v.body?.halfLength>=6.5);
+assert(truck&&fleetHomes.length===58);
+for(const era of ['brick','photo','modern']){
+ worldDamage.setEra(era);
+ const modern=era==='modern';
+ for(const {p,y=0,name} of fleetHomes){
+  assert(heightAt(...p,y,0,true,modern)!=null&&vehicleGroundHeight(...p,y,{modern})!=null,name+' parking blocked');
+  stats.parkingChecks++;
+ }
+ for(const {x,z} of valleyJunctions)support(x,z,0,modern);
+ for(let x=tunnel.west;x<=tunnel.east;x+=2)for(const lane of [-20,0,20])support(x,shermanZ+lane,tunnelHeight(x),modern);
+ // Check the layer above the road as well, at the actual runway crossing.
+ const [w,,e]=vanNuysAirport.runway.bounds;
+ support((w+e)/2,shermanZ,0,modern);
+ for(let z=moonBridge.z-90;z<=moonBridge.z+90;z++)support(moonBridge.x,z,gardenBridgeHeight(z),modern);
+ for(let i=0;i<360;i++)for(const r of [.80,.89,.98]){
+  const a=i*Math.PI/180,{x,z,rx,rz}=velodrome;
+  support(x+r*rx*Math.cos(a),z+r*rz*Math.sin(a),trackHeight(r,a),modern);
+ }
+ for(const [name,a,b] of legs)for(const home of [fleetHomes[0],truck]){
+  drive(name,a,b,home,modern);drive(name,b,a,home,modern);
+ }
+ console.log(era+' drives passed.');
+}
+console.log(JSON.stringify(stats));

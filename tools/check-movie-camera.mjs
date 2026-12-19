@@ -1,3 +1,4 @@
+import {inCut,tunnelCeiling} from '../dist/valley-grid.mjs';
 import * as T from '../dist/vendor/three.module.min.js';
 import {readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
@@ -31,8 +32,8 @@ const text=await readFile(new URL('../dist/walk.mjs',import.meta.url),'utf8');
 const source=text.slice(text.indexOf('function positionCarCamera(car){'),text.indexOf('\nlet prevTime=',text.indexOf('function positionCarCamera(car){')));
 const flightSource=text.match(/function isFlying\(car\)\{[^\n]+\}/)?.[0];
 assert(flightSource,'The test must exercise the production flight-mode predicate');
-const runSource=new Function('s','const {carBody,inRect,northGarageBounds,northRoofLaunch,inWilderness,in2000s,parkingDrive,lowerParking,onParkingDrive,grid,walkHeight,flightSolidHeight,vehicleGroundHeight,vehicleSolidHeight,groundCameraSolidHeight,cameraStreetFixture,worldDamage,camera,gaze,x,y,z,yaw,freewayPassageCeiling,basinDamCeiling,northRetailCeiling,valleyCollegeCeiling,fashionSquareCeiling,losEncinosCeiling,twentyVideoCeiling,airportHouseCeiling,collettHouseCeiling,barrysCarBlocked,ranchCeiling,endHouseCeiling,isHayvenhurstRevealed}=s;'+flightSource+source+';positionCarCamera(s.car)');
-const run=s=>runSource({in2000s:()=>false,lowerParking,onParkingDrive,flightSolidHeight,vehicleGroundHeight,vehicleSolidHeight,groundCameraSolidHeight,cameraStreetFixture,worldDamage,freewayPassageCeiling,basinDamCeiling,northRetailCeiling,valleyCollegeCeiling,fashionSquareCeiling,losEncinosCeiling,twentyVideoCeiling,airportHouseCeiling,collettHouseCeiling,barrysCarBlocked,ranchCeiling,endHouseCeiling,isHayvenhurstRevealed,...s});
+const runSource=new Function('s','const {carBody,inRect,northGarageBounds,northRoofLaunch,inWilderness,in2000s,parkingDrive,lowerParking,onParkingDrive,grid,walkHeight,flightSolidHeight,vehicleGroundHeight,vehicleSolidHeight,groundCameraSolidHeight,cameraStreetFixture,worldDamage,camera,gaze,x,y,z,yaw,freewayPassageCeiling,inCut,tunnelCeiling,basinDamCeiling,northRetailCeiling,valleyCollegeCeiling,fashionSquareCeiling,losEncinosCeiling,twentyVideoCeiling,airportHouseCeiling,collettHouseCeiling,barrysCarBlocked,ranchCeiling,endHouseCeiling,isHayvenhurstRevealed}=s;'+flightSource+source+';positionCarCamera(s.car)');
+const run=s=>runSource({in2000s:()=>false,lowerParking,onParkingDrive,flightSolidHeight,vehicleGroundHeight,vehicleSolidHeight,groundCameraSolidHeight,cameraStreetFixture,worldDamage,freewayPassageCeiling,inCut,tunnelCeiling,basinDamCeiling,northRetailCeiling,valleyCollegeCeiling,fashionSquareCeiling,losEncinosCeiling,twentyVideoCeiling,airportHouseCeiling,collettHouseCeiling,barrysCarBlocked,ranchCeiling,endHouseCeiling,isHayvenhurstRevealed,...s});
 const sceneryPoint=[360.9513440860215,507.3600000000001],shortPoint=[fireStationPlan.building[2]+3/SCALE,-1080],coveredHome=fleetHomes.find(h=>h.y<-.22);
 const near=(a,b)=>Math.abs(a-b)<1e-8;
 for(const authored of movieVehicleHomes){

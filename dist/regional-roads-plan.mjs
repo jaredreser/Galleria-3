@@ -10,6 +10,7 @@ export const regionalBounds=basinWorldBounds;
 // for another 31 metres beyond the invisible world limit.
 export const regionalTerrainBounds=regionalBounds;
 export const riverHalfWidth=38,waterHalfWidth=7,riverbedHeight=-1.8;
+export const riverBedHalf=waterHalfWidth*2.6,riverRim=-.19;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 function smoothPoints(anchors,spacing=24){

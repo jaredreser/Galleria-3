@@ -76,7 +76,7 @@ const views=[
  ['station-83',[-1832,-205],.073,58],['balboa-donuts',[-1850,-4107]],['birmingham-high',[-2034,-3117]],
  ['balboa-golf',[-1511,-1648],.072,65,[-1592,-1734]],['encino-velodrome',[-2225,-2046],-.079,73,[-2152,-2127]],
  ['woodley-lakes',[-899,-2705],-.064,60,[-955,-2751]],['japanese-garden',[-595,-2590],.025,56,[-570,-2765]],
- ['tillman',[-477,-2808],.086,66],['flyaway',[-205,-4491]],['beeps',[-146,-4137],.112,65],
+ ['tillman',[-477,-2808],.086,66],['flyaway',[-219,-4404],.071,55,[-305,-4440]],['beeps',[-146,-4137],.112,65],
  ['sherman-muffler',[380,-4148]],['fickett-towers',[826,-4118],.258,63],
  ['valley-presbyterian',[819,-3516],.129,62],['sepulveda-drive-in',[497,-2591],.064],
  ['fox-van-nuys',[1683,-3150],.165],['firestone',[1649,-3346]],['harts',[1662,-3054]],
@@ -129,6 +129,16 @@ for(const o of valleyLots){
  }else if(o.h>0)occupy(o.bounds,o.roof??o.h,o.id);
 }
 occupy([-1433.15,-2487.5,-1418.85,-2480.5],3.4,'boat-rental');
+// Parked scenery uses marked stalls, well away from the main travel
+// lanes, camera positions, loading zones and the truck in the back row.
+export const retailStalls=[
+ [587,-1724,8],[673,-1791,2],[673,-1781,5],
+ [430,-1387,5],[430,-1368,2],[430,-1349,1],[430,-1292,7],
+ [338,-1559,5],[338,-1540,3]
+];
+for(const [x,z,i] of retailStalls)occupy([x-7.4,z-3,x+7.4,z+3],i%4?1.41:1.61,'parking-stall');
+// The parked FlyAway coach, including its roof.
+occupy([-274.3,-4486.3,-265.7,-4441.7],3.24,'airport-coach');
 function buildingAt(x,z,modern=false){
  const bucket=cells.get(key(Math.floor(x/CELL),Math.floor(z/CELL)));
  if(!bucket)return;

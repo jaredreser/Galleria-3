@@ -74,6 +74,27 @@ function light(k,x,z,s){
  k.block(x-10*s,z,7.49,3.66,1.21,.22,chrome);
  k.slab(x-10*s,z,3.5,1.2,0xffefd1,7.46);
 }
+// Flat-backed concrete advertising benches, narrow red curb and a pole
+// flag. The transit agency switches over on the 1990s map.
+function busStop(k){
+ k.shadow(0,.4,10,3.9,true);
+ k.trim(()=>{
+  k.slab(0,4.6,31,.91,0xa53a32,.058);
+  for(const x of [-3.16,3.16]){
+   k.block(x,0,-.06,.78,1.76,.53,curbColor);
+   k.block(x,-.91,.18,.43,.39,.87,steel);
+  }
+  k.block(0,0,.39,8.47,1.86,.15,curbColor);
+  k.block(0,-.96,.53,8.4,.39,.61,0xc2bbad);
+  k.wall(0,-.69,.58,8.04,.5,k.art.sign('VISIT   THE   GALLERIA','#e7d39f','#a53628','frame'));
+  k.bar([6.31,-.14,1.98],[6.31,3.03,1.98],.074,steel);
+  k.block(6.31,1.98,2.23,1.79,.26,.89,white);
+  for(const [era,name,bg] of [['brick','RTD','#b43926'],['late','Metro','#26313a']]){
+   k.period(era,()=>k.wall(6.31,2.17,2.59,1.73,.49,k.art.sign(name,bg,'#fff9eb')));
+  }
+  k.wall(6.31,2.17,2.29,1.72,.27,k.art.sign('BUS STOP','#f6f4e3','#282f29'));
+ });
+}
 function streetside(at){
  // Keep public passages, the river, existing visitor entrances and the
  // runway approach clear. Gaps in the trees open views across the basin.
@@ -93,6 +114,9 @@ function streetside(at){
     const a=axis?j+shift:x+off,b=axis?z+off:j+shift;
     if(reserved(a,b))continue;
     if(axis&&z===tunnel.z&&a>tunnel.west&&a<tunnel.east)continue;
+    if((i+(s>0?0:11))%21===4&&!(z===-3110&&a<50&&a>-1100)){
+     busStop(at(a,b,axis?(s>0?'N':'S'):(s>0?'W':'E')));continue;
+    }
     const k=at(a,b,axis?'W':'S');
     if((i+(s===1?1:0))%3===0){
      k.trim(()=>light(k,0,0,s));continue;

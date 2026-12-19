@@ -14,13 +14,11 @@ import {inspectVehicleModel} from './check-vehicle-badges.mjs';
 
 const eras=['brick','photo','modern'],tick=1/60;
 const approaches=new Map([
- ['tmnt-van',[[-1060,-300],[-1515,-300],[-1515,-520],[-1150,-520],[-1150,-479],[-1210,-479]]],
+ ['tmnt-van',[[-1850,-2409],[-1750,-2409],[-1490,-2409],[-1430,-2370],[-1380,-2370]]],
  ['ferris-ferrari',fashionSquareFerrariParking.approachRoute],
- ['kitt',[[760,550],[760,420]]],
- // The photographed Valley Center garage occupies the former direct line.
- // Follow its open south side from Sepulveda to the hidden parking apron.
- ['batmobile-1989',[[461,630],[461,800],[288,800],[288,749],[208,749]]],
- ['optimus-prime',[[1050,590],[1050,480]]]
+ ['kitt',[[-128,530],[-128,421]]],
+ ['batmobile-1989',[[501,850]]],
+ ['optimus-prime',[[501,-1635],[640,-1635],[640,-1815]]]
 ]);
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)*SCALE;
 const point=(car,along,side=0)=>[
@@ -54,7 +52,8 @@ function footRoute(points,era,fleet){
 
 assert.equal(hiddenVehicleHomes.length,5,'All five requested discoveries must exist');
 assert.deepEqual(new Set(hiddenVehicleHomes.map(h=>h.id)),new Set(approaches.keys()));
-for(const home of hiddenVehicleHomes){
+const actualHomes=hiddenVehicleHomes.map(h=>fleetHomes.find(car=>car.id===h.id));
+for(const home of actualHomes){
  assert.equal(fleetHomes.filter(h=>h.id===home.id).length,1,home.name+' must appear exactly once in the drivable fleet');
  for(const [name,stops] of Object.entries({places,streetPlaces,modernPlaces,movieStops})){
   assert(!stops.some(stop=>stop.id===home.id||stop.vehicleId===home.id||stop.name===home.name||
@@ -65,12 +64,12 @@ for(const home of hiddenVehicleHomes){
  assert.equal(car.body,home.body,'Drive state must retain the vehicle-specific dimensions');
  assert(Object.values(body).every(v=>Number.isFinite(v)&&v>0),'Body dimensions must be finite and positive');
  for(const direction of [-1,1]){
-  assert(carContains(car,...point(car,direction*(body.halfLength-.025)),body.height-.025),'Collision must cover both full-length bumpers');
+  assert(carContains(car,...point(car,direction*(body.halfLength-.025)),car.y+body.height-.025),'Collision must cover both full-length bumpers');
   assert(carContains(car,...point(car,0,direction*(body.halfWidth-.025)),0),'Collision must cover the complete body width');
   assert(!carContains(car,...point(car,direction*(body.halfLength+.025)),0));
   assert(!carContains(car,...point(car,0,direction*(body.halfWidth+.025)),0));
  }
- assert(!carContains(car,car.x,car.z,body.height+.025));
+ assert(!carContains(car,car.x,car.z,car.y+body.height+.025));
 }
 const batmobile=hiddenVehicleHomes.find(h=>h.id==='batmobile-1989');
 assert(batmobile.body.halfLength>3.25,'The Batmobile must retain its long film-car proportions');
@@ -78,7 +77,7 @@ assert(batmobile.body.halfLength>3.25,'The Batmobile must retain its long film-c
 let trips=0,walks=0,bumperChecks=0,endExits=0;
 for(const era of eras){
  const fleet=fleetHomes.map(createDriveState),initial=fleet.map(car=>({...car}));
- for(const home of hiddenVehicleHomes){
+ for(const home of actualHomes){
   const slot=fleetHomes.findIndex(h=>h.id===home.id),car=fleet[slot];
   const blocked=obstacle(era,fleet,slot),original=era==='brick',modern=era==='modern';
   const pickup=carExitPoint(car,original,blocked,false,modern);

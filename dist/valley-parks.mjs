@@ -16,7 +16,35 @@ function course(k,n,x,z,len,w){
   shadeTree(k,x+w*(.6+.05*Math.sin(j)),v,6.73+(n+j)%5,j);
  }
 }
+function golfCart(g,x,z){
+ g.shadow(x,z,7.6,9.4,true,.045);
+ g.block(x,z,.21,4.42,7,.41,cream);
+ g.block(x,z-1,.61,4.33,2,.52,0x345440);
+ for(const i of [-1,1]){
+  g.bar([x+i*2,.46,z-3],[x+i*2,1.79,z-3],.053,steel);
+  g.bar([x+i*2,.46,z+3],[x+i*2,1.79,z+2],.053,steel);
+  for(const b of [-1,1])g.block(x+i*2,z+b*2,.04,.79,1.47,.39,ink);
+ }
+ g.block(x,z,1.76,5,8,.11,white);
+ g.trim(()=>{
+  g.bar([x,.43,z+1.7],[x,1.06,z+.54],.059,steel);
+  g.drum(x,z+.54,1.01,.74,.74,.055,steel,8);
+  g.bar([x,.27,z-3.69],[x+.71,1.03,z-4.35],.35,0x814832);
+  for(const i of [-1,0,1]){
+   g.bar([x+i*.31+.71,1.01,z-4.35],[x+i*.47+1,1.47-i*.06,z-4.57],.036,chrome);
+   g.block(x+i*.47+1.15,z-4.57,1.45-i*.06,.41,.29,.07,steel);
+  }
+ });
+}
 function golf(at){
+ // The short seventh hole is one of the walking stops off Woodley.
+ const hole=at(-924,-2729,'S',.81);
+ hole.slab(0,0,26,11,0x799154,.018);
+ hole.shadow(0,0,18,3,true,.041);
+ for(const x of [-6.5,6.5])hole.block(x,0,.03,.66,.66,1.44,0x674c34);
+ hole.block(0,0,.51,15.77,.76,.92,0xc6b28a);
+ hole.wall(0,.53,.56,15.37,.81,hole.art.sign('WOODLEY LAKES|7     •     PAR 3','#305342','#fff6d9','serif'));
+ golfCart(at(-921,-2744,'S',-.64),0,0);
  // Balboa and Encino occupy the floodplain south of the river.
  for(const [i,[x,z,len,w]] of [
   [-1755,-1920,381,84],[-1647,-1970,258,93],[-1538,-1943,228,88],
@@ -42,18 +70,8 @@ function golf(at){
    parking(g,j*w*.32,v+25,w*.31,6+j);
    shadeTree(g,j*(w*.5+4),v+3,10,2+j);
   }
-  // A pair of small golf carts and bags, clear of the clubhouse doors.
-  for(let j=0;j<2;j++){
-   const x=14+j*8;
-   g.block(x,v+48,.21,4.42,7,.41,cream);
-   g.block(x,v+47,.61,4.33,2,.52,0x345440);
-   for(const i of [-1,1]){
-    g.bar([x+i*2,.46,v+45],[x+i*2,1.79,v+45],.053,steel);
-    g.bar([x+i*2,.46,v+51],[x+i*2,1.79,v+50],.053,steel);
-    for(const b of [-1,1])g.block(x+i*2,v+48+b*2,.04,.79,1.47,.39,ink);
-   }
-   g.block(x,v+48,1.76,5,8,.11,white);
-  }
+  for(let j=0;j<2;j++)golfCart(g,14+j*8,v+48);
+
  }
  for(let i=0;i<5;i++){
   const k=at(-1451+i*59,-1528-i*12),x=0,z=0;
@@ -87,6 +105,12 @@ function track(at){
  k.block(0,-108,.05,40,15,2.53,0x6d8077);
  k.block(0,-108,2.48,46,22,.27,cream);
  k.label(0,-100.3,.9,36,1.13,k.art.sign('ENCINO   VELODROME','#254658','#fffbdc'));
+ // Finish line and the track name read from the steep western turn.
+ for(const i of [-1,1]){
+  const u=i*58;
+  k.block(u,-113,1.41,73,.8,1.21,0xf0eee2);
+  k.label(u,-112.39,1.49,69,1.03,k.art.sign('ENCINO   VELODROME','#254658','#fffbdc'));
+ }
  for(let j=0;j<7;j++)shadeTree(k,-158+j*51,-143,7+j%4,j);
  poleSign(k,124,90,47,1.67,2.8,k.art.sign('ENCINO  VELODROME','#254658','#fffbdc'),steel);
 }

@@ -1,4 +1,4 @@
-import {cream,white,asphalt,steel,chrome,glass,ink,rust,palm,shadeTree,hedge,door,lamp,poleSign,parking,parkedCar} from './valley-fixtures.mjs';
+import {cream,white,asphalt,steel,chrome,glass,ink,rust,palm,shadeTree,hedge,door,lamp,poleSign,parking,parkedCar,wheel} from './valley-fixtures.mjs';
 
 function showroom(k,o){
  const {w,d,h,apron,id,kind}=o,chevy=kind==='chevy',imports=id==='van-nuys-imports',a=w/2,z=d/2;
@@ -162,9 +162,21 @@ function flyaway(k,o){
  k.block(22,z+43,1.61,44.33,8.28,1.33,ink,k.art.pane('office',1,9),k.art.pane('office',1,2));
  k.block(22,z+43,.94,44.39,8.46,.59,blue);
  for(const x of [7,36])for(const side of [-1,1]){
-  k.wall(x,z+43+side*4.38,.04,3.4,1,undefined,side<0?2:0,ink);
-  k.wall(x,z+43+side*4.52,.26,1.92,.56,undefined,side<0?2:0,chrome);
+  wheel(k,x,z+43+side*4.36,.51,side,false);
  }
+ k.shadow(22,z+43,51,15,true,.062);
+ for(const s of [-1,1]){
+  const u=s===1?44.29:-.29;
+  k.wall(u,z+43,1.37,7.23,1.68,undefined,s===1?1:3,ink);
+  k.wall(u+.13*s,z+43,.98,8.11,.28,undefined,s===1?1:3,blue);
+  k.wall(u+.16*s,z+43,.31,8.17,.22,undefined,s===1?1:3,chrome);
+  for(const v of [-3,3])k.wall(u+.15*s,z+43+v,.72,.96,.2,undefined,s===1?1:3,s===1?0xfff2cb:0xbc3524);
+ }
+ k.block(18,z+43,3.24,13.23,6.36,.23,chrome);
+ k.wall(38.7,z+47.4,.38,6.38,2.54,k.art.pane('door',1,2));
+ for(let j=0;j<10;j++)k.slab(-37.22+j*2.61,z+61,1.13,51,0xe5e2d1,.044);
+ for(let j=-3;j<=3;j++)k.slab(j*21,z+76,11,.44,0xeae7d5,.044);
+ k.slab(4,z+16,139,1.21,0xab3428,.042);
  k.label(22,z+47.4,1.01,17,.52,k.art.sign('LAX   FLYAWAY','#175c81','#fffbd9'));
  for(const x of [-67,67]){
   palm(k,x,z+73,12,x);lamp(k,x,z+19);

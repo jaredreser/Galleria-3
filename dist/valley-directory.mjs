@@ -108,10 +108,16 @@ export function valleyLocation(x,z,y,era,viewId){
  }
  return null;
 }
+// Coarse orientation for walking in open land and for aircraft.
+// Follow the basin, Burbank and the airfield instead of the old mall edge.
 export function valleyArea(x,z){
- if(z<-3110&&x<30)return x< -1790?'Lake Balboa':'Van Nuys Airport district';
- if(z< -1350&&x< -210&&x> -1840)return 'Sepulveda Basin';
- if(z< -1410&&x>1950)return 'Valley Glen';
- if(x< -840)return z< -1850?'Lake Balboa':'Encino';
- return z< -1450?'Van Nuys':'Sherman Oaks';
+ if(z< -3110){
+  if(x>=-1200&&x< -160&&z< -3500)return 'Van Nuys Airport';
+  return x< -1200?'Lake Balboa':'Van Nuys';
+ }
+ if(x<=-1850)return z< -1640?'Lake Balboa':'Encino';
+ if(x< -215&&(z< -1350||x> -1280&&z< -944))return 'Sepulveda Basin';
+ if(x>1950&&z< -1480)return 'Valley Glen';
+ if(x< -840)return 'Encino';
+ return z< -1480?'Van Nuys':'Sherman Oaks';
 }
