@@ -6,15 +6,15 @@ import {createTributeKit} from './tribute-kit.mjs';
 
 const M=.31,developed=()=>['brick','photo','modern'];
 const front=(p,yaw,d)=>[p[0]+Math.sin(yaw)*d/M,p[1]+Math.cos(yaw)*d/M];
-const gretzky=valleyCollegeAthleticsPoint(3229,-2051),ride=[2183,-1788],pilots=airportPoint(759,-1089);
+const gretzky=valleyCollegeAthleticsPoint(2529,-2051),ride=[1483,-1788],pilots=airportPoint(759,-1089);
 export const pioneerDisplays=[
  {id:'wayne-gretzky',p:gretzky,y:0,yaw:-Math.PI/2,aim:[0,1.71,.105],eras:developed(),
   readerPoint:front(gretzky,-Math.PI/2,3.2),
-  walkRoute:[[2549,-2435],[2549,-2500],front(gretzky,-Math.PI/2,3.2)],
+  walkRoute:[[1849,-2435],[1849,-2500],front(gretzky,-Math.PI/2,3.2)],
   clue:'A black-and-silver 99 jersey and hockey stick wait beside the west walk at the Monarch Athletic Center.'},
  {id:'sally-ride',p:ride,y:0,yaw:Math.PI/2,aim:[-.042,1.855,.146],eras:developed(),
   readerPoint:front(ride,Math.PI/2,3.2),
-  walkRoute:[[2199,-1800],[2199,-1788],front(ride,Math.PI/2,3.2)],
+  walkRoute:[[1499,-1800],[1499,-1788],front(ride,Math.PI/2,3.2)],
   clue:'Find a small space shuttle on an orbit-shaped base beside the LAVC science colonnade, west of the main quad.'},
  {id:'aviation-pioneers',p:pilots,y:0,yaw:0,aim:[0,1.76,.973],eras:developed(),
   readerPoint:front(pilots,0,3.2),

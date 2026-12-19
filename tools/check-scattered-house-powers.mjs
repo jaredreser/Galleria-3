@@ -6,15 +6,11 @@ const [{scatteredHouses,scatteredHousePoint:point},{createDriveState,advanceCar,
  import('../dist/scattered-houses-plan.mjs'),import('../dist/driving.mjs'),
  import('../dist/world-damage.mjs'),import('../dist/plan.mjs')]);
 
-// Exercise the northern, western and eastern padded regions, plus an original
-// southern cell. Every trip uses actual houses and the production controller.
+// Sample each style and the extremes of the remaining neighborhood,
+ // including both translated houses. Exercise both local driving axes.
 const cases=[
- {id:'scattered-house-11-5',axis:'u',region:'north'},
- {id:'scattered-house-6-6',axis:'u',region:'west'},
- {id:'scattered-house-17-1',axis:'v',region:'east'},
- {id:'scattered-house-21-12',axis:'u',region:'legacy'},
- ...['5-0','7-2','7-3','5-5','7-0','9-2','7-4','7-5'].map(id=>({
-  id:'scattered-house-'+id,axis:id==='9-2'?'v':'u',region:'relocated '+id
+ ...['18-3','18-5','21-12','21-13','22-5','23-8','23-1','23-2','23-14','24-0','24-10','24-15'].map((id,i)=>({
+  id:'scattered-house-'+id,axis:i%3===0&&i<9?'v':'u',region:id
  }))
 ].map(test=>{
  const h=scatteredHouses.find(h=>h.id===test.id);assert(h);
@@ -23,7 +19,8 @@ const cases=[
  const start=at(-span-11),end=at(span+11),yaw=Math.atan2(end[0]-start[0],-(end[1]-start[1]));
  return {...test,h,span,at,start,end,yaw};
 });
-assert(cases[0].h.p[1]<-1550&&cases[1].h.p[0]<-1500&&cases[2].h.p[0]>1500);
+assert.equal(new Set(cases.map(o=>o.h.style)).size,4);
+assert(cases.some(c=>c.h.p[0]<-1500)&&cases.some(c=>c.h.p[0]>1500));
 const ordinary={profile:'sedan'},home=id=>fleetHomes.find(h=>h.id===id);
 let frames=0,walkSamples=0,reloadSamples=0;
 function driveToEnd(car,era,end){
@@ -59,4 +56,4 @@ for(const era of ['brick','photo','modern']){
 }
 reloaded.dispose();
 console.log(JSON.stringify({eras:3,houses:cases.length,vehicleTrips:cases.length*12,controllerFrames:frames,walkSamples,reloadSamples}));
-console.log('House powers passed: actual northern/western/eastern and legacy houses stop normal cars, Ecto crosses without damage, Optimus opens full-body passages, ordinary cars/walkers reuse them and every era survives save/reload.');
+console.log('House powers passed: all four house styles stop normal cars, Ecto crosses without damage, Optimus opens full-body passages, ordinary cars/walkers reuse them and every era survives save/reload.');

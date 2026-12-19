@@ -6,6 +6,7 @@ import {createBikeTrip} from '../dist/bike-trip.mjs';
 import {flightCeiling} from '../dist/delorean-flight.mjs';
 import {hiddenVehicleHomes} from '../dist/hidden-vehicles-plan.mjs';
 import {SCALE,heightAt} from '../dist/plan.mjs';
+import {victoryZ} from '../dist/valley-grid.mjs';
 
 const clear=()=>false,dt=1/60;
 const close=(a,b,message,tolerance=1e-7)=>assert(Math.abs(a-b)<tolerance,`${message}: ${a} versus ${b}`);
@@ -36,7 +37,7 @@ const ferrariHome=hiddenVehicleHomes.find(h=>h.id==='ferris-ferrari');
 // inside the compact map between the stadium and airport. Each
 // tap tier must give the Batmobile twice the Ferrari's full Racing-mode speed
 // without a power toggle, while keeping its normal reverse and strong brakes.
-const speedTestZ=-3110;
+const speedTestZ=victoryZ;
 for(let x=-1515;x<=1450;x+=5)for(const z of [speedTestZ-7,speedTestZ,speedTestZ+7]){
  const h=heightAt(x,z,0,0,true,false);
  assert(Number.isFinite(h)&&Math.abs(h)<.2,'The acceleration and braking lane must be clear terrain inside the map');

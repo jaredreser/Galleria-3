@@ -24,12 +24,12 @@ const near=(a,b,label,tolerance=.025)=>assert(Number.isFinite(a)&&Math.abs(a-b)<
 const count={placementSamples:0,geometryVertices:0,bodySamples:0,walkingSamples:0,collisionStops:0,reverseCases:0,
  driveFrames:0,flightStops:0,cameraChecks:0,damageChecks:0,powerCases:0,fleetTrips:0,fleetEntryCases:0,spaceCases:0,savedProgressChecks:0,wildernessSamples:0};
 const signature=()=>crypto.createHash('sha256').update(JSON.stringify(fleetHomes)).digest('hex');
-// Only the seven homes on moved parcels change position. Check the legacy
+// Only homes on moved parcels change position. Check the legacy
 // ordered identities, paint, handling, headings and bodies separately.
 const models=fleetHomes.map(({p,...model})=>model);
 assert.equal(crypto.createHash('sha256').update(JSON.stringify(models)).digest('hex'),
  '0f8f57fb77a1324e9653551432d84482f8c153740a180d33bb9dba30a68d78bc');
-const unchangedFleetSignature='df85fb88fa11d98228f3837c176ae0374394d644b42a19ec4f333e1f6a3a94fd';
+const unchangedFleetSignature='97b006bcb7412cb17e67f5c499a27e031c4c4a9369a93202cc1e7a3c413972ca';
 assert.equal(signature(),unchangedFleetSignature,'All 58 vehicles match the Galleria 3 street plan');
 assert.equal(fleetHomes.length,58);
 assert.equal(createExplorationProgress({catalog:explorationCatalog,storage:null}).snapshot().totalGoals,267,'No new completion goal');

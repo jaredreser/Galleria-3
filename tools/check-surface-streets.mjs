@@ -144,7 +144,7 @@ for(const road of all){
 }
 // Intersection probes deliberately avoid triangle edges. A second pavement
 // face at the same point would expose a coplanar overlap after unioning.
-for(const center of [[-1060,-415],[-1060,-300],[-1515,-300],[501,-415],[501,569],[-1060,195],[-1060,1332]]){
+for(const center of [[-1060,-1350],[-1420,-1420],[1080,-2240],[1080,-1480],[-1420,-2700],[501,-2700],[501,-2240],[501,-1480],[501,569],[-1060,195],[-1060,1332]]){
  for(let x=-27;x<=27;x+=6)for(let z=-27;z<=27;z+=6){
   const p=[center[0]+x+.173,center[1]+z+.291],found=hits(p);if(!found.length)continue;
   assert.equal(found.length,1,'Overlapping pavement faces at '+p);stats.duplicatePavementSamples++;stats.junctionRays++;
@@ -190,8 +190,8 @@ const routes=[...all.flatMap(curveRoutes),
  // The long truck stops before the retained house/palm collision. A closer
  // target stops at the identical pose in the release127 baseline as well.
  {id:'Hayvenhurst house driveway',points:roundStreetPath([[-1060,1240],[-1060,1312],[-1020,1312]],20),truckPoints:[[-1060,1240],[-1060,1312],[-1035,1312]]},
- {id:'Sepulveda north junction',points:[[420,-415],[600,-415]]},
- {id:'Basin western junction',points:[[-1135,-415],[-990,-415]]},
+ {id:'Sepulveda north junction',points:[[420,-2240],[600,-2240]]},
+ {id:'Basin western junction',points:[[-1290,-2240],[-1060,-2240]]},
  ...regionalRiverBridges.map(b=>{const [w,n,e,s]=b.bounds;return {id:b.id,points:b.axis==='x'?[[w-25,(n+s)/2],[e+25,(n+s)/2]]:[[(w+e)/2,n-25],[(w+e)/2,s+25]]}})
 ];
 const coupe=fleetHomes[0],truckBase=fleetHomes.find(h=>h.id==='optimus-prime'),truck={...truckBase,id:'road-truck-probe',profile:'road-truck-probe',name:'Long truck',power:null};

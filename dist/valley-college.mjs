@@ -70,6 +70,7 @@ export function buildValleyCollege({material,box,panel,beam,cylinder,shape,add,a
    g.fillText(title,w/2,i*128+67,w*.95);
   }
  });
+ namesMap.userData.driveOrder=3;
  namesMap.name='Valley College shared complete campus titles';
  const names=new T.MeshBasicMaterial({name:'Valley College opaque campus titles',map:namesMap,toneMapped:false});
  const imageLoader=loadTexture||((url)=>{
@@ -105,13 +106,13 @@ export function buildValleyCollege({material,box,panel,beam,cylinder,shape,add,a
  const doorPaths={'student-patio-walk':'student-union','athletic-center-walk':'athletic-center'};
  const walks=site.paths.map(path=>doorPaths[path.id]?{...path,points:[...path.points,site.buildings.find(b=>b.id===doorPaths[path.id]).door.p]}:path);
  buildJoinedWalks(walks,shape,.027,paving);
- flat([2185,-1998,2521,-1767],.024,paving);
+ flat([1485,-1998,1821,-1767],.024,paving);
  for(const lawn of site.quad.lawns)shape(lawn,[],.030,grass);
- flat([2376,-1841,2586,-1774],.027,paving);
+ flat([1676,-1841,1886,-1774],.027,paving);
  // Keep the public East Valley loop visible. The northern campus link crosses
  // its existing east-west segment on a short marked pedestrian crossing.
- for(let x=2623;x<2677;x+=6)flat([x,-1611,x+2.6,-1599],.042,paint);
- for(let z=-2256;z<-2224;z+=6)flat([2119,z,2139,z+2.6],.042,paint);
+ for(let x=1923;x<1977;x+=6)flat([x,-1611,x+2.6,-1599],.042,paint);
+ for(let z=-2256;z<-2224;z+=6)flat([1419,z,1439,z+2.6],.042,paint);
  if(snowCaps)for(const lawn of site.quad.lawns)shape(lawn,[],.045,snowCaps);
 
  shape(site.track.outline,[],.025,track);shape(site.track.innerOutline,[],.030,grass);
@@ -190,8 +191,8 @@ export function buildValleyCollege({material,box,panel,beam,cylinder,shape,add,a
    // The red center volume has a high clerestory, a shallow roof and closely
    // spaced vertical terracotta seams, the library's principal silhouette.
    for(const normal of [[0,1],[-1,0],[1,0]])glazedFace(site.solids.find(s=>s.id==='library-rust-clerestory').bounds,normal,9.45,1.98,14);
-   for(let x=2277;x<2379;x+=7)box([x,-2017.93],5.0,.065,8.7,.045,rust);
-   plane([2326,-2017.46],4.4,26,.80,[0,1],names,1);
+   for(let x=1577;x<1679;x+=7)box([x,-2017.93],5.0,.065,8.7,.045,rust);
+   plane([1626,-2017.46],4.4,26,.80,[0,1],names,1);
   }else if(b.style==='classroom'){
    const normal=b.door.normal;glazedFace(primary.bounds,normal,1.1,2.4,17);
    glazedFace(primary.bounds,[-normal[0],-normal[1]],1.25,2.2,22);
@@ -202,10 +203,10 @@ export function buildValleyCollege({material,box,panel,beam,cylinder,shape,add,a
    for(const normal of [[-1,0],[0,1]])glazedFace(primary.bounds,normal,.3,8.15,15);
    // The golden upper wing leaves a real 3.5 m ground passage below it.
    for(const z of [-1755-.03/M,-1700+.03/M]){
-    faceBlock([2459,z],5.82,39.8,2.45,.035,[0,z<-1730?-1:1],glass);
-    for(let x=2397;x<2523;x+=4.2)box([x,z],5.75,.14,4.02,.38,gold);
+    faceBlock([1759,z],5.82,39.8,2.45,.035,[0,z<-1730?-1:1],glass);
+    for(let x=1697;x<1823;x+=4.2)box([x,z],5.75,.14,4.02,.38,gold);
    }
-   plane([2459,-1755-.29/M],7.0,20,.72,[0,-1],names,5);
+   plane([1759,-1755-.29/M],7.0,20,.72,[0,-1],names,5);
    for(const rail of site.unionRails){
     const [w,n,e,s]=rail.bounds,a=e-w>s-n?[w,(n+s)/2]:[(w+e)/2,n],b=e-w>s-n?[e,(n+s)/2]:[(w+e)/2,s];
     for(const y of [3.6,4.55])beam(a,y,b,y,.035,dark,true);
@@ -214,10 +215,10 @@ export function buildValleyCollege({material,box,panel,beam,cylinder,shape,add,a
    }
   }else if(b.style==='athletics'){
    for(const normal of [[0,1],[1,0]])glazedFace(site.solids.find(s=>s.id==='athletics-glass-hall').bounds,athleticNormal(normal),.45,9.5,16);
-   plane(athleticPoint(3294,-2064.82),9.15,25,.82,athleticNormal([0,1]),names,6);
-   for(let x=3129;x<3214;x+=17){box(athleticPoint(x,-2069.94),4.65,1.35,5.0,.04,endZone,athleticYaw);box(athleticPoint(x+2.0,-2069.91),4.65,.32,5.0,.035,gold,athleticYaw)}
+   plane(athleticPoint(2594,-2064.82),9.15,25,.82,athleticNormal([0,1]),names,6);
+   for(let x=2429;x<2514;x+=17){box(athleticPoint(x,-2069.94),4.65,1.35,5.0,.04,endZone,athleticYaw);box(athleticPoint(x+2.0,-2069.91),4.65,.32,5.0,.035,gold,athleticYaw)}
   }else if(b.style==='press'){
-   glazedFace(primary.bounds,athleticNormal([0,1]),3.8,2.2,17);plane(athleticPoint(2974,-2093.88),3.05,22,.7,athleticNormal([0,1]),names,7);
+   glazedFace(primary.bounds,athleticNormal([0,1]),3.8,2.2,17);plane(athleticPoint(2274,-2093.88),3.05,22,.7,athleticNormal([0,1]),names,7);
   }
   const d=b.door,p=[d.p[0]+d.normal[0]*.045/M,d.p[1]+d.normal[1]*.045/M];
   faceBlock(p,d.height/2,d.width,d.height,.06,d.normal,glass);
@@ -256,7 +257,7 @@ export function buildValleyCollege({material,box,panel,beam,cylinder,shape,add,a
   box(bench.p,.43,2.2,.10,.58,wood,yaw);box(p(0,.3),.735,2.2,.35,.085,wood,yaw);
   for(const dx of [-.85,.85])box(p(dx,0),.2,.15,.4,.65,dark,yaw);
  }
- const foliage=new T.SphereGeometry(1,12,8);
+ const foliage=new T.SphereGeometry(1,10,8);
  for(const tree of site.trees)for(const [i,c] of tree.foliage.entries())add(foliage,leaves[i%3],at(c.p,c.y),new T.Quaternion(),new T.Vector3(c.rx,c.ry,c.rz));
  foliage.dispose();
  const gymnastics=buildGymnastics({material,box,panel,beam,cylinder,shape,add,at,canvasMap,snowCaps,campusNames:names,campusRows:labels.length});

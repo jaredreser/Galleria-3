@@ -27,7 +27,7 @@ assert(site.runway.north<tunnel.z&&site.runway.south>tunnel.z&&site.runway.cente
 assert.deepEqual([site.bounds[2]-site.bounds[0],site.bounds[3]-site.bounds[1],site.runway.width],[760,550,22],'Relocation preserves the complete airport and runway dimensions');
 const costco=northRetailSites.find(s=>s.id==='costco');
 assert(site.bounds[3]<victoryZ&&costco.building[1]>victoryZ,'The airport and Costco are on opposite sides of Victory');
-assert.deepEqual(airportOffset,[-1700,-2840]);
+assert.deepEqual(airportOffset,[-1700,-1390]);
 assert.deepEqual(site.airwolfPad,airportLocalLayout.airwolfPad.map((n,i)=>n+airportOffset[i]),'Airwolf keeps its original spot relative to the runway');
 const excludedAirportParts=[site.runway.bounds,...site.buildings.map(b=>b.bounds),...site.planeFootprints.map(p=>[Math.min(...p.map(v=>v[0])),Math.min(...p.map(v=>v[1])),Math.max(...p.map(v=>v[0])),Math.max(...p.map(v=>v[1]))])];
 for(const road of basinRoads)for(let i=1;i<road.points.length;i++){

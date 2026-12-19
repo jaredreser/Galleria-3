@@ -184,11 +184,17 @@ near(highDeLorean.y,flightCeiling,'DeLorean still reaches its original 120 m cei
 let bridgeLandings=0,bridgeRailPasses=0,parkFixturePasses=0;
 for(const modern of [false,true])for(const bridge of regionalRiverBridges){
  const [w,n,e,s]=bridge.bounds,p=[(w+e)/2,(n+s)/2],yaw=bridge.axis==='x'?Math.PI/2:0;
+ // The north half of the new Van Nuys span lies underneath the 101.
+ // Land on the open reach, then drive across the same section of rail.
+ if(bridge.id==='van-nuys-bridge'){
+  p[1]=s-36;
+  assert(flightSolidHeight(p[0],n+16,modern)>10,'The overhead freeway must still block a vertical approach');
+ }
  const arrival=hoverCar(p,8,yaw);land(arrival,modern);
  near(arrival.y,0,'The new river span supports a ground-level landing');
  assert(carExitPoint(arrival,false,clear,false,modern),'The clear span permits a safe exit after landing');bridgeLandings++;
  const rail=regionalAccessSolids.find(r=>r.id===bridge.id+'-rail-0');
- const center=[(rail.bounds[0]+rail.bounds[2])/2,(rail.bounds[1]+rail.bounds[3])/2];
+ const center=bridge.axis==='x'?[p[0],(rail.bounds[1]+rail.bounds[3])/2]:[(rail.bounds[0]+rail.bounds[2])/2,p[1]];
  near(flightSolidHeight(...center,modern),rail.height,'The rendered guardrail enters flight clearance',1e-7);
  for(const flying of [false,true]){
   const towardRail=bridge.axis==='x'?0:-Math.PI/2;

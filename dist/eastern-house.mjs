@@ -52,16 +52,16 @@ export function buildEasternHouse({material,box,panel,beam,shape,add,at,quad,sno
   box([x-.22,z],y,.045,h,.045,trim);
   if(shutters)for(const side of [-1,1]){const zz=z+side*(w/2+.24)/M;box([x-.04,zz],y,.065,h+.02,.35,green);for(let j=-3;j<=3;j++)box([x-.18,zz],y+j*h/8,.017,.025,.30,trim);}
  }
- westWindow(1529.88,-785,4.62,2.0,1.55,true);
- westWindow(1527.88,-771.5,4.62,1.05,1.42,true);
- westWindow(1525.88,-784,1.48,2.62,1.78);
- westWindow(1531.88,-753.8,1.45,1.58,1.95);
+ westWindow(1529.88,-1375,4.62,2.0,1.55,true);
+ westWindow(1527.88,-1361.5,4.62,1.05,1.42,true);
+ westWindow(1525.88,-1374,1.48,2.62,1.78);
+ westWindow(1531.88,-1343.8,1.45,1.58,1.95);
  // Balcony access glazing and quiet north/east side windows.
- westWindow(1531.88,-758.5,4.32,1.8,2.15);
- for(const z of [-785,-774,-758]){box([1568.12,z],1.8,.07,1.5,1.7,trim);box([1568.25,z],1.8,.025,1.37,1.57,glass);}
- for(const x of [1542,1557]){box([x,-793.12],1.8,1.6,1.5,.07,trim);box([x,-793.25],1.8,1.47,1.37,.025,glass);box([x,-793.12],4.62,1.6,1.5,.07,trim);box([x,-793.25],4.62,1.47,1.37,.025,glass);}
+ westWindow(1531.88,-1348.5,4.32,1.8,2.15);
+ for(const z of [-1375,-1364,-1348]){box([1568.12,z],1.8,.07,1.5,1.7,trim);box([1568.25,z],1.8,.025,1.37,1.57,glass);}
+ for(const x of [1542,1557]){box([x,-1383.12],1.8,1.6,1.5,.07,trim);box([x,-1383.25],1.8,1.47,1.37,.025,glass);box([x,-1383.12],4.62,1.6,1.5,.07,trim);box([x,-1383.25],4.62,1.47,1.37,.025,glass);}
  // The single green door has a small fanlight, never an open interior portal.
- const dx=1531.80,dz=-761;
+ const dx=1531.80,dz=-1351;
  box([dx,dz],1.26,.09,2.16,1.02,trim);box([dx-.20,dz],1.25,.035,2.05,.91,green);
  for(const z of [dz-.72,dz+.72])box([dx-.28,z],1.05,.015,1.30,.028,trim);
  for(const y of [.40,1.69])panel([dx-.28,dz-1.16],[dx-.28,dz+1.16],y,.026,.022,trim);
@@ -70,7 +70,7 @@ export function buildEasternHouse({material,box,panel,beam,shape,add,at,quad,sno
  for(const a of [0,Math.PI/4,Math.PI/2,Math.PI*3/4,Math.PI])beam([dx-.38,dz],fanCenterY,[dx-.38,dz+Math.cos(a)*fanRadius/M],fanCenterY+Math.sin(a)*fanRadius,.018,trim,true);
  box([dx-.38,dz-1.0],1.15,.025,.10,.05,iron);
  // Bowed iron bars preserve the balcony's photographed basket profile.
- const railX=1524.74,n=-764.5,s=-750;
+ const railX=1524.74,n=-1354.5,s=-1340;
  panel([railX,n],[railX,s],4.08,.055,.065,iron);panel([railX,n],[railX,s],3.15,.045,.06,iron);
  for(let z=n;z<=s+.01;z+=.9)for(let j=0;j<5;j++){
   const t=j/5,u=(j+1)/5,bow=t=>-.60*Math.sin(Math.PI*t);
@@ -79,15 +79,15 @@ export function buildEasternHouse({material,box,panel,beam,shape,add,at,quad,sno
  for(const z of [n,s]){panel([railX,z],[1532,z],4.08,.055,.06,iron);for(let x=railX;x<=1532;x+=.9)beam([x,z],3.14,[x,z],4.08,.022,iron,true);}
  // Rear wooden gate is visible through the open carport. No invisible wall
  // spans the front opening; only the two square posts carry the shallow roof.
- for(let z=-748;z<-733.5;z+=1.1)box([1553.72,z],1.28,.035,2.46,.028,stone);
- for(const y of [.65,1.9])panel([1553.69,-748.4],[1553.69,-733.6],y,.09,.055,wood);
+ for(let z=-1338;z<-1323.5;z+=1.1)box([1553.72,z],1.28,.035,2.46,.028,stone);
+ for(const y of [.65,1.9])panel([1553.69,-1338.4],[1553.69,-1323.6],y,.09,.055,wood);
  // Lanterns use the shared static material system and no extra point lights.
- for(const [x,z,y] of [[1531.5,-765,2.1],[1531.5,-750.6,2.1],[1531.5,-764,5.2],[1531.5,-751.2,5.2],[1525.5,-789.5,2.1]]){
+ for(const [x,z,y] of [[1531.5,-1355,2.1],[1531.5,-1340.6,2.1],[1531.5,-1354,5.2],[1531.5,-1341.2,5.2],[1525.5,-1379.5,2.1]]){
   box([x,z],y,.11,.31,.17,lamp);box([x,z],y+.18,.14,.05,.22,iron);box([x,z],y-.18,.14,.05,.22,iron);
  }
  shape(site.paving,[],.012,paving);
  // Sparse irregular joints suggest stamped stone without an image texture.
- for(let x=1510;x<1551;x+=4.1)for(let z=-773;z<-732;z+=4.5){
+ for(let x=1510;x<1551;x+=4.1)for(let z=-1363;z<-1322;z+=4.5){
   const a=[x+.7*Math.sin(z),z],b=[x+3.4,z+1.6],c=[x+2.8,z+4.2];
   for(const [p,q] of [[a,b],[b,c]])if(easternHouseInPolygon(...p,site.paving)&&easternHouseInPolygon(...q,site.paving))panel(p,q,.015,.004,.014,joint);
  }
@@ -116,7 +116,7 @@ export function buildEasternHouse({material,box,panel,beam,shape,add,at,quad,sno
   for(let j=0;j<7;j++){const a=j*2.399963;add(lowRound,flowers,at([p.p[0]+Math.cos(a)*.22/M,p.p[1]+Math.sin(a)*.22/M],.93+(j%2)*.05),identity,new T.Vector3(.07,.06,.07));}
  }
  // Small low garden clusters sit off the paved approaches.
- for(const p of [[1519,-796],[1526,-801],[1524,-775.5],[1575,-801],[1586,-751]])shrub(p,.45,[.65,.48,.65]);
+ for(const p of [[1519,-1386],[1526,-1391],[1524,-1365.5],[1575,-1391],[1586,-1341]])shrub(p,.45,[.65,.48,.65]);
  round.dispose();lowRound.dispose();
  return {wallParts:site.walls.length,roofParts:site.roofs.length,trees:site.trees.length,pots:site.pots.length,materials:18,roofTop:site.roofTop};
 }

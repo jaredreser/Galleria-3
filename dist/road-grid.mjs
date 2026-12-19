@@ -12,7 +12,7 @@ export const sepulvedaPoint=([x,z])=>[x+sepulvedaCenterX(z)-501,z];
 const [west,north,east,south]=valleyBounds;
 export const venturaOutline=[[west,529],[east,529],[east,609],[west,609]].map(venturaPoint);
 // Only the approach to the pass bends. Keep the long northern section straight.
-const stations=[north,795,...Array.from({length:46},(_,i)=>Math.min(south,811+i*16))];
+const stations=[north,795,...Array.from({length:Math.ceil((south-795)/16)},(_,i)=>Math.min(south,811+i*16))];
 export const sepulvedaOutline=[...stations.map(z=>sepulvedaPoint([463,z])),...stations.slice().reverse().map(z=>sepulvedaPoint([539,z]))];
 export const onVentura=(x,z)=>Math.abs(z-venturaCenterZ(x))<=40;
 export const onSepulveda=(x,z)=>Math.abs(x-sepulvedaCenterX(z))<=38;
@@ -75,4 +75,20 @@ export function sepulvedaLine(a,b){
  if(a[1]>b[1])return sepulvedaLine(b,a).reverse();
  const steps=Math.max(1,Math.ceil((b[1]-a[1])/16));
  return Array.from({length:steps+1},(_,i)=>sepulvedaPoint([a[0]+(b[0]-a[0])*i/steps,a[1]+(b[1]-a[1])*i/steps]));
+}
+
+// The mall tracing uses sunken gutters. Across a junction keep the
+// car on the same grade as the asphalt. Only these straight sections
+// meet access roads. Use distances to the three curbs in wheel probes
+// so driving avoids a polygon scan per contact point.
+export const streetBlend=28;
+const slopeFactor=1/Math.hypot(1,venturaSlope);
+export function streetJoinHeight(x,z){
+ const d=Math.min(Math.abs(x-sepulvedaCenterX(z))-38,
+  (Math.abs(z-venturaCenterZ(x))-40)*slopeFactor);
+ if(d<=0)return -.11;
+ const h=hayvenhurstRoad;
+ const gap=Math.abs(x-h.centerX)<=h.halfWidth?Math.max(0,h.northEndZ-z):Infinity;
+ const distance=Math.min(d,gap);
+ return distance>=streetBlend?0:-.11*(1-distance/streetBlend);
 }

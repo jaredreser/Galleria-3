@@ -19,11 +19,11 @@ import {worldDamage} from '../dist/world-damage.mjs';
 
 import {ventura76,station76VehicleBlocked} from '../dist/ventura-76-plan.mjs';
 import {stCyril,churchVehicleBlocked} from '../dist/st-cyril-plan.mjs';
-import {courtyardHotel} from '../dist/courtyard-marriott-plan.mjs';
+import {vanNuysVenturaX} from '../dist/valley-grid.mjs';
+import {valleyLandmarks} from '../dist/valley-places-plan.mjs';
 import {mcgeesStorage,mcgeesVehicleBlocked} from '../dist/mcgees-storage-plan.mjs';
 import {casaDeCadillac as cadillac,cadillacVehicleBlocked} from '../dist/casa-de-cadillac-plan.mjs';
 import {regionalBounds} from '../dist/regional-roads-plan.mjs';
-import {hiddenVehicleHomes} from '../dist/hidden-vehicles-plan.mjs';
 import {billboardSites} from '../dist/billboards.mjs';
 
 const deanStation=roadsideDisplays.find(display=>display.id==='dean');
@@ -45,8 +45,16 @@ for(const [restaurant,side] of [[mcd,1],[ihop,-1]]){
 const eastOfPioneer=Math.max(...pioneerChicken.lot.map(p=>p[0]));
 assert(stCyril.lot[0]>deanStation.p[0]&&stCyril.lot[2]<westOfPioneer&&eastOfPioneer<ventura76.lot[0],
  'Pioneer now stands between St. Cyril and the relocated 76 without overlapping either parcel');
-assert(ventura76.sign.p[0]>courtyardHotel.bounds[0]&&ventura76.sign.p[0]<courtyardHotel.bounds[2]);
-const optimus=hiddenVehicleHomes.find(home=>home.id==='optimus-prime');
+// The stations sit diagonally opposite one another. Leave the visible
+// strip of Ventura pavement and all of Van Nuys clear between them.
+for(const [id,u,v] of [['ventura-76',1,1],['sherman-oaks-newsstand',-1,1],
+ ['fidelity-federal',1,-1],['ventura-chevron',-1,-1]]){
+ const {lot:[w,n,e,s]}=id==='ventura-76'?ventura76:valleyLandmarks.find(o=>o.id===id);
+ const x=u<0?e:w,z=v<0?s:n;
+ assert(u*(x-vanNuysVenturaX)>=32&&u*(x-vanNuysVenturaX)<53,id+' set back too far from Van Nuys');
+ assert(v*(z-venturaCenterZ(x))>=39&&v*(z-venturaCenterZ(x))<60,id+' misses Ventura');
+}
+const optimus=fleetHomes.find(home=>home.id==='optimus-prime');
 assert(mcgeesStorage.lot[0]>optimus.p[0]);
 assert(cadillac.lot[0]>Math.max(...[-1,1].map(side=>laReinaPoint(side*laReinaPlan.outside,laReinaPlan.wingStart)[0])));
 assert(cadillac.lot[2]+10<regionalBounds[2]);
@@ -137,7 +145,7 @@ for(const era of ['brick','photo','modern']){
   assert.equal(flightSolidHeight(...p,modern),building.roof);
  }
  for(const fin of hayvenhurstCorners.monument.fins){
-  const p=cornersPoint(...fin.a);assert.equal(floor(p),null);assert(cornersVehicleBlocked(...p));
+  const p=cornersPoint(...fin.a);assert.equal(floor(p),null);assert(!cornersVehicleBlocked(...p),'Monument follows vehicle scenery policy');
   assert(Math.abs(flightSolidHeight(...p,modern)-fin.y0)<.05);
  }
  for(const mast of hayvenhurstSignals)assert.equal(floor([mast.x,mast.z]),null);
@@ -230,8 +238,8 @@ for(const era of ['brick','photo','modern']){
 
  const casa=cadillac.point;
  // Arrive from the theatre on Ventura, pass in both directions and enter on foot.
- drive([1360,venturaCenterZ(1360)+12],[1580,venturaCenterZ(1580)+12]);
- drive([1580,venturaCenterZ(1580)-12],[1360,venturaCenterZ(1360)-12]);
+ drive([1360,venturaCenterZ(1360)+12],[1890,venturaCenterZ(1890)+12]);
+ drive([1890,venturaCenterZ(1890)-12],[1360,venturaCenterZ(1360)-12]);
  walk(cadillac.visitorStop.p,casa(2,-.7));walk(casa(-20,.48),casa(21,.48));
  walk(casa(2,-.7),casa(2,12));walk(casa(2,12),casa(2,4.25));
  walk(casa(2,4.25),casa(-12,4.25));walk(casa(2,4.25),casa(12,4.25));

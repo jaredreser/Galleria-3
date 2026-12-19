@@ -1,7 +1,7 @@
 import {venturaCenterZ,venturaYaw} from './road-grid.mjs';
 
 // Local metres east along Ventura (u), then north from its curb (v).
-const centerX=1282,centerZ=venturaCenterZ(centerX)-40,scale=.31;
+const centerX=943,centerZ=venturaCenterZ(centerX)-40,scale=.31;
 const c=Math.cos(venturaYaw),s=-Math.sin(venturaYaw);
 const point=(u,v)=>[centerX+(c*u+s*v)/scale,centerZ+(s*u-c*v)/scale];
 function local(x,z){

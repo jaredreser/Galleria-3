@@ -20,7 +20,7 @@ export const vehicleLocations=freeze([
  ['mystery-machine','Genesta Park on Ventura','Look along Ventura beside Genesta Park, at the west end of the neighborhood.','west'],
  ['simpsons-sedan','South Hayvenhurst turnaround','Look near the turnaround at the south end of Hayvenhurst Avenue.','southwest'],
  ['inspectormobile','Encino Car Wash on Ventura','Look along Ventura in front of Encino Car Wash.','west'],
- ['kaneda-bike','LAVC gymnastics on Fulton Avenue','Look along Fulton Avenue beside the Los Angeles Valley College gymnastics center.','east'],
+ ['kaneda-bike','LAVC east parking','Look in the east lot beside the Los Angeles Valley College gymnastics center.','east'],
  ['cobra-hiss','20/20 Video parking','Look in the parking lot at 20/20 Video, just north of Costco.','north'],
  ['flintstones-car','North parking garage roof','Look on the highest deck of the Galleria’s north parking garage.','central'],
  ['jetsons-car','North parking garage roof','Look on the highest deck of the Galleria’s north parking garage.','central']

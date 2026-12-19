@@ -51,7 +51,10 @@ export function buildFashionSquare({material,box,panel,beam,cylinder,shape,add,a
   ...site.shopCategories.map(text=>({text,paper:'#303a3e',ink:'#f2ecda',font:'500 70px Arial',aspect:6.6*.94/.62})),
   {text:'COURT DIRECTORY',paper:'#eeeadd',ink:'#3a4c43',font:'500 74px Arial'}
  ];
- const atlas=canvasMap(2048,labels.length*128,(g,w,h)=>{
+ // The widest fascia spans just under 13 row heights. Discard the
+ // unused margins while keeping every sign at the same pixel density.
+ const rowAspect=13;
+ const atlas=canvasMap(rowAspect*128,labels.length*128,(g,w,h)=>{
   labels.forEach((r,i)=>{
    g.fillStyle=r.paper;g.fillRect(0,i*128,w,128);g.fillStyle=r.ink;g.font=r.font;g.textAlign='center';g.textBaseline='middle';
    const fontSize=Number(r.font.match(/(\d+)px/)?.[1]||70),measured=g.measureText(r.text)?.width||r.text.length*fontSize*.56;
@@ -60,11 +63,12 @@ export function buildFashionSquare({material,box,panel,beam,cylinder,shape,add,a
    if(r.star){g.fillStyle='#ad343b';g.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,radius=size*(k%2?.17:.40),x=(w-measured*fit)/2-size*.65+Math.cos(a)*radius,y=i*128+65+Math.sin(a)*radius;k?g.lineTo(x,y):g.moveTo(x,y)}g.closePath();g.fill()}
   });
  });
+ atlas.userData.driveOrder=2;
  atlas.name='Fashion Square shared names and era anchor lettering';
  const lettering=new T.MeshBasicMaterial({name:'Fashion Square opaque legible signs',map:atlas,toneMapped:false});
  function title(row,p,y,width,height,normal){
   const g=new T.PlaneGeometry(width,height),uv=g.attributes.uv;
-  const crop=Math.min(1,(width/height)/16);
+  const crop=Math.min(1,(width/height)/rowAspect);
   for(let i=0;i<uv.count;i++){uv.setX(i,(1-crop)/2+uv.getX(i)*crop);uv.setY(i,1-(row+1)/labels.length+uv.getY(i)/labels.length)}
   add(g,lettering,at(p,y),q(Math.atan2(normal[0],normal[1])));g.dispose();
  }

@@ -13,13 +13,16 @@ function bounds(points){
  const x=points.map(p=>p[0]),z=points.map(p=>p[1]);
  return [Math.min(...x),Math.min(...z),Math.max(...x),Math.max(...z)];
 }
+// Preserve the four folded bays on Hayvenhurst. The back wing is
+// recessed around the Los Encinos pond and the approach from Ventura.
 const northwest=[
- [-66,-20.7],[-18.4,-20.7],[-14.6,-23.2],[-14.6,-28.8],
+ [-52,-20.7],[-18.4,-20.7],[-14.6,-23.2],[-14.6,-28.8],
  [-20.55,-33.1],[-20.55,-34.5],[-15.1,-34.5],[-15.1,-41.2],
  [-21.05,-45.5],[-21.05,-47],[-15.6,-47],[-15.6,-53.7],
  [-21.55,-58],[-21.55,-59.5],[-16.1,-59.5],[-16.1,-66.5],
- [-22,-72.3],[-64.3,-72.3],[-66,-70.6]
+ [-22,-72.3],[-26.5,-72.3],[-28,-70.6],[-28,-43],[-52,-43]
 ];
+const forecourt=[[-54,-12.43],[-8.45,-12.43],[-8.45,-78.6],[-29,-78.6],[-29,-45],[-54,-45]];
 const southwest=[
  [-50.4,16.15],[-50.4,49.3],[-14.3,49.3],[-12.65,47.6],
  [-12.65,22.3],[-16.9,17.35],[-21.3,16.15]
@@ -34,9 +37,9 @@ function building(id,name,footprint,height,floors,ground=footprint){
 const executive=building('encino-executive-plaza','Encino Executive Plaza',northwest,21.95,6);
 const professional=building('encino-professional-building','Encino Professional Building',southwest,15.8,4,lobby);
 const columns=[[-48.8,17.1],[-41.7,17.1],[-34.5,17.1],[-27.3,17.1],[-21.85,17.1],[-16.9,18.45],[-13.6,22.65],[-13.6,29.0],[-13.6,35.7],[-13.6,42.5],[-13.6,47.15]];
-const beds=[[-65,-54.2,-18],[-38.4,-33.1,-18],[-48.5,-40,14.67]];
+const beds=[[-52,-44.8,-18],[-38.4,-33.1,-18],[-48.5,-40,14.67]];
 const gardens=[
- {u:-52,v:-17.7,r:1.8,h:3.5},{u:-40.5,v:-18.5,r:2.0,h:4.15},
+ {u:-48,v:-17.7,r:1.8,h:3.5},{u:-40.5,v:-18.5,r:2.0,h:4.15},
  {u:-30.6,v:-17.9,r:1.65,h:3.65},{u:-11.9,v:-31.2,r:1.6,h:3.55},
  {u:-12.4,v:-44.4,r:1.8,h:4.1},{u:-12.7,v:-56.9,r:1.65,h:3.8}
 ];
@@ -55,7 +58,7 @@ const plinth=[[-17.05,-16.17],[-14.72,-16.17],[-13.58,-18.54],[-13.96,-18.99],[-
 const monument={p:cornersPoint(...pylonCenter),center:pylonCenter,outline:project(plinth),plinth,fins:pylonFins,top:11.88};
 const visitorStop={id:'hayvenhurst-corners',name:'Ventura & Hayvenhurst',directoryName:'Ventura & Hayvenhurst · Encino',
  p:cornersPoint(25,12.65),target:cornersPoint(-26,-14),level:0,height:0,outdoor:true,regional:true,pitch:.1015,fov:55};
-export const hayvenhurstCorners=Object.freeze({id:visitorStop.id,name:visitorStop.name,visitorStop,buildings:[executive,professional],monument,columns,palms,gardens,beds});
+export const hayvenhurstCorners=Object.freeze({id:visitorStop.id,name:visitorStop.name,visitorStop,buildings:[executive,professional],monument,columns,palms,gardens,beds,forecourt});
 function inside(x,z,points){
  let hit=false;
  for(let i=0,j=points.length-1;i<points.length;j=i++){
@@ -67,11 +70,11 @@ function inside(x,z,points){
 export function cornersPlaceAt(x,z){
  if(x>=hayvenhurstRoad.centerX-8.38/metre)return undefined;
  const [u,v]=localPoint(x,z);
- if(v<=-12.4&&v>=-78.6&&u>=-67.2)return executive.name;
+ if(inside(u,v,forecourt))return executive.name;
  if(v>=12.4&&v<=51.1&&u>=-52.4)return professional.name;
  return undefined;
 }
-function outside(x,z){return x < -66.4 || x > -8.7 || z < -79.5 || z > 49.7}
+function outside(x,z){return x < -54.4 || x > -8.7 || z < -79.5 || z > 49.7}
 const near=(u,v,p,r)=>Math.hypot(u-p.u,v-p.v)<r;
 function onFin(u,v,fin){
  const dx=fin.b[0]-fin.a[0],dz=fin.b[1]-fin.a[1],len=dx*dx+dz*dz;

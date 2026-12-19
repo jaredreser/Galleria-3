@@ -38,43 +38,55 @@ function golfCart(g,x,z){
 }
 function golf(at){
  // The short seventh hole is one of the walking stops off Woodley.
- const hole=at(-924,-2729,'S',.81);
+ const hole=at(-811,-1989,'S',.81);
  hole.slab(0,0,26,11,0x799154,.018);
  hole.shadow(0,0,18,3,true,.041);
  for(const x of [-6.5,6.5])hole.block(x,0,.03,.66,.66,1.44,0x674c34);
  hole.block(0,0,.51,15.77,.76,.92,0xc6b28a);
  hole.wall(0,.53,.56,15.37,.81,hole.art.sign('WOODLEY LAKES|7     •     PAR 3','#305342','#fff6d9','serif'));
- golfCart(at(-921,-2744,'S',-.64),0,0);
+ golfCart(at(-812,-2004,'S',-.64),0,0);
  // Balboa and Encino occupy the floodplain south of the river.
  for(const [i,[x,z,len,w]] of [
-  [-1755,-1920,381,84],[-1647,-1970,258,93],[-1538,-1943,228,88],
-  [-1424,-1856,361,95],[-1303,-1806,360,98],[-1188,-1752,355,91],
-  [-1076,-1706,311,88],[-970,-1638,202,77],
-  [-1050,-2710,559,92],[-936,-2602,383,77],
-  [-1031,-2231,276,87],[-900,-2202,247,91],
-  [-952,-3411,429,83],[-824,-3417,475,96],[-697,-3501,324,88],
-  [-575,-3549,221,91],[-437,-3584,136,86]
+  [-1325,-1570,194,73],[-1141,-1548,169,72],[-1047,-1520,160,68],
+  [-991,-1510,142,45],[-821,-2089,194,60],[-786,-1838,215,62],
+  [-718,-1753,157,50],[-757,-1580,102,55]
  ].entries())course(at(x,z),i,0,0,len,w);
- for(const [x,z] of [[-1077,-2488],[-944,-2368],[-902,-2611],[-972,-2871],[-852,-3400]]){
-  at(x,z).disk(0,0,.016,25,39,0x618d80,26,.087);
- }
  for(const o of valleyLandmarks.filter(o=>o.kind==='club')){
   const g=at(o.x,o.z,o.face),w=o.w,d=o.d,h=o.h,v=d*.5;
-  g.block(0,0,0,w,d,h,cream,g.art.pane('office',1,8),g.art.pane('store'));
-  g.hip(0,0,h,w+12,d+19,1.71,0x645541,.62);
-  for(let j=-3;j<=3;j++)g.block(j*w/6,v+7,0,1.1,1.2,h,0x71513d);
-  g.block(0,v+9,h-1.3,w+8,1.11,1.46,0x385042);
-  g.label(0,v+9.72,h-1.22,w*.81,1.31,g.art.sign(o.id==='balboa-golf'?'BALBOA     •     ENCINO':'WOODLEY LAKES','#2b483c','#e9dbb6','serif'));
+  if(o.id==='balboa-golf'){
+   g.block(0,0,0,w,d,h,cream,g.art.pane('office',1,8),g.art.pane('store'));
+   g.hip(0,0,h,w+12,d+19,1.71,0x645541,.62);
+   for(let j=-3;j<=3;j++)g.block(j*w/6,v+7,0,1.1,1.2,h,0x71513d);
+   g.block(0,v+9,h-1.3,w+8,1.11,1.46,0x385042);
+   g.label(0,v+9.72,h-1.22,w*.81,1.31,g.art.sign('BALBOA     •     ENCINO','#2b483c','#e9dbb6','serif'));
+  }else{
+   // Woodley has a compact starter's window and a separate cart return.
+   // The lake behind this low roof remains visible on the approach.
+   g.block(0,0,0,w,d,h,0xcbb58b,undefined,g.art.pane('store'),0x99856a);
+   g.block(0,0,h-.48,w+4,d+3,.49,0x36524d);
+   g.wall(-23,v+.09,.81,34,2.71,g.art.pane('cafe',1,5));
+   g.block(-23,v+1,.81,36,3,.18,white);
+   g.block(-12,v+5,3.54,72,12,.44,0x205961);
+   for(const x of [-42,11])g.bar([x,0,v+8],[x,3.69,v+8],.15,white);
+   g.block(26,v+1,.02,26,7,5.67,0x275250);
+   g.label(26,v+4.59,2.16,24,1.57,g.art.sign('WOODLEY LAKES','#285649','#eee5af','serif'));
+   g.trim(()=>{
+    for(let i=0;i<5;i++)g.block(26,v+4.7,1.52-i*.26,23,.34,.06,0x8fa68a);
+    g.block(-24,v+21,.29,26,3,.16,cream);
+    for(const x of [-34,-14])g.block(x,v+21,.03,.51,2.12,.29,steel);
+   });
+  }
   door(g,0,v+.2,9);
   for(const j of [-1,1]){
    parking(g,j*w*.32,v+25,w*.31,6+j);
    shadeTree(g,j*(w*.5+4),v+3,10,2+j);
   }
-  for(let j=0;j<2;j++)golfCart(g,14+j*8,v+48);
+  if(o.id==='woodley-lakes')golfCart(g,-8,v+36);
+  else for(let j=0;j<2;j++)golfCart(g,14+j*8,v+48);
 
  }
- for(let i=0;i<5;i++){
-  const k=at(-1451+i*59,-1528-i*12),x=0,z=0;
+ for(let i=0;i<4;i++){
+  const k=at(-1135+i*45,-1479-i*12),x=0,z=0;
   k.bar([x,0,z],[x,12.6,z],.21,steel);
   k.block(x,z,12.6,8.2,2,1.19,chrome);
   for(let j=0;j<3;j++)k.wall(x+(j-1)*2.58,z-1.1,12.77,2.21,.67,undefined,2,0xffeccc);
@@ -237,15 +249,15 @@ function recPark(at){
  park.label(0,1.27,.29,37.9,1.35,park.art.sign('VAN NUYS • SHERMAN OAKS|RECREATION CENTER','#27533e','#fff8dd','serif'));
 }
 export function gateGarden(k){
- k.block(-735,-2899,0,2,38,1.13,0x866e51);
- k.label(-736.18,-2899,1.29,34,1.14,k.art.sign('THE JAPANESE GARDEN','#3d543e','#fff6ca','serif'),3);
- for(const z of [-2916,-2882])k.block(-735,z,0,2.8,2.69,2.7,0x695030);
+ k.block(-735,-2110,0,2,38,1.13,0x866e51);
+ k.label(-736.18,-2110,1.29,34,1.14,k.art.sign('THE JAPANESE GARDEN','#3d543e','#fff6ca','serif'),3);
+ for(const z of [-2127,-2093])k.block(-735,z,0,2.8,2.69,2.7,0x695030);
 }
 function lake(at){
  // Tree-lined walk with flowering cherries in the later decades.
- for(let j=0;j<17;j++){
-  const x=-1746+31*j,z=-2518+Math.sin(j*1.32)*7;
-  if(x>-1480&&x<-1292||x>-1598&&x<-1514)continue;
+ for(let j=3;j<15;j++){
+  const x=-1430+31*j,z=-1856+Math.sin(j*1.32)*7;
+  if(x>-1164&&x<-976||x>-1282&&x<-1198)continue;
   const k=at(x,z);
   k.period('brick',()=>shadeTree(k,0,0,7+j%3,j));
   k.period('late',()=>{
@@ -258,7 +270,7 @@ function lake(at){
   });
  }
  for(let j=0;j<3;j++){
-  const g=at(-1394,-2534+j*11,'E'),paint=[0x2f86a7,0xd89845,0x4b8c80][j];
+  const g=at(-1078,-1872+j*11,'E'),paint=[0x2f86a7,0xd89845,0x4b8c80][j];
   g.block(0,0,.09,6.19,11,.29,paint);
   g.block(0,-1,.35,5.11,6.2,.25,white);
   g.block(0,-3,.56,5.11,1.22,.53,paint);
@@ -266,7 +278,7 @@ function lake(at){
   for(const s of [-1,1])g.bar([s*2,.37,-2],[s*2,1.59,-2],.071,chrome);
   g.block(0,-1,1.61,6.13,6,.13,paint);
  }
- const k=at(-1426,-2484);
+ const k=at(-1110,-1822);
  k.block(0,0,.02,14.3,7,2.63,0xa07a58);
  k.hip(0,0,2.65,17,11,.75,0x506c69);
  k.label(0,3.78,1.4,13,.68,k.art.sign('BOAT RENTALS','#245d65','#ffefbf'));

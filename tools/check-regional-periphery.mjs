@@ -79,10 +79,10 @@ for(const era of ['brick','photo','modern']){
   return ray.intersectObjects(meshes,false)[0];
  };
  const seams=[];
- for(const z of [-2300,-1400,1000])for(const x of [west-2,west+2])seams.push([[x,z],x>west]);
+ for(const z of [-2300,-1340,1000])for(const x of [west-2,west+2])seams.push([[x,z],x>west]);
  for(const x of [-1400,-800,700])for(const z of [south-2,south+2])seams.push([[x,z],z<south]);
  for(const z of [-1555,-1050,-480])for(const x of [east-2,east+2])seams.push([[x,z],x<east]);
- for(const x of [-1400,0,700])for(const z of [north-2,north+2])seams.push([[x,z],z>north]);
+ for(const x of [-1310,0,700])for(const z of [north-2,north+2])seams.push([[x,z],z>north]);
  for(const [p,playable] of seams){
   const hit=surfaceAt(p);assert(hit,'Missing '+era+' perimeter ground at '+p);
   assert(Math.abs(hit.point.y+.19)<.025,'The perimeter ground must remain continuous at '+p+' — '+hit.object.name+' '+hit.point.y);

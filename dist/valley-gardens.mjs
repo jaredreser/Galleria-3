@@ -85,9 +85,9 @@ function tillman(k){
 }
 function pool(at){
  const k=at(0,0),q=gardenPool;
- k.slab(-536,-2748,436,571,0x91a662,-.036);
- k.slab(-622,-3008,247,34,0x807f6f,.018);
- k.slab(-729,-2780,28,427,0xcebc97,.018);
+ k.slab(-536,-2013,436,367,0x91a662,-.036);
+ k.slab(-640,-2168,213,34,0x807f6f,.018);
+ k.slab(-729,-2020,28,312,0xcebc97,.018);
  const bank=(a,f,y)=>{const [x,z]=pondEdge(a,f);return [x,y,z]};
  for(let i=0;i<72;i++){
   const a=2*Math.PI*i/72,b=2*Math.PI*(i+1)/72;
@@ -98,7 +98,7 @@ function pool(at){
   band(.82,.927,.026,0x589286);
   k.quad([q.x,.026,q.z],bank(b,.821,.026),bank(a,.821,.026),null,0x497f78);
   const [x,z]=pondEdge(a,1.019);
-  if(Math.abs(x+595)<14||x>-600&&x<-516&&z<-2740)continue;
+  if(Math.abs(x+595)<14||x>-600&&x<-516&&z<-2020)continue;
   if(i%3){
    k.drum(x,z,.029,3+i%5,4+i%4,.42+i%5*.13,i%2?0x817e70:0x999480,6,.56);
   }
@@ -110,10 +110,10 @@ function pool(at){
    const [u,v]=pondEdge(a,1.36);pine(k,u,v,5.67+i%4*.6,i);
   }
  }
- k.disk(-465,-2687,.102,40,27,0x879257,30);
- k.disk(-465,-2687,.114,31,22,0xa1ad60,23);
- pine(k,-462,-2689,6.34,4);pine(k,-486,-2691,4.52,3);
- lantern(k,-468,-2673);lantern(k,-584,-2603);lantern(k,-612,-2778);
+ k.disk(-465,-1967,.102,40,27,0x879257,30);
+ k.disk(-465,-1967,.114,31,22,0xa1ad60,23);
+ pine(k,-462,-1969,6.34,4);pine(k,-486,-1971,4.52,3);
+ lantern(k,-468,-1953);lantern(k,-584,-1883);lantern(k,-612,-2058);
  for(let j=0;j<92;j++){
   const [u,v]=pondEdge(2*Math.PI*j*.318,.25+.64*((j*13)%37)/37);
   k.slab(u,v,j%7+2,.32,0x86b0a2,.034);
@@ -131,14 +131,14 @@ function pool(at){
    for(const h of [.36,.79])k.bar(point(a,i,h),point(b,i,h),.096,0x9b3c27);
   }
  }
- for(let i=0;i<10;i++)k.disk(-597+Math.sin(i)*.63,-2596+i*4.7,.039,2.65,1.86,stone,8);
- for(const [x,z,h] of [[-650,-2780,7],[-507,-2802,7.9],[-428,-2835,9],[-420,-2581,6.6],[-702,-2666,6.9],[-669,-2621,6.2],[-615,-2865,9.2]])pine(k,x,z,h,x+z);
+ for(let i=0;i<10;i++)k.disk(-597+Math.sin(i)*.63,-1876+i*4.7,.039,2.65,1.86,stone,8);
+ for(const [x,z,h] of [[-650,-2060,7],[-507,-2082,7.9],[-428,-2115,9],[-420,-1861,6.6],[-702,-1946,6.9],[-669,-1901,6.2],[-615,-2145,9.2]])pine(k,x,z,h,x+z);
  for(let j=0;j<7;j++){
-  shadeTree(k,-688+52*j,-2994,6+j%3,j);shadeTree(k,-701+54*j,-2472,8+j%4,j);
+  shadeTree(k,-699+47*j,-1836,6+j%3,j);
  }
  gateGarden(k);
 }
 export function buildGardens(at){
- pool(at);teaHouse(at(-552,-2788));tillman(at(-431,-2948));
+ pool(at);teaHouse(at(-552,-2068));tillman(at(-425,-2149));
  buildParks(at);
 }

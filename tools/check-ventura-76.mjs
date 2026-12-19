@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as T from '../dist/vendor/three.module.min.js';
 import {SCALE,world,places} from '../dist/plan.mjs';
 import {venturaCenterZ} from '../dist/road-grid.mjs';
-import {freewayDeck,westShift} from '../dist/freeway-plan.mjs';
+import {vanNuysVenturaX} from '../dist/valley-grid.mjs';
 import {ventura76 as site,station76GroundBlocked,station76VehicleBlocked,station76FlightHeight} from '../dist/ventura-76-plan.mjs';
 import {buildVentura76} from '../dist/ventura-76.mjs';
 import {carBody,createDriveState} from '../dist/driving.mjs';
@@ -31,12 +31,12 @@ function samples(path,spacing=.3){const result=[];for(let i=1;i<path.length;i++)
  for(let j=0;j<=n;j++)result.push({p:[a[0]+dx*j/n,a[1]+dz*j/n],right:[dz/distance,-dx/distance]});
 }return result}
 
-// The forecourt remains on Ventura's south curb and leaves a usable margin
-// before the curved 405 wall, including the rear corner nearest the freeway.
+// The station hugs the southeast corner, with both sidewalks clear.
 for(const [x,z] of site.lotOutline){
  assert(z>=venturaCenterZ(x)+40-1e-6,'The forecourt must not spill onto Ventura');
- assert((freewayDeck.west+westShift(z)-x)*SCALE>15,'The station needs clearance from the curved 405 wall');
+ assert(x>vanNuysVenturaX+32+3/SCALE,'Keep a three-metre walk beside Van Nuys');
 }
+assert(site.lot[0]<vanNuysVenturaX+32+5/SCALE,'Place the station on the corner');
 assert.equal(places.find(p=>p.id===site.id),site.visitorStop,'Directory and discovery use the moved station bookmark');
 
 const globe=scene.children.find(m=>m.material.name==='Ventura 76 illuminated orange globe');
@@ -49,11 +49,13 @@ const signApproach=[site.sign.p[0],site.sign.p[1]-9/SCALE];
 assert.equal(cast(signApproach,site.sign.centerY,new T.Vector3(0,0,1),12)[0]?.object,globe,'The orange globe is visible from Ventura');
 
 for(const [u,v] of site.islands){
+ assert(station76VehicleBlocked(...site.point(u,v)),'Structural columns stop vehicles');
  assert(station76GroundBlocked(...site.point(u,v)),'The canopy support retains its collision');
  for(const side of [-1,1]){
   const p=site.point(u,v+side*1.66),hit=cast(p,3,down,3)[0];
   assert(hit&&hit.point.y>2.15&&hit.point.y<2.19,'A dispenser must be visible at every relocated pump collider');
-  assert(station76VehicleBlocked(...p),'The relocated dispenser needs collision');
+  assert(station76GroundBlocked(...p),'The relocated dispenser stops walkers');
+  assert(!station76VehicleBlocked(...p),'Dispensers use the vehicle scenery policy');
  }
 }
 for(const p of [site.roofSample,site.canopySample]){
@@ -78,8 +80,7 @@ for(const {p,right} of samples(site.driveRoute))for(const offset of [-body.halfW
 }
 
 // These two former solid columns must be empty after moving the station.
-// The old sign now falls in open forecourt and the old shop center is grass.
-const previousCenter=-244,previousCurb=venturaCenterZ(previousCenter)+40;
+const previousCenter=-194,previousCurb=venturaCenterZ(previousCenter)+40;
 const previousPoint=(u,v)=>[previousCenter+u/SCALE,previousCurb+v/SCALE];
 for(const p of [previousPoint(site.sign.u,site.sign.v),previousPoint(0,33.8)]){
  assert(!cast(p,12,down,11.85)[0],'A station mesh was left at its old position');
@@ -87,4 +88,4 @@ for(const p of [previousPoint(site.sign.u,site.sign.v),previousPoint(0,33.8)]){
  assert.equal(station76FlightHeight(...p),undefined,'A station flight collider was left at its old position');
 }
 assert.equal(new Set(scene.children.map(m=>m.material.map).filter(Boolean)).size,2,'The moved station keeps its existing shared artwork');
-console.log(`76 station passed: six relocated dispensers, visible globe and pole, matched roof/canopy collision, ${walkingRays} paved walking samples, ${drivingRays} actual driving-clearance rays, clear former shop/sign columns, and at least 15 m clearance from the 405.`);
+console.log(`76 station passed: six relocated dispensers, visible globe and pole, matched roof/canopy collision, ${walkingRays} paved walking samples, ${drivingRays} actual driving-clearance rays, clear former shop/sign columns, and a clear walk on the Van Nuys side.`);

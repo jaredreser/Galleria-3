@@ -1,23 +1,23 @@
 // A banked concrete oval with a continuous, rideable rim. Heights fall
 // smoothly back to park level on the grass outside the track.
-export const velodrome={x:-2085,z:-2040,rx:158,rz:95,inner:.77};
+export const velodrome={x:-1628,z:-2022,rx:158,rz:95,inner:.77};
 export function trackHeight(r,a){
  const amount=r<velodrome.inner?0:r>1?(1.095-r)/.095:(r-velodrome.inner)/(1-velodrome.inner);
  return Math.max(0,amount)*(.23+1.24*Math.cos(a)**2);
 }
-export const gardenPool={x:-528,z:-2685,rx:142,rz:88};
+export const gardenPool={x:-528,z:-1965,rx:142,rz:88};
 export function pondRadius(a){return 1+.091*Math.cos(3*a)+.082*Math.sin(5*a)-.09*Math.sin(2*a)}
 export function pondEdge(a,r=1){
  const {x,z,rx,rz}=gardenPool,t=r*pondRadius(a);
  return [x+rx*Math.cos(a)*t,z+rz*Math.sin(a)*t];
 }
-export const moonBridge={x:-595,z:-2689,width:11,length:181};
+export const moonBridge={x:-595,z:-1969,width:11,length:181};
 export function gardenBridgeHeight(z){
  const t=2*(z-moonBridge.z)/moonBridge.length;
  return .129+1.02*Math.max(0,1-t*t);
 }
 // Local offsets from the Van Nuys Sherman Oaks Recreation Center.
-export const recreationCenter={x:1814,z:-903,courts:[[-37,-101],[37,-101]],fields:[45,204]};
+export const recreationCenter={x:1234,z:-904,courts:[[-37,-101],[37,-101]],fields:[45,204]};
 export const tennisCourt={baseline:11.8872/.31,services:6.4008/.31,doubles:5.4864/.31,singles:4.1148/.31,
  net:6.4008/.31,screen:59};
 function parkFixture(x,z){
@@ -35,17 +35,17 @@ function parkFixture(x,z){
 export function parkFloor(x,z,vehicle=false){
  if(!vehicle&&Math.abs(x-recreationCenter.x)<105&&Math.abs(z-recreationCenter.z)<298&&
   parkFixture(x-recreationCenter.x,z-recreationCenter.z))return null;
- if(x<-1900&&x>-2270&&z<-1927&&z>-2150){
+ if(Math.abs(x-velodrome.x)<velodrome.rx*1.1&&Math.abs(z-velodrome.z)<velodrome.rz*1.1){
   const q=velodrome,u=(x-q.x)/q.rx,v=(z-q.z)/q.rz,r=Math.hypot(u,v);
   if(r<1.095)return trackHeight(r,Math.atan2(v,u));
  }
- if(x<-345&&x>-710&&z<-2578&&z>-2795){
+ if(x<-345&&x>-710&&z<-1858&&z>-2075){
   const b=moonBridge;
   if(Math.abs(x-b.x)<=b.width/2&&Math.abs(z-b.z)<=b.length/2)return gardenBridgeHeight(z);
-  if(x>=-587&&x<=-517&&z>=-2770&&z<=-2752)return .22;
+  if(x>=-587&&x<=-517&&z>=-2050&&z<=-2032)return .22;
   const q=gardenPool,u=(x-q.x)/q.rx,v=(z-q.z)/q.rz;
   if(!vehicle&&Math.hypot(u,v)<pondRadius(Math.atan2(v,u))){
-   if(Math.hypot((x+465)/40,(z+2687)/27)<1)return .108;
+   if(Math.hypot((x+465)/40,(z+1967)/27)<1)return .108;
    return null;
   }
  }

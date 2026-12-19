@@ -1,4 +1,4 @@
-import {sepulvedaCenterX,venturaCenterZ,venturaYaw} from './road-grid.mjs';
+import {onVentura,sepulvedaCenterX,venturaCenterZ,venturaYaw} from './road-grid.mjs';
 
 // Compact infill for the reconstruction's intentionally compressed neighborhood.
 // The three requested retail conversions share the same closed scenery contract;
@@ -7,7 +7,7 @@ const scale=.31;
 const types=['brick-shop','deco-office','spanish-office','walkup','midcentury','workshop'];
 const names=['Cea-Lo L.A. Soul Food','PACIFIC TRAVEL','OAKS DENTAL','PALM COURT','CAMERA REPAIR','VALLEY SERVICE',
  'THE FLOWER BOX','VENTURA OPTICAL','MISSION INSURANCE','SUNSET APARTMENTS','PRINT & COPY','RADIO REPAIR',
- 'VALLEY BOOKS','CRESCENT OFFICE','OAK TERRACE','THE COURTYARD','PALM DENTAL','MAPLE APARTMENTS',
+ 'VALLEY BOOKS','CRESCENT OFFICE','OAK TERRACE','THE COURTYARD','PALM MUSIC','MAPLE APARTMENTS',
  'SILVER SCREEN PHOTO','VALLEY CYCLE','CITRUS COURT','LAUREL COURT','CAMARILLO COTTAGE','OAKS COTTAGE',
  'CVS','FedEx','Marshalls','PALM BUNGALOWS','VALLEY TERRACE','SYCAMORE COURT',
  'OAKS DESIGN','VALLEY WORKSHOP'];
@@ -74,9 +74,10 @@ export const neighborhoodBuildings=Object.freeze(seeds.map((seed,i)=>{
    b.frontageWalkRoute=Object.freeze([infillPoint(b,0,-depth/2-b.frontageDepth-5.8),infillPoint(b,0,-depth/2-.65)]);
    b.frontageDriveRoute=Object.freeze([infillPoint(b,0,-depth/2-b.frontageDepth-5.8),infillPoint(b,0,-depth/2-4.8)]);
   }
+  const arrival=Object.freeze(infillPoint(b,0,-depth/2-b.viewDistance));
   b.visitorStop=Object.freeze({id:b.retailId,name:b.name,directoryName:b.name+' · '+b.sector,
-   p:Object.freeze(infillPoint(b,0,-depth/2-b.viewDistance)),target:Object.freeze(infillPoint(b,0,-depth/2)),
-   height:0,level:0,pitch:.14,fov:b.fov,outdoor:true,regional:true,shared:true});
+   p:arrival,target:Object.freeze(infillPoint(b,0,-depth/2)),
+   height:onVentura(...arrival)?-.11:0,level:0,pitch:.14,fov:b.fov,outdoor:true,regional:true,shared:true});
  }
  if(b.residential)b.visitorStop=Object.freeze({id:b.id,name:b.name,directoryName:b.name+' · Sepulveda apartments',
   p:Object.freeze(infillPoint(b,0,-depth/2-12)),target:Object.freeze(infillPoint(b,0,-depth/2)),

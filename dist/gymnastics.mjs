@@ -174,6 +174,7 @@ export function buildGymnastics({material,box,panel,beam,cylinder,shape,add,at,c
   }
   g.textAlign='center';g.fillStyle='#b1c9e0';g.font='26px Arial, sans-serif';g.fillText('FICTIONAL GAME SCORES · A TRIBUTE TO GYMNASTICS LEGENDS',w/2,568,w-100);
  });
+ scoreMap.userData.driveOrder=4;
  scoreMap.name='Gymnastics authored game scoreboard with permanent first place';
  const scoreMaterial=new T.MeshBasicMaterial({name:'Gymnastics game high-score lettering',map:scoreMap,toneMapped:false});
  physical(gym.scoreboard.solid,steel);

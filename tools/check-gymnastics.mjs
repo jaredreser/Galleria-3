@@ -38,9 +38,9 @@ const built=build(buildValleyCollege),ray=new T.Raycaster();
 const cast=(p,y,dir,max=20)=>{ray.set(built.at(p,y),dir);ray.near=.0001;ray.far=max;return ray.intersectObject(built.scene,true).filter(h=>!h.object.material.transparent)};
 let walkingSamples=0,geometryRays=0,entranceRays=0,ropeFrames=0,baselineMeshesRetained=0,baselineTriangles=null;
 let layoutSamples=0,layoutRays=0,retainedGymPlans=0;
-assert.deepEqual(gym.bounds,[2534,-2130,2613,-1905]);
+assert.deepEqual(gym.bounds,[1834,-2130,1913,-1905]);
 assert(gym.width*gym.length>1.6*(1430-1375)*(1460-1265)*SCALE*SCALE);
-assert(gym.bounds[2]<site.street[0]&&gym.bounds[3]<-1899.5,'Street and quad cross-walk keep their clearance');
+assert(gym.bounds[2]<site.eastParking[0]&&gym.bounds[3]<-1899.5,'Parking and quad cross-walk keep their clearance');
 assert.equal(site.buildings.find(b=>b.id==='arts').name,'Gymnastics building');
 assert.equal(gymGameScores[0].name,'Major Kim G.');assert.equal(gymGameScores[0].rank,1);
 assert(Object.isFrozen(gymGameScores)&&gymGameScores.every(Object.isFrozen),'Authored game records remain permanent');
@@ -141,7 +141,7 @@ let retainedTitleRows=0,oldGymPlan=null;
 if(baseline){
  const oldPlan=await import(pathToFileURL(resolve(baseline,'valley-college-plan.mjs')).href),oldBuilder=await import(pathToFileURL(resolve(baseline,'valley-college.mjs')).href);
  const baselineHasGym=oldPlan.valleyCollegeStops.some(stop=>stop.id==='gymnastics-building');
- for(const key of ['bounds','grounds','approach','approaches','street','athleticsBounds','publicConnector','canopies','unionRails','quad','walkRoutes','driveRoutes','drives','parking','track','field','bleachers','signs','goals','lights','campusLamps','tables','benches','trees','visitorStop','stadiumStop']){
+ for(const key of ['bounds','grounds','approach','approaches','eastParking','athleticsBounds','publicConnector','canopies','unionRails','quad','walkRoutes','driveRoutes','drives','parking','track','field','bleachers','signs','goals','lights','campusLamps','tables','benches','trees','visitorStop','stadiumStop']){
   const clean=v=>JSON.parse(JSON.stringify(v));assert.deepEqual(clean(site[key]),clean(oldPlan.valleyCollege[key]),'Retained campus plan '+key);
  }
  assert.deepEqual(site.buildings.filter(b=>b.id!=='arts'),oldPlan.valleyCollege.buildings.filter(b=>b.id!=='arts'));

@@ -2,12 +2,15 @@
 // indexed meshes too, so a drive can never pass through a crown on a bridge.
 import assert from 'node:assert/strict';
 import * as T from '../dist/vendor/three.module.min.js';
-import {SCALE,world} from '../dist/plan.mjs';
+import {SCALE,world,heightAt} from '../dist/plan.mjs';
+import {vehicleGroundHeight} from '../dist/driving.mjs';
 import {buildValley} from '../dist/valley-streetscape.mjs';
 import {surfaceStreets} from '../dist/surface-streets-plan.mjs';
 import {regionalRoads} from '../dist/regional-roads-plan.mjs';
 import {freewayDeck,westPoint,freewayRamps,freewayDeckHeight,rampSection} from '../dist/freeway-plan.mjs';
 import {sepulvedaCenterX,venturaCenterZ} from '../dist/road-grid.mjs';
+import {valleyLots,valleyPoint,valleyRoof,valleyHeight} from '../dist/valley-places-plan.mjs';
+import {worldDamage} from '../dist/world-damage.mjs';
 import {valleyBounds,tunnel,tunnelHeight} from '../dist/valley-grid.mjs';
 import {gantries,entranceBoards,roadEnds} from '../dist/valley-wayfinding.mjs';
 
@@ -62,7 +65,7 @@ function probe(x,y,z,label){
 const noop=()=>{},gradient={addColorStop:noop};
 const ctx=new Proxy({createLinearGradient:()=>gradient,createRadialGradient:()=>gradient,measureText:v=>({width:v.length*17})},{get:(o,k)=>o[k]??noop});
 globalThis.document={createElement:()=>({getContext:()=>ctx})};
-const scene=new T.Group();buildValley(scene,world);
+const scene=new T.Group(),model=buildValley(scene,world);
 delete globalThis.document;
 const [ox,oz]=world([0,0]);
 scene.traverse(o=>{
@@ -120,7 +123,7 @@ for(const {id,x,z} of entranceBoards)for(const dir of [-1,1]){
   }
  }
 }
-assert.equal(roadEnds.length,23);
+assert.equal(roadEnds.length,12);
 for(const {x,z,face,halfWidth,id} of roadEnds){
  const [u,v]=world([x,z]);
  const [dx,dz]={E:[1,0],W:[-1,0],N:[0,-1],S:[0,1]}[face];
@@ -134,3 +137,65 @@ for(const {x,z,face,halfWidth,id} of roadEnds){
  }
 }
 console.log('Verified main road limits, gateway signs and overhead directions in both travel directions.');
+
+// Project actual visible triangles onto a one-unit (31 cm) plan grid.
+// A vehicle collider needs a structure above the ground within one sample.
+// Use the vehicle query to exclude foot-only obstacles such as tennis nets,
+// whose vertical faces have zero area when projected from above.
+const stride=e-w+3,mask=new Uint8Array(stride*(s-n+3));
+const pixel=(x,z)=>(z-n+1)*stride+x-w+1;
+function coverage(mesh){
+ if(mesh.material?.name!=='Valley architecture')return;
+ const v=mesh.geometry.attributes.position.array,indices=mesh.geometry.index.array;
+ const X=i=>(v[i]-ox)/SCALE,Z=i=>(v[i+2]-oz)/SCALE;
+ for(let j=0;j<indices.length;j+=3){
+  const a=indices[j]*3,b=indices[j+1]*3,c=indices[j+2]*3;
+  const y=v[a+1],yb=v[b+1],yc=v[c+1];
+  if(Math.max(y,yb,yc)<=.15)continue;
+  const x=X(a),z=Z(a),u=X(b)-x,p=Z(b)-z,r=X(c)-x,q=Z(c)-z;
+  const det=u*q-r*p;
+  if(Math.abs(det)<1e-7)continue;
+  const left=Math.ceil(x+Math.min(0,u,r)),right=x+Math.max(0,u,r);
+  const top=Math.ceil(z+Math.min(0,p,q)),bottom=z+Math.max(0,p,q);
+  for(let i=left;i<=right;i++)for(let k=top;k<=bottom;k++){
+   const m=((i-x)*q-(k-z)*r)/det,t=(u*(k-z)-p*(i-x))/det;
+   if(m>=-1e-5&&t>=-1e-5&&m+t<=1.00001&&y+m*(yb-y)+t*(yc-y)>.15)mask[pixel(i,k)]=1;
+  }
+ }
+}
+function visible(x,z){
+ for(let i=x-1;i<=x+1;i++)for(let j=z-1;j<=z+1;j++)if(mask[pixel(i,j)])return true;
+ return false;
+}
+let covered=0;
+for(const era of ['brick','photo','modern']){
+ worldDamage.setEra(era);model.setEra(era);
+ mask.fill(0);scene.traverseVisible(coverage);
+ const modern=era==='modern';
+ for(const {id,lot:[l,t,r,b]} of valleyLots){
+  for(let x=Math.ceil(l);x<r;x++)for(let z=Math.ceil(t);z<b;z++){
+   if(valleyHeight(x,z,0,modern,true,1.55)!==null)continue;
+   if(!visible(x,z))assert.fail('Invisible '+era+' collision at '+id+' '+[x,z]);
+   covered++;
+  }
+ }
+ // Exercise the walkway, covered entrances and the sloping roofs from
+ // either side of each overhang. A taller vehicle must hit the header.
+ for(const [id,u,v,clearance] of [
+  ['birmingham-high',-147,43],['birmingham-high',0,57,4.13],
+  ['tillman',79,24],['tillman',0,37,4.04],
+  ['st-mary',42,-20],['fidelity-federal',-57,64],['fidelity-federal',-56,11,4.32],
+  ['mels-drive-in',0,41,3.03]
+ ]){
+  const parcel=valleyLots.find(o=>o.id===id),p=valleyPoint(parcel,u,v);
+  assert.equal(heightAt(...p,0,0,era==='brick',modern),0,id+' walkway');
+  assert.equal(vehicleGroundHeight(...p,0,{modern}),0,id+' driving surface');
+  assert.notEqual(valleyHeight(...p,0,modern,true,2.5),null,id+' vehicle clearance');
+  if(clearance){
+   assert.equal(valleyHeight(...p,0,modern,true,clearance),null,id+' ceiling');
+   const y=valleyRoof(...p,modern);
+   assert(y>clearance&&valleyHeight(...p,y,modern)===y,id+' supported roof');
+  }else assert.equal(valleyRoof(...p,modern),undefined,id+' open sky');
+ }
+}
+console.log({buildingSamples:covered,eras:3});

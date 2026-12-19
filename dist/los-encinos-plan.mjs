@@ -4,12 +4,12 @@ import {venturaCenterZ} from './road-grid.mjs';
 // An interpretation of Los Encinos within the game's compressed neighborhood.
 // The adobe retains its documented approximately 150 by 20 foot body. The
 // roughly 1.05-acre grounds, pond, other buildings and their spacing are modeled
-// approximations, not a survey of the real 4.7-acre park. One entrance follows
-// Ventura north between the retained IHOP and 7-Eleven before widening behind
-// those businesses. The same plan is used in every time period.
+// approximations, not a survey of the real 4.7-acre park. The entrance runs north
+// from Ventura along the west side of Encino Executive Plaza, then widens
+// at the pond behind the offices. The same plan is used in every time period.
 // Local u runs east along Ventura, v runs north; local units are metres.
 const M=.31,slope=.06,norm=Math.hypot(1,slope),freeze=Object.freeze;
-const anchor=freeze([-1710,venturaCenterZ(-1710)-40]);
+const anchor=freeze([-1280,venturaCenterZ(-1280)-40]);
 export function losEncinosParkPoint(u,v){return [anchor[0]+(u+slope*v)/(M*norm),anchor[1]+(slope*u-v)/(M*norm)]}
 export function losEncinosParkLocal(x,z){const dx=(x-anchor[0])*M/norm,dz=(z-anchor[1])*M/norm;return [dx+slope*dz,slope*dx-dz]}
 const rect=([w,n,e,s])=>[[w,n],[e,n],[e,s],[w,s]];

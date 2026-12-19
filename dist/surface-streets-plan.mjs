@@ -1,4 +1,4 @@
-import {venturaOutline,sepulvedaOutline,hayvenhurstAsphalt,hayvenhurstNorthAsphalt} from './road-grid.mjs';
+import {venturaOutline,sepulvedaOutline,hayvenhurstAsphalt,hayvenhurstNorthAsphalt,streetBlend} from './road-grid.mjs';
 import {regionalAccessRoads} from './regional-access-plan.mjs';
 import {basinRoads} from './sepulveda-basin-plan.mjs';
 import {vanNuysAirport} from './van-nuys-airport-plan.mjs';
@@ -29,7 +29,7 @@ export function surfaceStreetNetwork(){
  return network;
 }
 export function surfaceStreetHeight(x,z){
- let distance=28;
+ let distance=streetBlend;
  const near=b=>x>=b[0]-distance&&x<=b[2]+distance&&z>=b[1]-distance&&z<=b[3]+distance;
  for(const {rings,bounds,edges} of gradeBounds){
   if(!near(bounds))continue;
@@ -38,6 +38,6 @@ export function surfaceStreetHeight(x,z){
  }
  // A short graded join meets the retained urban gutters exactly. Away from
  // those joins the existing access-road and bridge elevation is unchanged.
- return -.111+.123*Math.min(1,distance/28);
+ return -.111+.123*Math.min(1,distance/streetBlend);
 }
 export function clipPrincipalStreetPaint(a,b){return clipStreetLine(a,b,surfaceStreetNetwork().paintClearance)}

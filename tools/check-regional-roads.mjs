@@ -96,7 +96,7 @@ for(const road of regionalRoads.filter(road=>road.kind==='ramp')){
 }
 
 // Median tests use points away from any connecting ramp.
-for(const x of [-1750,-1190,1050,1550]){
+for(const x of [-1420,-1190,1050,1440]){
  const p=main.points.reduce((a,b)=>Math.abs(a[0]-x)<Math.abs(b[0]-x)?a:b);
  assert.equal(regionalRoadHeight(...p,false),undefined,'The raised median blocks walking across the 101');
  assert.equal(regionalRoadHeight(...p,true),p[2],'Vehicles retain their fixture exemption');
@@ -106,7 +106,9 @@ for(const x of [-1750,-1190,1050,1550]){
 // old elevated turnaround barrier that predates the freeway-end update.
 for(const [name,terminal] of Object.entries(freeway101Ends)){
  const west=name==='west',side=west?-1:1;
- const section=main.points.filter(p=>west?p[0]<=terminal.crest:p[0]>=terminal.crest);
+ // Start and finish a full car length onto the level deck. On a bend the
+ // outer lane reaches the crest after the centreline.
+ const section=main.points.filter(p=>west?p[0]<=terminal.crest+72:p[0]>=terminal.crest-72);
  if(west)section.reverse();
  const end=section.at(-1),inside=section.at(-2);
  assert.equal(end[2],0,name+' 101 endpoint is at ground level');

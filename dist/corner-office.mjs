@@ -5,7 +5,7 @@ const outline=([w,n,e,s])=>[[w,n],[e,n],[e,s],[w,s]];
 
 // Reuses the exterior's materials and draws no signs, artwork or studio props.
 // Upper floors continue to be drawn by the exterior office-shell builder.
-export function buildCornerOffice({box,panel,shape,white,dark,bronze,curb,glow=white}){
+export function buildCornerOffice({box,panel,shape,white,dark,glazing=dark,bronze,curb,glow=white}){
  const slab=(bounds,top,h,mat)=>{
   const[w,n,e,s]=bounds;
   box([(w+e)/2,(n+s)/2],top-h/2,(e-w)*SCALE,h,(s-n)*SCALE,mat);
@@ -23,9 +23,11 @@ export function buildCornerOffice({box,panel,shape,white,dark,bronze,curb,glow=w
   panel(a,c,.10,.20,.05,bronze);
  // Recessed dark glazing remains on either side of the smaller doorway.
  for(const[w,e]of[[343.7,dw],[de,444.3]]){
-  panel([w,front],[e,front],wallHeight/2,wallHeight,.403,dark);
+  panel([w,front],[e,front],wallHeight/2,wallHeight,.403,glazing);
   panel([w,front],[e,front],.12,.24,.43,white);
-  for(let x=w+6;x<e;x+=11)box([x,front],wallHeight/2,.06,wallHeight,.44,bronze);
+  panel([w,front+.69],[e,front+.69],.91,.066,.06,bronze);
+  for(let x=w+6;x<e;x+=11)box([x,front],wallHeight/2,.08,wallHeight,.47,bronze);
+  for(const x of [359,383,412,437])if(x>w&&x<e)box([x,front+.47],wallHeight/2,.47,wallHeight,.24,white);
  }
  // Keep the full 1.86 m opening clear between the jambs, with no door leaf.
  const frameWidth=.07,offset=frameWidth/SCALE/2;

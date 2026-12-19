@@ -1,7 +1,7 @@
 import {venturaCenterZ} from './road-grid.mjs';
 
-// Three car lengths east, with the complete forecourt following Ventura's curb.
-const metres=.31,centerX=-194,curb=venturaCenterZ(centerX)+40;
+// The Union 76 forecourt on the southeast corner at Van Nuys.
+const metres=.31,centerX=1641,curb=venturaCenterZ(centerX)+40;
 const point=(u,v)=>[centerX+u/metres,curb+v/metres];
 const local=(x,z)=>[(x-centerX)*metres,(z-curb)*metres];
 const within=(u,v,[w,n,e,s])=>u>=w&&u<=e&&v>=n&&v<=s;
@@ -28,7 +28,7 @@ const approach=arc(-lane-7.5,1.5,7.5,-Math.PI/2,0,9);
 const rearTurn=arc(0,turn,lane,Math.PI,0,18);
 const returnTurn=arc(lane+7.5,1.5,7.5,Math.PI,Math.PI*1.5,9);
 const driveRoute=project([[-25,-6],...approach,[-lane,11.6],...rearTurn,[lane,11.6],...returnTurn,[25,-6]]);
-const visitorStop={id:'ventura-76',name:'76 gas station',directoryName:'76 gas station · opposite the Marriott',
+const visitorStop={id:'ventura-76',name:'76 gas station',directoryName:'76 gas station · Ventura & Van Nuys',
  p:point(-17,-8),target:point(2.8,8.4),level:0,height:-.11,pitch:.102,fov:45,outdoor:true,regional:true};
 
 export const ventura76=Object.freeze({

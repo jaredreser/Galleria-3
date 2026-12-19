@@ -157,7 +157,7 @@ function driveIn(k,o){
   k.wall(0,z+.33,1.8,o.w-9,14.69,undefined,0,0xeeeada);
   k.block(0,0,16.87,o.w+1,17,.33,cream);
   for(let i=-5;i<=5;i++)k.bar([i*22,0,-25],[i*22,16,-8],.43,0x776e61);
-  const x=87,v=289;
+  const x=87,v=o.apron-21;
   k.block(x,v,0,3,3,7,chrome);
   k.block(x,v,3.4,54,3,4.2,cream);
   k.block(x,v,7.6,46,3,1.32,cream);
@@ -176,7 +176,7 @@ function driveIn(k,o){
  k.period('late',()=>{
   k.block(0,0,0,o.w,o.d,o.h,0xbdad98,k.art.pane('office',4,12));
   k.label(0,z+.23,9.48,95,2.81,k.art.sign('SEPULVEDA PLAZA','#304a4a','#eee6c5'));
-  for(const i of [-1,1])for(let j=0;j<5;j++)palm(k,i*72,55+j*54,10+2*j,j);
+  for(const i of [-1,1])for(let j=0;j<5;j++)palm(k,i*72,49+j*51,10+2*j,j);
  });
 }
 export function buildRoadside(k,o){

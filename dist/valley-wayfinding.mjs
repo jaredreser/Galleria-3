@@ -111,8 +111,8 @@ function gantry(at,{x,z,h,w,yaw,through,exit}){
 // The picnic road and airport approach have similar widths. Give each
 // entrance a distinct, double-sided landmark readable along the boulevard.
 export const entranceBoards=[
- {id:'lake-balboa',name:'LAKE BALBOA',x:-1792,z:-2451},
- {id:'van-nuys-airport',name:'VAN NUYS AIRPORT',x:-1144,z:-3903}
+ {id:'lake-balboa',name:'LAKE BALBOA',x:-1355,z:-1790},
+ {id:'van-nuys-airport',name:'VAN NUYS AIRPORT',x:-1144,z:-2453}
 ];
 function entrance(at,{x,z,name,id}){
  const k=at(x,z),lake=id==='lake-balboa',color=lake?0x533721:0x12476a;

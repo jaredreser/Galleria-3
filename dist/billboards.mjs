@@ -22,7 +22,7 @@ export const billboardSites=Object.freeze([
    p:[392,-365],yaw:Math.PI/2+.30,onlyRenovated:false},
   {id:'cadillac',name:'Casa de Cadillac',image:'cadillac',pixels:[1536,640],
    // West of the Valley Cleaners window, clear of the frontage building.
-   p:[cleaners.p[0]-46,cleaners.p[1]+7],yaw:venturaYaw,onlyRenovated:false,
+   p:[cleaners.p[0]-46,cleaners.p[1]+21],yaw:venturaYaw,onlyRenovated:false,
    plantingP:venturaPoint([1175,508])},
   {id:'secession',name:'Valley secession campaign, 2002',image:'secession',pixels:[1536,640],
    p:[425,930],yaw:Math.PI/2,onlyRenovated:false,shared:true},

@@ -7,6 +7,7 @@ import {losEncinosPark as park,losEncinosParkPoint as point,losEncinosParkLocal 
  losEncinosVehicleBlocked as vehicleBlocked,losEncinosParkHeight as height,losEncinosRoofHeight as roofHeight,
  losEncinosFlightHeight as flightHeight,losEncinosCeiling as ceiling} from '../dist/los-encinos-plan.mjs';
 import {venturaCenterZ,onBoulevard} from '../dist/road-grid.mjs';
+import {hayvenhurstCorners,cornersPoint,cornersGroundBlocked} from '../dist/hayvenhurst-corners-plan.mjs';
 import {encinoIhop,ihopGroundBlocked} from '../dist/encino-ihop-plan.mjs';
 import {sevenEleven,sevenElevenFixture} from '../dist/seven-eleven-plan.mjs';
 import {scatteredHouses,scatteredHouseSiteClear,scatteredHouseGroundBlocked} from '../dist/scattered-houses-plan.mjs';
@@ -27,7 +28,7 @@ function overlaps(a,b){
  }
  return true;
 }
-const existingBlocked=(x,z)=>ihopGroundBlocked(x,z)||within([x,z],sevenEleven.bounds)||sevenElevenFixture(x,z)||
+const existingBlocked=(x,z)=>cornersGroundBlocked(x,z)||ihopGroundBlocked(x,z)||within([x,z],sevenEleven.bounds)||sevenElevenFixture(x,z)||
  scatteredHouseGroundBlocked(x,z)||districtPalmGroundBlocked(x,z)||neighborhoodGroundBlocked(x,z)||
  sceneryBuildingBounds.some(b=>within([x,z],b))||billboardObstacle(x,z,false,false);
 
@@ -46,6 +47,12 @@ for(const [u,v] of [[0,0],[-29,97],[32,97],[-7,4],[20,50]]){
 }
 for(const region of park.regions){
  const outline=rect(region).map(p=>point(...p));
+ const paving=hayvenhurstCorners.forecourt.map(p=>cornersPoint(...p));
+ // Split the L-shaped parcel at its inner elbow for the convex SAT check.
+ for(const strip of [[paving[0],paving[1],cornersPoint(-8.45,-45),paving[5]],
+    [paving[4],cornersPoint(-8.45,-45),paving[2],paving[3]]]){
+  assert(!overlaps(outline,strip),'Executive Plaza must clear the trail and pond');
+ }
  assert(!overlaps(outline,encinoIhop.lotOutline),'Keep the full IHOP lot fixed and clear');
  assert(!overlaps(outline,sevenEleven.lot),'Keep the full 7-Eleven lot fixed and clear');
  for(const house of scatteredHouses)assert(!overlaps(outline,house.lotOutline),'Park overlaps '+house.id);

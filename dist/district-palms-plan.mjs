@@ -139,19 +139,22 @@ for(let row=0,z=-1320;z<1450;row++,z+=247)for(let col=0,x=-1370;x<1500;col++,x+=
 }
 // Retain the northern planting coordinates while clipping them to the compact
 // shared map. Reservations exclude the basin, jump landings and moved airport.
-for(let row=0,z=-1685;z>-3470;row++,z-=253)for(let col=0,x=-1510;x<1510;col++,x+=251){
+for(let row=0,z=-1685;z>-3040;row++,z-=253)for(let col=0,x=-1510;x<1510;col++,x+=251){
  if((row+col)%4===0)continue;
  seed([x+Math.sin(row*3.7+col*4.1)*24,z+Math.cos(row*2.7-col*5.3)*29],'northern-neighborhood',true);
 }
 const palms=[];
+let palmIndex=0;
 for(const {p,zone,gelsons} of candidates){
- if(!originalPalmSiteClear(...p)||palms.some(t=>Math.hypot(t.p[0]-p[0],t.p[1]-p[1])<(gelsons?32:22)))continue;
- const i=palms.length,style=gelsons?'fan':i%7===1?'feather':i%7===4?'date':'fan';
+ // Balboa now runs across the original *seed* of the oak's feather
+ // palm. Check the actual relocated site, preserving its profile and ID.
+ const oak=p[0]===-1430&&p[1]>venturaCenterZ(p[0]);
+ const site=oak?encinoOakPoint(-18,12.365093292655265):p;
+ if(!originalPalmSiteClear(...site)||palms.some(t=>Math.hypot(t.p[0]-site[0],t.p[1]-site[1])<(gelsons?32:22)))continue;
+ if(palmIndex===1)palmIndex++; // ID 1 belongs to the oak's companion.
+ const i=oak?1:palmIndex++,style=gelsons?'fan':i%7===1?'feather':i%7===4?'date':'fan';
  const variation=(Math.sin(p[0]*12.17+p[1]*.71)*43758.5453)%1;
  const t=Math.abs(variation),height=style==='fan'?9.8+t*8.8:style==='date'?5.1+t*3.8:7.4+t*6.0;
- // The Encino Oak's companion palm travels with it, keeping its original
- // profile and a clear sight line from the opposite side of Ventura.
- const site=p[0]===-1430&&p[1]>venturaCenterZ(p[0])?encinoOakPoint(-18,12.365093292655265):p;
  palms.push(freeze({id:'district-palm-'+i,p:freeze(site),zone,style,height,
   radius:style==='date'?.34:style==='feather'?.22:.19,crown:style==='date'?3.25:style==='feather'?2.95:2.2,
   yaw:t*Math.PI*2,tint:i%4}));

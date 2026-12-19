@@ -106,12 +106,12 @@ export function buildHayvenhurstCorners({material,box,panel,beam,cylinder,shape,
   return mat(name,0xffffff,{map,transparent:true,alphaTest:.3,depthWrite:false,side:T.FrontSide,roughness:.68});
  };
  // Front public paths are separate paving polygons on either side of Ventura.
- surface(rect(-67.2,-78.6,-8.45,-12.43),.001,paving);
+ surface(hayvenhurstCorners.forecourt,.001,paving);
  surface(rect(-52.4,12.43,-8.45,51.1),.001,paving);
  for(const [v0,v1] of [[-78.6,-12.43],[12.43,51.10]]){
   for(let v=v0+2.8;v<v1;v+=3.9)segment([-8.46,v],[-12.0,v],.007,.008,.024,joint);
  }
- for(let u=-65;u<-9;u+=4){
+ for(let u=-53;u<-9;u+=4){
   segment([u,-12.46],[u,-17],.007,.007,.024,joint);
   if(u> -52)segment([u,12.46],[u,16.0],.007,.007,.024,joint);
  }

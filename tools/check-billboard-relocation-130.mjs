@@ -18,7 +18,7 @@ const {encinoIhop}=await mod('encino-ihop-plan.mjs');
 const {sevenEleven}=await mod('seven-eleven-plan.mjs');
 const {losEncinosReservedAt}=await mod('los-encinos-plan.mjs');
 const {roadsideDisplays}=await mod('tribute-residential-and-roadside.mjs');
-const {backgroundBuildings}=await mod('district-scenery.mjs');
+const {valleyLandmarks}=await mod('valley-places-plan.mjs');
 const {districtPalms}=await mod('district-palms-plan.mjs');
 const {onBoulevard,venturaCenterZ}=await mod('road-grid.mjs');
 const cleaners=roadsideDisplays.find(site=>site.id==='eastwood');
@@ -123,7 +123,7 @@ for(const era of ['brick','photo','modern']){
   }else{
    const east=Math.max(...points.map(p=>p[0])),cleanerWest=cleaners.p[0]-5.95/(2*SCALE),gap=(cleanerWest-east)*SCALE;
    assert(gap>3&&gap<6,'The Cadillac frame is immediately west of the complete Cleaners frontage');
-   const building=backgroundBuildings.find(b=>b.bounds[0]===815),front=Math.min(...points.filter(p=>p[0]>=building.bounds[0]).map(p=>p[1]));
+   const building=valleyLandmarks.find(b=>b.id==='ventura-windows'),front=Math.min(...points.filter(p=>p[0]>=building.bounds[0]).map(p=>p[1]));
    assert((front-building.bounds[3])*SCALE>1,'The rear hardware clears the existing north-Ventura building');
    placements[site.id]={p:site.p,yaw:site.yaw,clearanceFromCleanersMetres:gap,clearanceFromFrontageBuildingMetres:(front-building.bounds[3])*SCALE};
   }

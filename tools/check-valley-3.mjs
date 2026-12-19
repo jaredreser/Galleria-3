@@ -1,5 +1,5 @@
 // End-to-end Valley smoke test. The surface-streets suite also drives the
-// bends and side streets and raycasts the actual pavement. Here we exercise
+// bends, turns and driveways and raycasts the actual pavement. Here we exercise
 // full-length drives without respawning at intersections or bridge portals.
 import assert from 'node:assert/strict';
 import {SCALE,heightAt} from '../dist/plan.mjs';
@@ -7,7 +7,7 @@ import {advanceCar,createDriveState,fleetHomes,vehicleGroundHeight} from '../dis
 import {worldDamage} from '../dist/world-damage.mjs';
 import {valleyBounds,balboaX,vanNuysX,shermanZ,victoryZ,burbankZ,airportHayvenhurstX,tunnel,tunnelHeight} from '../dist/valley-grid.mjs';
 import {hayvenhurstRoad,onBoulevard,venturaCenterZ,sepulvedaCenterX} from '../dist/road-grid.mjs';
-import {valleyLots,valleyLandmarks,valleyPoint,valleyRoof,valleyHeight,washBay} from '../dist/valley-places-plan.mjs';
+import {valleyLots,valleyLandmarks,valleyPoint,valleyRoof,valleyHeight,washBay,chevronPlan,valleyName} from '../dist/valley-places-plan.mjs';
 import {valleyJunctions} from '../dist/valley-junctions.mjs';
 import {moonBridge,gardenBridgeHeight,velodrome,trackHeight,recreationCenter,tennisCourt} from '../dist/valley-recreation-plan.mjs';
 import {regionalAccessRoadAt,regionalAccessRoads,regionalRiverBridges} from '../dist/regional-access-plan.mjs';
@@ -27,10 +27,14 @@ import {valleyCollege} from '../dist/valley-college-plan.mjs';
 import {fashionSquare} from '../dist/fashion-square-plan.mjs';
 import {vanNuysAirport} from '../dist/van-nuys-airport-plan.mjs';
 
+import {surfaceStreetHeight} from '../dist/surface-streets-plan.mjs';
+import {valleyBlocks} from '../dist/valley-blocks.mjs';
 const [west,north,east,south]=valleyBounds,sep=sepulvedaCenterX(0),hay=hayvenhurstRoad.centerX;
 const stats={landmarks:valleyLandmarks.length,lots:valleyLots.length,intersections:valleyJunctions.length,
  bridges:regionalRiverBridges.length,parkingChecks:0,footAndWheelProbes:0,drives:0,frames:0};
-assert((east-west)*SCALE<2000&&(south-north)*SCALE<2000,'Keep the travel area compact');
+assert((east-west)*SCALE<1200&&(south-north)*SCALE<1420,'Keep the travel area compact');
+const area=(east-west)*(south-north);
+assert(area<=3245*4020*1.36&&area<5250*6130*.56,'Keep the compact footprint relative to both earlier maps');
 assert(balboaX<airportHayvenhurstX&&airportHayvenhurstX<hay&&hay<sep&&sep<vanNuysX);
 assert(shermanZ<victoryZ&&victoryZ<burbankZ&&burbankZ<venturaCenterZ(balboaX));
 const named=id=>regionalAccessRoads.find(r=>r.id===id).controlPoints;
@@ -45,7 +49,32 @@ for(const blvd of ['Balboa Bl','Hayvenhurst Av','Sepulveda Bl','Van Nuys Bl']){
   assert.equal(j.length,1,blvd+' & '+cross);
  }
 }
-assert.equal(stats.bridges,8);
+assert.equal(stats.bridges,3);
+assert.equal(valleyJunctions.length,14);
+assert.deepEqual([...new Set(regionalAccessRoads.filter(r=>r.halfWidth>=22).map(r=>r.name))],
+ ['Balboa Boulevard','Hayvenhurst Avenue','Van Nuys Boulevard','Burbank Boulevard','Victory Boulevard','Sherman Way']);
+assert.deepEqual(regionalAccessRoads.filter(r=>r.halfWidth<22).map(r=>r.id),
+ ['airport-approach','flyaway-entry','fashion-north','fashion-south','dam-runup']);
+assert.equal(new Set(valleyLandmarks.map(o=>o.name)).size,valleyLandmarks.length);
+// Recorded destinations in the first Valley release. Two invented
+// showroom copies were the only lots removed from the named collection.
+for(const id of [
+ 'encino-cleaners','station-83','dwp-130','balboa-golf','encino-velodrome',
+ 'birmingham-high','alta-dena','balboa-donuts','balboa-service','woodley-lakes',
+ 'japanese-garden','tillman','flyaway','beeps','sherman-muffler',
+ 'fickett-towers','masonic-center','church-on-the-way','valley-presbyterian','sepulveda-drive-in',
+ 'wagon','firestone','van-nuys-bank','fox-van-nuys','victory-liquor',
+ 'harts','rexall','van-nuys-post','van-nuys-city-hall','van-nuys-court',
+ 'van-nuys-high','law-dogs','pollard-chevrolet','bills-burgers','iceland',
+ 'van-nuys-wash','sherman-oaks-hospital','sherman-oaks-park','lamplighter','sherman-oaks-cinema',
+])assert(valleyLandmarks.some(o=>o.id===id),'Lost landmark '+id);
+assert.equal(new Set(valleyBlocks.map(([kind])=>kind)).size,valleyBlocks.length,'One of each stock building');
+assert.equal(valleyBlocks.filter(([kind])=>kind==='garage').length,1,'Exactly one generic brake shop');
+for(const era of ['brick','photo','modern']){
+ const names=valleyLandmarks.map(o=>valleyName(o,era));
+ assert.equal(new Set(names).size,names.length,era+' repeats a business');
+}
+assert(!valleyLots.some(o=>o.kind==='dealer'),'No clones of the Chevrolet showroom');
 // On Burbank the river is nearly north-south. Its full swept width must
 // remain inside the bridge, including both right and left shoulders.
 const [bw,bn,be,bs]=regionalRiverBridges.find(b=>b.road==='burbank').bounds;
@@ -89,12 +118,15 @@ function support(x,z,y,modern){
  }
  stats.footAndWheelProbes++;
 }
+const chevron=valleyLandmarks.find(o=>o.kind==='chevron');
 const legs=[
+ ['Chevron pump aisle',valleyPoint(chevron,-2,6),valleyPoint(chevron,-2,107)],
  ['Balboa',[balboaX,north+78],[balboaX,355]],
  ['Hayvenhurst (airport)',[airportHayvenhurstX,shermanZ-28],[airportHayvenhurstX,victoryZ-18]],
  ['Hayvenhurst (Encino)',[hay,-1324],[hay,1320]],
- ['Sepulveda',[sep,north+78],[sep,727]],['Van Nuys',[vanNuysX,north+78],[vanNuysX,607]],
- ['Sherman Way',[west+75,shermanZ],[east-75,shermanZ]],
+ ['Sepulveda',[sep,north+78],[sep,727]],['Van Nuys',[vanNuysX,north+78],[vanNuysX,-310]],
+ ['Van Nuys by Ventura',[1560,210],[1560,945]],
+ ['Sherman Way',[west+75,shermanZ],[named('sherman-east').at(-1)[0]-50,shermanZ]],
  ['Victory',[west+75,victoryZ],[east-75,victoryZ]],
  ['Burbank',[-488,burbankZ],[east-75,burbankZ]],
  ['Ventura',...[west+75,east-75].map(x=>[x,venturaCenterZ(x)])]
@@ -126,6 +158,16 @@ for(const era of ['brick','photo','modern']){
   assert(heightAt(...p,y,0,openTunnel,modern)!=null&&vehicleGroundHeight(...p,y,{modern})!=null,name+' parking blocked');
   stats.parkingChecks++;
  }
+ for(let v=-5;v<42;v+=2)for(const u of [-11,-2,7]){
+  const p=valleyPoint(chevron,u,v);
+  support(...p,0,modern);support(...p,chevronPlan.top,modern);
+  assert.equal(valleyRoof(...p,modern),chevronPlan.top);
+  assert.equal(valleyHeight(...p,0,modern,true,chevronPlan.bottom),null);
+ }
+ for(const island of chevronPlan.islands){
+  const p=valleyPoint(chevron,...island);
+  assert.equal(valleyHeight(...p,0,modern,true),null,'Block pump islands');
+ }
  const wash=valleyLandmarks.find(o=>o.kind==='wash');
  for(const u of [10,29,45])for(let v=-45;v<=42;v+=3){
   const p=valleyPoint(wash,u,v);
@@ -133,7 +175,23 @@ for(const era of ['brick','photo','modern']){
   assert.equal(valleyRoof(...p,modern),washBay.top);
   assert.equal(valleyHeight(...p,0,modern,true,4.6),null,'The wash canopy limits vehicle clearance');
  }
- for(const {x,z} of valleyJunctions)support(x,z,0,modern);
+ for(const {x,z,north,east} of valleyJunctions){
+  const gutter=east==='Ventura Bl'||north==='Sepulveda Bl';
+  support(x,z,gutter?-.11:0,modern);
+  if(!gutter)continue;
+  // Follow the full grade in each direction. Along the original
+  // boulevards there must be no step up to a cross street.
+  for(const axis of [0,1]){
+   let last;
+   for(let i=-100;i<=100;i++){
+    const u=axis?x:x+i,v=axis?z+i:z+(east==='Ventura Bl'?i*.06:0);
+    const y=vehicleGroundHeight(u,v,last??0,{modern});
+    assert(Number.isFinite(y)&&Math.abs(surfaceStreetHeight(u,v)-y)<.013,'Street grade at '+[u,v]);
+    assert(last===undefined||Math.abs(y-last)<.004,'Wheel step at '+[u,v]);
+    support(u,v,y,modern);last=y;
+   }
+  }
+ }
  for(let x=tunnel.west;x<=tunnel.east;x+=2)for(const lane of [-20,0,20])support(x,shermanZ+lane,tunnelHeight(x),modern);
  // Check the layer above the road as well, at the actual runway crossing.
  const [w,,e]=vanNuysAirport.runway.bounds;

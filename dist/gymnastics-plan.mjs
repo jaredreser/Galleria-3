@@ -2,7 +2,7 @@
 // Plan positions use the campus .31 m grid. Local gym dimensions and heights
 // are metres; the retained street and quad remain outside this footprint.
 const M=.31,F=Object.freeze,point=p=>F([...p]),rect=b=>F([...b]);
-const bounds=rect([2534,-2130,2613,-1905]),width=(bounds[2]-bounds[0])*M,length=(bounds[3]-bounds[1])*M;
+const bounds=rect([1834,-2130,1913,-1905]),width=(bounds[2]-bounds[0])*M,length=(bounds[3]-bounds[1])*M;
 export const gymnasticsPoint=(u,v)=>point([bounds[0]+u/M,bounds[1]+v/M]);
 export const gymnasticsLocal=(x,z)=>point([(x-bounds[0])*M,(z-bounds[1])*M]);
 const localRect=b=>rect([bounds[0]+b[0]/M,bounds[1]+b[1]/M,bounds[0]+b[2]/M,bounds[1]+b[3]/M]);
@@ -116,8 +116,8 @@ export const gymnasticsBuilding=F({id:'arts',name:'Gymnastics building',bounds,w
  envelope:F({id:'gym-envelope',bounds,bottom:0,top:11.86}),shell:F(shell),roof,trusses,ducts,mats,beams,bars,pit,vault,stacks,scoreboard,entranceSign,entranceSigns,ropes:gymRopePlan,ropeAnchor,ropeHangers,
  solids:F(solids),roundSolids:F(roundSolids),roofs:F(roofs),stops:gymnasticsStops,
  routes:F([
- F([[2547,-1882],[doors[1].p[0],-1882],doors[1].p,gymnasticsPoint(15.7,66.6),gymnasticsPoint(15.5,51.8),gymnasticsPoint(11.9,51.8),gymnasticsPoint(11.9,17.8),gymnasticsPoint(10.9,13.8),gymnasticsPoint(8.4,7.1)].map(point)),
- F([[2507,-2125],[2507,-2142],[doors[0].p[0],-2142],doors[0].p,gymnasticsPoint(14,13.8),gymnasticsPoint(11.9,17.8)].map(point)),
+ F([[1847,-1882],[doors[1].p[0],-1882],doors[1].p,gymnasticsPoint(15.7,66.6),gymnasticsPoint(15.5,51.8),gymnasticsPoint(11.9,51.8),gymnasticsPoint(11.9,17.8),gymnasticsPoint(10.9,13.8),gymnasticsPoint(8.4,7.1)].map(point)),
+ F([[1807,-2125],[1807,-2142],[doors[0].p[0],-2142],doors[0].p,gymnasticsPoint(14,13.8),gymnasticsPoint(11.9,17.8)].map(point)),
  F([gymnasticsPoint(11.9,49.6),gymnasticsPoint(11.9,51.5),gymnasticsPoint(1.1,51.5),gymnasticsPoint(1.1,18.7),gymnasticsPoint(11.9,18.7)].map(point)),
  F([gymnasticsPoint(11.9,49.6),gymnasticsPoint(14,49.6),gymnasticsPoint(14,18.3),gymnasticsPoint(11.9,18.3)].map(point)),
  F([[11.9,49.6],[11.9,51.8],[4.5,51.8],[4.5,66.6],[15.5,66.6],[15.5,51.8],[11.9,51.8]].map(p=>gymnasticsPoint(...p))),

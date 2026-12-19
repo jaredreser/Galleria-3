@@ -42,7 +42,7 @@ function setup({ready=true,era='photo'}={}){
   glassLiftDistance:0,nextTributeSample:0,lastTributeView:'',
   prevTime:0,lastArcadeFrame:-1,pendingDamageShadow:false,nextDamageShadow:0,cinemaSlideshow:null,
   vehicleUnlockUI:{advance(){},enqueue(){}},
-  first:false,pointer:null,strafeMouse:false,gaze:new e.T.Vector3()});
+  first:false,prepareStreetArt:undefined,pointer:null,strafeMouse:false,gaze:new e.T.Vector3()});
  e.damageRevision=e.worldDamage.revision;
  e.graphicsSettings.profile=()=>graphicsProfile('original');
  e.moveLabels=vm.runInContext('('+source.match(/^const moveLabels=([^\n]+);$/m)[1]+')',e);

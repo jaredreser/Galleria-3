@@ -40,16 +40,16 @@ function zAt(points,x){
 }
 
 const freeway101Trace=smoothPoints([
- [-2315,-1480,11.8],[-1890,-1450,11.8],[-1670,-1250,11.8],[-1380,-920,11.8],
+ [-1753,-1190,11.8],[-1510,-1180,11.8],[-1390,-1100,11.8],[-1280,-900,11.8],
  [-1060,-798,11.8],[-650,-750,11.8],[-450,-726,11.8],[-215,-615,11.8],[0,-545,11.8],
- [501,-500,11.8],[960,-505,11.8],[1380,-433,11.8],[1660,-345,11.8],
- [2010,-189,11.8],[2390,-150,11.8],[2805,-170,11.8]
+ [501,-500,11.8],[960,-460,11.8],[1380,-406,11.8],[1660,-345,11.8],
+ [1780,-296,11.8],[1950,-285,11.8]
 ],45);
 // Descend inside the existing model footprint and leave a level, unfenced
 // landing before each world boundary. The interchange remains at deck height.
 export const freeway101Ends=Object.freeze({
- west:Object.freeze({crest:-1920,foot:-2265,end:-2315}),
- east:Object.freeze({crest:2390,foot:2755,end:2805})
+ west:Object.freeze({crest:-1460,foot:-1720,end:-1753}),
+ east:Object.freeze({crest:1510,foot:1885,end:1950})
 });
 export function freeway101HeightAtX(x){
  const end=x<0?freeway101Ends.west:freeway101Ends.east;
@@ -144,10 +144,10 @@ export function regionalRoadNameAt(x,z,height){
 }
 
 export const riverPoints=smoothPoints([
- [-2380,-2635],[-1850,-2275],[-1410,-2130],[-1020,-1900],[-898,-1730],
+ [-1815,-1800],[-1420,-1686],[-1060,-1666],[-898,-1633],
  [-810,-1570],[-743,-1410],[-692,-1180],[-620,-972],[-463,-924],[-272,-905],
- [100,-853],[501,-816],[960,-750],[1330,-633],[1660,-495],[1760,-437],
- [1840,-306],[1970,-150],[2300,-62],[2620,28],[2870,98]
+ [100,-853],[501,-816],[803,-750],[910,-650],[1025,-448],[1080,-396],[1195,-352],[1460,-316],
+ [1680,-94],[1880,6],[2035,49]
 ],55);
 export const riverBankNorth=Object.freeze(riverPoints.map(([x,z])=>Object.freeze([x,z-riverHalfWidth])));
 export const riverBankSouth=Object.freeze(riverPoints.map(([x,z])=>Object.freeze([x,z+riverHalfWidth])));

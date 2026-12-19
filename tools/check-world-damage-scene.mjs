@@ -180,14 +180,14 @@ const after=resources();
 for(const key of Object.keys(warm))assert.deepEqual(after[key],warm[key],key+' remain stable after destruction and era travel');
 damage.setEra('brick');assert(damage.clears(36,180,0),'Original holes survive later lazy construction and era round trips');
 
-// The newly occupied northern and side parcels lie beyond the legacy mask.
+// Probe the foothills, covering both ends of the remaining housing row.
 // Probe real house mesh fragments there, including rectangular texture rows.
 const {scatteredHouses,scatteredHousePoint}=await import('../dist/scattered-houses-plan.mjs');
 const {valleyLandmarks,valleyPoint}=await import('../dist/valley-places-plan.mjs');
 let newHouseCuts=0,landmarkCuts=0;
 for(const era of ['brick','photo','modern']){
  damage.setEra(era);model.setFinish(era!=='brick');model.setModern(era==='modern');model.setChristmas(false);scene.updateMatrixWorld(true);
- for(const id of ['scattered-house-7-4','scattered-house-23-0','scattered-house-24-15']){
+ for(const id of ['scattered-house-18-3','scattered-house-24-0','scattered-house-24-15']){
   const house=scatteredHouses.find(h=>h.id===id);assert(house);
   const a=scatteredHousePoint(house,-house.width/2-2,0),b=scatteredHousePoint(house,house.width/2+2,0);
   const aw=world(a),bw=world(b),start=new T.Vector3(aw[0],1.7,aw[1]),finish=new T.Vector3(bw[0],1.7,bw[1]);
@@ -215,4 +215,4 @@ for(const era of ['brick','photo','modern']){
  }
 }
 console.log({landmarkCuts,protectedCount});
-console.log('Full destruction scene passed: '+lowerHits.length+' real wall/interior intersections, '+openedWallPoints+' actual blocked facade points opened, '+upperHits.length+' upper surfaces preserved; '+protectedSlopePoints+' real freeway/garage/basement grade points (maximum '+maxGradeRise.toFixed(3)+' m above cut floor) and raised sidewalk retained while concrete columns and BOTH overhead slab faces cut; '+compiled+' production surface/depth/distance material bindings; '+newHouseCuts+' actual northern/western/eastern house fragments cut in all eras; lazy modern and instanced Christmas geometry; stable warmed resources.');
+console.log('Full destruction scene passed: '+lowerHits.length+' real wall/interior intersections, '+openedWallPoints+' actual blocked facade points opened, '+upperHits.length+' upper surfaces preserved; '+protectedSlopePoints+' real freeway/garage/basement grade points (maximum '+maxGradeRise.toFixed(3)+' m above cut floor) and raised sidewalk retained while concrete columns and BOTH overhead slab faces cut; '+compiled+' production surface/depth/distance material bindings; '+newHouseCuts+' actual house fragments cut in all eras; lazy modern and instanced Christmas geometry; stable warmed resources.');

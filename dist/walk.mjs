@@ -1,3 +1,4 @@
+import {valleyStops} from './valley-places-plan.mjs';
 import {valleyStillPath} from './valley-stills.mjs';
 import {valleyLocation,valleyArea} from './valley-directory.mjs';
 import {createValleyGuide} from './valley-guide.mjs';
@@ -16,6 +17,7 @@ import {createRoofMixtapePlayer} from './roof-mixtape-player.mjs';
 import {createCarMixtape} from './car-mixtape.mjs';
 import {boothSeat,atWindowBooth} from './window-booth.mjs';
 import {camarilloExit,freewayDeck,footPassage,freewayRamps,rampSection,westShift,westStrip,serviceStreet,freewayPassageCeiling} from './freeway-plan.mjs';
+import {prepareDriveTextures} from './drive-textures.mjs';
 import {regionalBounds,regionalRoadNameAt} from './regional-roads-plan.mjs';
 import {basinDamCeiling,basinStops,basinLocationAt} from './sepulveda-basin-plan.mjs';
 import {regionalAccessStops,regionalAccessRoadAt} from './regional-access-plan.mjs';
@@ -642,7 +644,7 @@ function advanceGymRope(dt){
 }
 $('gym-rope-action').onclick=useGymRope;
 let x=0,z=0,y=0,yaw=0,pitch=0,mapLevel=0,dirty=true,renderer,camera,scene,modernWorld,wilderness,encinoOakModel,applyLighting,retrowaveEnvironment,model,lastArcadeFrame=-1,ready=false,first=true;
-let graphicsViewport=null,graphicsLifecycle=null,usingStillViews=false,cinemaSlideshow=null;
+let prepareStreetArt,graphicsViewport=null,graphicsLifecycle=null,usingStillViews=false,cinemaSlideshow=null;
 const vehicleUnlockUI=createVehicleUnlockUI({root,view:root.querySelector('.view'),
  isBlocked:()=>!ready||graphicsContextLost()||inWilderness()});
 window.addEventListener('galleria:billboard-texture',()=>{dirty=true});
@@ -670,20 +672,22 @@ const boulevardParcels=[encinoIhop,encinoMcdonalds,montanaBank,stCyril,ventura76
 const retailLandmarks=[...northRetailSites,...neighborhoodRetailStores,twentyVideo];
 const hayvenhurstMailboxStop={id:'hayvenhurst-mailbox',name:'Hayvenhurst mailbox',p:[-1033,1349],target:hayvenhurstMailbox.p,
  height:-.11,level:0,pitch:-.06,fov:64,outdoor:true,regional:true,shared:true};
-const boulevardViews=[venturaDiningStop,...boulevardParcels.map(site=>site.visitorStop),
- ...places.filter(p=>['intersection','valley-center','valley-office-plaza','valley-executive-tower'].includes(p.id)),
+const boulevardViews=[...valleyStops,venturaDiningStop,...boulevardParcels.map(site=>site.visitorStop),
+ ...places.filter(p=>['ventura-view','intersection','valley-center','valley-office-plaza','valley-executive-tower'].includes(p.id)),
  modernPlaces.find(p=>p.id==='modern-corner'),retrowaveHorizon,imperialTowerStop,imperialRooftopStop,imperialGloveStop,...executiveParkingStops,neighborhoodStop,...northRetailStops,...neighborhoodRetailStops,...valleyCollegeStops,...fashionSquareStops,...airportStops,...basinStops,...regionalAccessStops,genestaPark.visitorStop,airwolfStop,...cartoonVehicleStops,twentyVideo.visitorStop,hayvenhurstRanch.visitorStop,hayvenhurstEndHouse.visitorStop,hayvenhurstMailboxStop,airportHouse.visitorStop];
 function projectView(){
  if(!camera)return;
  camera.fov=walkFov;
- // Keep the Ventura landmarks framed in a portrait phone's opening shot. The same
+ // Keep the Valley landmarks framed in a portrait phone's opening shot. The same
  // transition that releases the bookmark returns to the regular walking lens.
  if(camera.aspect<1.6&&walkFov!==69){
- const stop=viewId===losEncinosPark.id?losEncinosPark.visitorStop:boulevardViews.find(p=>p.id===viewId);
-  if(stop){
+  const stop=viewId===losEncinosPark.id?losEncinosPark.visitorStop:boulevardViews.find(p=>p.id===viewId);
+  if(stop?.fov&&stop.fov!==69){
    const framed=T.MathUtils.radToDeg(2*Math.atan(Math.tan(T.MathUtils.degToRad(stop.fov/2))*1.6/camera.aspect));
    const weight=T.MathUtils.clamp((69-walkFov)/(69-stop.fov),0,1);
-   camera.fov=T.MathUtils.lerp(69,framed,weight);
+   // A very narrow display would otherwise stretch foreground objects
+   // dramatically at the top and bottom of the screen.
+   camera.fov=T.MathUtils.lerp(69,Math.min(108,framed),weight);
   }
  }
  camera.updateProjectionMatrix();camera.projectionMatrix.elements[9]+=lensShift;
@@ -1843,6 +1847,7 @@ function step(dx,dz){
 }
 function graphicsContextLost(){return graphicsLifecycle?.paused||renderer?.getContext?.().isContextLost?.()===true}
 function pauseGraphics(){
+ prepareStreetArt=undefined;
  ready=false;releaseMovement();cinemaSlideshow?.pause();graphicsViewport?.pause();progress.flush();worldDamage.flush();
 }
 function showGraphicsRecovery(state){
@@ -2064,6 +2069,7 @@ function tick(time){
  updateProgress(time);
  if(worldDamage.revision!==damageRevision){damageRevision=worldDamage.revision;pendingDamageShadow=true;dirty=true}
  if(pendingDamageShadow&&time>=nextDamageShadow){renderer.shadowMap.needsUpdate=true;pendingDamageShadow=false;nextDamageShadow=time+250;dirty=true}
+ if(prepareStreetArt&&!prepareStreetArt(time,!dirty&&driving<0&&!bike.active()))prepareStreetArt=undefined;
  if(dirty){
   const area=lightingArea(gx,gz);
   // Broken walls can open a new sightline from the enclosed shopping floors.
@@ -2080,7 +2086,15 @@ function tick(time){
   if(!inWilderness()&&model.updateValley?.(camera.position,seeFreeway||gx>445,openWalls))renderer.shadowMap.needsUpdate=true;
   updateLabels();renderer.render(scene,camera);
   if(graphicsContextLost())return;
-  dirty=false;if(first){$('loading').hidden=true;first=false;if(mobileGuard)setTimeout(mobileGuard.clear,20000)}
+  dirty=false;
+  if(first){
+   $('loading').hidden=true;first=false;
+   if(mobileGuard)setTimeout(mobileGuard.clear,20000);
+   if(!compact&&graphicsSettings.profile().id!=='performance'){
+    prepareStreetArt=prepareDriveTextures(renderer,scene,()=>ready&&!dirty&&driving<0&&!bike.active()&&
+     graphicsSettings.profile().id!=='performance'&&!document.hidden&&!graphicsContextLost()&&!inWilderness()&&!keys.size&&!held.size&&!pointer);
+   }
+  }
  }
  updateTributePrompt(time);
  if(sound.enabled&&!panel.open){

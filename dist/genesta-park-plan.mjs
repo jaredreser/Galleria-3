@@ -6,7 +6,7 @@ import {venturaCenterZ} from './road-grid.mjs';
 // u runs east along Ventura; v runs north into the grounds. Units are metres.
 const M=.31,slope=.06,norm=Math.hypot(1,slope);
 const seedAnchor=Object.freeze([-1530,venturaCenterZ(-1530)-43]);
-export const genestaParkOffset=Object.freeze([-462,-27.72]);
+export const genestaParkOffset=Object.freeze([-32,-1.92]);
 const anchor=Object.freeze([seedAnchor[0]+genestaParkOffset[0],seedAnchor[1]+genestaParkOffset[1]]);
 export function genestaParkPoint(u,v){return [anchor[0]+(u+slope*v)/(M*norm),anchor[1]+(slope*u-v)/(M*norm)]}
 export function genestaParkLocal(x,z){const dx=(x-anchor[0])*M/norm,dz=(z-anchor[1])*M/norm;return [dx+slope*dz,slope*dx-dz]}

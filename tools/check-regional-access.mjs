@@ -15,10 +15,10 @@ const dt=1/60,clear=()=>false,near=(a,b,message)=>assert(Number.isFinite(a)&&Mat
 const coupe=fleetHomes[0],optimus=fleetHomes.find(h=>h.id==='optimus-prime');
 const truck={...optimus,id:'access-clearance-probe',profile:'access-clearance-probe',name:'Tall truck',power:null};
 let drives=0,frames=0,walking=0,clearanceRays=0,floorRays=0,closedPortalStops=0,closedPortalRays=0;
-assert.equal(regionalRiverBridges.length,8);assert.equal(freewayVehiclePassages.length,6);
+assert.equal(regionalRiverBridges.length,3);assert.equal(freewayVehiclePassages.length,3);
 assert(truck.body.height>=3.9&&truck.body.halfLength>=6.5,'Probe retains the complete tall, long truck body');
-const northRoad=regionalAccessRoads.find(r=>r.id==='north-neighborhood-underpass');
-const eastRoad=regionalAccessRoads.find(r=>r.id==='east-valley-link');
+const northRoad=regionalAccessRoads.find(r=>r.id==='victory');
+assert.deepEqual(freewayVehiclePassages.map(r=>r.name),['Burbank Boulevard','Victory Boulevard','Sherman Way']);
 // A focused rerun isolates this crossing after unrelated checks have passed.
 const northOnly=process.argv.includes('--north-crossing');
 const airportOnly=process.argv.includes('--airport-approach');
@@ -27,7 +27,8 @@ assert(!(northOnly&&airportOnly),'Choose one focused road check');
 // check-surface-streets covers every connecting street in both directions,
 // steering around bends instead of resetting on each tiny polyline segment.
 const airport=regionalAccessRoads.find(r=>r.id==='airport-approach');
-const recreation=[northRoad,{...eastRoad,points:eastRoad.points.slice(0,2)}];
+const victory=northRoad.points[0][1];
+const recreation=[{...northRoad,points:[[-1350,victory],[1150,victory]]}];
 const bridges=regionalRiverBridges.map(({id,road,axis,bounds:[w,n,e,s]})=>{
  const x=(w+e)/2,z=(n+s)/2;
  return {id,halfWidth:regionalAccessRoads.find(r=>r.id===road).halfWidth,
@@ -39,9 +40,8 @@ const portals=freewayVehiclePassages.map(({id,z})=>{
 });
 const checkedRoads=airportOnly?[airport]:northOnly?recreation:[...bridges,...portals,airport,...recreation];
 const sceneOnly=process.argv.includes('--scene-only');
-assert.deepEqual(northRoad.points.at(-1),eastRoad.points[0],'The relocated tunnel and East Valley street meet without a jog');
-assert.equal(northRoad.points.length,2,'The old southern detour is removed');
-assert(northRoad.points.every(p=>p[1]===-415),'The road stays north of the former tunnel and dam');
+assert(northRoad.points.every(p=>p[1]===victory));
+for(const p of [[400,-415],[-350,-415],[80,1100]])assert(!regionalAccessRoadAt(...p));
 assert.equal(regionalAccessRoadAt(400,-300),null,'The old Sepulveda spur is removed');
 assert.equal(regionalAccessRoadAt(-350,-390),null,'The old northwest detour is removed');
 function straight(home,a,b,era){
@@ -69,7 +69,7 @@ for(const era of ['brick','photo','modern']){
   const dx=b[0]-a[0],dz=b[1]-a[1],length=Math.hypot(dx,dz),n=Math.ceil(length/3);
   for(let j=0;j<=n;j++)for(const side of [-15,0,15]){
    const x=a[0]+dx*j/n-dz/length*side,z=a[1]+dz*j/n+dx/length*side;
-   near(heightAt(x,z,0,0,era==='brick',era==='modern'),0,`${era} walkable access ${road.id} at ${x},${z}`);walking++;
+   near(heightAt(x,z,0,0,era==='brick',era==='modern'),surfaceStreetHeight(x,z),`${era} walkable access ${road.id} at ${x},${z}`);walking++;
   }
  }
  for(const passage of freewayVehiclePassages){
@@ -83,7 +83,7 @@ for(const era of ['brick','photo','modern']){
  // Keep the car continuous across both sides of Sepulveda. The wide-body
  // runs include both usable lanes rather than only the road centerline.
  if(!sceneOnly)for(const side of [-7,7])for(const home of [coupe,truck]){
-  const a=[-1060,-415+side],b=[eastRoad.points[1][0],-415+side];
+  const a=[-1170,victory+side],b=[1170,victory+side];
   straight(home,a,b,era);straight(home,b,a,era);
  }
  // The removed vehicle opening must be a real wall again from both sides.
@@ -174,4 +174,4 @@ console.log(JSON.stringify({scope:airportOnly?'airport-approach':northOnly?'nort
 console.log(sceneOnly?'Scene and support checks passed.':northOnly
  ?'North crossing passed: continuous two-lane coupe/truck travel across Sepulveda to the recreation grounds, actual rendered floor and full-width body clearance, six car stops and 54 mesh rays at the sealed former portal, retained pedestrian-tunnel rules, and freeway support and clearance.'
  :airportOnly?'Airport approach passed: shortened road reaches the moved airport in both directions with coupe and tall truck, actual rendered pavement and complete body-height clearance, retained river bridge and freeway support, plus intact historic tunnel rules.'
- :'Regional access passed: eight river bridges and six vehicle tunnels, the straight north recreation road across Sepulveda, a visibly and physically sealed former tunnel, retained pedestrian tunnel rules, complete crossings and airport approach in both directions with coupe and tall truck, actual rendered floor and body clearance, bridge rails, freeway decks, and protected lakes and airport.');
+ :'Regional access passed: three river bridges and three freeway tunnels, Victory across Sepulveda, a visibly and physically sealed former tunnel, retained pedestrian tunnel rules, complete crossings and airport approach in both directions with coupe and tall truck, actual rendered floor and body clearance, bridge rails, freeway decks, and protected lakes and airport.');

@@ -63,7 +63,7 @@ for(const x of [-235,-190,-160,-130,-100,-60,-48])for(const z of [-225,-210,-195
  assert.equal(basinDamCeiling(x,z),Infinity,'Removed ramp has no invisible ceiling');removedRampSamples++;
 }
 assert(!basinStructures.some(s=>s.id.startsWith('east-launch')),'The former east-ramp piers and beams are removed');
-assert(basinLakes[0].outline.every(p=>p[0]<-1060),'All Lake Balboa water remains west of Hayvenhurst');
+assert(basinLakes[0].outline.every(([x,z])=>x>-1390&&x<-985&&z>-2210&&z<-1780),'Lake Balboa stays east of Balboa, between Victory and the picnic lawns');
 assert(basinDam.crest[0]>-1060&&basinDam.bounds[0]>-1850,'The spillway and crest lie east of Hayvenhurst, and its access drive begins east of Balboa');
 let trailSamples=0;
 for(const trail of basinTrails)for(let i=1;i<trail.points.length;i++){

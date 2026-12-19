@@ -13,8 +13,9 @@ import {createDriveState,advanceCar,carBody,carContains,carExitPoint,canEnterCar
 import {inspectVehicleModel} from './check-vehicle-badges.mjs';
 
 const eras=['brick','photo','modern'],tick=1/60;
+const picnic=fleetHomes.find(h=>h.id==='tmnt-van').p;
 const approaches=new Map([
- ['tmnt-van',[[-1850,-2409],[-1750,-2409],[-1490,-2409],[-1430,-2370],[-1380,-2370]]],
+ ['tmnt-van',[[-1420,-1758],[picnic[0]-32,-1758],[picnic[0]-32,picnic[1]+11]]],
  ['ferris-ferrari',fashionSquareFerrariParking.approachRoute],
  ['kitt',[[-128,530],[-128,421]]],
  ['batmobile-1989',[[501,850]]],

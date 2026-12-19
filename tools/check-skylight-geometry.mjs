@@ -47,7 +47,10 @@ function makeCanvas(){
  const context=new Proxy(state,{get:(o,k)=>k in o?o[k]:noop,set:(o,k,v)=>(o[k]=v,true)});
  canvas.getContext=()=>context;return canvas;
 }
-globalThis.document={createElement:tag=>{assert.equal(tag,'canvas');return makeCanvas()}};
+// Three also creates image elements for roadside billboards while the
+// mall is being assembled. These geometry checks need no image downloads.
+globalThis.document={createElement:tag=>{assert.equal(tag,'canvas');return makeCanvas()},
+ createElementNS:(_ns,tag)=>{assert.equal(tag,'img');return {addEventListener(){},removeEventListener(){}}}};
 const {buildMall}=await import('../dist/architecture.mjs');
 const scene=new T.Group(),model=buildMall(scene);
 model.setModern(false);model.setFinish(false);scene.updateMatrixWorld(true);

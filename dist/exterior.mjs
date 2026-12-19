@@ -81,7 +81,7 @@ import {buildDistantLandmarks} from './distant-landmarks.mjs';
 import {SCALE,RISE,outer} from './plan.mjs';
 import {buildNorthArrival} from './north-parking.mjs';
 import {paintAnchorStoreSign} from './anchor-store-signs.mjs';
-import {boulevard,anchorBounds,anchorWalls,plazaBounds,plazaLink,plazaStairs,plazaNorthStairs,districtBuildings,rectOutline,streetTrees} from './district-plan.mjs';
+import {boulevard,anchorBounds,anchorWalls,plazaBounds,plazaLink,plazaStairs,plazaNorthStairs,districtBuildings,rectOutline,streetTrees,historicStreetTree} from './district-plan.mjs';
 
 export function buildExterior({historic=draw=>draw(),modernOnly=()=>{},originalHistoric=draw=>draw(),renovatedHistoric=draw=>draw(),revealHouses=draw=>draw(),protectedMailbox=draw=>draw(),freewayScenery,original,renovated,material,box,panel,beam,cylinder,shape,sign,add,at,quad,cream,trim,wood,black,glow,tiles,snowCaps,treeParents,buildCastleArcade}){
  const roadFinish=createRoadEraFinish(material);material=roadFinish.material;
@@ -166,9 +166,8 @@ export function buildExterior({historic=draw=>draw(),modernOnly=()=>{},originalH
  });
  const vpanel=(a,b,...rest)=>panel(venturaPoint(a),venturaPoint(b),...rest);
  const spanel=(a,b,...rest)=>{const points=sepulvedaLine(a,b);for(let i=1;i<points.length;i++)panel(points[i-1],points[i],...rest)};
- // Connect the dealer's forecourt and its opposite viewing spot to the
- // existing McGee's and La Reina sidewalks. Their finished paving sits on top.
- for(const [start,z,offset] of [[1282,vn,-6],[1376,vs,6]]){
+ // Sidewalk under the continuous shopfronts. The detailed parcels sit on top.
+ for(const [start,z,offset] of [[875,vn,-6],[862,vs,6]]){
   shape([[start,z],[1596,z],[1596,z+offset],[start,z+offset]].map(venturaPoint),[],-.041,curb);
  }
  // Expansion joints and concrete gutter on both boulevards.
@@ -300,13 +299,29 @@ export function buildExterior({historic=draw=>draw(),modernOnly=()=>{},originalH
   beam([311,z+6],RISE,[311,z+6],RISE+2.4,.055,metal);cylinder([311,z+6],RISE+2.61,.22,.42,glow,true);
  }
  });
- // A few full-height office masses communicate the different corners of the junction.
+ // Original offices along Sepulveda. A single strip of baked mullions
+ // keeps the dark ribbon windows continuous around all four elevations.
+ const ribbonMap=canvasMap(512,96,(g,w,h)=>{
+  const pane=g.createLinearGradient(0,0,0,h);
+  for(const [y,c] of [[0,'#252635'],[.36,'#453b3c'],[.64,'#554c48'],[.73,'#3c3536'],[1,'#2f2e34']])pane.addColorStop(y,c);
+  g.fillStyle=pane;g.fillRect(0,0,w,h);
+  for(let i=0;i<18;i++){
+   const x=Math.round(i*w/18),width=Math.ceil(w/18);
+   g.fillStyle=['#e3ecf012','#b2b2b008','#28253131','#bbb6ab10','#acbcca14'][i%5];
+   g.fillRect(x,0,width,h);
+   g.fillStyle='#d5cfc1';g.fillRect(x,0,1.65,h);
+   g.fillStyle='#201f25';g.fillRect(x+1.65,0,.9,h);
+   g.fillStyle='#c7d2cf31';g.fillRect(x+3,h-8,width-3,2);
+  }
+ });
+ const ribbon=material('Galleria bronze ribbon glass',0xf4f4ef,{map:ribbonMap,roughness:.34,metalness:.17});
+ const shell=material('Galleria white spandrels',0xfaf6ed,{roughness:.68});
  function office(b){
   const [w,n,e,s]=b.bounds,floors=b.floors;
   const tower=b.id==='imperial',fh=tower?3.10:3.63;
   const lobby=[w+3,n+3,e-3,s-3];
   if(b.id==='corner'){
-   buildCornerOffice({box,panel,shape,white,dark,bronze,curb,glow});
+   buildCornerOffice({box,panel,shape,white:shell,dark,glazing:ribbon,bronze,curb,glow});
   }else if(tower){
    // Keep the bank tower intact above a real south-facing studio entrance.
    // The closed north and side portions no longer fill the walkable room.
@@ -329,15 +344,54 @@ export function buildExterior({historic=draw=>draw(),modernOnly=()=>{},originalH
    if(tower&&z===s-2&&x>animationStudio.room[0]&&x<animationStudio.room[2])continue;
    box([x,z],fh/2,.43,fh,.45,white);
   }
-  for(let f=1;f<floors;f++){
-   const y=f*fh;slab(b.bounds,y+.52,.72,white);
-   slab([w+.6,n+.6,e-.6,s-.6],y+fh-.22,fh-.73,smoked);
-   for(const z of [n,s])for(let x=w+5;x<e;x+=13)box([x,z],y+fh*.52,.085,fh-.68,.12,bronze);
-   if(!tower)slab(b.bounds,y+1.22,.74,white);
+  const officeRow=['corner','middle','north-office','imperial'].includes(b.id);
+  if(officeRow){
+   // Keep all existing lobbies, studio entrances and roof heights. The
+   // narrow glazing is inset behind wider white enamel spandrels.
+   const start=fh-.27,cap=tower?2.02:2.21,step=(floors*fh-start-cap)/(floors-1);
+   const stepGlass=step*(tower?.45:.42);
+   for(let f=1;f<floors;f++){
+    const y=start+(f-1)*step;
+    slab(b.bounds,y+step-stepGlass,step-stepGlass,shell);
+    slab([w+.21,n+.21,e-.21,s-.21],y+step,stepGlass+.02,ribbon);
+   }
+   slab(b.bounds,floors*fh,cap,shell);
+   if(!tower){
+    // Vertical joints divide the enamel into broad white panels. Keep
+    // the streaks off the darker recessed glazing and the lobby doors.
+    const joints=(y,h)=>{
+     for(let u=w+19;u<e-4;u+=19)box([u,s+.025],y,.025,h,.024,curb);
+     for(let v=n+19;v<s-4;v+=19)box([e+.025,v],y,.024,h,.025,curb);
+    };
+    const band=step-stepGlass;
+    for(let i=1;i<floors;i++)joints(start+(i-1)*step+band/2,band);
+    joints(floors*fh-cap/2,cap);
+   }
+   // Cream pilasters flank the recessed Sepulveda glazing.
+   if(b.id!=='imperial'){
+    for(const z of [n+4,s-4])box([e-.77,z],1.7,.59,3.4,2.38,shell);
+    if(b.id==='corner'){
+     panel([e+.19,322],[e+.19,493],1.72,3.22,.069,ribbon);
+     for(let z=327;z<494;z+=7.8)box([e+.35,z],1.75,.086,3.37,.064,metal);
+     for(const z of [327,383,441,492])box([e+.38,z],1.63,.13,3.26,.86,shell);
+     panel([e+.56,326],[e+.56,492],.48,.054,.064,metal);
+     panel([e+.66,430],[e+.66,476],.91,1.81,.22,shell);
+     lettering([e+1.09,473],[e+1.09,433],1.18,.82,'Sherman Oaks Galleria',
+      {ink:'#82412c',face:'bold 87px Georgia, serif',wordWidth:.95});
+    }
+   }
+  }else{
+   for(let f=1;f<floors;f++){
+    const y=f*fh;slab(b.bounds,y+.52,.72,white);
+    slab([w+.6,n+.6,e-.6,s-.6],y+fh-.22,fh-.73,smoked);
+    for(const z of [n,s])for(let x=w+5;x<e;x+=13)box([x,z],y+fh*.52,.085,fh-.68,.12,bronze);
+    slab(b.bounds,y+1.22,.74,white);
+   }
+   slab(b.bounds,floors*fh,.62,white);
   }
-  slab(b.bounds,floors*fh,.62,white);
   if(snowCaps)shape(rectOutline(b.bounds),[],floors*fh+.015,snowCaps);
-  if(tower)lettering([w+9,s+.2],[e-9,s+.2],floors*fh-.3,1.9,'I M P E R I A L   B A N K',{face:'bold 76px Georgia'});
+  if(tower)lettering([w+9,s+.28],[e-9,s+.28],floors*fh-.96,1.79,'I M P E R I A L   B A N K',
+   {face:'bold 101px Arial, sans-serif',ink:'#842e3b',wordWidth:.86});
   if(tower){
    const service=[w+8,n+11,w+(e-w)*.43,n+(s-n)*.48];
    slab(service,floors*fh+1.08,1.08,sill);
@@ -401,24 +455,32 @@ export function buildExterior({historic=draw=>draw(),modernOnly=()=>{},originalH
   panel([w+2,s-3],[e-2,s-3],.015,.012,.085,paint);
  }
  historic(()=>{
- // The pylon outside the corner office is visible in contemporary imagery.
- const poleBlue=material('galleria violet',0x34427d),poleRed=material('pylon coral',0xc24c37),yellow=material('pylon ochre',0xf1aa3d);
- // Both street-facing panels sit proud of the case. The thinner, side-mounted
- // uprights and their crossarms stay strictly between the two lettered planes.
- const bladeCenter=[438,503],bladeYaw=Math.PI/6,bladeWidth=8.10,bladeHeight=3.48;
+ // Ventura and Sepulveda, c. 1981. The short red and tall blue uprights
+ // pass through the left quarter of the orange double-sided case.
+ const poleBlue=material('galleria violet',0x243c88),poleRed=material('pylon coral',0xcb3628),yellow=material('pylon ochre',0xf39929);
+ const bladeCenter=[438,503],bladeYaw=Math.PI/6,bladeWidth=8.72,bladeHeight=2.35;
  const bladePoint=(u,v)=>[bladeCenter[0]+(Math.cos(bladeYaw)*u+Math.sin(bladeYaw)*v)/SCALE,
   bladeCenter[1]+(-Math.sin(bladeYaw)*u+Math.cos(bladeYaw)*v)/SCALE];
- box(bladePoint(-4.62,0),5.18,.52,10.36,.32,poleBlue,bladeYaw);
- box(bladePoint(-5.04,0),3.93,.20,7.86,.21,poleRed,bladeYaw);
- for(const y of [4.96,6.84])box(bladePoint(-4.20,0),y,1.40,.15,.19,bronze,bladeYaw);
- const signHeight=5.90,caseDepth=.58;
- box(bladeCenter,signHeight,bladeWidth+.16,bladeHeight+.16,caseDepth,yellow,bladeYaw);
- const streetFace=canvasMap(1280,512,(g,w,h)=>{
-  g.fillStyle='#efb248';g.fillRect(0,0,w,h);
-  g.strokeStyle='#ac5036';g.lineWidth=8;g.strokeRect(11,11,w-22,h-22);
-  g.fillStyle='#482534';g.textAlign='center';g.textBaseline='alphabetic';
-  g.font='bold 124px Arial';g.fillText('Sherman Oaks',w/2,164,w*.90);
-  g.font='bold 278px Georgia';g.fillText('Galleria',w/2,425,w*.93);
+ box(bladePoint(-2.14,0),6.48,.76,12.96,.4,poleBlue,bladeYaw);
+ box(bladePoint(-2.76,0),5.46,.32,10.92,.31,poleRed,bladeYaw);
+ const signHeight=8.09,caseDepth=.58;
+ box(bladeCenter,signHeight,bladeWidth+.09,bladeHeight+.07,caseDepth,yellow,bladeYaw);
+ // The two little case lights on the leading edge of the 1981 sign.
+ for(const u of [-3.35,3.35]){
+  beam(bladePoint(u,0),9.19,bladePoint(u,.52),9.37,.046,metal);
+  box(bladePoint(u,.55),9.38,.36,.14,.15,iron,bladeYaw);
+  box(bladePoint(u,.52),9.302,.32,.028,.14,glow,bladeYaw);
+ }
+ const streetFace=canvasMap(1280,352,(g,w,h)=>{
+  const color=g.createLinearGradient(0,0,w,h);color.addColorStop(0,'#f28c24');color.addColorStop(.74,'#ffa437');color.addColorStop(1,'#f59829');
+  g.fillStyle=color;g.fillRect(0,0,w,h);
+  g.textAlign='center';g.textBaseline='alphabetic';
+  function fit(text,size,x,y,width,face,ink){
+   g.save();g.translate(x*w,y);g.font=size+'px '+face;
+   g.scale(w*width/Math.max(1,g.measureText(text).width),1);g.fillStyle=ink;g.fillText(text,0,0);g.restore();
+  }
+  fit('Sherman Oaks','bold 89',.452,88,.607,'Arial, sans-serif','#fff7de');
+  fit('galleria',232,.534,280,.796,'Georgia, serif','#4c2524');
  });
  const faceMat=new T.MeshBasicMaterial({map:streetFace,toneMapped:false});
  const faceGeo=new T.PlaneGeometry(bladeWidth,bladeHeight);
@@ -461,12 +523,24 @@ export function buildExterior({historic=draw=>draw(),modernOnly=()=>{},originalH
  }
  });
  for(const [x,z] of streetTrees){
-  const classic=x<463&&z> -49&&z<529,draw=classic?historic:fn=>fn();
+  const classic=historicStreetTree(x,z),draw=classic?historic:fn=>fn();
   draw(()=>{
   shade([x+1,z-1],.005,2.05,1.8);slab([x-3,z-3,x+3,z+3],.010,.018,green);const h=3.35+rnd()*.8;
   treeGrowth.tree(classic?'historic':'shared',[x,z],0,tree=>{
    tree.cylinder([x,z],h/2,.17,h);
-   for(let j=0;j<10;j++){const a=j*2.4,rr=.6+rnd(),p=[x+Math.cos(a)*rr*3.2,z+Math.sin(a)*rr*3.2];
+   if(x===451){
+    // The closely pruned crowns along the Sepulveda glass stop short of
+    // the windows. Three lobes keep the row light at canopy height.
+    const d=.14*Math.sin(z),tilt=Math.cos(z*.57);
+    tree.crown([x,z],h+.68,[2.04+d,1.75,2.18+d],1);
+    tree.crown([x+.42,z+.47],h+1.18,[1.9,1.58+d,1.96],2);
+    tree.crown([x,z-.33],h+1.76,[1.47,1.25+d,1.43],3);
+    for(const side of [-1,1]){
+     const tip=[x+1.1+tilt,z+side*3.65];
+     tree.beam([x,z],h-.97,tip,h+.27,.106);
+     tree.crown(tip,h+.88+tilt*.27,[1.43,1.34-d,1.19],side===1?2:1);
+    }
+   }else for(let j=0;j<10;j++){const a=j*2.4,rr=.6+rnd(),p=[x+Math.cos(a)*rr*3.2,z+Math.sin(a)*rr*3.2];
     const cy=h+.35+rnd()*1.85;if(j<4)tree.beam([x,z],h*.64,p,cy,.077);
     tree.crown(p,cy,[1.05+rnd()*.66,1.1+rnd()*.67,1.1+rnd()*.56],j%4);
     for(let twig=0;twig<4;twig++){const az=twig*1.57+j,tip=[p[0]+Math.cos(az)*2.35,p[1]+Math.sin(az)*2.35];

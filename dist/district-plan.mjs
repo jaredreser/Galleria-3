@@ -146,9 +146,10 @@ export const streetCars = [
  {p:[566,548],angle:0,tint:3},{p:[516,387],angle:Math.PI/2,tint:1},{p:[479,240],angle:-Math.PI/2,tint:2},
  {p:[518,656],angle:Math.PI/2,tint:0},{p:[63,595],angle:Math.PI,tint:3}
 ].map(car=>car.p[1]>=529&&car.p[1]<=609?{...car,p:venturaPoint(car.p),angle:car.angle-Math.atan(.06)}:car);
+export const historicStreetTree=(x,z)=>x<463&&z> -49&&z<529;
 export const streetTrees = [
  [82,516],[124,516],[264,516],[295,516],[357,516],[407,516],
- [451,458],[451,397],[451,335],[451,244],[451,218],[451,159],
+ [451,458],[451,426],[451,397],[451,366],[451,335],[451,244],[451,218],[451,189],[451,159],[451,130],
  [94,620],[180,621],[267,620],[326,621],[402,621],[553,441],[554,366],
  [559,268],[559,169],[615,618],[681,618]
 ].map(p=>p[1]>=500?venturaPoint(p):p).filter(([x,z])=>!(x>=55&&x<=301&&z>=425&&z<502));
@@ -201,7 +202,7 @@ export const streetPlaces = [
  {id:'freeway-ramps',name:'Ventura Boulevard · I-405 ramps',level:0,p:westPoint([-47,517]),target:westPoint([-100,481]),pitch:.08,outdoor:true},
  {id:'west-parking-drive',name:'West drive · underground parking',level:0,p:[43,427],target:[61,382],pitch:-.12,fov:64,outdoor:true},
  rubinsView,
- {id:'ventura-view',name:'Across Ventura Boulevard',level:0,p:[540,661],target:[261,425],pitch:.105,fov:57,outdoor:true},
+ {id:'ventura-view',name:'Across Ventura Boulevard',level:0,p:[524,614],target:[418,419],pitch:.114,fov:36,outdoor:true},
  {id:'robinsons-sign',name:'Robinson’s on Ventura',level:0,p:[241,616],target:[263,502],pitch:.31,outdoor:true},
  {id:'corner-sign',name:'Galleria corner sign',level:0,p:[452,527],target:[438,503],pitch:.46,outdoor:true},
  {id:'intersection',name:'Ventura & Sepulveda',level:0,p:[568,631],target:[427,470],pitch:.20,fov:66,outdoor:true},
@@ -365,7 +366,7 @@ export function districtHeight(x,z,previous,rise,openTunnel=false,modern=false){
   if(!outline||pointInOutline(x,z,outline))return null;
   if(outline.some((p,i)=>nearSegment(x,z,p,outline[(i+1)%outline.length],.5)))return null;
  }
- if(streetTrees.some(p=>(p[0]-x)**2+(p[1]-z)**2<1.6**2))return null;
+ if(streetTrees.some(([u,v])=>(u-x)**2+(v-z)**2<1.6**2&&(!modern||!historicStreetTree(u,v))))return null;
  if(sceneryBuildingBounds.some(bounds=>inRect(x,z,bounds)))return null;
  return onBoulevard(x,z)?-.11:0;
 }

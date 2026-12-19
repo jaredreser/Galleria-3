@@ -8,7 +8,7 @@ import vm from 'node:vm';
 import {valleyStillPath} from '../dist/valley-stills.mjs';
 import {createValleyGuide} from '../dist/valley-guide.mjs';
 import {getValleyDirectory,valleyDistricts} from '../dist/valley-directory.mjs';
-import {valleyProjection,paintValleyMap,valleyHit} from '../dist/valley-map.mjs';
+import {valleyProjection,fitValleyView,paintValleyMap,valleyHit} from '../dist/valley-map.mjs';
 import {grid,heightAt} from '../dist/plan.mjs';
 import {valleyBounds} from '../dist/valley-grid.mjs';
 
@@ -66,7 +66,16 @@ const sizes=[[286,295],[344,390],[450,300],[575,546],[790,680],[966,1026]];
 const near=(a,b)=>assert(Math.abs(a-b)<1e-6,a+' vs '+b);
 for(const era of ['brick','photo','modern']){
  const entries=getValleyDirectory(era),keys=entries.map(o=>o.key);
- assert.equal(new Set(keys).size,57);
+ assert.equal(new Set(keys).size,75);
+ for(const [width,height] of sizes)for(let i=1;i<valleyDistricts.length;i++){
+  const selected=entries.filter(o=>o.region===i);
+  const {center,zoom}=fitValleyView(width,height,selected);
+  const frame=valleyProjection(width,height,zoom,center);
+  for(const {key,point} of selected){
+   const [x,y]=frame.project(point);
+   assert(x>=11&&x<=width-11&&y>=11&&y<=height-11,'Filtered pin clipped: '+key);
+  }
+ }
  for(const [width,height] of sizes){
   const canvas=createCanvas(width,height),g=canvas.getContext('2d');
   for(const zoom of [1,1.45,2.75,6]){
@@ -96,8 +105,10 @@ for(const era of ['brick','photo','modern']){
  const selectBinding=source.match(/^root\.querySelectorAll\('\[data-floor\]'\).*b\.onclick=.*$/m)?.[0];
  assert(selectBinding);
  const constants=source.match(/^const (?:boulevardParcels|streetLandmarks|localMapBounds)=.*$/gm);
- const handlers=['currentMap','mapFrame','drawPropertyMap','drawLowerMap','drawModernMap','renderMap'];
- vm.runInContext(['let valleyGuide;',...constants,...handlers.map(name=>controller(name)),openBinding,selectBinding].join('\n'),ctx);
+ const arrivalViews=source.slice(source.indexOf('const boulevardViews='),source.indexOf('function projectView()'));
+ assert(arrivalViews.startsWith('const boulevardViews='));
+ const handlers=['projectView','currentMap','mapFrame','drawPropertyMap','drawLowerMap','drawModernMap','renderMap'];
+ vm.runInContext(['let valleyGuide;',...constants,arrivalViews,...handlers.map(name=>controller(name)),openBinding,selectBinding].join('\n'),ctx);
  assert(flow.changeFinish(era));ctx.ready=true;
  const open=()=>{get('directory').onclick();flush();assert(ctx.panel.open);assert.equal(ctx.mapLevel,-5);assert(!get('valley-guide').hidden);assert(get('mall-map-layout').hidden)};
  open();
@@ -128,6 +139,8 @@ for(const era of ['brick','photo','modern']){
  for(const [term,key] of [
   ['Havenhurst Ave.','gelsons-market'],['Balboa Blvd','station-83'],['Van Nuys Boulevard','van-nuys-city-hall'],
   ['VNY','van-nuys-airport'],['LAVC','valley-college'],['I-405','interchange-overlook'],
+  ['Van Nuys and Ventura','ventura-van-nuys'],['Courthouse','van-nuys-city-hall'],['Corky’s','lamplighter'],
+  ['Baseball','encino-little-league'],['Tower Records','sherman-oaks-newsstand'],['Chevron','ventura-van-nuys'],
   ['LA River','los-angeles-river'],['Civic Center','van-nuys-city-hall'],['Ventura and Sepulveda','galleria']
  ]){
   search.value=term;search.oninput();flush();
@@ -157,10 +170,20 @@ for(const era of ['brick','photo','modern']){
   row.onclick();flush();
   assert.equal(ctx.viewId,o.id);assert.equal(ctx.timeTravel.era,era,'Unexpected era change '+o.id);
   assert(!ctx.panel.open);assert.equal(ctx.location.hash,'#'+o.id);
+  for(const aspect of [390/844,16/9]){
+   ctx.camera.aspect=aspect;ctx.projectView();
+   const {fov,projectionMatrix}=ctx.camera;
+   assert(fov>0&&fov<=108&&projectionMatrix.elements.every(Number.isFinite),'Invalid lens '+o.id);
+   if(aspect>1.6)near(fov,o.source.fov);
+   else if(['galleria','ventura-van-nuys','sherman-oaks-newsstand','beeps','lamplighter'].includes(o.key)){
+    const horizontal=2*Math.atan(aspect*Math.tan(fov*Math.PI/360));
+    assert(horizontal>.95,'Portrait crop loses skyline and frontage at '+o.key);
+   }
+  }
   const [x,z]=grid([ctx.x,ctx.z]);near(x,o.source.p[0]);near(z,o.source.p[1]);
   assert([x,z,ctx.y,ctx.pitch,ctx.yaw].every(Number.isFinite));
   const floor=heightAt(x,z,ctx.y,0,era==='brick',era==='modern');
-  assert(Number.isFinite(floor)&&Math.abs(floor-ctx.y)<.35,'Invalid arrival '+era+' '+o.id);
+  assert(Number.isFinite(floor)&&Math.abs(floor-ctx.y)<.01,'Invalid arrival '+era+' '+o.id);
   assert.equal(flow.linkedPlace(o.id)?.id,o.id);counts.destinations++;
   assert(!flow.otherObstacle(x,z,ctx.y,.18),'Blocked arrival '+era+' '+o.id);
   flow.actualUpdateLabels();

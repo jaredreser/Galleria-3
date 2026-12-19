@@ -33,7 +33,7 @@ function quad(at){
   });
  }
  for(const [x,z,w] of beds)border(at(x,z),w);
- const g=at(2331,-1882),trim=0xbdab93;
+ const g=at(1631,-1882),trim=0xbdab93;
  // Inlaid terracotta on both walks. Leave the view into the library clear.
  for(const s of [-1,1]){
   g.slab(s*20,-60,1.8,156,0xa96940,.034);
@@ -47,7 +47,7 @@ function quad(at){
  });
  // Monarch colors on the existing light poles.
  for(const {p:[x,z]} of valleyCollege.campusLamps){
-  if(x>2620||z<-2100)continue;
+  if(x>1920||z<-2100)continue;
   const k=at(x,z);
   k.block(1.9,0,5.19,4.36,.18,.065,steel);
   k.wall(2,0,3.18,3,1.99,undefined,0,0x005b41);
@@ -60,12 +60,30 @@ function quad(at){
 }
 export function buildCampusGrounds(at){
  quad(at);
+ // A two-sided parking aisle off the existing south lot. The painted
+ // stalls stop at the gym and never continue to Victory as a street.
+ const [west,north,east,south]=valleyCollege.eastParking;
+ const x=(west+east)/2,k=at(x,0);
+ k.slab(0,(north+south)/2,east-west,south-north,0x7c7d79,.013,true);
+ k.slab(0,south+17,26,34,0x858483,.012,true);
+ for(const side of [-1,1]){
+  for(let z=-1995;z<-1550;z+=10){
+   if(side<0&&Math.abs(z+1605)<24)continue;
+   k.slab(side*19,z,17,.27,0xe1dac5,.025);
+  }
+  for(const z of [-2004,-1880,-1760,-1640,-1547]){
+   if(side<0&&z===-1640)continue;
+   k.slab(side*19,z,16,12,0x84915f,.033);
+   shadeTree(k,side*19,z,5.76,side+2,false,5.45);
+  }
+ }
+
  for(const {p,side,paint} of valleyCollege.parkedCars){
   const k=at(...p,side);
   k.trim(()=>parkedCar(k,0,0,paint));
  }
  // The grassy verge at Burbank frames the south lot.
- for(const [i,x] of [2017,2084,2147,2213,2308,2389,2445,2538,2601].entries()){
+ for(const [i,x] of [1317,1384,1447,1513,1608,1689,1745,1838,1901].entries()){
   const k=at(x,-1546);
   if(i%3===0)palm(k,0,0,10+i*.53,i);
   else shadeTree(k,0,0,6+i%3,i);

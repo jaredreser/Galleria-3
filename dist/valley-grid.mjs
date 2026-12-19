@@ -2,8 +2,8 @@
 // See tools/reference/valley for the original geographic relationships.
 // Positions use the existing .31 m plan grid. North is negative Z. The
 // Galleria block keeps its full size, including the ramps and parking decks.
-export const valleyBounds=Object.freeze([-2380,-4610,2870,1520]);
-export const balboaX=-1850,vanNuysX=1660,victoryZ=-3110,shermanZ=-4150,burbankZ=-1480;
+export const valleyBounds=Object.freeze([-1815,-3090,2035,1480]);
+export const balboaX=-1420,vanNuysX=1080,vanNuysVenturaX=1560,victoryZ=-2240,shermanZ=-2700,burbankZ=-1480;
 export const airportHayvenhurstX=-1200;
 export const north405=valleyBounds[1]+50;
 export const tunnel=Object.freeze({z:shermanZ,west:-1150,westPortal:-935,eastPortal:-435,east:-220,

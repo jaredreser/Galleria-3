@@ -2,6 +2,7 @@
 // Sepulveda Dam a narrow low-flow channel crosses jointed concrete.
 // Use the same cross-sections as the base surface and keep all plants
 // below the lip, leaving paths, bridge decks and runway approaches open.
+import {regionalRiverBridges} from './regional-access-plan.mjs';
 import {riverPoints,riverHalfWidth as rim,waterHalfWidth as flow,riverbedHeight as bed,riverBedHalf as toe,riverRim} from './regional-roads-plan.mjs';
 
 const rust=0x80724d,silt=0x9e906c;
@@ -29,6 +30,9 @@ export function buildRiverBanks(at){
     band(0,1,side*(rim-1.65),side*(rim-.05),0x888779);
    }
   }
+  // Leave the complete bridge envelope clear of the taller bank plants.
+  if(regionalRiverBridges.some(({bounds:[w,n,e,s]})=>x<e+5&&bx>w-5&&
+   Math.min(z,bz)<s+rim&&Math.max(z,bz)>n-rim))continue;
   k.trim(()=>{
    if(basin){
     const leaves=[0x45572d,0x657e41,0x91a34b];

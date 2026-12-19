@@ -8,7 +8,9 @@ import vm from 'node:vm';
 import * as driving from '../dist/driving.mjs';
 import {world,grid,heightAt,SCALE} from '../dist/plan.mjs';
 import {worldDamage} from '../dist/world-damage.mjs';
+import {valleyLandmarks} from '../dist/valley-places-plan.mjs';
 import {vehicleRamp} from '../dist/vehicle-ramp-plan.mjs';
+const {bounds:[left,,right,front],x:mid}=valleyLandmarks.find(o=>o.id==='beck-office');
 const {advanceCar,createDriveState,carBody,fleetHomes}=driving;
 const eras=['brick','photo','modern'],clear=()=>false,results=[];
 const truck={...fleetHomes.find(h=>h.id==='optimus-prime'),id:'collision-clearance-truck',profile:'collision-clearance-truck',power:null};
@@ -34,11 +36,11 @@ for(const era of eras){
  // Actual long south facade east of Sepulveda, including a real long truck
  // with its smashing ability explicitly disabled.
  for(const home of homes)for(const reverse of [false,true]){
-  const yaw=Math.PI/2+(reverse?.18:-.18),car=createDriveState({...home,p:[reverse?1080:975,0],yaw,y:0});
-  car.z=451+(extent(car,0,1)+.2)/SCALE;car.speed=reverse?-4:8;
+  const yaw=Math.PI/2+(reverse?.18:-.18),car=createDriveState({...home,p:[reverse?right-21:left+21,0],yaw,y:0});
+  car.z=front+(extent(car,0,1)+.2)/SCALE;car.speed=reverse?-4:8;
   const start=car.x;
   const stoppedFrames=run(car,{forward:!reverse,reverse},era,120,clear,1/60,c=>{
-   assert((c.z-451)*SCALE>=extent(c,0,1)-1e-7,'The full vehicle must remain outside the visible facade');bodyAssertions++;
+   assert((c.z-front)*SCALE>=extent(c,0,1)-1e-7,'The full vehicle must remain outside the visible facade');bodyAssertions++;
    assert.equal(c.y,0);assert.equal(c.airborne,false);
   });
   const travelled=Math.abs(car.x-start)*SCALE;
@@ -47,11 +49,11 @@ for(const era of eras){
   results.push({era,kind:'actual-facade',vehicle:home===truck?'long truck':'car',reverse,travelled,stoppedFrames});
  }
  for(const home of homes){
-  const car=createDriveState({...home,p:[1000,470+carBody(home).halfLength/SCALE],yaw:0,y:0});car.speed=8;
+  const car=createDriveState({...home,p:[mid,front+19+carBody(home).halfLength/SCALE],yaw:0,y:0});car.speed=8;
   run(car,{forward:true},era,160,clear,1/60,c=>{
-   assert((c.z-451)*SCALE>=extent(c,0,1)-1e-7,'Head-on collision cannot enter the building');bodyAssertions++;
+   assert((c.z-front)*SCALE>=extent(c,0,1)-1e-7,'Head-on collision cannot enter the building');bodyAssertions++;
   });
-  assert.equal(car.speed,0,'Head-on contact still stops');assert.equal(car.x,1000,'No automatic lateral nudge on a head-on impact');
+  assert.equal(car.speed,0,'Head-on contact still stops');assert.equal(car.x,mid,'No automatic lateral nudge on a head-on impact');
   results.push({era,kind:'head-on facade',vehicle:home===truck?'long truck':'car',stopped:true});
  }
  // Rotated walls use the same external obstacle callback as parked vehicles

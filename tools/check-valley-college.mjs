@@ -24,10 +24,10 @@ const sceneWalkOnly=process.argv.includes('--scene-walk-only');
 assert.deepEqual(valleyCollegeStops.map(s=>s.id),['valley-college','monarch-stadium','gymnastics-building','gymnastics-interior','gymnastics-ropes']);
 assert.equal(site.track.lanes,10);assert.equal(site.buildings.length,7);
 assert(site.bounds[2]<regionalBounds[2]&&site.bounds[0]>fireStationPlan.bounds[2]);
-assert.equal(regionalBounds[2],2870,'The college fits the Valley Glen edge');
-assert.deepEqual(site.grounds[0],[1969,-2180,2621,-1535],'Academic quad beside Fulton, north of Burbank');
-assert.deepEqual(site.athleticsBounds,[2109,-3055,2699,-2280]);
-assert.deepEqual(site.track.center,[2379,-2670]);
+assert.equal(regionalBounds[2],2035,'The college fits the Valley Glen edge');
+assert.deepEqual(site.grounds[0],[1269,-2180,1921,-1535],'Academic quad beside the east lot, north of Burbank');
+assert.deepEqual(site.athleticsBounds,[1409,-3055,1999,-2280]);
+assert.deepEqual(site.track.center,[1679,-2670]);
 assert.equal(site.track.axis,'z');assert.equal(site.field.axis,'z');
 const extent=points=>[Math.min(...points.map(p=>p[0])),Math.min(...points.map(p=>p[1])),Math.max(...points.map(p=>p[0])),Math.max(...points.map(p=>p[1]))];
 const trackBounds=extent(site.track.outline);
@@ -47,13 +47,13 @@ for(const home of campusCars){
  near(heightAt(...home.p,0,0,true,false),0,'Parking reaches the street at '+home.id);
 }
 for(const palm of districtPalms)assert(!valleyCollegeReservedAt(...palm.p),'A district palm occupies the new campus or approach');
-for(const x of [2622,2649,2676])for(let z=-2170;z<-1540;z+=10){
- assert.equal(valleyCollegeHeight(x,z,0),undefined,'The Fulton Avenue keeps its own support');
- assert.equal(valleyCollegeFlightHeight(x,z),undefined,'No phantom campus solids cover the public street');
- assert(valleyCollegeReservedAt(x,z),'The street remains protected from new palms');
+for(const x of [1922,1949,1976])for(let z=-2008;z<-1540;z+=10){
+ assert.equal(valleyCollegeHeight(x,z,0),undefined,'The east lot has independent ground support');
+ assert.equal(valleyCollegeFlightHeight(x,z),undefined,'No phantom campus solids cover the east lot');
+ assert(valleyCollegeReservedAt(x,z),'The lot remains protected from new palms');
 }
-for(let x=1660;x<=2649;x+=5)for(const z of [-2257,-2240,-2223]){
- assert.equal(valleyCollegeHeight(x,z,0),undefined,'The Oxnard Street connector keeps its existing support');
+for(let x=1080;x<=1949;x+=5)for(const z of [-2257,-2240,-2223]){
+ assert.equal(valleyCollegeHeight(x,z,0),undefined,'Victory Boulevard keeps its existing support');
  assert.equal(valleyCollegeFlightHeight(x,z),undefined,'The northern connector has no new campus obstruction');
 }
 for(const road of regionalAccessRoads)for(let s=1;s<road.points.length;s++){
@@ -115,7 +115,7 @@ for(const s of [...site.solids,...site.roundSolids]){
  near(hit.point.y,top,'Visible top matches shared solid '+s.id,s.kind==='tree'?.35:s.kind==='rail'?.075:.07);geometryRays++;
 }
 for(const c of site.crowns){const top=valleyCollegeFlightHeight(...c.p),hit=cast(c.p,top+2,down,top+3)[0];assert(hit);near(hit.point.y,top,'Tree crown matches shared flight volume '+c.id,.35);geometryRays++}
-for(const p of [[2331,-2006],[2144,-1985],[2484,-1730]]){
+for(const p of [[1631,-2006],[1444,-1985],[1784,-1730]]){
  const ceiling=valleyCollegeCeiling(...p,0),hit=cast(p,1.65,up,12)[0];
  assert(hit,'Open canopy has a visible underside');near(hit.point.y,ceiling,'Actual underside matches walking/driving ceiling');
  near(valleyCollegeHeight(...p,0),0,'Pedestrians pass below an open canopy');
@@ -190,7 +190,7 @@ for(const era of ['brick','photo','modern']){
  // Ground-level passage beneath the elevated Union wing remains open while
  // both the low colonnade and the closed library facade stop full car bodies.
  for(const home of [coupe,truck]){
-  const car=createDriveState({...home,p:[2326,-1955],y:0,yaw:0});
+  const car=createDriveState({...home,p:[1626,-1955],y:0,yaw:0});
   for(let i=0;i<720;i++){advanceCar(car,{forward:true},dt,era==='brick',clear,false,modern);finite(car)}
   assert.equal(car.speed,0,'The visible facade/canopy stops an actual vehicle');
   const nose=car.z-carBody(car).halfLength/SCALE,edge=home===truck?-1997:-2018;
@@ -198,8 +198,8 @@ for(const era of ['brick','photo','modern']){
   if(home===truck)canopyStops++;else wallStops++;
  }
  for(const b of site.buildings.filter(b=>!['union','gymnastics'].includes(b.style)))assert.equal(heightAt(...center(b.volumes[0].bounds),0,0,era==='brick',modern),null,'Closed exterior has no enterable interior: '+b.id);
- near(heightAt(2484,-1730,0,0,era==='brick',modern),0,'The Union upper wing has a real open ground passage');
- for(const [p,roof] of [[[2217,-2080],8.4],[valleyCollegeAthleticsPoint(3174,-2110),8.7]])for(const home of fleetHomes.filter(h=>h.canFly||h.profile==='DeLorean')){
+ near(heightAt(1784,-1730,0,0,era==='brick',modern),0,'The Union upper wing has a real open ground passage');
+ for(const [p,roof] of [[[1517,-2080],8.4],[valleyCollegeAthleticsPoint(2474,-2110),8.7]])for(const home of fleetHomes.filter(h=>h.canFly||h.profile==='DeLorean')){
   const car=createDriveState({...home,p,y:roof+6,yaw:0});Object.assign(car,{flightMode:'hover',flightBlend:1,hoverTarget:car.y});
   const request=toggleVehicleFlight(car,clear,modern);assert(request.ok&&request.mode==='landing','A clear real campus roof accepts landing');
   for(let i=0;i<900&&car.flightMode!=='drive';i++)advanceCar(car,{},dt,era==='brick',clear,false,modern);

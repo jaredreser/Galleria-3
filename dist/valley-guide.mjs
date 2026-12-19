@@ -1,5 +1,5 @@
 import {getValleyDirectory,valleyDistricts} from './valley-directory.mjs';
-import {paintValleyMap,valleyHit,valleyMidpoint} from './valley-map.mjs';
+import {paintValleyMap,fitValleyView,valleyHit,valleyMidpoint} from './valley-map.mjs';
 
 // Search the words visitors use, keeping official spellings on the map.
 const clean=v=>v.toLowerCase().replace(/\band\b/g,'').replace(/\bhavenhurst\b/g,'hayvenhurst')
@@ -12,7 +12,19 @@ const aliases={
  'valley-college':'LAVC Los Angeles Valley College',
  'monarch-stadium':'LAVC Los Angeles Valley College',
  'gymnastics-building':'LAVC Los Angeles Valley College',
- 'van-nuys-city-hall':'Van Nuys Civic Center Municipal Building',
+ 'van-nuys-city-hall':'Van Nuys Civic Center Municipal Building Courthouse Superior Court',
+ 'galleria':'Sepulveda Ventura Sherman Oaks Galleria Imperial Bank mall',
+ 'ventura-van-nuys':'Van Nuys Ventura Fidelity Federal California National Bank Chevron Union 76',
+ 'sherman-oaks-newsstand':'Sherman Oaks News Stand Tower Records JR clock',
+ 'sherman-theatre':'Sherman Theater 15052 Ventura',
+ 'la-reina-theatre':'La Reina Theater',
+ 'reseda-theater':'Reseda Theatre',
+ 'mels-drive-in':'Mels Diner Kerrys Coffee Shop',
+ 'lamplighter':'Corkys Stanley Burkes Lamplighter Coffee Shop',
+ 'sepulveda-garden':'Community gardens vegetable plots',
+ 'encino-little-league':'Baseball field diamond ELL',
+ 'sunkist':'Sunkist Building Riverside 101',
+ 'flyaway':'Van Nuys Flyaway LAX bus terminal',
  'lake-balboa':'Anthony C Beilenson Park',
  'interchange-overlook':'US 101 I 405 Ventura Freeway San Diego Freeway',
  'sepulveda-dam':'Sepulveda Basin flood control',
@@ -20,21 +32,21 @@ const aliases={
 };
 const searchText=o=>clean([o.name,o.address,o.label,valleyDistricts[o.region],aliases[o.key]||''].join(' '));
 const limit=z=>Math.max(1,Math.min(6,z));
-const views=[
- [1,valleyMidpoint],[1.81,[1100,-22]],[2.18,[-1440,-77]],[1.95,[-1007,-2130]],
- [2.08,[-957,-3753]],[1.97,[1100,-3085]],[2.65,[2160,-2215]]
-];
 // The guide is constructed on first use. The 3D scene does no map work
 // while moving around the Valley. List buttons also provide keyboard access.
 export function createValleyGuide($,go){
  const canvas=$('valley-chart'),g=canvas.getContext('2d'),container=$('valley-guide');
  const query=$('valley-search'),areas=$('valley-area'),list=$('valley-places'),card=$('valley-card');
  let entries=[],filtered=[],player,heading,center=valleyMidpoint,zoom=1,frame,active='',hover='',moved=false,pending=false;
- let width=0,height=0,drag=null;
+ let width=0,height=0,drag=null,fitResults=false;
  const rows=new Map(),pointers=new Map();
  function draw(){
   pending=false;if(container.hidden||!canvas.clientWidth)return;
   width=canvas.clientWidth;height=canvas.clientHeight;
+  if(fitResults){
+   ({center,zoom}=fitValleyView(width,height,filtered));
+   fitResults=false;
+  }
   const density=Math.max(1.5,Math.min(3,window.devicePixelRatio||1));
   if(canvas.width!==Math.round(width*density)||canvas.height!==Math.round(height*density)){
    canvas.width=Math.round(width*density);canvas.height=Math.round(height*density);
@@ -79,8 +91,9 @@ export function createValleyGuide($,go){
    list.append(button);rows.set(o.key,button);
   }
   list.scrollTop=0;select('');
-  if(input&&filtered.length===1){zoom=2.6;center=filtered[0].point;hover=filtered[0].key}
-  else [zoom,center]=views[region];
+  fitResults=!!(input||region)&&filtered.length>0;
+  if(!fitResults){zoom=1;center=valleyMidpoint}
+  if(input&&filtered.length===1)hover=filtered[0].key;
   redraw();
  }
  function reset(){query.value='';areas.value='0';renderList()}

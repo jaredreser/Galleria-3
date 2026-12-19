@@ -53,7 +53,17 @@ export function valleyProjection(width,height,zoom=1,center=valleyMidpoint){
  const x=width*.5-scale*cx,y=height*.5-scale*cz;
  return {scale,center:[cx,cz],project:([u,v])=>[x+scale*u,y+scale*v],local:([a,b])=>[(a-x)/scale,(b-y)/scale]};
 }
-export function paintValleyMap(g,width,height,{center,zoom=1,entries=[],active,player,heading=0}={}){
+// Derive regional/search bounds from the same pins as Visit. Fixed
+// district centers go stale when a street or its landmarks move.
+export function fitValleyView(width,height,entries){
+ if(!entries.length)return {center:valleyMidpoint,zoom:1};
+ const xs=entries.map(o=>o.point[0]),zs=entries.map(o=>o.point[1]);
+ const loX=Math.min(...xs),hiX=Math.max(...xs),loZ=Math.min(...zs),hiZ=Math.max(...zs);
+ const {scale}=valleyProjection(width,height);
+ const zoom=Math.min(2.8,(width-51)/(scale*Math.max(1,hiX-loX)),(height-50)/(scale*Math.max(1,hiZ-loZ)));
+ return zoom>1?{zoom,center:[(loX+hiX)/2,(loZ+hiZ)/2]}:{zoom:1,center:valleyMidpoint};
+}
+export function paintValleyMap(g,width,height,{center,zoom=1,entries=[],active,player,heading=0,markers=[]}={}){
  const frame=valleyProjection(width,height,zoom,center);
  const {project:P,scale:k}=frame,small=width<409||height<379,marks=[],taken=[];
  const [left,top]=P([w,n]),[right,bottom]=P([e,s]);
@@ -87,10 +97,20 @@ export function paintValleyMap(g,width,height,{center,zoom=1,entries=[],active,p
   const a=range(60,t=>[w+t*(e-w),715+175*i+245*t+65*Math.cos(t*13+i)+45*Math.sin(t*39-i)]);
   poly([...a,[e,s],[w,s]],['#ede8c4','#e2e4b9','#d4ddad','#c8d7a7'][i]);
  }
- poly([[-1840,-3110],[-1180,-3110],[-1124,-3685],[-313,-3685],[-271,-3110],[-189,-2720],[-420,-1182],[-460,-869],[-1226,-945],[-1427,-1285],[-1850,-1550]],green);
- rect([-2290,-2271,-1874,-1690],green);
- rect([-2260,-3484,-1896,-3155],'#c6d8aa');
+ poly([[-1420,-2240],[-319,-2240],[-210,-2070],[-340,-1531],[-460,-869],
+  [-1226,-945],[-1320,-1361],[-1420,-1500]],green);
+ rect([-1815,-2206,-1455,-1456],green);
+ rect([-1815,-2616,-1455,-2271],'#c6d8aa');
  rect(genestaPark.lot,green);rect(losEncinosPark.lot,green);
+ for(const {kind,x,z,bounds} of valleyLots){
+  if(kind==='plots'){
+   rect(bounds,green);
+   for(let j=-1;j<=1;j++)for(const i of [-1,1])rect([x+j*69-25,z+i*58-34,x+j*69+25,z+i*58+34],'#9aad70');
+  }else if(kind==='diamond'){
+   rect(bounds,green);poly(ellipse(x-7,z,43,47),'#d9aa73');
+   poly([[x-39,z],[x-16,z+23],[x+7,z],[x-16,z-23]],'#8ba876');
+  }
+ }
  const {x:parkX,z:parkZ,courts,fields}=recreationCenter;
  rect([parkX-106,parkZ-305,parkX+106,parkZ+305],green);
  rect([parkX-64,parkZ-264,parkX+40,parkZ-196],'#c3a47e');
@@ -143,6 +163,8 @@ export function paintValleyMap(g,width,height,{center,zoom=1,entries=[],active,p
  const inside=entries.map(o=>({...o,xy:P(o.point)})).filter(({xy})=>fits(...xy,5));
  const selected=inside.find(e=>e.key===active);
  const fullLabels=zoom>1.36||width>790;
+ // Allow the printed guide to reserve its numbered circles too.
+ for(const [x,y] of markers)reserve(x,y,26,26);
  // Make room for the north arrow, player and pins before placing names.
  reserve(15,26,20,37);
  if(player)reserve(...P(player),20,21);
@@ -171,11 +193,11 @@ export function paintValleyMap(g,width,height,{center,zoom=1,entries=[],active,p
  }
  street('Balboa','balboa',-970,1);
  street('Hayvenhurst','hayvenhurst',-259,1);
- street('Sepulveda','sepulveda',-2633,1);
- street('Van Nuys','van-nuys',-1841,1);
- street('Sherman Way','sherman',1093);street('Victory','victory',-818);
+ street('Sepulveda','sepulveda',-1771,1);
+ street('Van Nuys','van-nuys',-1105,1);
+ street('Sherman Way','sherman',811);street('Victory','victory',-818);
  street('Burbank','burbank',965);street('Ventura','ventura',-333);
- if(height>444||zoom>1.2)street('Hayvenhurst','hayvenhurst-north',-3641,1);
+ if(height>444||zoom>1.2)street('Hayvenhurst','hayvenhurst-north',-2477,1);
  function shield(num,pos){
   const [x,y]=P(pos),a=font*1.1;if(!clear(x,y,a*2+3,21))return;
   g.save();g.translate(x,y);g.beginPath();g.moveTo(-a,-7.5);g.lineTo(a,-7.5);
@@ -184,22 +206,9 @@ export function paintValleyMap(g,width,height,{center,zoom=1,entries=[],active,p
   if(num===405){g.fillStyle='#b14738';g.fillRect(-a,-7.6,2*a,3.5)}g.restore();
   text(num+'',x,y+1,num===405?'#fff':ink,font*.81,800,0,null);reserve(x,y,a*2+3,22);
  }
- shield(405,[westShift(-3295)-142,-3295]);shield(101,station(main,0,1060));
+ shield(405,[westShift(-1664)-142,-1664]);shield(101,station(main,0,1060));
  if(zoom>1.4){
   shield(405,[westShift(-1030)-142,-1030]);shield(101,station(main,0,-1130));
-  const secondary=[
-   ['Woodley',-790,-2250,1],['Kester',1160,-3628,1],['Vanowen',-1825,-3530],['Oxnard',1748,-2240],
-   ['Fulton',2649,-1901,1],['Moorpark',1225,135],['Riverside',2357,-402],['Dickens',1940,895],
-   ['Greenleaf',1985,1189],['Valley Vista',1953,1388],['Beverly Glen',2327,1088,1],['Bosque',-1660,696],
-   ['Adlon',-1930,1057],['Woodman',2813,1205,1],['Empress',-1707,935,1]
-  ];
-  for(const [str,u,v,vertical] of secondary){
-   const [x,y]=P([u,v]);
-   const fs=font*.87;g.font='600 '+fs+'px Arial';
-   const len=g.measureText(str).width+7,h=fs+4,a=vertical?h:len,b=vertical?len:h;
-   if(!clear(x,y,a,b))continue;
-   text(str,x,y,'#74694d',fs,600,vertical?-Math.PI/2:0);reserve(x,y,a,b);
-  }
  }
  function marker(o,highlight){
   const {xy:[x,y],label,featured}=o,r=highlight?7:featured?4.65:zoom>1.4?4.2:3.25;
@@ -215,7 +224,8 @@ export function paintValleyMap(g,width,height,{center,zoom=1,entries=[],active,p
   if(!(highlight||featured||fullLabels))return;
   const fs=highlight?font+1:featured?font:font*.92;
   g.font='bold '+fs+'px Arial';const length=g.measureText(label).width+7,h=fs+4;
-  const dx=length/2+r+2,dy=h/2+r+2,dir=x>width*.62?-1:1;
+  const margin=player&&Math.hypot(x-P(player)[0],y-P(player)[1])<15?14:r+2;
+  const dx=length/2+margin,dy=h/2+margin,dir=x>width*.62?-1:1;
   let place;
   for(const [a,b] of [[dx*dir,0],[-dx*dir,0],[0,-dy],[0,dy],[dx*dir,-dy],[-dx*dir,dy],[dx*dir,dy],[-dx*dir,-dy]]){
    if(clear(x+a,y+b,length,h+1)){place=[x+a,y+b];break}

@@ -1,6 +1,7 @@
 import {buildWayfinding} from './valley-wayfinding.mjs';
 import {buildCampusGrounds} from './valley-campus.mjs';
 import {buildRiverBanks} from './valley-river.mjs';
+import {buildEdges} from './valley-edges.mjs';
 import {buildYards} from './valley-yards.mjs';
 import {valleyLots} from './valley-places-plan.mjs';
 import {createValleyMesh} from './valley-mesh.mjs';
@@ -19,6 +20,7 @@ export function buildValley(parent,world){
  buildStreets(at);
  buildWayfinding(at);
  buildYards(at);
+ buildEdges(at);
  buildCampusGrounds(at);
  buildRiverBanks(at);
  return finish();

@@ -1,12 +1,14 @@
 # Galleria 3
 
-Explore a compact, playable San Fernando Valley around the Sherman Oaks Galleria. Walk through the original mall in the 1980s or 1990s, switch to the open-air 2000s, or unlock a trip back to the 1880s. The developed eras share a road network and 57 public destinations. The 1880s landscape keeps its own trails.
+Explore a compact, playable San Fernando Valley around the Sherman Oaks Galleria. Walk through the original mall in the 1980s or 1990s, switch to the open-air 2000s, or unlock a trip back to the 1880s. The developed eras share a road network and 75 public destinations. The 1880s landscape keeps its own trails.
 
-| Ventura & Sepulveda | Sherman Way at Woodley |
+| Ventura & Sepulveda | Sherman Way east of the runway |
 | --- | --- |
 | ![The Galleria at the intersection of Ventura and Sepulveda](dist/valley-views/galleria.webp) | ![The neon Beeps sign by the diner at Sherman Way](dist/valley-views/beeps.webp) |
 | **Van Nuys City Hall** | **The Japanese Garden** |
 | ![The Art Deco tower and palms outside Van Nuys City Hall](dist/valley-views/van-nuys-city-hall.webp) | ![The red arched garden bridge over the pond](dist/valley-views/japanese-garden.webp) |
+| **Ventura & Van Nuys** | **Sherman Oaks Newsstand** |
+| ![Bronze glass of Fidelity Federal and the orange 76 globe](dist/valley-views/ventura-van-nuys.webp) | ![The newsstand, jewelry clock and Tower Records beside La Reina](dist/valley-views/sherman-oaks-newsstand.webp) |
 
 ## Start exploring
 
@@ -14,20 +16,24 @@ Choose **Maps**, then select a place from the list or tap a pin and choose **Vis
 
 Use **W A S D** or the arrow keys to walk. Drag the scene to look around. Stand beside an unlocked car and press **Space** or **Drive**. Use **W** to accelerate, **A** and **D** to steer, and **B** to brake. Stop before getting out. **M** opens the current map. Open **?** for touch controls, flight, the bicycle, films and the exploration journal.
 
-### Two drives to try
+### A loop from the Galleria
 
-- From Ventura and Sepulveda, drive west on Ventura past the shops in Encino. Turn north on Balboa. Watch for Los Encinos on the east side, Fire Station 83 on the west and the green expanse of the basin beyond the freeway. Continue to Victory for Lake Balboa, the Japanese Garden and the velodrome.
-- Continue north to Sherman Way and turn east. Follow the road under the airport runway, stop at Beeps by Woodley, then turn south on Van Nuys Boulevard. Pass the Fox, City Hall, Auto Row and the hospitals before returning to Ventura. Casa de Cadillac is just east of the corner.
+Allow about five minutes to cover 2.3 miles at 28 mph, slowing down at turns. The twelve pictures on the back of the guide follow this drive.
+
+1. Head west on Ventura. Look for the Encino Car Wash, the split directory sign of Encino Executive Plaza and the Los Encinos park entrance before turning right on Balboa.
+2. Continue north past Fire Station 83 and the Garden Center. Pass under the 101. The velodrome is on the left and Lake Balboa on the right. Cross Victory and turn right on Sherman Way.
+3. Drive through the runway tunnel. Beeps is on the left, followed by the muffler statue past Sepulveda. Turn right on Van Nuys. Pass the Fox, City Hall, Auto Row and the Lamplighter.
+4. Follow the curve to Ventura. The bronze glass bank, orange 76 globe, newsstand and Chevron mark the intersection. Turn right past J.R.’s clock, Tower Records and La Reina. Continue west to the Galleria.
 
 ### Take a map along
 
-The [printable 1980s street guide](docs/valley-guide.pdf) shows every public stop, grouped by neighborhood. The reverse side takes you from the Galleria to Casa de Cadillac in 12 street views. Each number matches a pin on the map. Print on 11 × 17 inch paper or choose **Fit** for letter size. Open Maps in the game and search for a name from the guide. Some signs and stores change when you switch decades.
+The [printable 1980s street guide](docs/valley-guide.pdf) shows every public stop, grouped by neighborhood. The reverse side follows the loop in 12 street views. Each number matches a pin on the map. Print on 11 × 17 inch paper or choose **Fit** for letter size. Open Maps in the game and search for a name from the guide. Some signs and stores change when you switch decades.
 
-[![Map of the San Fernando Valley with 57 numbered stops](docs/valley-guide.png)](docs/valley-guide.pdf)
+[![Map of the San Fernando Valley with 75 numbered stops](docs/valley-guide.png)](docs/valley-guide.pdf)
 
 ## Geography
 
-The playable area measures about 1.63 by 1.90 km. The Galleria and its interior retain their original scale. Distances between districts shrink by different amounts to keep the drives short. The game follows the order of real streets and uses representative intersections, buildings, parks and flood-control landmarks.
+The playable area measures about 1.19 by 1.42 km. The Galleria and its interior retain their original scale. Distances between districts shrink by different amounts to keep the drives short. The game follows the order of real streets and uses representative intersections, buildings, parks and flood-control landmarks.
 
 | West to east | North to south |
 | --- | --- |
@@ -36,9 +42,9 @@ The playable area measures about 1.63 by 1.90 km. The Galleria and its interior 
 | Sepulveda Boulevard | Burbank Boulevard |
 | Van Nuys Boulevard | Ventura Boulevard |
 
-Hayvenhurst has **two separate sections**. The southern road ends at Burbank, and the airport section resumes at Victory. Use Balboa, Woodley or Sepulveda to cross the basin. Burbank bends through the floodplain, Ventura angles along the foothills, and the river passes under bridges and through the dam. The 101, the 405 and their connecting ramps are drivable.
+Hayvenhurst has **two separate sections**. The southern road ends at Burbank, and the airport section resumes at Victory. Use Balboa or Sepulveda to cross the basin. Burbank bends through the floodplain, Ventura angles along the foothills, and the river passes under bridges and through the dam. The 101, the 405 and their connecting ramps are drivable.
 
-The map draws on [geographic data](tools/reference/valley/SOURCES.md) and [architectural references](tools/reference/valley/landmarks.md). See the [uncompressed study area](tools/reference/valley/reference.png). These are interpretive models. Some names, secondary links, storefronts and dates are approximate. Most new buildings are exterior landmarks. The 58-vehicle fleet, exploration rewards and hidden finds remain separate from the public map.
+The map draws on [geographic data](tools/reference/valley/SOURCES.md), [architectural references](tools/reference/valley/landmarks.md) and [street photographs](tools/reference/valley/compact.md). See the [uncompressed study area](tools/reference/valley/reference.png). These are interpretive models. Buildings from nearby streets share a frontage on the eight main roads. Some addresses and dates are approximate. Most new buildings are exterior landmarks. The 58-vehicle fleet, exploration rewards and hidden finds remain separate from the public map.
 
 ## Run locally
 

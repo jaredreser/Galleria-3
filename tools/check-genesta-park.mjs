@@ -20,8 +20,8 @@ const near=(a,b,message,tolerance=.025)=>assert(Number.isFinite(a)&&Math.abs(a-b
 assert(park.lot[2]<hayvenhurstCorners.buildings[0].bounds[0],'Park belongs west of 16501 Ventura');
 assert(park.lot[2]<hayvenhurstRoad.centerX-hayvenhurstRoad.halfWidth-5,'Hayvenhurst and its sidewalk stay open');
 assert(newcastleTowers.bounds[0]>basinWorldBounds[0]&&newcastleTowers.building[2]<park.lot[0],'Apartment fits west of the park');
-assert(park.anchor[0]===-1992&&Math.abs(park.anchor[1]-(venturaCenterZ(-1992)-43))<1e-9,'The park entrance faces Ventura west of Balboa');
-assert(park.lot[2]<-1850-30,'The playing fields leave Balboa open');
+assert(park.anchor[0]===-1562&&Math.abs(park.anchor[1]-(venturaCenterZ(-1562)-43))<1e-9,'The park entrance faces Ventura west of Balboa');
+assert(park.lot[2]<-1420-30,'The playing fields leave Balboa open');
 assert.deepEqual(park.lotLocal,[-26,0,26,60],'Park dimensions stay unchanged');
 assert(newcastleTowers.bounds[1]>park.lot[1]&&newcastleTowers.bounds[3]<park.lot[3],'Apartment sits directly west along the park');
 assert(park.lotOutline.every(([x,z])=>z<=venturaCenterZ(x)-42.9),'Park is north of Ventura and behind its curb');

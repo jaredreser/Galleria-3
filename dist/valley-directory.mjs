@@ -11,45 +11,60 @@ export const valleyDistricts=['All areas','Sherman Oaks','Encino','Sepulveda Bas
 // Pins mark the site itself. The actual arrival can be across the street.
 const entries=[
  ['galleria',1,'Ventura & Sepulveda','Galleria',[197,196],1],
- ['van-nuys-city-hall',5,'Van Nuys & Sylvan','City Hall',null,1],
- ['van-nuys-airport',4,'Hayvenhurst · airfield','Van Nuys Airport',[-719,-3944],1],
- ['lake-balboa',3,'Balboa · south of Victory','Lake Balboa',[-1495,-2680],1],
- ['valley-college',6,'Fulton & Burbank','Valley College',[2322,-1820],1],
- ['fashion-square',1,'Riverside Drive','Fashion Square',[2303,-890],1],
- ['los-encinos',2,'Moorpark · east of Balboa','Los Encinos',[-1693,197],1],
- ['sherman-tunnel',4,'Sherman Way · under the runway','Runway tunnel',[-1083,-4150]],
- ['beeps',4,'Woodley & Sherman Way','Beeps',null,1],
- ['japanese-garden',3,'Woodley · tea house & pond','Japanese Garden',null,1],
+ ['ventura-van-nuys',1,'Ventura & Van Nuys · east of the Galleria','Ventura & Van Nuys',[1560,632.54],1],
+ ['van-nuys-city-hall',5,'Van Nuys · City Hall & courthouse','City Hall',null,1],
+ ['van-nuys-airport',4,'Hayvenhurst · airfield','Van Nuys Airport',[-719,-2494],1],
+ ['lake-balboa',3,'Balboa · south of Victory','Lake Balboa',[-1179,-2018],1],
+ ['valley-college',6,'Burbank · east of Van Nuys','Valley College',[1622,-1820],1],
+ ['fashion-square',1,'Burbank · east of Van Nuys','Fashion Square',[1675,-890],1],
+ ['los-encinos',2,'Ventura · east of Balboa','Los Encinos',[-1263,223],1],
+ ['sherman-tunnel',4,'Sherman Way · under the runway','Runway tunnel',[-693,-2700]],
+ ['beeps',4,'Sherman Way · east of the runway','Beeps',null,1],
+ ['japanese-garden',3,'Victory · tea house & pond','Japanese Garden',null,1],
  ['sepulveda-dam',3,'Burbank · western approach','Sepulveda Dam',[-889,-1104],1],
  ['castle-park',1,'Sepulveda · south of the river','Castle Park',[288,-710],1],
- ['pollard-chevrolet',5,'Van Nuys & Oxnard','Auto Row',null,1],
+ ['pollard-chevrolet',5,'Van Nuys · south of City Hall','Auto Row',null,1],
  ['encino-velodrome',2,'West of Balboa · banked track','Velodrome',null,1],
- ['station-83',2,'Balboa · north of Moorpark','Station 83'],
+ ['balboa-sports',2,'Balboa · north of Burbank','Sports Center'],
+ ['home-savings',2,'Ventura · west of Balboa','Home Savings'],
+ ['valley-beth-shalom',2,'Ventura · west of the 405','Beth Shalom'],
+ ['station-83',2,'Balboa · north of Ventura','Station 83'],
  ['balboa-donuts',4,'Balboa & Sherman Way','Donuts'],
  ['birmingham-high',4,'Victory & Balboa','Birmingham High'],
  ['balboa-golf',3,'Burbank · east of Balboa','Balboa Golf'],
- ['woodley-lakes',3,'Woodley · south of Victory','Woodley Lakes'],
- ['tillman',3,'Woodley · beside the garden','Tillman'],
- ['wildlife-lake',3,'Woodley · reserve boardwalk','Wildlife Lake',[-560,-2230]],
- ['flyaway',4,'Woodley · north of Sherman Way','FlyAway'],
- ['sherman-muffler',5,'Sherman Way · west of Sepulveda','Muffler shop'],
- ['fickett-towers',5,'Sherman Way · west of Kester','Fickett Towers'],
- ['valley-presbyterian',5,'Vanowen · east of Sepulveda','Valley Presbyterian'],
- ['sepulveda-drive-in',5,'Sepulveda · north of Oxnard','Drive-in'],
+ ['woodley-lakes',3,'Victory · basin entrance','Woodley Lakes'],
+ ['tillman',3,'Victory · beside the garden','Tillman'],
+ ['wildlife-lake',3,'Burbank · reserve boardwalk','Wildlife Lake',[-460,-1694]],
+ ['flyaway',4,'North of Sherman Way','FlyAway'],
+ ['reseda-theater',4,'Sherman Way · west of Balboa','Reseda Theater'],
+ ['pacific-telephone',5,'Van Nuys · north of Victory','Pacific Telephone'],
+ ['sherman-muffler',5,'Sherman Way · east of Sepulveda','Muffler shop'],
+ ['fickett-towers',5,'Sherman Way · west of Van Nuys','Fickett Towers'],
+ ['valley-presbyterian',5,'Sepulveda · south of Sherman Way','Valley Presbyterian'],
+ ['sepulveda-drive-in',5,'Sepulveda · north of Victory','Drive-in'],
  ['fox-van-nuys',5,'Van Nuys · north of Victory','Fox'],
- ['firestone',5,'Van Nuys & Gilmore','Firestone'],
+ ['firestone',5,'Van Nuys · north of Victory','Firestone'],
  ['harts',5,'Van Nuys · south of Victory','Hart’s'],
- ['law-dogs',5,'Van Nuys & Kittridge','Law Dogs'],
- ['bills-burgers',5,'Oxnard · west of Kester','Bill’s'],
- ['iceland',5,'East of Van Nuys · near Oxnard','Iceland'],
+ ['law-dogs',5,'Van Nuys · south of Victory','Law Dogs'],
+ ['bills-burgers',5,'Van Nuys · north of Burbank','Bill’s'],
+ ['irelands-32',6,'Burbank · near the college','Ireland’s 32'],
+ ['st-mary',1,'Sepulveda · north of Station 88','St. Mary'],
+ ['sherman-oaks-plaza',1,'Van Nuys · north of the 101','Plaza Building'],
+ ['casa-vega',1,'Ventura · east of Casa de Cadillac','Casa Vega'],
+ ['iceland',5,'Burbank · east of Van Nuys','Iceland'],
  ['van-nuys-wash',5,'Van Nuys · north of Burbank','Car wash'],
  ['sherman-oaks-hospital',1,'Van Nuys · north of the 101','Hospital'],
  ['sherman-oaks-park',1,'Van Nuys · east side','VNSO Park'],
  ['lamplighter',1,'Van Nuys · south of the hospital','Lamplighter'],
  ['sherman-oaks-cinema',1,'Van Nuys · north of Ventura','Cinema'],
- ['casa-de-cadillac',1,'Ventura · east of Van Nuys','Casa de Cadillac',[1820,566],1],
- ['monarch-stadium',6,'Victory · college athletics','Monarch Stadium',[2390,-2641]],
- ['gymnastics-building',6,'Valley College · Fulton entrance','Gymnasium'],
+ ['sherman-theatre',1,'Ventura · east of Mulberry','Sherman Theatre'],
+ ['la-frite',1,'Ventura · east of McGee’s','La Frite'],
+ ['mels-drive-in',1,'Ventura · east of Blockbuster','Mel’s'],
+ ['hamburger-hamlet',1,'Van Nuys · north of Ventura','Hamburger Hamlet'],
+ ['sherman-oaks-newsstand',1,'Ventura & Van Nuys · southwest corner','Newsstand'],
+ ['casa-de-cadillac',1,'Ventura · east of Van Nuys','Casa de Cadillac',[1795,562],1],
+ ['monarch-stadium',6,'Victory · college athletics','Monarch Stadium',[1690,-2641]],
+ ['gymnastics-building',6,'Valley College · east entrance','Gymnasium'],
  ['fire-station-88',1,'Sepulveda · south of Burbank','Station 88',[296,-1040]],
  ['twenty-video',5,'Sepulveda · north of Costco','20 / 20 Video',[825,-1950]],
  ['costco',5,'Sepulveda · north of Burbank','Costco',[814,-1720]],
@@ -61,8 +76,11 @@ const entries=[
  ['blockbuster-video',1,'Ventura · east of Sepulveda','Blockbuster'],
  ['house-of-billiards',1,'Ventura Boulevard','Billiards'],
  ['mulberry-pizza',1,'Ventura Boulevard','Mulberry Pizza'],
+ ['sunkist',1,'By the 101 · east of Van Nuys','Sunkist'],
+ ['sepulveda-garden',2,'Balboa · south of the 101','Garden Center'],
+ ['encino-little-league',2,'Hayvenhurst · south of the 101','Little League'],
  ['genesta-park',2,'Ventura · west of Balboa','Genesta Park'],
- ['newcastle-towers',2,'West of Genesta Park','Newcastle',[-2160,274]],
+ ['newcastle-towers',2,'West of Genesta Park','Newcastle',[-1730,300]],
  ['gelsons-market',2,'Ventura & Hayvenhurst','Gelson’s'],
  ['encino-car-wash',2,'Ventura · east of Hayvenhurst','Encino Car Wash'],
  ['ventura-restaurants',2,'Ventura · east of Hayvenhurst','Restaurants'],
@@ -75,7 +93,7 @@ export function getValleyDirectory(era){
   const id=key==='galleria'?era==='modern'?'modern-corner':'ventura-view':key;
   const source=placeForEra(catalog.get(id),era),site=valleyLandmarks.find(o=>o.id===id);
   const name=key==='galleria'?'Sherman Oaks Galleria':key==='castle-park'&&era==='brick'?'Malibu Castle':valleyName(source,era);
-  const label=key==='castle-park'&&era==='brick'?name:key==='sepulveda-drive-in'&&era!=='brick'?'Plaza':key==='sherman-oaks-cinema'&&era==='modern'?'Shops':short;
+  const label=key==='sherman-theatre'&&era!=='brick'?'15052 Ventura':key==='castle-park'&&era==='brick'?name:key==='sepulveda-drive-in'&&era!=='brick'?'Plaza':key==='sherman-oaks-cinema'&&era==='modern'?'Shops':short;
   return {id,key,name,label,address,region,featured:!!featured,point:point??(site?[site.x,site.z]:source.p),source};
  });
 }
@@ -95,7 +113,7 @@ export function valleyLocation(x,z,y,era,viewId){
  if(active&&arrival.key!=='galleria'&&Math.abs(y-(active.height??0))<.44&&Math.hypot(x-active.p[0],z-active.p[1])<13)return arrival.name;
  const at=valleyLandmarks.find(o=>near(x,z,o.lot));
  if(at&&y<at.h+3)return valleyName(at,era);
- if(x>=-754&&x<=-329&&z>=-2993&&z<=-2473)return 'The Japanese Garden';
+ if(x>=-754&&x<=-329&&z>=-2195&&z<=-1830)return 'The Japanese Garden';
  if(Math.abs(y)<.5){
   const corner=valleyJunctions.find(j=>Math.abs(x-j.x)<=j.halfX+5&&Math.abs(z-j.z-j.slope*(x-j.x))<=j.halfZ+5);
   if(corner)return short(corner.north)+' & '+short(corner.east);
@@ -111,13 +129,14 @@ export function valleyLocation(x,z,y,era,viewId){
 // Coarse orientation for walking in open land and for aircraft.
 // Follow the basin, Burbank and the airfield instead of the old mall edge.
 export function valleyArea(x,z){
- if(z< -3110){
-  if(x>=-1200&&x< -160&&z< -3500)return 'Van Nuys Airport';
+ if(z< -2240){
+  if(x>=-1200&&x< -160&&z< -2310)return 'Van Nuys Airport';
+  if(x>1400)return 'Valley Glen';
   return x< -1200?'Lake Balboa':'Van Nuys';
  }
- if(x<=-1850)return z< -1640?'Lake Balboa':'Encino';
- if(x< -215&&(z< -1350||x> -1280&&z< -944))return 'Sepulveda Basin';
- if(x>1950&&z< -1480)return 'Valley Glen';
+ if(x<=-1420)return z< -1430?'Lake Balboa':'Encino';
+ if(x< -240&&(z< -1350||x> -1280&&z< -944))return 'Sepulveda Basin';
+ if(x>1265&&z< -1480)return 'Valley Glen';
  if(x< -840)return 'Encino';
  return z< -1480?'Van Nuys':'Sherman Oaks';
 }

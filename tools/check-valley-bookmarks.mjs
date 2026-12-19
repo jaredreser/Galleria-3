@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 import {places,grid} from '../dist/plan.mjs';
+import {getValleyDirectory} from '../dist/valley-directory.mjs';
 import {modernPlaces} from '../dist/modern-galleria-plan.mjs';
 import {explorationCatalog} from '../dist/exploration-catalog.mjs';
 import {fleetHomes} from '../dist/driving.mjs';
@@ -26,6 +27,26 @@ assert.equal(prior.length,157);
 assert.equal(digest(prior),'06dac2bfe21b9bd25b9a76750b0c802a6fdcdaf9c53a9de4108996ba27946468',
  'Previously bookmarked locations must survive a move');
 assert.equal(new Set(ids(places)).size,prior.length+additions.size);
+
+// In addition to the imported bookmarks, preserve the first Galleria 3
+// release (b871de4). Compare sorted IDs so stops may move and change names.
+const expanded=new Set([
+ 'ventura-van-nuys','sherman-theatre','la-frite','mels-drive-in','hamburger-hamlet','sherman-oaks-newsstand',
+ 'casa-vega','sherman-oaks-plaza','reseda-theater','pacific-telephone','irelands-32','st-mary',
+ 'valley-beth-shalom','sunkist','sepulveda-garden','encino-little-league','home-savings','balboa-sports'
+]);
+function checkExisting(items,size,expected){
+ const all=ids(items),existing=all.filter(id=>!expanded.has(id)).sort();
+ assert.equal(existing.length,size);
+ assert.equal(digest(existing),expected,'A pre-existing bookmark disappeared');
+ for(const id of expanded)assert(all.includes(id),'Missing map stop '+id);
+}
+checkExisting([...places,...modernPlaces],210,'efc666dcf927342c6285cc744a3c2618cc40a20fdc552cbbf5b7ad770425a8d3');
+for(const era of ['brick','photo','modern']){
+ checkExisting(getValleyDirectory(era),57,era==='modern'
+  ?'e7e8b6cb68b00a6dd1fb3453434264d3a6270270937a6231d30043494d9ed738'
+  :'ef23fbaf0474c7e0714026a360da443bdfa3dc5c7f93609c1e579975e83a785b');
+}
 
 // Use the production link resolver, visit action, walking support, and
 // vehicle obstacles. Include the era changes tied to historical photographs.

@@ -297,7 +297,7 @@ for(const home of [coupe,longVehicle]){
 
 const wild=createDriveState({...coupe,p:[L.centerX,L.startZ+8],y:0,yaw:0});run(wild,480,{forward:true},false,true);
 assert(!wild.airborne&&wild.y===0&&wild.z<L.lipZ,'The wilderness has no phantom dam or launch');
-assert.equal(wildernessHeightAt(-1100,-3300),0,'The expanded wilderness remains walkable');
+assert.equal(wildernessHeightAt(-1100,-3000),0,'The northern wilderness remains walkable');
 assert.equal(flightSolidHeight(L.centerX,L.lipZ,false,true),0,'The developed dam is absent from wilderness flight clearance');
 const ghost=createDriveState({...fleetHomes.find(h=>h.id==='ecto-1'),p:[L.centerX,L.startZ+8],y:0,yaw:0});run(ghost,480,{forward:true});
 assert(!ghost.airborne&&ghost.y===0&&ghost.z<L.lipZ,'Ecto-1 retains its flat ghost drive');

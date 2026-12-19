@@ -1,7 +1,7 @@
 // Local metres, with +Z toward the viewer. The three standing pieces all sit
 // on level approaches. The piano is a discovery anchor for the existing pool.
 export const recreationDisplays=[
- {id:'jolson',p:[1068,455],y:0,yaw:0,aim:[0,1.50,.19],eras:['brick','photo','modern'],clue:'Look for a wooden radio on the outdoor sales table of an antiques shop along eastern Ventura.'},
+ {id:'jolson',p:[841,491],y:0,yaw:0,aim:[0,1.50,.19],eras:['brick','photo','modern'],clue:'Look for a wooden radio on the outdoor sales table of an antiques shop along eastern Ventura.'},
  {id:'levitt',p:[638,-727],y:0,yaw:-Math.PI/2,aim:[1.03,1.52,-.115],eras:['photo','modern'],clue:'Follow the south bank of the L.A. River to a little ball field east of the Sepulveda bridge.'},
  {id:'redford',p:[430,-695],y:.025,yaw:0,aim:[.97,1.284,.259],eras:['brick','photo','modern'],clue:'Look behind the attendant’s stool at the castle park batting cages.'},
  {id:'liberace',p:[-439,875],y:0,yaw:0,aim:[0,-.025,0],eras:['brick','photo','modern'],clue:'Look down into the backyard southwest of Pioneer Chicken. The pool looks remarkably musical.'}

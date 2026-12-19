@@ -16,7 +16,7 @@ const homes=movedIds.map(id=>neighborhoodBuildings.find(b=>b.id===id));
 assert(homes.every(Boolean),'Retain both relocated neighborhood homes');
 assert.deepEqual(homes.map(b=>b.name),['LAUREL COURT','OAKS COTTAGE']);
 assert.equal(neighborhoodBuildings.length,33);
-assert.equal(scatteredHouses.length,70);
+assert.equal(scatteredHouses.length,28);
 assert(districtPalms.length>=343,'Keep at least the original palm population');
 for(const b of homes){
  assert(b.bounds[2]<L.centerX-L.halfWidth||b.bounds[0]>L.centerX+L.halfWidth,

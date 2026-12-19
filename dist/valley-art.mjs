@@ -37,6 +37,10 @@ export function createValleyArt(){
   for(let i=0;i<10;i++)g.fillRect(4+i*2.1,5+i,248-4.2*i,54-i*2);
  });
  function sign(label,bg='#183951',fg='#fff9da',style='bold'){
+  // Reserve a full cell for long lines. Two short shop names or three
+  // dates fit side by side, keeping the sheet the same size on mobile.
+  const rows=String(label).split('|'),letters=Math.max(...rows.map(row=>row.length));
+  const width=style==='letter'?70:letters<=4?85:letters<=12?128:w;
   return tile([label,bg,fg,style].join('|'),g=>{
    g.fillStyle=bg;g.fillRect(0,0,w,h);
    const street=style==='street',script=style==='script',cinema=style==='cinema',framed=style==='frame'||street;
@@ -45,7 +49,6 @@ export function createValleyArt(){
     g.fillStyle='#231b252b';
     for(let i=5;i<62;i+=7)g.fillRect(3,i,250,1);
    }
-   const rows=String(label).split('|');
    for(let i=0;i<rows.length;i++){
     const size=(rows.length>1?24:street?34:script?42:39);
     g.font=(script?'italic 700 ':style==='thin'?'500 ':'900 ')+size+'px '+(script||style==='serif'?'Georgia,serif':'Arial,sans-serif');
@@ -58,7 +61,7 @@ export function createValleyArt(){
     }
     g.fillStyle=fg;g.fillText(rows[i],0,0);g.restore();
    }
-  },style==='letter'?70:w);
+  },width);
  }
  function pane(type='store',rows=1,cols=8){
   return tile('pane-'+type+rows+'-'+cols,g=>{
@@ -99,7 +102,7 @@ export function createValleyArt(){
    }
    if(bay)return;
    g.save();g.beginPath();g.moveTo(0,4);g.lineTo(120,4);g.lineTo(42,60);g.lineTo(0,60);g.closePath();g.fillStyle='#d9fdff18';g.fill();g.restore();
-  });
+  },cols<=7?128:w);
  }
  function paint(g){
   for(const t of tiles){
@@ -108,6 +111,7 @@ export function createValleyArt(){
  }
  return {blank,sign,pane,tile,shade,contact,finish(){
   const map=new T.CanvasTexture(paintCanvas(tw,th,paint));
+  map.userData.driveOrder=1;
   map.name='Valley street lettering and windows';map.colorSpace=T.SRGBColorSpace;
   map.anisotropy=4;
   return {map,tileCount:cells,restore(){

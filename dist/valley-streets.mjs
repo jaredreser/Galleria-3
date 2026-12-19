@@ -1,4 +1,6 @@
 import {freewayDeck,westShift} from './freeway-plan.mjs';
+import {ventura76} from './ventura-76-plan.mjs';
+import {casaDeCadillac} from './casa-de-cadillac-plan.mjs';
 import {basinRoads} from './sepulveda-basin-plan.mjs';
 import {valleyJunctions} from './valley-junctions.mjs';
 import {entranceBoards} from './valley-wayfinding.mjs';
@@ -9,7 +11,7 @@ import {onBoulevard,venturaCenterZ} from './road-grid.mjs';
 import {pointNearRiver,regionalRoads} from './regional-roads-plan.mjs';
 import {streetSegmentDistance} from './street-geometry.mjs';
 import {districtPalms} from './district-palms-plan.mjs';
-import {tunnel} from './valley-grid.mjs';
+import {valleyBounds,balboaX,vanNuysX,vanNuysVenturaX,shermanZ,victoryZ,burbankZ,tunnel} from './valley-grid.mjs';
 import {ink,white,chrome,steel,palm,shadeTree} from './valley-fixtures.mjs';
 
 const curbColor=0xb9b2a4;
@@ -47,8 +49,7 @@ function junction(at,o,index){
   const ns=i<2,side=i%2?-1:1,w=ns?halfX:halfZ,d=ns?halfZ:halfX;
   const cross=ns?east:north;
   const k=at(x,z,face);
-  const approach=east==='Ventura Bl'?(north==='Balboa Bl'?'balboa':'van-nuys'):
-   north==='Woodley Av'&&east==='Victory Bl'?'woodley-north':null;
+  const approach=east==='Ventura Bl'?(north==='Balboa Bl'?'balboa':'van-nuys'):null;
   const basinCorner=north==='Hayvenhurst Av'&&east==='Burbank Bl';
   function warp(u,v){
    let dx=side*(ns?u:v),dz=side*(ns?v:-u);
@@ -81,15 +82,9 @@ function junction(at,o,index){
    k.wall(a,v+1.4,2.34,.8,.38,undefined,0,go?0xf4f5db:0xff8044);
    k.block(a,v+.46,1.2,.72,.64,.27,0xf5c347);
   });
-  // Woodley's north leg approaches Victory from the northeast. Keep
-  // each crossing straight, and put the east one beyond the skewed mouth.
-  const skew=approach==='woodley-north';
-  const center=skew&&face==='N'?bend(approach,1,z-d-7):null;
-  const half=center?w*center[1]:w,offset=center?x-center[0]:0;
-  const stop=skew&&face==='E'?100:d;
+  const half=w,stop=d;
   const q=(u,v)=>{
-   if(!skew)[u,v]=warp(u,v);
-   else u+=offset;
+   [u,v]=warp(u,v);
    const [a,b]=valleyPoint({x,z,face},u,v);
    return [u,surfaceStreetHeight(a,b)+.027,v];
   };
@@ -141,7 +136,7 @@ function streetside(at){
    entranceBoards.some(b=>Math.abs(x-b.x)<32&&Math.abs(z-b.z)<85)||
    valleyStops.some(v=>streetSegmentDistance(x,z,v.p,v.target)<14)||
    pointNearRiver(x,z)||onBoulevard(x,z)||regionalAccessRoadAt(x,z,4)||
-   valleyLots.some(o=>near(x,z,o.bounds,4))||regionalRiverBridges.some(b=>near(x,z,b.bounds,7))||
+   valleyLots.some(o=>near(x,z,o.lot,o.kind==='plots'?22:4))||near(x,z,ventura76.lot,6)||near(x,z,casaDeCadillac.lot,6)||regionalRiverBridges.some(b=>near(x,z,b.bounds,7))||
    valleyJunctions.some(o=>Math.abs(x-o.x)<o.halfX+18&&Math.abs(z-o.z)<o.halfZ+19)||
    districtPalms.some(p=>Math.abs(x-p.p[0])<18&&Math.abs(z-p.p[1])<18)||
    regionalRoads.some(r=>r.points.some((p,j)=>j&&Math.abs(p[0]-x)<180&&streetSegmentDistance(x,z,r.points[j-1],p)<r.halfWidth+5));
@@ -153,29 +148,31 @@ function streetside(at){
     const a=axis?j+shift:x+off,b=axis?z+off:j+shift;
     if(reserved(a,b))continue;
     if(axis&&z===tunnel.z&&a>tunnel.west&&a<tunnel.east)continue;
-    if((i+(s>0?0:11))%21===4&&!(z===-3110&&a<50&&a>-1100)){
+    if((i+(s>0?0:11))%21===4&&!(z===victoryZ&&a<50&&a>-1100)){
      busStop(at(a,b,axis?(s>0?'N':'S'):(s>0?'W':'E')));continue;
     }
     const k=at(a,b,axis?'W':'S');
     if((i+(s===1?1:0))%3===0){
      k.trim(()=>light(k,0,0,s));continue;
     }
-    if(axis&&z===-3110&&a<50&&a>-1100)continue;
+    if(axis&&z===victoryZ&&a<50&&a>-1100)continue;
     if((i+s)%5===0)continue;
     const h=9.6+Math.sin(a*2.77+b)*3+i%6;
     // Narrow, high crowns leave truck clearance at the outer lane.
-    if(i%4===1&&z!==-4150)shadeTree(k,0,0,10.3+h*.083,i,false,7.4);
+    if(i%4===1&&z!==shermanZ)shadeTree(k,0,0,10.3+h*.083,i,false,7.4);
     else palm(k,0,0,h,i*s);
    }
   }
  }
- row(-1850,-4570,350,0,30);row(1660,-4570,595,0,32,61);
- row(-1200,-4150,-3150,0,23);row(-1060,-1250,-14,0,22);
- row(501,-4550,-1940,0,38,71);
- row(-2330,-4150,2810,1,29,69);row(-2320,-3110,2800,1,31,85);
- row(-330,-1480,2810,1,26,91);
- for(let x=-2280;x<2830;x+=66){
-  if(x>-1435&&x<1530)continue;
+ const [west,north,east]=valleyBounds;
+ row(balboaX,north+40,400,0,30);row(vanNuysX,north+40,-333,0,32,61);
+ row(vanNuysVenturaX,192,558,0,32,61);
+ row(-1200,north+60,victoryZ-50,0,23);row(-1060,-1250,-14,0,22);
+ row(501,north+60,-1940,0,38,71);
+ row(west+35,shermanZ,1360,1,29,69);row(west+48,victoryZ,east-45,1,31,85);
+ row(-330,burbankZ,east-40,1,26,91);
+ for(let x=west+39;x<east-43;x+=66){
+  if(x>-1195&&x<1395)continue;
   for(const i of [-1,1]){
    const z=venturaCenterZ(x)+i*52;
    if(!reserved(x,z))palm(at(x,z),0,0,13+2*Math.sin(x),x);
@@ -188,8 +185,8 @@ function principalWalks(at){
  const k=at(0,0);
  for(const route of ['sep','ventura']){
   const vert=route==='sep',half=vert?38:40;
-  for(const s of [-1,1])for(let i=vert?-4600:-2375;i<(vert?-166:2853);i+=12){
-   if(!vert&&i>-1446&&i<1577)continue;
+  for(const s of [-1,1])for(let i=valleyBounds[vert?1:0];i<(vert?-166:valleyBounds[2]-10);i+=12){
+   if(!vert&&i>-1196&&i<1455)continue;
    const point=(t,u)=>{
     const off=s*(half+u),x=vert?501+off:t,z=vert?t:venturaCenterZ(t)+off;
     return [x,-.047,z];

@@ -22,7 +22,7 @@ const overlaps=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
 const center=b=>[(b[0]+b[2])/2,(b[1]+b[3])/2];
 assert.strictEqual(regionalBounds,basinWorldBounds);
 assert.strictEqual(wildernessBounds,regionalBounds);
-assert.deepEqual(regionalBounds,[-2380,-4610,2870,1520],'The compressed north-up Valley fits its intended footprint');
+assert.deepEqual(regionalBounds,[-1815,-3090,2035,1480],'The compressed north-up Valley fits its intended footprint');
 assert.strictEqual(regionalTerrainBounds,regionalBounds,'All four green/gray seams must match the movement edges');
 assert(riverPoints.at(-1)[0]>=east,'The river must reach the eastern off-map scenery');
 for(const site of [valleyCollege,fashionSquare]){
@@ -61,12 +61,12 @@ function bodyInside(car){
 }
 for(const home of fleetHomes)assert(bodyInside(createDriveState(home)),'An existing parked body exceeds the new map: '+(home.id||home.profile));
 
-// Use the alleys between the new Fulton homes for the boundary probes.
-const openEast=[east-45,-1045],coupe=fleetHomes[0],helicopter=fleetHomes.find(h=>h.id==='airwolf'),delorean=fleetHomes.find(h=>h.profile==='DeLorean');
+// Probe along the east edge beyond the mall perimeter.
+const openEast=[east-45,-1335],coupe=fleetHomes[0],helicopter=fleetHomes.find(h=>h.id==='airwolf'),delorean=fleetHomes.find(h=>h.profile==='DeLorean');
 let walkingSamples=0,boundaryStops=0;
 for(const era of ['brick','photo','modern']){
  worldDamage.setEra(era);const modern=era==='modern';
- for(const z of [-1140,-1045,-850,-760])for(const x of [2750-12,2750,2750+12,east-45,east-2]){
+ for(const z of [-1140,-1045,-850,-760])for(const x of [east-55,east-48,east-36,east-20,east-2]){
   assert(Number.isFinite(heightAt(x,z,0,0,era==='brick',modern)),'Retained road or east margin is blocked at '+[x,z]);walkingSamples++;
  }
  for(const x of [east-2,east+2]){
@@ -118,7 +118,7 @@ const {buildMall}=await import('../dist/architecture.mjs');
 const scene=new T.Group(),model=buildMall(scene);model.setModern(false);model.setFinish(true);scene.updateMatrixWorld(true);
 const meshes=[];scene.traverseVisible(n=>{if(n.isMesh)meshes.push(n)});
 const ray=new T.Raycaster(),down=new T.Vector3(0,-1,0);let terrainRays=0,airportBatches=0;
-for(const p of [[east-2,-1140],[east-2,-1045],[east-2,-580],[east-2,-480],[east-45,-950]]){
+for(const p of [[east-2,-1140],[east-2,-1045],[east-2,-580],[east-2,-480],[east-30,-950]]){
  const [x,z]=world(p);ray.set(new T.Vector3(x,1,z),down);ray.near=0;ray.far=2;
  const hit=ray.intersectObjects(meshes,false)[0];
  assert(hit&&Math.abs(hit.point.y+.19)<.025,'Actual eastern ground is absent, floating, or capped incorrectly at '+p);terrainRays++;
@@ -142,7 +142,7 @@ for(const x of [east+2,east+55])for(const offset of [-riverHalfWidth-3,0,riverHa
  assert.equal(heightAt(...p,0),null,'Gray scenery remains undrivable');riverEdgeRays++;
 }
 let northEdgeRays=0;
-for(const x of [-1400,0,700])for(const z of [north+2,north-2]){
+for(const x of [-1570,0,700])for(const z of [north+2,north-2]){
  const hit=surfaceAt([x,z]);assert(hit,'Missing compact northern edge ground');
  if(z>north)assert.equal(hit.object.material.name,'planted strips','Green ground reaches the compact northern edge');
  else assert.equal(hit.object.name,'Distant roof caps and terrain','Gray scenery starts at the compact northern edge');

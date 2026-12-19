@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import * as T from '../dist/vendor/three.module.min.js';
 import {createVehicleRampState,vehicleRampSpec,rampPoint,rampLocal,rampIntersectsFootprint} from '../dist/vehicle-ramp-plan.mjs';
+import {regionalBounds} from '../dist/regional-roads-plan.mjs';
 import {createRampModel} from '../dist/vehicle-ramp.mjs';
 
 const {scale,length,width,height}=vehicleRampSpec;
@@ -75,7 +76,9 @@ rejected(van(),{...clear(),floorAt:()=>null},'uneven');
 rejected(van(),{...clear(),floorAt:(_x,z)=>z<first.z-3/scale?.15:0},'uneven');
 rejected(van(),{...clear(),blocked:(_x,z)=>z<first.z-5/scale},'blocked');
 rejected(van(),{...clear(),occupied:()=>true},'occupied');
-rejected(van({x:1496,yaw:Math.PI/2}),clear(),'bounds');
+// Keep the whole van inside the map, but leave too little room for the deck.
+const edge=regionalBounds[2]-(van().body.halfLength+1)/scale;
+rejected(van({x:edge,yaw:Math.PI/2}),clear(),'bounds');
 rejected(van(),{...clear(),bounds:[0,0,1,1]},'bounds');
 rejected(van({x:750}),{...clear(),occupied:ramp=>ramp===first},'old-occupied');
 assert(!state.clear({occupied:()=>true}).ok,'An occupied ramp cannot be removed');

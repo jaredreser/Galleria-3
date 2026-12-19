@@ -1,14 +1,5 @@
-import {cream,white,asphalt,ink,glass,chrome,rust,shadeTree,treeWell,palm,hedge,door,parking,parkedCar} from './valley-fixtures.mjs';
+import {cream,white,asphalt,chrome,rust,shadeTree,treeWell,palm,hedge,door,parking,parkedCar} from './valley-fixtures.mjs';
 
-const storefronts=[
- ['VIDEO','#203c63','#fac852'],['NAILS','#a35a66','#ffefd2'],['MARKET','#436550','#fff1cc'],
- ['DRY CLEANERS','#e8e4c9','#1a5871'],['PIZZA','#992f26','#ffdd93'],['LIQUOR','#3d3a35','#ff855f'],
- ['AUTO PARTS','#b33924','#fff3ce'],['TV · STEREO','#204668','#f7d353'],['FLOWERS','#faf0d5','#aa4651'],
- ['RECORDS','#c87434','#33202a'],['DELI','#255453','#e6c787'],['DENTIST','#f9edcf','#354e56'],
- ['BEAUTY SALON','#884759','#f5dcb8'],['BOOKS','#265466','#fbe8b1'],['SHOES','#753839','#ffeecc'],
- ['PHOTO LAB','#fcce49','#992e25'],['BAKERY','#815339','#f8d288'],['PET SHOP','#e8e3ac','#3c5a37'],
- ['HARDWARE','#364e60','#faf0cd'],['TRAVEL','#8d3928','#f5e6be'],['CAFE','#eed59d','#82341f']
-];
 const stucco=[0xd4ba96,0xded3ba,0xf1e0bc,0xcba785,0xe5d1ae,0xb8c5ba,0xddb296,0xeae0c6];
 const accent=[0x165556,0xab4533,0x2b5778,0x694234,0x3f653e,0xbd8a45,0x634e57];
 const roof=[0x614c3f,0x776251,0xa44e32,0x836657,0x805543,0x605851,0x925b4d];
@@ -17,7 +8,7 @@ export function buildBlock(k,o){
  const {w,d,h,kind,seed,apron}=o,a=w/2,z=d/2,curb=z+apron;
  const color=stucco[seed%8],trim=accent[seed%7],tile=roof[seed%7],v=seed%3;
  const home=kind==='bungalow',apt=kind==='stucco'||kind==='brick',office=kind==='office',wings=kind==='motel';
- const work=kind==='warehouse'||kind==='garage',residential=home||apt;
+ const residential=home||apt;
  const pad=residential?simple[seed%4]:asphalt;
  k.slab(0,apron*.5,w+6,d+apron,pad,.012,true);
  k.slab(0,curb-2.8,w+6,5.6,0xcac2ae,.022);
@@ -75,25 +66,33 @@ export function buildBlock(k,o){
   if(apt&&v)shadeTree(k,a-5,curb-8,7+v,seed);
   return;
  }
- // Individual shopfronts under a common roof, plus service and garage bays.
- const fascia=work?chrome:trim;
- k.block(0,0,0,w,d,h,color,null,null,0x8d8b81);
- k.wall(0,z+.14,.25,w*.94,h-1.72,work?k.art.pane('bay',1,4):k.art.pane());
- k.block(0,z+.55,h-1.56,w+1,work?3:7,1.45,fascia);
- const count=kind==='strip'&&w>69?3:1;
- for(let i=0;i<count;i++){
-  const x=w*((i+.5)/count-.5);
-  const art=work?k.art.sign(kind==='garage'?'BRAKES & TIRES':'SUPPLY CO.','#28495d','#f7e3b8'):k.art.sign(...storefronts[(seed+i*4)%storefronts.length]);
-  k.label(x,z+(work?2.16:4.17),h-1.42,Math.min(42,w/count*.84),1.18,art);
+ // The one brake garage off Sherman Way. Three recessed roll-up
+ // doors, a red return to the sidewalk and a small glass cashier booth.
+ if(kind!=='garage')throw new Error('Unknown frontage '+kind);
+ const red=0xac3329,paint=0xeee7ca;
+ k.block(0,0,0,w,d,h,paint,null,null,0x88867c);
+ k.block(0,z+.6,h-1.61,w+1,3,1.53,red);
+ k.label(0,z+2.17,h-1.46,47,1.22,k.art.sign('BRAKE SERVICE','#a83127','#fff5db'));
+ for(const side of [-1,1]){
+  k.wall(side*(a+.09),0,.19,d,.42,undefined,side>0?1:3,red);
+  k.wall(side*(a+.09),0,h-1.61,d,1.53,undefined,side>0?1:3,red);
  }
+ for(const x of [-32,-11,10]){
+  k.wall(x,z+.12,0,18,3.52,k.art.pane('bay',1,1));
+  k.slab(x,z+apron*.5,18,apron,0xaaa697,.024);
+  k.trim(()=>{
+   k.shadow(x,z+3,24,14,true);
+   for(let i=0;i<6;i++)k.block(x,z+.31,2.58+.165*i,18,.32,.139,chrome);
+   for(const s of [-1,1])k.block(x+s*9,z+.77,.02,.62,.62,.93,0xe0ab39);
+  });
+ }
+ k.block(33,z+.95,.04,22,3,3.43,red);
+ k.wall(30,z+2.53,.83,13,2.01,k.art.pane('shop',1,3));
+ door(k,39,z+2.62,4,2.81);
  k.trim(()=>{
-  for(let i=0;i<count;i++){
-   const x=w*((i+.5)/count-.5);
-   if(!work)door(k,x+w/count*.2,z+.15,5.8);
-   k.block(x-w/count*.47,z,.05,1.2,4,h-.15,color);
-  }
-  k.block(-a*.3,-z*.38,h,8,9,.88,chrome);
-  if(apron>=29)parking(k,0,z+13,w*.88,seed);
+  k.block(-13,-10,h,12,8,.92,chrome);
+  for(let i=0;i<4;i++)k.slab(a-32+i*10,z+13,.28,17,0xeae6d2,.035);
+  parkedCar(k,a-17,z+13,4);
  });
- if(seed%3===1||!work)treeWell(k,a-2,curb-7,seed,9+seed%7);
+ treeWell(k,a-1,curb-9,seed,11);
 }

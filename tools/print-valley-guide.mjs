@@ -5,7 +5,7 @@ import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import {existsSync,readFileSync,writeFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
-import {paintValleyMap} from '../dist/valley-map.mjs';
+import {paintValleyMap,valleyProjection} from '../dist/valley-map.mjs';
 import {paintGalleriaHeritageMark} from '../dist/galleria-branding.mjs';
 import {getValleyDirectory,valleyDistricts} from '../dist/valley-directory.mjs';
 import {valleyStillPath} from '../dist/valley-stills.mjs';
@@ -27,23 +27,23 @@ if(origin){
 const width=1700,height=1100,ink='#143f36',paper='#fff9e9',gold='#ffd171';
 const entries=getValleyDirectory('brick');
 const palette=[ink,'#a63823','#66446a','#177046','#165a74','#96510b','#354a8a'];
-const groups=[[1,2,6],[5,3,4]];
+const groups=[[1,3,6],[5,2,4]];
 // The tour runs clockwise. Its numbered pictures refer to the printed map,
 // so they remain useful when a paper copy is folded to the reverse side.
 const sorted=groups.flat().flatMap(region=>entries.filter(e=>e.region===region));
 const tour=[
- ['galleria','Start at Ventura and Sepulveda. Head west.'],
- ['los-encinos','Turn north on Balboa for the adobe and pond.'],
- ['encino-velodrome','Look west of Balboa for the banked oval.'],
- ['lake-balboa','Find the boat dock just south of Victory.'],
- ['japanese-garden','Follow Victory east to Woodley and the pond.'],
- ['sherman-tunnel','Take Hayvenhurst north, then turn east.'],
- ['beeps','Look for the pink diner near Woodley.'],
- ['fox-van-nuys','Turn south on Van Nuys toward Victory.'],
- ['van-nuys-city-hall','Look east for the tower near Sylvan.'],
- ['pollard-chevrolet','Cruise past the dealerships near Oxnard.'],
- ['van-nuys-wash','Pass the blue arches on the way to Burbank.'],
- ['casa-de-cadillac','Finish on Ventura just east of Van Nuys.']
+ ['galleria','Start on Ventura at Sepulveda. Head west.'],
+ ['los-encinos','Find the park entrance just before Balboa.'],
+ ['sepulveda-garden','Turn north on Balboa. Look right for the gardens.'],
+ ['lake-balboa','Pass the velodrome and lake before Victory.'],
+ ['sherman-tunnel','Turn east on Sherman Way, under the runway.'],
+ ['beeps','Look left for the diner past the tunnel.'],
+ ['fox-van-nuys','Head south on Van Nuys toward Victory.'],
+ ['van-nuys-city-hall','Look left for the tower and courthouse.'],
+ ['lamplighter','Pass Burbank. Find the diner opposite the park.'],
+ ['ventura-van-nuys','Follow the bend to the gold bank on Ventura.'],
+ ['sherman-oaks-newsstand','Turn right at the newsstand and head west.'],
+ ['la-reina-theatre','Pass the marquee on the way to the Galleria.']
 ];
 async function loadTour(){
  assert.equal(new Set(tour.map(([key])=>key)).size,12);
@@ -66,10 +66,22 @@ const names={
 };
 // Keep the actual lot visible at the end of a short leader in clusters.
 const offsets={
- 'encino-car-wash':[14,-19],'ventura-restaurants':[-8,21],
- 'la-reina-theatre':[9,0],'blockbuster-video':[0,-19],
- 'mulberry-pizza':[-4,5],'house-of-billiards':[-2,9],
- 'st-cyril':[-6,-19],'fickett-towers':[1,-13],'balboa-donuts':[0,4]
+ 'ventura-van-nuys':[1,-2],
+ 'pollard-chevrolet':[5,4],
+ 'pacific-telephone':[0,3],
+ 'firestone':[0,-3],
+ 'law-dogs':[1,-1],
+ 'st-mary':[0,-1],
+ 'sherman-theatre':[0,5],
+ 'la-frite':[3,-5],
+ 'mels-drive-in':[1,1],
+ 'sherman-oaks-newsstand':[-1,2],
+ 'fire-station-88':[0,1],
+ 'twenty-video':[-6,-2],
+ 'blockbuster-video':[-1,2],
+ 'mulberry-pizza':[-3,-4],
+ 'encino-car-wash':[6,-7],
+ 'ventura-restaurants':[-6,7],
 };
 function horizon(g){
  g.save();g.translate(994,0);
@@ -119,9 +131,9 @@ function draw(g,pdf,pictures){
   g.fillText(str,x,y);g.restore();
  };
  const badge=(x,y,i,c,map=false)=>{
-  g.beginPath();g.arc(x,y,map?11.6:11,0,2*Math.PI);g.fillStyle=c;g.fill();
+  g.beginPath();g.arc(x,y,map?11.6:9.22,0,2*Math.PI);g.fillStyle=c;g.fill();
   if(map){g.strokeStyle=paper;g.lineWidth=1.6;g.stroke()}
-  label(String(i),x,y+.45,'bold 14px Arial','#fffef5','center');
+  label(String(i),x,y+.45,map?'bold 14px Arial':'bold 12px Arial','#fffef5','center');
  };
  const link=(x,y,w,h,id)=>{
   if(origin&&pdf)g.annotateLinkUrl(x,y,x+w,y+h,origin.href+'?finish=1980s#'+id);
@@ -156,7 +168,12 @@ function draw(g,pdf,pictures){
  }
  const mx=26,my=133,mw=810,mh=942;
  g.save();g.translate(mx,my);
- const frame=paintValleyMap(g,mw,mh,{});
+ const {project}=valleyProjection(mw,mh);
+ const markers=sorted.map(({key,point})=>{
+  const [u,v]=project(point),[x,y]=offsets[key]??[0,0];
+  return [u+x,v+y];
+ });
+ const frame=paintValleyMap(g,mw,mh,{markers});
  g.restore();
  g.strokeStyle=ink;g.lineWidth=1.7;g.strokeRect(mx,my,mw,mh);
  const minor=(str,point,angle=0,color='#6a6349',halo=paper,font='bold 13px Arial')=>{
@@ -165,15 +182,9 @@ function draw(g,pdf,pictures){
   g.textAlign='center';g.textBaseline='middle';g.lineWidth=3.8;g.strokeStyle=halo;g.strokeText(str,0,0);
   g.fillStyle=color;g.fillText(str,0,0);g.restore();
  };
- const up=-Math.PI/2;
- minor('Woodley',[-790,-2505],up);minor('Vanowen',[-1880,-3530]);
- minor('Kester',[1160,-3210],up);minor('Kittridge',[811,-2580]);
- minor('Oxnard',[2080,-2240]);minor('Fulton',[2750,-949],up);
- minor('Riverside',[2310,-402]);minor('Moorpark',[1315,135]);minor('Moorpark',[-1463,25]);
- minor('Vanowen',[2093,-3530]);minor('Woodman',[2520,-3840],up);
- minor('L.A. River',[-1405,-2096],.45,'#195f76','#e1eddb','italic bold 16px Georgia');
- minor('S E P U L V E D A',[-1300,-2350],0,'#395f39','#b7cf96','bold 12px Arial');
- minor('B A S I N',[-1300,-2238],0,'#395f39','#b7cf96','bold 12px Arial');
+ minor('L.A. River',[33,-946],.11,'#195f76','#e1eddb','italic bold 16px Georgia');
+ minor('S E P U L V E D A',[-865,-1310],0,'#395f39','#b7cf96','bold 12px Arial');
+ minor('B A S I N',[-865,-1210],0,'#395f39','#b7cf96','bold 12px Arial');
  const nx=776,ny=1007;
  g.beginPath();g.arc(nx,ny,32,0,Math.PI*2);g.fillStyle=paper;g.fill();g.lineWidth=1.1;g.strokeStyle=ink;g.stroke();
  g.beginPath();g.moveTo(nx,ny-10);g.lineTo(nx-11,ny+18);g.lineTo(nx,ny+12);g.lineTo(nx+11,ny+18);g.closePath();g.fillStyle=ink;g.fill();
@@ -193,11 +204,11 @@ function draw(g,pdf,pictures){
     const {key,id,point,name}=item;
     const [a,b]=frame.project(point),[dx,dy]=offsets[key]??[0,0];
     const u=mx+a+dx,v=my+b+dy;
-    const i=pins.push({u,v,a:mx+a,b:my+b,id,c,leader:Math.hypot(dx,dy)>20});
-    const row=column?26:26.94;
+    const i=pins.push({u,v,a:mx+a,b:my+b,id,c,leader:Math.hypot(dx,dy)>12});
+    const row=19.9;
     if(j%2===0)rect(x,y,w,row,'#f7efd9');
     badge(x+17,y+row/2,i,c);
-    label(names[key]??name,x+38,y+row/2,'18px Arial',ink,'left',w-41);
+    label(names[key]??name,x+38,y+row/2,'16.5px Arial',ink,'left',w-41);
     link(x,y,w,row,id);
     y+=row;
    }

@@ -272,6 +272,9 @@ export function buildSepulvedaBasin({material,box,panel,beam,cylinder,shape,quad
   beam([x,bc[1]+49],3.25,[bc[0],bc[1]+56],3.25,.045,metal);
  }
  beam([bc[0],bc[1]+56],0,[bc[0],bc[1]+56],3.25,.055,metal);
+ const parking=basinRecreation.reserveParking;
+ shape(rect(parking),[],.025,trail);
+ for(const z of [-1515,-1471])panel([-677,z],[-644,z],.043,.004,.086,concrete);
  const picnic=basinRecreation.picnicArea;
  shape(rect(picnic),[],.02,trail);
  function picnicTable(p,yaw=0){

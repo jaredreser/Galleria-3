@@ -83,9 +83,9 @@ function wash(k,o){
 function service(k,o){
  const {w,d,h,apron,kind}=o,z=d/2;
  const fire=kind==='fire',tires=kind==='tires',muffler=kind==='muffler',fuel=kind==='service';
- const color=fire?0xa7664e:muffler?0xe5c04e:white;
+ const color=fire?0xa7664e:muffler?0xd4cdbd:white;
  const bg=tires||fire?'#a52e23':fuel?'#11645e':'#f2d557';
- const sign=fire?'LOS ANGELES   •   FIRE DEPT.':tires?'Firestone':muffler?'MUFFLERS   •   AUTO BODY':'BALBOA   SERVICE';
+ const sign=fire?'LOS ANGELES   •   FIRE DEPT.':tires?'Firestone':muffler?'MUFFLERS   •   BODY & PAINT':'BALBOA   SERVICE';
  k.block(0,0,0,w,d,h,color,null,null,0xafaa97);
  k.block(0,0,h-.41,w+4,d+5,.48,cream);
  const count=fire||fuel?2:tires?6:4;
@@ -103,7 +103,14 @@ function service(k,o){
  k.wall(-w*.357,z+.15,.67,w*.23,2.88,k.art.pane('office',1,3));
  door(k,-w*.354,z+.26,5.74);
  k.block(-w*.36,z+2,3.35,w*.31,6,.35,white);
- k.label(0,z+1.24,h-1.28,w*.63,.84,k.art.sign(sign,bg,muffler?'#5c2321':'#fff7d6',tires?'script':'bold'));
+ if(muffler){
+  // The signage hangs just below the pleated sheet-metal parapet.
+  k.block(0,z,h-.25,w,2.16,1.08,0xdfdace);
+  k.trim(()=>{for(let i=-44;i<=44;i++)k.block(i*1.84,z+1.04,h-.28,.33,.32,1.1,0xbfb9a9)});
+  k.block(-8,z+1.7,h-1.37,86,1.82,1.7,0x746042);
+  k.label(-8,z+2.64,h-1.32,85,1.58,k.art.sign(sign,bg,'#801d14'));
+  k.label(48,z+1.69,h-1.28,24,1.52,k.art.sign('AUTO|REPAIR',bg,'#44361b'));
+ }else k.label(0,z+1.24,h-1.28,w*.63,.84,k.art.sign(sign,bg,'#fff7d6',tires?'script':'bold'));
  if(fire){
   k.block(-w*.344,z-.28,0,6,6,6.6,0x92533e);
   k.label(-w*.34,z+3,4.13,6,1.36,k.art.sign('83','#975135','#f1d4a2','letter'));
@@ -127,20 +134,42 @@ function service(k,o){
    k.label(-w*.32,z+apron-3,6.76,42,2.9,art);
    palm(k,w*.42,z+apron-8,14,4);
   }else{
-   // Roadside service statue, with a work shirt, denim trousers and pipe.
-   const x=67,v=z+13;
-   k.block(x,v,0,5,5,3.6,chrome);
-   k.block(x,v,3.58,13,7,.26,ink);
+   // Sherman Way. Oversize boots, cuffs and a white tee on a steel
+   // pedestal. The pale blue work trousers are deliberately sun-faded.
+   const x=67,v=z+13,skin=0xc6a17e,hair=0x4e4339,denim=0x83a0b1,boot=0x403e3a;
+   k.drum(x,v,0,1.18,1.18,3.67,0x68747a,8);
+   k.block(x,v,3.58,14.3,7,.26,chrome);
+   k.bar([x-6,3.63,v],[x,2.82,v],.17,chrome);
+   k.bar([x+6,3.63,v],[x,2.82,v],.17,chrome);
    for(const i of [-1,1]){
-    k.block(x+i*3,v,3.79,4.6,7,.72,ink);
-    k.bar([x+i*3,4.32,v],[x+i*2,6.29,v],1,0x456a82);
-    k.bar([x+i*4,8,v],[x+i*5,6.83,v+1],.55,0xe3d9c8);
-    k.bar([x+i*5,6.83,v+1],[x+i*4,7.23,v+5],.45,0xbc8053);
+    const shoe=x+i*3.08;
+    k.block(shoe,v+.93,3.82,3.42,6.82,.42,boot);
+    k.drum(shoe,v,4.2,1.62,1.7,.41,boot,7);
+    k.bar([shoe,4.55,v],[x+i*1.8,6.48,v],.92,denim);
+    k.drum(shoe,v,4.48,1.84,1.91,.28,0xa2b8c5,8);
+    const shoulder=[x+i*3.34,8.18,v],elbow=[x+i*4.86,6.98,v+1.06],hand=[x+i*4.33,7.17-i*.26,v+5.13];
+    k.bar(shoulder,elbow,.59,0xdfdcd0);
+    k.bar(elbow,hand,.48,skin);
+    k.drum(hand[0],hand[2],hand[1]-.25,1.02,1.28,.49,skin,7);
    }
-   k.drum(x,v,6,4.38,2.94,2.43,white,8,1.23);
-   k.drum(x,v,8.39,2.66,2.68,1.49,0xca9560,8);
-   k.drum(x,v,9.48,2.98,2.96,.56,0x614532,8,.7);
-   k.bar([x-7,7,v+5],[x+8,7.52,v+5],.47,chrome);
+   k.drum(x,v,6.05,3.76,2.36,.57,denim,10);
+   k.drum(x,v,6.63,3.7,2.26,1.68,white,10,1.29);
+   k.drum(x,v,8.31,4.79,2.92,.26,white,10,.46);
+   k.drum(x,v,8.42,1.33,1.78,.54,skin,8);
+   k.drum(x,v,8.69,1.74,1.85,1.06,skin,10,1.22);
+   k.drum(x,v-.5,9.49,2.25,2.29,.51,hair,10,.72);
+   k.drum(x,v-.5,9.98,1.62,1.68,.15,hair,10,.56);
+   k.bar([x-8,7.65,v+5],[x+8,6.69,v+5],.36,chrome);
+   k.bar([x-1,7.23,v+5],[x+3.2,6.98,v+5],.71,steel);
+   k.trim(()=>{
+    k.block(x,v+1.95,9.03,.55,.81,.37,skin);
+    for(const i of [-1,1]){
+     k.block(x+i*.88,v+1.86,9.31,.91,.59,.135,hair);
+     k.bar([x,9,v+2.2],[x+i*1.4,8.85,v+1.61],.14,hair);
+     k.block(x+i*1.93,v+.16,9.12,.48,1.61,.61,hair);
+     k.bar([x+i*1.65,8.42,v+1.48],[x,8.04,v+2.76],.115,0xbab7af);
+    }
+   });
   }
  }
 }
