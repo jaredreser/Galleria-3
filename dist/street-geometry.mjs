@@ -6,7 +6,14 @@ const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
 const key=p=>Math.round(p[0]*SNAP)+','+Math.round(p[1]*SNAP);
 const snapped=p=>p.map(v=>Math.round(v*SNAP)/SNAP);
 export const streetRingArea=ring=>ring.reduce((sum,a,i)=>sum+cross(a,ring[(i+1)%ring.length]),0)/2;
-export const streetBounds=ring=>ring.reduce((b,p)=>[Math.min(b[0],p[0]),Math.min(b[1],p[1]),Math.max(b[2],p[0]),Math.max(b[3],p[1])],[Infinity,Infinity,-Infinity,-Infinity]);
+export function streetBounds(ring){
+ let w=Infinity,n=Infinity,e=-Infinity,s=-Infinity;
+ for(const p of ring){
+  w=Math.min(w,p[0]);n=Math.min(n,p[1]);e=Math.max(e,p[0]);s=Math.max(s,p[1]);
+ }
+ return [w,n,e,s];
+}
+const intersects=(a,b)=>a[2]>=b[0]-EPS&&a[0]<=b[2]+EPS&&a[3]>=b[1]-EPS&&a[1]<=b[3]+EPS;
 const inBounds=(x,z,b,m=0)=>x>=b[0]-m&&x<=b[2]+m&&z>=b[1]-m&&z<=b[3]+m;
 export function streetSegmentDistance(x,z,a,b){
  const dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1)));
@@ -15,13 +22,19 @@ export function streetSegmentDistance(x,z,a,b){
 export function insideStreetRing(x,z,ring){
  let winding=0;
  for(let i=0;i<ring.length;i++){
-  const a=ring[i],b=ring[(i+1)%ring.length],side=(b[0]-a[0])*(z-a[1])-(x-a[0])*(b[1]-a[1]);
-  if(a[1]<=z&&b[1]>z&&side>0)winding++;
-  else if(a[1]>z&&b[1]<=z&&side<0)winding--;
+  const a=ring[i],b=ring[(i+1)%ring.length];
+  if((a[1]<=z)===(b[1]<=z))continue;
+  const side=(b[0]-a[0])*(z-a[1])-(x-a[0])*(b[1]-a[1]);
+  if(a[1]<=z&&side>0)winding++;
+  else if(a[1]>z&&side<0)winding--;
  }
  return winding;
 }
-export const insideStreetRegion=(x,z,rings)=>rings.reduce((n,r)=>n+insideStreetRing(x,z,r),0)!==0;
+export function insideStreetRegion(x,z,rings){
+ let winding=0;
+ for(const ring of rings)winding+=insideStreetRing(x,z,ring);
+ return winding!==0;
+}
 const positive=ring=>streetRingArea(ring)<0?ring.slice().reverse():ring;
 function tidy(ring){
  const out=ring.filter((p,i)=>key(p)!==key(ring[(i+ring.length-1)%ring.length]));
@@ -39,17 +52,34 @@ function tidy(ring){
 // A planar boundary arrangement dissolves overlaps before triangulation.
 // This preserves real holes in road loops and never draws coplanar road pads.
 export function combineStreetRegions(regions,exclude=[]){
- const prepare=group=>({rings:group,bounds:streetBounds(group.flat())});
+ const prepare=group=>({rings:group,bounds:streetBounds(group.flat()),parts:group.map(streetBounds)});
  const include=regions.filter(r=>r.length).map(prepare),omit=exclude.filter(r=>r.length).map(prepare);
- const contains=(x,z,list)=>list.some(r=>inBounds(x,z,r.bounds)&&insideStreetRegion(x,z,r.rings));
+ // A cutout can be the entire public road network. Only boundaries near
+ // the local parcel can make cuts, but keep complete rings for winding so
+ // that a road inside a hole or a surrounding region still clips correctly.
+ const area=streetBounds(regions.flat(2));
+ function contains(x,z,list){
+  for(const {bounds,rings,parts} of list){
+   if(!inBounds(x,z,bounds))continue;
+   let winding=0;
+   for(let j=0;j<rings.length;j++)if(inBounds(x,z,parts[j]))winding+=insideStreetRing(x,z,rings[j]);
+   if(winding!==0)return true;
+  }
+  return false;
+ }
  const filled=(x,z)=>contains(x,z,include)&&!contains(x,z,omit);
  const edges=[...include,...omit].flatMap(({rings})=>rings.flatMap(r=>r.map((a,i)=>{
   const b=r[(i+1)%r.length];return {a,b,v:sub(b,a),bounds:streetBounds([a,b]),cuts:[0,1]};
- }))).filter(e=>Math.hypot(...e.v)>EPS);
+ }))).filter(e=>intersects(area,e.bounds)&&Math.hypot(...e.v)>EPS);
  const add=(edge,t)=>{if(t>-EPS&&t<1+EPS)edge.cuts.push(Math.max(0,Math.min(1,t)))};
- for(let i=0;i<edges.length;i++)for(let j=i+1;j<edges.length;j++){
-  const a=edges[i],b=edges[j],A=a.bounds,B=b.bounds;
-  if(A[2]<B[0]-EPS||A[0]>B[2]+EPS||A[3]<B[1]-EPS||A[1]>B[3]+EPS)continue;
+ // Sweep from west to east without changing original edge order during
+ // welding or the resulting order of pavement vertices.
+ const sweep=edges.map((edge,i)=>i).sort((i,j)=>edges[i].bounds[0]-edges[j].bounds[0]);
+ for(let i=0;i<sweep.length;i++)for(let j=i+1;j<sweep.length;j++){
+  const l=sweep[i],r=sweep[j];
+  if(edges[l].bounds[2]<edges[r].bounds[0]-EPS)break;
+  const a=edges[Math.min(l,r)],b=edges[Math.max(l,r)];
+  if(!intersects(a.bounds,b.bounds))continue;
   const delta=sub(b.a,a.a),den=cross(a.v,b.v);
   if(Math.abs(den)>EPS){
    const t=cross(delta,b.v)/den,u=cross(delta,a.v)/den;
@@ -175,10 +205,18 @@ export function offsetStreetPath(points,offset){
   return [p[0]-(u[1]+v[1])*offset/den,p[1]+(u[0]+v[0])*offset/den];
  });
 }
+// The same static exclusion rings are passed to thousands of dashes. Cache
+// only by ring group, never by the short-lived per-line exclusion list.
+const paintBounds=new WeakMap();
+function regionBounds(rings){
+ let bounds=paintBounds.get(rings);
+ if(!bounds){bounds=streetBounds(rings.flat());paintBounds.set(rings,bounds)}
+ return bounds;
+}
 // Clip paint by exact junction boundaries, with a small curb/paint setback.
 export function clipStreetLine(a,b,regions,{keepInside=false}={}){
  const v=sub(b,a),length=Math.hypot(...v),cuts=[0,1];if(length<EPS)return [];
- const bounds=streetBounds([a,b]),candidates=regions.filter(r=>{const q=streetBounds(r.flat());return bounds[2]>=q[0]&&bounds[0]<=q[2]&&bounds[3]>=q[1]&&bounds[1]<=q[3]});
+ const bounds=streetBounds([a,b]),candidates=regions.filter(r=>{const q=regionBounds(r);return bounds[2]>=q[0]&&bounds[0]<=q[2]&&bounds[3]>=q[1]&&bounds[1]<=q[3]});
  for(const rings of candidates)for(const ring of rings)for(let i=0;i<ring.length;i++){
   const c=ring[i],d=ring[(i+1)%ring.length],w=sub(d,c),den=cross(v,w);if(Math.abs(den)<EPS)continue;
   const delta=sub(c,a),t=cross(delta,w)/den,u=cross(delta,v)/den;

@@ -18,13 +18,19 @@ export function buildSurfaceStreets({add,at,shape,material,asphalt,buff,paint,go
   g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.computeVertexNormals();add(g,mat);g.dispose();
  };
  function surface(rings,mat,offset=0){
-  const positions=[],heights=new Map(),height=p=>{
-   const key=p[0].toFixed(5)+','+p[1].toFixed(5);let h=heights.get(key);
-   if(h===undefined){h=surfaceStreetHeight(...p)+offset;heights.set(key,h)}return h;
-  };
+  // Keep the cached height on each temporary vertex. A grade break
+  // may reuse the same endpoint through eighteen levels of subdivision.
+  const positions=[],heights=new Map();
+  function vertex(x,z){
+   const key=x.toFixed(5)+','+z.toFixed(5);
+   let y=heights.get(key);
+   if(y===undefined){y=surfaceStreetHeight(x,z)+offset;heights.set(key,y)}
+   return [x,z,y];
+  }
+  const mid=(a,b)=>vertex((a[0]+b[0])/2,(a[1]+b[1])/2);
   const triangle=(a,b,c,depth=0)=>{
-   const ab=a.map((v,i)=>(v+b[i])/2),bc=b.map((v,i)=>(v+c[i])/2),ca=c.map((v,i)=>(v+a[i])/2);
-   const errors=[Math.abs(height(ab)-(height(a)+height(b))/2),Math.abs(height(bc)-(height(b)+height(c))/2),Math.abs(height(ca)-(height(c)+height(a))/2)];
+   const ab=mid(a,b),bc=mid(b,c),ca=mid(c,a);
+   const errors=[Math.abs(ab[2]-(a[2]+b[2])/2),Math.abs(bc[2]-(b[2]+c[2])/2),Math.abs(ca[2]-(c[2]+a[2])/2)];
    if(depth<18&&Math.max(...errors)>.002){
     // Bisect only the edge crossing a grade break. Four-way refinement of a
     // very long, thin street triangle would waste thousands of flat faces.
@@ -34,12 +40,14 @@ export function buildSurfaceStreets({add,at,shape,material,asphalt,buff,paint,go
     else{triangle(a,b,ca,depth+1);triangle(ca,b,c,depth+1)}
     return;
    }
-   for(const p of [a,c,b]){const q=at(p,height(p));positions.push(q.x,q.y,q.z)}
+   for(const p of [a,c,b]){const q=at(p,p[2]);positions.push(q.x,q.y,q.z)}
   };
   for(const {outline,holes} of streetShapes(rings)){
    const path=p=>p.map(q=>new T.Vector2(...q)),s=new T.Shape(path(outline));s.holes=holes.map(h=>new T.Path(path(h)));
    const g=new T.ShapeGeometry(s),p=g.attributes.position,indices=g.index.array;
-   for(let i=0;i<indices.length;i+=3)triangle(...Array.from(indices.slice(i,i+3),j=>[p.getX(j),p.getY(j)]));
+   const points=new Array(p.count);
+   const point=j=>points[j]??=vertex(p.getX(j),p.getY(j));
+   for(let i=0;i<indices.length;i+=3)triangle(point(indices[i]),point(indices[i+1]),point(indices[i+2]));
    g.dispose();
   }
   mesh(positions,mat);

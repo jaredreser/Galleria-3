@@ -57,8 +57,10 @@ class VertexBatch{
   g.setIndex(new T.BufferAttribute(this.index.slice(0,this.used),1));
   if(!this.lit&&!this.shadow){
    g.computeVertexNormals();
-   const normals=g.attributes.normal.array;
-   g.setAttribute('normal',new T.BufferAttribute(Int8Array.from(normals,n=>Math.round(127*n)),3,true));
+   // Avoid the intermediate array created by TypedArray.from(iterable).
+   const normals=g.attributes.normal.array,packed=new Int8Array(normals.length);
+   for(let i=0;i<normals.length;i++)packed[i]=Math.round(127*normals[i]);
+   g.setAttribute('normal',new T.BufferAttribute(packed,3,true));
   }
   g.computeBoundingSphere();
   return g;

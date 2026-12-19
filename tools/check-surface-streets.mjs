@@ -40,6 +40,16 @@ for(const [name,polys,exclude,expected] of [
  const rings=combineStreetRegions(polys.map(p=>[p]),exclude.map(p=>[p]));
  assert(Math.abs(area(rings)-expected)<1e-5,name+' exact area');assert(streetShapes(rings).length);stats.topologyCases++;
 }
+// A parking access parcel can lie wholly within a public block, without
+// touching any of its edges. The local edge scan still needs the winding
+// of the surrounding rings, including the negative ring around a hole.
+const smallPlot=[rect([-5,-5,5,5])],outside=rect([-200,-100,300,400]),opening=rect([-10,-10,10,10]).reverse();
+assert.deepEqual(combineStreetRegions([smallPlot],[[outside]]),[]);
+assert.equal(area(combineStreetRegions([smallPlot],[[outside,opening]])),100);
+assert.equal(area(combineStreetRegions([smallPlot],[[outside,rect([0,-10,10,10]).reverse()]])),50);
+const keepOut=[[outside,opening]];
+for(const z of [-3,4])assert.deepEqual(clipStreetLine([-20,z],[20,z],keepOut),[[[-10,z],[10,z]]]);
+stats.topologyCases+=5;
 const straight=streetStroke([[0,0],[100,0]],20);
 assert(insideStreetRegion(50,19.9,straight));assert(!insideStreetRegion(-1,0,straight));assert(!insideStreetRegion(101,0,straight));
 assert(!onHayvenhurst(-1060,1370),'Former southern circle is removed');
