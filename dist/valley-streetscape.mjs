@@ -1,3 +1,4 @@
+import {buildWayfinding} from './valley-wayfinding.mjs';
 import {buildCampusGrounds} from './valley-campus.mjs';
 import {buildRiverBanks} from './valley-river.mjs';
 import {buildYards} from './valley-yards.mjs';
@@ -16,6 +17,7 @@ export function buildValley(parent,world){
  }
  buildGardens(at);
  buildStreets(at);
+ buildWayfinding(at);
  buildYards(at);
  buildCampusGrounds(at);
  buildRiverBanks(at);

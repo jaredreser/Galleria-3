@@ -4,10 +4,20 @@ import {paintCanvas} from './mobile-graphics.mjs';
 // A single small texture holds the original shop signs, street blades and
 // stylized glazing. All lettering is painted locally, including on mobile.
 export function createValleyArt(){
- const tw=2048,th=1536,w=256,h=64,cache=new Map(),tiles=[];
+ const tw=2048,th=1536,w=256,h=64,cache=new Map(),tiles=[],partial=[];
+ let cells=0;
  function tile(key,draw,width=w){
   if(cache.has(key))return cache.get(key);
-  const index=tiles.length,x=index%8*w,y=Math.floor(index/8)*h;
+  // Small signals and vertical lettering can share a standard sign cell.
+  // Keep their four-pixel insets even on a reduced-resolution atlas.
+  if(width<9||width>w)throw Error('Invalid Valley sign width');
+  let slot=width===w?null:partial.find(s=>s.used+width<=w);
+  if(!slot){
+   slot={index:cells++,used:0};
+   if(width<w)partial.push(slot);
+  }
+  const x=slot.index%8*w+slot.used,y=Math.floor(slot.index/8)*h;
+  slot.used+=width;
   if(y+h>th)throw Error('Valley sign sheet full');
   // Four pixels of bleed between panels keep distant lettering tidy.
   const uv=[(x+4)/tw,1-(y+h-4)/th,(x+width-4)/tw,1-(y+4)/th];
@@ -100,7 +110,7 @@ export function createValleyArt(){
   const map=new T.CanvasTexture(paintCanvas(tw,th,paint));
   map.name='Valley street lettering and windows';map.colorSpace=T.SRGBColorSpace;
   map.anisotropy=4;
-  return {map,tileCount:tiles.length,restore(){
+  return {map,tileCount:cells,restore(){
    const c=map.image,g=c.getContext('2d');g.save();g.setTransform(c.width/tw,0,0,c.height/th,0,0);paint(g);g.restore();map.needsUpdate=true;
   }};
  }};

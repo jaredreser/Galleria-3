@@ -1,6 +1,8 @@
+import {freewayDeck,westShift} from './freeway-plan.mjs';
+import {basinRoads} from './sepulveda-basin-plan.mjs';
 import {valleyJunctions} from './valley-junctions.mjs';
 import {valleyLots,valleyStops,valleyPoint} from './valley-places-plan.mjs';
-import {regionalAccessRoadAt,regionalRiverBridges} from './regional-access-plan.mjs';
+import {regionalAccessRoadAt,regionalRiverBridges,regionalAccessRoads} from './regional-access-plan.mjs';
 import {surfaceStreetHeight} from './surface-streets-plan.mjs';
 import {onBoulevard,venturaCenterZ} from './road-grid.mjs';
 import {pointNearRiver,regionalRoads} from './regional-roads-plan.mjs';
@@ -24,6 +26,19 @@ function lampHead(k,x,z,green){
  },36);
  k.label(x,z+.81,4.76,1.39,1.22,lights);
 }
+// The southwest corner of Balboa & Ventura, for instance, lies well
+// west of the straight stretch along the park. Interpolate the same
+// road curves for the mast bases, signal arms and crosswalk stripes.
+function bend(id,axis,t){
+ const coords=regionalAccessRoads.find(o=>o.id===id).points;
+ for(let i=1;i<coords.length;i++){
+  const p=coords[i-1],q=coords[i],f=(t-p[axis])/(q[axis]-p[axis]);
+  if(f<0||f>1||!Number.isFinite(f))continue;
+  const m=(q[1-axis]-p[1-axis])/(q[axis]-p[axis]);
+  return [p[1-axis]+(q[1-axis]-p[1-axis])*f,Math.hypot(1,m)];
+ }
+ return null;
+}
 function junction(at,o,index){
  const {north,east,x,z,halfX,halfZ,slope,missing}=o;
  for(const [i,face] of ['S','N','E','W'].entries()){
@@ -31,16 +46,30 @@ function junction(at,o,index){
   const ns=i<2,side=i%2?-1:1,w=ns?halfX:halfZ,d=ns?halfZ:halfX;
   const cross=ns?east:north;
   const k=at(x,z,face);
+  const approach=east==='Ventura Bl'?(north==='Balboa Bl'?'balboa':'van-nuys'):
+   north==='Woodley Av'&&east==='Victory Bl'?'woodley-north':null;
+  const basinCorner=north==='Hayvenhurst Av'&&east==='Burbank Bl';
+  function warp(u,v){
+   let dx=side*(ns?u:v),dz=side*(ns?v:-u);
+   if(approach){
+    const p=bend(approach,1,z+dz);
+    if(p)dx=p[0]-x+p[1]*dx;
+   }
+   if(basinCorner){
+    const [center,scale]=bend('burbank',0,x+dx);
+    dz=center-z+scale*dz;
+   }else dz+=slope*dx;
+   return ns?[dx*side,dz*side]:[-dz*side,dx*side];
+  }
   // Mast and arm go on the far corner, facing approaching traffic.
-  const u=w+4,v=-d-4+(ns?slope*u:0),post=0x777d76;
-  const a=ns?u:u+slope*d;
+  const [a,v]=warp(w+5,-d-5),[signal]=warp(w*.27,-d-5),post=0x777d76;
   k.block(a,v,-.14,1.76,1.76,.68,0x928d80);
   k.bar([a,0,v],[a,7.34,v],.21,post);
   k.bar([a,5.87,v],[a-6,6.29,v],.162,post);
-  k.bar([a-6,6.29,v],[w*.18,6.29,v],.16,post);
-  k.bar([a,6.32,v],[w*.28,6.29,v],.064,steel);
+  k.bar([a-6,6.29,v],[signal-2.36,6.29,v],.16,post);
+  k.bar([a,6.32,v],[signal,6.29,v],.064,steel);
   const go=ns===(index%3!==0);
-  lampHead(k,w*.27,v,go);
+  lampHead(k,signal,v,go);
   k.block(a-12.3,v+.34,5.37,17.44,.71,.87,0xe6eddc);
   k.label(a-12.3,v+.81,5.41,17.11,.79,k.art.sign(cross,'#115a80','#f4f6dc','street'));
   k.trim(()=>{
@@ -51,19 +80,25 @@ function junction(at,o,index){
    k.wall(a,v+1.4,2.34,.8,.38,undefined,0,go?0xf4f5db:0xff8044);
    k.block(a,v+.46,1.2,.72,.64,.27,0xf5c347);
   });
-  // Crosswalks follow the local grade into the older depressed boulevards.
+  // Woodley's north leg approaches Victory from the northeast. Keep
+  // each crossing straight, and put the east one beyond the skewed mouth.
+  const skew=approach==='woodley-north';
+  const center=skew&&face==='N'?bend(approach,1,z-d-7):null;
+  const half=center?w*center[1]:w,offset=center?x-center[0]:0;
+  const stop=skew&&face==='E'?100:d;
   const q=(u,v)=>{
-   if(ns)v+=slope*u;else u-=slope*v;
+   if(!skew)[u,v]=warp(u,v);
+   else u+=offset;
    const [a,b]=valleyPoint({x,z,face},u,v);
    return [u,surfaceStreetHeight(a,b)+.027,v];
   };
   const line=(u,l,r,f,c)=>k.quad(q(u,f),q(r,f),q(r,l),q(u,l),c);
-  const n=Math.round((w-2)/2.27);
+  const n=Math.round((half-2)/2.27);
   for(let j=0;j<n;j++){
-   const base=(2*j+1-n)*(w-1)/n;
-   line(base-1.07,d+2.4,base+1.07,d+11,0xe0dece);
+   const base=(2*j+1-n)*(half-1)/n;
+   line(base-1.07,stop+2.4,base+1.07,stop+11,0xe0dece);
   }
-  line(1.29,d+14.8,w-1.4,d+16.29,white);
+  line(1.29,stop+14.8,half-1.4,stop+16.29,white);
  }
 }
 function light(k,x,z,s){
@@ -100,7 +135,9 @@ function streetside(at){
  // runway approach clear. Gaps in the trees open views across the basin.
  const near=(x,z,[w,n,e,s],m)=>x>w-m&&x<e+m&&z>n-m&&z<s+m;
  function reserved(x,z){
-  return valleyStops.some(v=>streetSegmentDistance(x,z,v.p,v.target)<14)||
+  return (z>=freewayDeck.north&&z<=freewayDeck.south&&Math.abs(x+142-westShift(z))<62)||
+   basinRoads.some(r=>r.points.some((p,i)=>i&&streetSegmentDistance(x,z,r.points[i-1],p)<r.halfWidth+8))||
+   valleyStops.some(v=>streetSegmentDistance(x,z,v.p,v.target)<14)||
    pointNearRiver(x,z)||onBoulevard(x,z)||regionalAccessRoadAt(x,z,4)||
    valleyLots.some(o=>near(x,z,o.bounds,4))||regionalRiverBridges.some(b=>near(x,z,b.bounds,7))||
    valleyJunctions.some(o=>Math.abs(x-o.x)<o.halfX+18&&Math.abs(z-o.z)<o.halfZ+19)||
@@ -124,7 +161,8 @@ function streetside(at){
     if(axis&&z===-3110&&a<50&&a>-1100)continue;
     if((i+s)%5===0)continue;
     const h=9.6+Math.sin(a*2.77+b)*3+i%6;
-    if(i%4===1&&z!==-4150)shadeTree(k,0,0,h*.65,i);
+    // Narrow, high crowns leave truck clearance at the outer lane.
+    if(i%4===1&&z!==-4150)shadeTree(k,0,0,10.3+h*.083,i,false,7.4);
     else palm(k,0,0,h,i*s);
    }
   }
