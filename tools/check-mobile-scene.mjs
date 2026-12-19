@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import * as T from '../dist/vendor/three.module.min.js';
+import {world} from '../dist/plan.mjs';
 const mobile=process.argv.includes('--mobile');
 if(mobile)Object.defineProperty(globalThis,'navigator',{value:{userAgent:'Macintosh',maxTouchPoints:5}});
 const {isAppleTouchDevice,compact,launchGuard}=await import('../dist/mobile-graphics.mjs');
@@ -60,6 +61,49 @@ const far=simplified[0],proxy=far.geometry;
 model.updateValley(far.boundingSphere.center,true);
 assert.equal(far.geometry,geometry.get(far),'Moving close restores the detailed palm');
 model.updateValley(location,true);assert.equal(far.geometry,proxy,'Shared distant geometry is reused');
+const original=scene.getObjectByName('Original enclosed Galleria');
+const detail=new Map();
+original.traverse(m=>{if(m.isMesh)detail.set(m,m.visible)});
+const outside=new T.Vector3(108,1.64,116);
+assert(!model.updateValley(outside,true));
+const hidden=[...detail.keys()].filter(m=>detail.get(m)&&!m.visible);
+assert(hidden.length>120&&hidden.some(m=>m.name==='Window merchandise'));
+assert(hidden.some(m=>m.material.name==='white steel'&&m.geometry.boundingBox.max.y<15));
+for(const m of hidden){
+ if(m.isInstancedMesh){assert(m.userData.retailFinish);continue}
+ const b=m.geometry.boundingBox;
+ assert(!m.material.transparent&&b.max.y<15.45&&b.min.y>=-.1);
+ assert(b.min.x>-22&&b.max.x<26&&b.min.z>-36&&b.max.z<26);
+}
+model.setFinish(true);
+assert(model.updateValley(outside,true,true),'Damage restores the sight through the wall, including shadows');
+for(const [m,value] of detail)assert.equal(m.visible,value);
+// Sight lines start outside the building, pass through a known public
+// opening, and end at the centre of an actual detail batch. No fixture on
+// such a line may be hidden even when it is several hundred metres away.
+let portalChecks=0;
+for(const [point,nx,nz] of [[[116,57],0,-1],[[200,425],0,1],[[277.28,204],12,-5.76],[[251,177.5],1,0]]){
+ const [x,z]=world(point);
+ for(const m of hidden){
+  const box=m.isInstancedMesh?m.boundingBox:m.geometry.boundingBox;
+  const c=box.getCenter(new T.Vector3()),dx=x-c.x,dz=z-c.z;
+  // The angled plaza doorway faces northeast. Some arcade machines
+  // are around a corner, on the far side of the adjoining wall.
+  if(dx*nx+dz*nz<=0)continue;
+  const t=210/Math.hypot(dx,dz);
+  model.updateValley(new T.Vector3(x+dx*t,1.7,z+dz*t),true);
+  assert(m.visible,'Interior detail hidden through the opening at '+point);
+  portalChecks++;
+ }
+}
+assert(model.updateValley(new T.Vector3(105,74,123),true),'Aerial views must retain the detail behind the skylight');
+for(const [m,value] of detail)assert.equal(m.visible,value);
+assert(portalChecks>450);
+console.log({portalChecks});
+assert(!model.updateValley(outside,true));assert(hidden.every(m=>!m.visible));
+assert(model.updateValley(new T.Vector3(0,1.64,80),true),'Approaching the entrance restores interior details');
+assert(!model.updateValley(location,true),'Do not refresh shadows repeatedly');
+for(const [m,value] of detail)assert.equal(m.visible,value);
 model.setFinish(true);model.updateValley(null,true);
 assert(palms.children.every(m=>m.geometry===geometry.get(m)&&m.visible));
 console.log({tiles,buffers,triangles,simplifiedPalmCells:simplified.length});

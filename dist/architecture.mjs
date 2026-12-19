@@ -1,3 +1,4 @@
+import {createMallSightlines} from './mall-sightlines.mjs';
 import {buildValley} from './valley-streetscape.mjs';
 import {paintCanvas} from './mobile-graphics.mjs';
 import {buildFilmShopping} from './film-shopping.mjs';
@@ -1227,6 +1228,7 @@ export function buildMall(worldScene) {
  emit(hayvenhurstBatches,hayvenhurstGroup);
  emit(mailboxBatches,mailboxGroup);
  emit(roadBatches,freewayGroup);emit(openBatches,openRoad);emit(closedBatches,closedRoad);
+ const updateIndoorDetails=createMallSightlines([scene,earlyGroup,photoGroup],snowCaps);
  const snowTints=[['planted strips',0xe8edf1],['Castle Park planted gardens',0xe8edf1],['Station 88 forecourt grass',0xe8edf1],
   ['Castle Park course 1',0xf1f3f4],['Castle Park course 2',0xf1f3f4],['Castle Park course 3',0xf1f3f4],['distant ridgeline 0',0xd1dbe5],
   ['distant ridgeline 1',0xdde4eb],['distant ridgeline 2',0xe9edf1]].map(([name,snow])=>{
@@ -1274,10 +1276,11 @@ export function buildMall(worldScene) {
  [boxG,cylG,roundG,...temps].forEach(g=>g.dispose());
  return {
   setChristmas,setSnow,setBotScan,windowBooth,setModern,setHayvenhurstRevealed,
-  updateValley(camera,visible=true){
+  updateValley(camera,visible=true,openWalls=false){
    valley.update(camera,visible);
    distantNeighborhood.group.visible=visible;
    exteriorDetails.updatePalms(camera,visible);
+   return updateIndoorDetails(camera,openWalls||!visible);
   },
   valleyStats:valley.stats,
   neighborhoodStats:distantNeighborhood.stats,scatteredHouseStats,tributes,
