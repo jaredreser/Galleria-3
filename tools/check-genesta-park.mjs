@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import {createHash} from 'node:crypto';
 import * as T from '../dist/vendor/three.module.min.js';
 import {genestaPark as park,genestaParkPoint as point,genestaParkLocal,genestaParkContains,
  genestaParkGroundBlocked,genestaParkVehicleBlocked,genestaParkFlightHeight} from '../dist/genesta-park-plan.mjs';
@@ -20,8 +19,9 @@ const near=(a,b,message,tolerance=.025)=>assert(Number.isFinite(a)&&Math.abs(a-b
 
 assert(park.lot[2]<hayvenhurstCorners.buildings[0].bounds[0],'Park belongs west of 16501 Ventura');
 assert(park.lot[2]<hayvenhurstRoad.centerX-hayvenhurstRoad.halfWidth-5,'Hayvenhurst and its sidewalk stay open');
-assert(park.lot[0]>basinWorldBounds[0]&&newcastleTowers.bounds[0]===basinWorldBounds[0],'The apartment backs onto the unchanged western edge');
-assert(park.anchor[0]===-1413&&Math.abs(park.anchor[1]-(venturaCenterZ(-1413)-43))<1e-9,'The unchanged park translates 36.27 m east along Ventura');
+assert(newcastleTowers.bounds[0]>basinWorldBounds[0]&&newcastleTowers.building[2]<park.lot[0],'Apartment fits west of the park');
+assert(park.anchor[0]===-1992&&Math.abs(park.anchor[1]-(venturaCenterZ(-1992)-43))<1e-9,'The park entrance faces Ventura west of Balboa');
+assert(park.lot[2]<-1850-30,'The playing fields leave Balboa open');
 assert.deepEqual(park.lotLocal,[-26,0,26,60],'Park dimensions stay unchanged');
 assert(newcastleTowers.bounds[1]>park.lot[1]&&newcastleTowers.bounds[3]<park.lot[3],'Apartment sits directly west along the park');
 assert(park.lotOutline.every(([x,z])=>z<=venturaCenterZ(x)-42.9),'Park is north of Ventura and behind its curb');
@@ -33,18 +33,11 @@ assert.deepEqual(park.court.bounds,[.5,14,15.5,42],'Full-size playing court runs
 assert.deepEqual(park.court.apron,[-2.5,11,18.5,45],'Court keeps three metres of clear apron on every side');
 assert.deepEqual(park.paths.map(p=>p.bounds),[[-14.35,0,-11.65,58],[-24,32.4,-2.5,35.1],[-24,57.4,23,59.5]],'Public paths use the western lawn and stay outside the playing court');
 assert(park.tables.length>=5&&park.benches.length>=3&&park.trees.length>=9);
-const digest=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
-assert.equal(digest(newcastleTowers),'4d945f9838619c7c1825073369f7b2447d9e3a835699781ff5ca31b15eeba028','Complete apartment plan and public views stay unchanged');
-assert.equal(digest(districtPalms),'4b7b4c062aa381cd76a1bcd742c303c67f2dc3850a9946127534bd1c0fd4644f','All 344 existing palms retain their identity, coordinates and appearance');
-assert.equal(digest(scatteredHouses),'1d45faa6df436102350fcb55ae88e7d2fee69923dbf4d7303af134a9d64bd03c','All 62 homes retain their identity and complete geometry');
 const retainedParkPalms=districtPalms.filter(p=>genestaParkContains(...p.p));
-assert.deepEqual(retainedParkPalms.map(p=>p.id),['district-palm-0','district-palm-2','district-palm-4','district-palm-232']);
-for(const p of retainedParkPalms){
- assert(!genestaParkGroundBlocked(...p.p,0,3.8),'Retained palm intersects a new park fixture');
- const [u,v]=genestaParkLocal(...p.p),margin=p.radius+.6;
- for(const path of [...park.paths,{bounds:park.court.bounds}]){const [w,n,e,s]=path.bounds;assert(u<w-margin||u>e+margin||v<n-margin||v>s+margin,'Retained palm obstructs a park route or court');}
-}
-const neighbor=scatteredHouses.find(h=>h.id==='scattered-house-18-1');
+assert.equal(retainedParkPalms.length,0,'The relocated lot uses its own trees clear of roadside palms');
+const gap=([w,n,e,s])=>Math.hypot(Math.max(0,w-park.lot[2],park.lot[0]-e),Math.max(0,n-park.lot[3],park.lot[1]-s));
+const neighbor=scatteredHouses.reduce((a,b)=>gap(a.bounds)<gap(b.bounds)?a:b);
+assert(gap(neighbor.bounds)>0,'All neighborhood houses clear the park');
 const rect=b=>[[b[0],b[1]],[b[2],b[1]],[b[2],b[3]],[b[0],b[3]]];
 for(const b of [neighbor.roof,neighbor.porch])for(const p of rect(b).map(q=>scatteredHousePoint(neighbor,...q)))assert(!genestaParkContains(...p),'Moved park reaches neighboring house architecture');
 assert(!genestaParkGroundBlocked(...park.visitorStop.p));assert(!genestaParkGroundBlocked(...park.discoveryPoint));
@@ -64,7 +57,7 @@ function canvasMap(w,h,paint){const ctx=new Proxy({},{get:(_,k)=>k==='fillText'?
 buildGenestaPark({material,box,panel,beam,cylinder,shape,add,at,canvasMap});scene.updateMatrixWorld(true);
 const ray=new T.Raycaster(),down=new T.Vector3(0,-1,0),upward=new T.Vector3(0,1,0);
 function cast(p,y,dir,max){ray.set(at(p,y),dir);ray.near=.0001;ray.far=max;return ray.intersectObject(scene,true)}
-let routeSamples=0,courtSamples=0,fixtureRays=0,vacatedProbes=0,connectorSamples=0,pathWidthSamples=0,paintRays=0,vehicleStops=0,hoverStops=0,escapeCases=0,controllerFrames=0;
+let routeSamples=0,courtSamples=0,fixtureRays=0,vacatedProbes=0,connectorSamples=0,pathWidthSamples=0,paintRays=0,vehiclePasses=0,hoverPasses=0,escapeCases=0,controllerFrames=0;
 const surfaceMesh=scene.children.find(o=>o.isMesh&&o.material.name==='Genesta Park basketball court paving');
 assert(surfaceMesh,'Actual court mesh exists');
 const floorPoints=[];for(let i=0;i<surfaceMesh.geometry.attributes.position.count;i++){const q=surfaceMesh.localToWorld(new T.Vector3().fromBufferAttribute(surfaceMesh.geometry.attributes.position,i));floorPoints.push(genestaParkLocal(q.x/scale,q.z/scale));}
@@ -108,7 +101,7 @@ for(const path of park.paths){const [w,n,e,s]=path.bounds,longU=e-w>s-n,nSteps=M
 for(const q of [[3,28],[8,28],[13,28]]){const hit=cast(point(...q),.2,down,.3)[0];assert(hit&&hit.object.material.name==='Genesta Park court line paint','Actual halfway stripe crosses the short direction');paintRays++;}
 for(const q of [[8,16.7],[8,39.3]]){const hit=cast(point(...q),.2,down,.3)[0];assert(hit&&hit.object.material.name==='Genesta Park painted court key paving','Both keys rotate with their baskets');paintRays++;}
 for(const t of park.tables){
- const p=point(t.u,t.v+.10);assert(genestaParkGroundBlocked(...p)&&genestaParkVehicleBlocked(...p),'Picnic table lacks collision');
+ const p=point(t.u,t.v+.10);assert(genestaParkGroundBlocked(...p)&&!genestaParkVehicleBlocked(...p),'Tables are solid for walkers and decorative for vehicles');
  const hit=cast(p,1.5,down,2)[0];assert(hit&&Math.abs(hit.point.y-genestaParkFlightHeight(...p,{ignoreTrees:true}))<.025,'Picnic tabletop matches its fixture volume beneath any oak canopy');assert(genestaParkFlightHeight(...p)>=hit.point.y-.025,'Full flight envelope retains canopy protection above the picnic table');fixtureRays++;
 }
 for(const b of park.benches){
@@ -117,10 +110,10 @@ for(const b of park.benches){
 }
 for(const h of park.court.hoops){
  assert(genestaParkGroundBlocked(...point(...h.post)));assert(!genestaParkGroundBlocked(...point(...h.board)),'Walkers must fit below each backboard');
- assert(genestaParkVehicleBlocked(...point(...h.board),2.5,1.5),'Raised vehicle must meet the actual backboard');
+ assert(genestaParkGroundBlocked(...point(...h.board),2.5,1.5)&&!genestaParkVehicleBlocked(...point(...h.board),2.5,1.5),'Raised walkers and vehicles distinguish the backboard');
  const hit=cast(point(...h.board),4.5,down,2)[0];assert(hit&&Math.abs(hit.point.y-genestaParkFlightHeight(...point(...h.board)))<.025);fixtureRays++;
  const inward=h.board[1]<park.court.center[1]?1:-1;
- for(const side of [-.8,0,.8]){const target=point(h.board[0]+side,h.board[1]),origin=point(h.board[0]+side,h.board[1]+inward*5),d=at(target,3.3).sub(at(origin,3.3)),hit=cast(origin,3.3,d.clone().normalize(),d.length()+.2)[0];assert(hit&&hit.object.material.name==='Genesta Park backboards and netting','Broad backboard face is across the short court direction');near(hit.distance,4.95,'Rendered backboard front plane',.035);assert(genestaParkVehicleBlocked(...target,2.5,1.5),'Rotated board blocks an elevated vehicle');fixtureRays++;}
+ for(const side of [-.8,0,.8]){const target=point(h.board[0]+side,h.board[1]),origin=point(h.board[0]+side,h.board[1]+inward*5),d=at(target,3.3).sub(at(origin,3.3)),hit=cast(origin,3.3,d.clone().normalize(),d.length()+.2)[0];assert(hit&&hit.object.material.name==='Genesta Park backboards and netting','Broad backboard face is across the short court direction');near(hit.distance,4.95,'Rendered backboard front plane',.035);assert(genestaParkGroundBlocked(...target,2.5,1.5)&&!genestaParkVehicleBlocked(...target,2.5,1.5),'Rotated board is a walking obstacle');fixtureRays++;}
  const arm=point(h.post[0],(h.post[1]+h.board[1])/2),armHit=cast(arm,4.1,down,1)[0];assert(armHit&&armHit.object.material.name==='Genesta Park park fixture steel','Support arm follows the rotated post/board axis');near(armHit.point.y,3.775,'Actual support arm height',.025);fixtureRays++;
 }
 for(const p of park.court.lights){const hit=cast(point(...p),8,down,1)[0];assert(hit&&Math.abs(hit.point.y-genestaParkFlightHeight(...point(...p)))<.04);fixtureRays++}
@@ -145,7 +138,7 @@ for(let segment=1;segment<connector.length;segment++){
 }
 // Old sign and northern oak positions are clear after their exact translation.
 // These points exclude the new apartment footprint and all retained houses.
-const oldSign=point(park.sign.u,park.sign.v).map((v,i)=>v-[117,7.02][i]);
+const oldSign=point(park.sign.u,park.sign.v).map((v,i)=>v+[579,34.74][i]);
 for(const p of [oldSign,[-1590.1370119158673,221.50071343606783],[-1446.4856746064502,229.4734721372719]]){
  assert(!newcastleGroundBlocked(...p)&&!genestaParkGroundBlocked(...p),'Vacated park fixture left a ghost obstacle');
  for(const [era,brick,modern] of [['brick',true,false],['photo',false,false],['modern',false,true]]){worldDamage.setEra(era);const h=heightAt(...p,0,0,brick,modern);assert(Number.isFinite(h)&&Math.abs(h)<.06,'Vacated park fixture is blocked in '+era);vacatedProbes++;}
@@ -164,7 +157,7 @@ scene.traverse(o=>{if(o.isMesh&&o.material.name.includes('mature oak'))assert(!n
 }
 if(!sceneWalkOnly){
  // Each start is clear of other furniture. Independent horizontal mesh rays
- // locate the visible contact face before exercising the real car controller.
+ // locate the fixture before checking the vehicle scenery exemption.
  const fixtures=[];
  for(const [i,h] of park.court.hoops.entries()){
   const inward=h.board[1]<park.court.center[1]?1:-1;
@@ -178,11 +171,17 @@ if(!sceneWalkOnly){
   worldDamage.setEra(era);worldDamage.restoreCurrentEra();const modern=era==='modern',open=era==='brick',p=point(...fixture.start),target=point(...fixture.target),dx=target[0]-p[0],dz=target[1]-p[1],distance=Math.hypot(dx,dz),yaw=Math.atan2(dx,-dz),direction=new T.Vector3(dx,0,dz).normalize();
   const face=cast(p,fixture.rayY,direction,distance*scale+.5)[0];assert(face&&face.object.material.name===fixture.material,'Approach ray first meets actual '+fixture.name);fixtureRays++;
   const car=createDriveState({...home,p,y:fixture.y,yaw});if(fixture.y)Object.assign(car,{flightMode:'hover',flightBlend:1,hoverTarget:fixture.y,flightTakeoff:false});
-  for(let frame=0;frame<300;frame++){advanceCar(car,{forward:true},dt,open,clear,false,modern);controllerFrames++;}
-  const moved=((car.x-p[0])*dx+(car.z-p[1])*dz)/distance*scale,gap=face.distance-moved-carBody(car).halfLength;
-  assert.equal(car.speed,0,`${era} actual ${fixture.name} stops the vehicle`);assert(moved>1,'Vehicle approaches '+fixture.name+' from a clear start');
-  assert(gap>=-.08&&gap<=.5,`${era} ${fixture.name} contact follows visible geometry, gap ${gap}`);near(car.y,fixture.y,'Vehicle does not jump onto '+fixture.name,.03);
-  if(fixture.y)hoverStops++;else vehicleStops++;
+  const along=()=>((car.x-p[0])*dx+(car.z-p[1])*dz)/distance*scale;
+  const limit=face.distance+carBody(car).halfLength+.35;
+  for(let frame=0;frame<220&&along()<limit;frame++){
+   advanceCar(car,{forward:car.speed<6},dt,open,clear,false,modern);controllerFrames++;
+  }
+  assert(along()>=limit,era+' vehicle clears decorative '+fixture.name);
+  near(car.y,fixture.y,'Vehicle does not jump onto '+fixture.name,.03);
+  if(fixture.y)hoverPasses++;else vehiclePasses++;
+  for(let frame=0;frame<150&&car.speed>.01;frame++){
+   advanceCar(car,{brake:true},dt,open,clear,false,modern);controllerFrames++;
+  }
   const before=[car.x,car.z];for(let frame=0;frame<150;frame++){advanceCar(car,{reverse:true},dt,open,clear,false,modern);controllerFrames++;}
   const escape=((before[0]-car.x)*dx+(before[1]-car.z)*dz)/distance*scale;assert(escape>1.5,'Vehicle can reverse away from '+fixture.name);escapeCases++;
  }
@@ -191,5 +190,5 @@ assert(labels.includes('GENESTA PARK')&&labels.includes('ENCINO'));
 let triangles=0;const mats=new Set(),textures=new Set();scene.traverse(o=>{assert(!o.isLight,'The park adds no dynamic GPU lights');if(!o.isMesh)return;triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;mats.add(o.material);if(o.material.map)textures.add(o.material.map)});
 assert(triangles<18000,'Park exceeds the small static scenery budget');assert(textures.size===1);
 worldDamage.restoreCurrentEra();
-console.log(JSON.stringify({coverage:fixturesOnly?'fixtures':sceneWalkOnly?'scene-and-walking':'full',routeSamples,courtSamples,paintRays,fixtureRays,pathWidthSamples,connectorSamples,vacatedProbes,vehicleStops,hoverStops,escapeCases,controllerFrames,facadeGap,landscapeGap,triangles,materials:mats.size,textures:textures.size,hoops:2,trees:park.trees.length,tables:park.tables.length,benches:park.benches.length,retainedParkPalms:retainedParkPalms.length}));
-console.log('Genesta Park passed: full-size north/south court, broad lawn/promenade, rotated paint/boards/rims/lamps, real vehicle contacts and escapes, preserved neighbors and clear former fixture locations.');
+console.log(JSON.stringify({coverage:fixturesOnly?'fixtures':sceneWalkOnly?'scene-and-walking':'full',routeSamples,courtSamples,paintRays,fixtureRays,pathWidthSamples,connectorSamples,vacatedProbes,vehiclePasses,hoverPasses,escapeCases,controllerFrames,facadeGap,landscapeGap,triangles,materials:mats.size,textures:textures.size,hoops:2,trees:park.trees.length,tables:park.tables.length,benches:park.benches.length,retainedParkPalms:retainedParkPalms.length}));
+console.log('Genesta Park passed: full-size north/south court, broad lawn/promenade, rotated paint/boards/rims/lamps, ground and hover crossings, preserved neighbors and clear former fixture locations.');

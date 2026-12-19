@@ -14,8 +14,8 @@ import {createExplorationProgress} from '../dist/exploration-progress.mjs';
 import {explorationCatalog,createExplorationObserver} from '../dist/exploration-catalog.mjs';
 import {createDiscoveryNameLookup} from '../dist/discovery-reward.mjs';
 import {valleyTributes} from '../dist/valley-tributes.mjs';
-import {advanceCar,createDriveState,carBody,carContains,carExitPoint,fleetHomes,toggleVehicleFlight} from '../dist/driving.mjs';
-import {districtPalms,districtPalmGroundBlocked} from '../dist/district-palms-plan.mjs';
+import {advanceCar,createDriveState,carBody,carExitPoint,fleetHomes,toggleVehicleFlight} from '../dist/driving.mjs';
+import {districtPalms} from '../dist/district-palms-plan.mjs';
 import {flightSolidHeight,baseFlightSolidHeight} from '../dist/delorean-flight.mjs';
 import {districtHeight} from '../dist/district-plan.mjs';
 import {wildernessHeightAt,wildernessObstacle,wildernessSolidHeight} from '../dist/wilderness.mjs';
@@ -26,7 +26,7 @@ const {losEncinosPark:park,losEncinosParkPoint:point,losEncinosParkLocal:local,
  losEncinosCeiling:ceiling}=parkPlan;
 const args=process.argv.slice(2),arg=name=>{const at=args.indexOf(name);return at<0?undefined:args[at+1]};
 const eras=['brick','photo','modern','wilderness'],checks=[];
-const counts={walkingSteps:0,blockingCases:0,roofCases:0,vehicleFrames:0,vehicleCases:0,palmCases:0,discoveryCases:0,readerCases:0};
+const counts={walkingSteps:0,blockingCases:0,roofCases:0,vehicleFrames:0,vehicleCases:0,oakCases:0,discoveryCases:0,readerCases:0};
 const close=(actual,expected,label,tolerance=1e-6)=>assert(Number.isFinite(actual)&&Math.abs(actual-expected)<=tolerance,`${label}: ${actual} versus ${expected}`);
 
 const flowURL=new URL('./check-time-travel-flow.mjs',import.meta.url),flowText=await readFile(flowURL,'utf8');
@@ -125,46 +125,31 @@ for(const era of eras){
 }
 pass('Closed shells, pond, veranda headroom and sloped roof support agree across walking, driving and flight');
 
-// Three established district palms remain visible within the developed park
-// parcel. Its early support return must retain their original stem collision,
-// while the 1880s must not gain invisible versions of those neighborhood palms.
-const parkPalmIds=['district-palm-18','district-palm-234','district-palm-235'];
-for(const era of eras)for(const id of parkPalmIds){
- setEra(era);const wild=era==='wilderness',modern=era==='modern',blocked=h.flow.otherObstacle;
- const palm=districtPalms.find(t=>t.id===id),p=palm.p,[u,v]=local(...p);
- assert(palm&&parkPlan.losEncinosParkContains(...p),'Palm regression samples use actual retained park trunks');
- assert(districtPalmGroundBlocked(...p,0),'The existing district plan marks the visible trunk solid');
- assert(!parkBlocked(...p),'This regression isolates an existing palm from authored park solids');
- if(wild){
-  close(h.flow.walkHeight(...p,0),0,'1880s has no hidden district-palm walking wall');
-  close(support(...p,0,blocked,false,true,false),0,'1880s has no hidden district-palm vehicle wall');
- }else{
-  assert.equal(h.flow.walkHeight(...p,0),null,`${era} ${id} retains walking collision inside the park`);
-  assert.equal(support(...p,0,blocked,false,false,modern),null,`${era} ${id} retains vehicle collision inside the park`);
- }
- const walkStart=point(u-1.2,v);place(walkStart,0);
- for(let step=1;step<=12;step++){
-  const target=point(u-1.2+step*.1,v),world=e.world(target);
+// The current parcel is east of Balboa. Its own oaks appear in all four
+// eras and the roadside palm planting must remain outside the grounds.
+assert(!districtPalms.some(t=>parkPlan.losEncinosParkContains(...t.p)),'District palms stay off the relocated grounds');
+assert(park.trees.length>=6);
+for(const era of eras)for(const tree of park.trees){
+ setEra(era);
+ const p=tree.p,[u,v]=local(...p);
+ assert(parkPlan.losEncinosParkContains(...p));
+ assert(parkBlocked(...p),'The visible oak has a solid trunk');
+ assert.equal(h.flow.walkHeight(...p,0),null,era+' walker blocked by an oak');
+ assert(!parkPlan.losEncinosVehicleBlocked(...p),'Decorative tree trunks do not trap the fleet');
+ const dx=u<0?1:-1;
+ const start=point(u+dx*(tree.radius+1),v);
+ assert.equal(h.flow.walkHeight(...start,0),0,era+' clear approach to the trunk at '+p);
+ place(start,0);
+ for(let step=1;step<=18;step++){
+  const target=point(u+dx*(tree.radius+1)*(1-step/18),v),world=e.world(target);
   h.flow.step(world[0]-e.x,world[1]-e.z);counts.walkingSteps++;
-  if(!wild)assert(!districtPalmGroundBlocked(...e.grid([e.x,e.z]),e.y),`${era} actual walking cannot enter ${id}`);
+  assert(!parkBlocked(...e.grid([e.x,e.z]),e.y),era+' walker stays outside the trunk');
  }
- const actual=e.grid([e.x,e.z]);
- if(wild){close(actual[0],p[0],'1880s walker reaches the absent trunk x');close(actual[1],p[1],'1880s walker reaches the absent trunk z')}
- else assert(Math.hypot(actual[0]-p[0],actual[1]-p[1])*SCALE>=palm.radius,`${era} actual walker stays outside ${id}`);
- const car=createDriveState({p:point(u-6.5,v),y:0,yaw:heading(point(u-1,v),p)});
- let crossedTrunk=false,movedMetres=0;
- for(let frame=0;frame<180;frame++){
-  const previous=[car.x,car.z];advanceCar(car,{forward:true},1/60,era==='brick',blocked,wild,modern);
-  movedMetres+=Math.hypot(car.x-previous[0],car.z-previous[1])*SCALE;
-  const intersects=carContains(car,...p,.75);crossedTrunk||=intersects;
-  if(!wild)assert(!intersects,`${era} a moving full vehicle body cannot cross ${id}`);
-  counts.vehicleFrames++;
- }
- assert(movedMetres>2,'The trunk approach exercises actual driving, not a blocked starting pose');
- assert.equal(crossedTrunk,wild,'Only the era without that visible palm permits a vehicle across its old trunk position');
- counts.palmCases++;counts.vehicleCases++;
+ const actual=e.grid([e.x,e.z]),distance=Math.hypot(actual[0]-p[0],actual[1]-p[1])*SCALE;
+ assert(distance>=tree.radius&&distance<tree.radius+.42,'Approach stops at the visible oak');
+ counts.oakCases++;
 }
-pass('Actual walking and full vehicle movement preserve three visible district-palm trunks in developed eras without hidden 1880s collisions');
+pass('The relocated park uses its six visible oaks in all four eras');
 
 // Drive a real normal car through the entrance, then continue toward the pond.
 // Keep the full body outside the basin on every frame, including a fast impact.

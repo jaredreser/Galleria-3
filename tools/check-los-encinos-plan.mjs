@@ -96,7 +96,9 @@ assert(!blocked(...porch,0,1.64)&&blocked(...porch,0,3.8),'Veranda permits walke
 assert(ceiling(...porch,0)>2.65&&ceiling(...porch,0)<3.15);
 assert.equal(height(...porch,porchRoof),porchRoof);
 const pond=point(...park.pond.center);
-assert(blocked(...pond)&&vehicleBlocked(...pond),'Pond blocks ground movement');
+assert(blocked(...pond),'Pond blocks walking');
+assert(!vehicleBlocked(...pond),'The low level vehicle fixture list omits decorative water');
+assert.equal(height(...pond,0,{vehicle:true}),0);
 assert.equal(height(...pond,0),null);assert.equal(height(...pond,park.pond.edgeHeight),null,'Water cannot become a hidden platform');
 assert.equal(ceiling(...pond),Infinity);supportChecks+=9;
 for(const t of park.trees){assert(blocked(...t.p),'Oak trunks match visible planting');assert(flightHeight(...t.p)>t.height*.75);supportChecks+=2}

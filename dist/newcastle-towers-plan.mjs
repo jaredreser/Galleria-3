@@ -1,6 +1,6 @@
 import {collisionParts} from './vehicle-scenery-policy.mjs';
 import {genestaParkPoint} from './genesta-park-plan.mjs';
-// Photo-based, east-facing Newcastle Towers at the western green edge.
+// Photo-based, east-facing Newcastle Towers immediately west of Genesta Park.
 // Horizontal coordinates use .31 m grid units; elevations and radii use metres.
 // Visible boxes, rails, stair treads and tree stems are the shared hard geometry.
 const M=.31,F=Object.freeze;
@@ -117,14 +117,13 @@ function segmentDistance(x,z,a,b){const dx=b[0]-a[0],dz=b[1]-a[1],length2=dx*dx+
 const onPath=(x,z)=>entryPath.slice(1).some((b,i)=>segmentDistance(x,z,entryPath[i],b).distance<=pathWidth/2);
 const court=B([-1620,86,-1533,159]);
 const entranceBounds=B([-1533,117,-1512,130]);
-// The rear roof meets the unchanged border. Clip only the former 0.93 m
-// strip of decorative lawn beyond it; the complete building retains its size.
+// Keep the complete west lawn behind the relocated rear roof.
 const translatedParcel=B([-1647,55,-1490,190]),parcel=F([translatedParcel[0],translatedParcel[1],translatedParcel[2],translatedParcel[3]]);
 export const newcastleTowers=F({
  id:'newcastle-towers',name:'Newcastle Towers',bounds:parcel,building,outline:rect(building),walls,roofs:F(roofs),
  solids:F(solids),beams:F(beams),gallerySlabs:F(gallerySlabs),steps:F(steps),stairFlights:F(stairFlights),railRuns:F(railRuns),trees,pool,sign,court,entranceBounds,entryPath,pathWidth,
  floors:F([.02,3.2,6.4]),roofTop:10.58,entrance:P([-1512,123.5]),entranceClearHeight:2.98,
- visitorStop:F({id:'newcastle-towers',name:'Newcastle Towers',p:P([-1415,130]),target:P([-1535,122]),height:0,level:0,pitch:.10,fov:48,outdoor:true,regional:true,shared:true,description:'The palm-lined apartment courtyard at the western border, directly west of Genesta Park.'}),
+ visitorStop:F({id:'newcastle-towers',name:'Newcastle Towers',p:P([-1415,130]),target:P([-1535,122]),height:0,level:0,pitch:.10,fov:48,outdoor:true,regional:true,shared:true,description:'The palm-lined apartment courtyard west of Genesta Park in Encino.'}),
  courtyardStop:F({id:'newcastle-courtyard',name:'Newcastle Towers courtyard',p:P([-1536.5,124]),target:P([-1593,127]),height:3.2,level:0,pitch:-.14,fov:68,outdoor:true,regional:true,shared:true,description:'The shared pool and garden court viewed from the first upper gallery.'}),
  discovery:F({p:P([-1538,123.5]),height:.02}),
  gardenBeds:F([F([[-1611,114],[-1603,112],[-1597,117],[-1597,125],[-1601,129],[-1610,127]].map(P)),F([[-1611,135],[-1605,132],[-1597,138],[-1597,147],[-1603,150],[-1611,146]].map(P))]),
