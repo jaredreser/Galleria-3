@@ -1274,7 +1274,12 @@ export function buildMall(worldScene) {
  [boxG,cylG,roundG,...temps].forEach(g=>g.dispose());
  return {
   setChristmas,setSnow,setBotScan,windowBooth,setModern,setHayvenhurstRevealed,
-  updateValley:valley.update,valleyStats:valley.stats,
+  updateValley(camera,visible=true){
+   valley.update(camera,visible);
+   distantNeighborhood.group.visible=visible;
+   exteriorDetails.updatePalms(camera,visible);
+  },
+  valleyStats:valley.stats,
   neighborhoodStats:distantNeighborhood.stats,scatteredHouseStats,tributes,
   bankCanyonSeat,bankCastleCanyonSeat,
   setFreewayVisible(visible){freewayGroup.visible=visible},

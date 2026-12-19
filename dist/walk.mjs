@@ -2067,7 +2067,8 @@ function tick(time){
  if(dirty){
   const area=lightingArea(gx,gz);
   // Broken walls can open a new sightline from the enclosed shopping floors.
-  model.setFreewayVisible(in2000s()||area==='outdoor'||gx<0||gz<57||gz>425||worldDamage.stats.activeCells>0);
+  const seeFreeway=in2000s()||area==='outdoor'||gx<0||gz<57||gz>425||worldDamage.stats.activeCells>0;
+  model.setFreewayVisible(seeFreeway);
   applyLighting(timeChoice.value,area,finishChoice.value==='photo',inWilderness());
   if(driving>=0)positionCarCamera(cars[driving]);
   else if(bike.active()){
@@ -2075,7 +2076,7 @@ function tick(time){
    camera.position.set(x+Math.cos(yaw)*side-Math.sin(yaw)*back,y+(side?1.60:1.47),z+Math.sin(yaw)*side+Math.cos(yaw)*back);
    camera.rotation.set(pitch,-yaw,0,'YXZ');
   }else{camera.position.set(x,eyeY+(boothReturn?1.18:1.64),z);camera.rotation.set(pitch,-yaw,0,'YXZ')}
-  if(!inWilderness())model.updateValley?.(camera.position);
+  if(!inWilderness())model.updateValley?.(camera.position,seeFreeway||gx>445);
   updateLabels();renderer.render(scene,camera);
   if(graphicsContextLost())return;
   dirty=false;if(first){$('loading').hidden=true;first=false;if(mobileGuard)setTimeout(mobileGuard.clear,20000)}

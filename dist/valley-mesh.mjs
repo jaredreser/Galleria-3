@@ -210,8 +210,9 @@ export function createValleyMesh(parent,world){
   }
   cells.clear();colors.clear();
   let current,position,isSnow=false;
-  function update(camera){
-   position=camera;
+  function update(camera,visible=true){
+   position=camera;group.visible=visible;
+   if(!visible)return;
    for(const {mesh,era,sphere,reach} of layers){
     const active=era==='all'||era===current||era==='late'&&current!=='brick'||era==='early'&&current!=='modern';
     mesh.visible=active&&(!camera||sphere.center.distanceToSquared(camera)<(reach+sphere.radius)**2);
@@ -229,7 +230,7 @@ export function createValleyMesh(parent,world){
     a.needsUpdate=true;
    }
   }
-  return {stats,restore,update,setSnow,setEra(era){current=era;update(position)}};
+  return {stats,restore,update,setSnow,setEra(era){current=era;update(position,group.visible)}};
  }
  return {at,finish};
 }

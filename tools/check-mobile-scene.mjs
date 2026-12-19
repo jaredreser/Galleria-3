@@ -30,6 +30,39 @@ globalThis.document={createElement(tag){
 },createElementNS:()=>({addEventListener:noop,removeEventListener:noop})};
 const {buildMall}=await import('../dist/architecture.mjs');
 const scene=new T.Group(),model=buildMall(scene);
+// The Valley atlas and spatial cells are shared by all finishes. A hidden
+// neighborhood must not leave crew, signs or ground detail in the draw list.
+const region=scene.getObjectByName('San Fernando Valley streets');
+const distant=scene.getObjectByName('Distant building shells').parent;
+const palms=scene.getObjectByName('Shared neighborhood and parking').children.find(g=>g.name==='District palms');
+const geometry=new Map(palms.children.map(m=>[m,m.geometry]));
+const location=new T.Vector3(0,1.64,0);
+const {tiles,bytes:buffers,triangles}=model.valleyStats;
+assert(tiles>0&&tiles<=192);assert(buffers<14*1024*1024&&triangles<310000);
+const texture=region.children[0].material.map;
+assert.equal(texture.image.width,mobile?1024:2048);assert.equal(texture.image.height,mobile?768:1536);
+for(const m of region.children){
+ assert.equal(m.material.map,texture);
+ const g=m.geometry;
+ assert(g.index.array instanceof Uint16Array&&g.attributes.position.count<65536);
+ assert(g.attributes.uv.normalized&&g.attributes.color.normalized);
+ for(const i of g.index.array)assert(i<g.attributes.position.count);
+}
+model.updateValley(location,false);model.setFinish(false);
+assert(!distant.visible&&!region.visible,'Enclosed mall can omit the entire region');
+model.updateValley(location,true);
+assert(region.visible&&distant.visible);
+assert(region.children.some(m=>m.visible)&&region.children.some(m=>!m.visible));
+const simplified=palms.children.filter(m=>m.geometry!==geometry.get(m));
+assert(simplified.length>0);
+for(const m of simplified)assert(m.geometry.index.count<geometry.get(m).index.count);
+const far=simplified[0],proxy=far.geometry;
+model.updateValley(far.boundingSphere.center,true);
+assert.equal(far.geometry,geometry.get(far),'Moving close restores the detailed palm');
+model.updateValley(location,true);assert.equal(far.geometry,proxy,'Shared distant geometry is reused');
+model.setFinish(true);model.updateValley(null,true);
+assert(palms.children.every(m=>m.geometry===geometry.get(m)&&m.visible));
+console.log({tiles,buffers,triangles,simplifiedPalmCells:simplified.length});
 const bytes=list.reduce((n,c)=>n+c.width*c.height*4,0);
 assert(signs.length>=3);
 const pixels=c=>c.getContext('2d').getImageData(0,0,c.width,c.height).data;

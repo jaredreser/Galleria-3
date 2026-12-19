@@ -122,11 +122,21 @@ assert(slabTop&&fragmentCutsHit(slabTop),'The same overhead slab also loses its 
 assert(maxGradeRise<=1.40,'The support allowance covers every real grade across the truck footprint');
 assert.deepEqual(supportMismatches,[],'Walking support stays on the preserved actual grade (maximum rendered grade offset '+maxGradeRise.toFixed(3)+' m)');
 
-let families=new Set(),compiled=0,instanced=0;
+let families=new Set(),compiled=0,instanced=0,protectedCount=0;
 function verifyMaterials(){
  const materials=new Set();
  scene.traverse(node=>{
   if(!node.isMesh)return;
+  // The protected reveal mailbox and the parked tribute cars keep their
+  // original shaders. No other neighborhood object is exempt here.
+  for(let p=node;p;p=p.parent)if(p.userData?.noWorldDamage){
+   const names=[];for(let q=node;q;q=q.parent)names.push(q.name);
+   assert(names.includes('Hayvenhurst reveal mailbox')||names.includes('Barry’s locked driveway cars'));
+   for(const material of [node.material,node.customDepthMaterial,node.customDistanceMaterial].flat().filter(Boolean)){
+    assert(!material.customProgramCacheKey().includes('galleria-world-damage'),'Protected object received a damage shader');
+   }
+   protectedCount++;return;
+  }
   if(node.isInstancedMesh)instanced++;
   const list=Array.isArray(node.material)?node.material:[node.material];
   for(const material of list)if(material&&!material.isShaderMaterial)materials.add(material);
@@ -149,7 +159,7 @@ function verifyMaterials(){
   }
  }
 }
-verifyMaterials();
+verifyMaterials();assert(protectedCount>0);
 model.setModern(true);damage.setEra('modern');damage.bindScene(scene);verifyMaterials();
 assert(!damage.clears(36,180,0),'The rebuilt site starts intact');
 model.setModern(false);model.setFinish(true);damage.setEra('photo');model.setChristmas(true);damage.bindScene(scene);verifyMaterials();
@@ -173,10 +183,11 @@ damage.setEra('brick');assert(damage.clears(36,180,0),'Original holes survive la
 // The newly occupied northern and side parcels lie beyond the legacy mask.
 // Probe real house mesh fragments there, including rectangular texture rows.
 const {scatteredHouses,scatteredHousePoint}=await import('../dist/scattered-houses-plan.mjs');
-let newHouseCuts=0;
+const {valleyLandmarks,valleyPoint}=await import('../dist/valley-places-plan.mjs');
+let newHouseCuts=0,landmarkCuts=0;
 for(const era of ['brick','photo','modern']){
  damage.setEra(era);model.setFinish(era!=='brick');model.setModern(era==='modern');model.setChristmas(false);scene.updateMatrixWorld(true);
- for(const id of ['scattered-house-0-11','scattered-house-23-0','scattered-house-24-15']){
+ for(const id of ['scattered-house-7-4','scattered-house-23-0','scattered-house-24-15']){
   const house=scatteredHouses.find(h=>h.id===id);assert(house);
   const a=scatteredHousePoint(house,-house.width/2-2,0),b=scatteredHousePoint(house,house.width/2+2,0);
   const aw=world(a),bw=world(b),start=new T.Vector3(aw[0],1.7,aw[1]),finish=new T.Vector3(bw[0],1.7,bw[1]);
@@ -189,5 +200,19 @@ for(const era of ['brick','photo','modern']){
   for(const hit of hits){assert(fragmentCutsHit(hit),id+' fragment uses the extended GPU mask');newHouseCuts++}
   assert.equal(heightAt(...house.p,0,0,era==='brick',era==='modern'),0,'The visible house passage also opens walking collision');
  }
+ for(const id of ['balboa-donuts','station-83','van-nuys-city-hall']){
+  const site=valleyLandmarks.find(s=>s.id===id);
+  const a=valleyPoint(site,0,-site.d/2-2),b=valleyPoint(site,0,site.d/2+2);
+  const aw=world(a),bw=world(b),start=new T.Vector3(aw[0],1.7,aw[1]),finish=new T.Vector3(bw[0],1.7,bw[1]);
+  const ray=new T.Raycaster(start,finish.clone().sub(start).normalize(),0,start.distanceTo(finish));
+  const hits=ray.intersectObject(scene,true).filter(hit=>visible(hit.object)&&hitMaterial(hit).name==='Valley architecture');
+  assert(hits.length>=2&&hits.every(h=>!fragmentCutsHit(h)),id+' has intact walls');
+  assert.equal(heightAt(site.x,site.z,0,0,era==='brick',era==='modern'),null);
+  const yaw=Math.atan2(b[0]-a[0],a[1]-b[1]);
+  damage.carveSegment({x:a[0],z:a[1],y:0,yaw},{x:b[0],z:b[1],y:0,yaw},body);
+  for(const hit of hits){assert(fragmentCutsHit(hit),id+' matches the extended mask');landmarkCuts++}
+  assert.equal(heightAt(site.x,site.z,0,0,era==='brick',era==='modern'),0,id+' has open support');
+ }
 }
+console.log({landmarkCuts,protectedCount});
 console.log('Full destruction scene passed: '+lowerHits.length+' real wall/interior intersections, '+openedWallPoints+' actual blocked facade points opened, '+upperHits.length+' upper surfaces preserved; '+protectedSlopePoints+' real freeway/garage/basement grade points (maximum '+maxGradeRise.toFixed(3)+' m above cut floor) and raised sidewalk retained while concrete columns and BOTH overhead slab faces cut; '+compiled+' production surface/depth/distance material bindings; '+newHouseCuts+' actual northern/western/eastern house fragments cut in all eras; lazy modern and instanced Christmas geometry; stable warmed resources.');

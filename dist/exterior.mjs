@@ -475,7 +475,7 @@ export function buildExterior({historic=draw=>draw(),modernOnly=()=>{},originalH
   });
  }
  treeGrowth.finish();
- buildDistrictPalms({parent:treeParents.shared,at,palms:districtPalms.filter(p=>p.zone!=='hayvenhurst-house')});
+ const streetPalms=buildDistrictPalms({parent:treeParents.shared,at,palms:districtPalms.filter(p=>p.zone!=='hayvenhurst-house')});
  buildDistrictPalms({parent:treeParents.hayvenhurst||treeParents.shared,at,palms:districtPalms.filter(p=>p.zone==='hayvenhurst-house')});
  // The long view out of the west portal ends on a small residential block.
  // Reuse the street materials, with a few simple rooflines and tree crowns.
@@ -577,6 +577,6 @@ export function buildExterior({historic=draw=>draw(),modernOnly=()=>{},originalH
   }
  }
  buildDistantLandmarks({material,box,cylinder,beam});
- return {setTreeGrowth:treeGrowth.setTreeGrowth,setEra:era=>{roadFinish.setEra(era);castleDetails.setEra(era);laReinaDetails.setEra(era)},castlePark:castleDetails,
+ return {updatePalms:streetPalms.updateDetail,setTreeGrowth:treeGrowth.setTreeGrowth,setEra:era=>{roadFinish.setEra(era);castleDetails.setEra(era);laReinaDetails.setEra(era)},castlePark:castleDetails,
   setBasinSnow:basinDetails.setSnow,basinStats:basinDetails.stats};
 }
