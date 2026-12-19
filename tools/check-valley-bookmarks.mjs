@@ -1,0 +1,61 @@
+// Stable player state across the map change, including stops that are not
+// advertised in the public guide. No connection to the predecessor required.
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {readFile} from 'node:fs/promises';
+import {places,grid} from '../dist/plan.mjs';
+import {modernPlaces} from '../dist/modern-galleria-plan.mjs';
+import {explorationCatalog} from '../dist/exploration-catalog.mjs';
+import {fleetHomes} from '../dist/driving.mjs';
+import {vehicleUnlockSteps} from '../dist/vehicle-unlocks.mjs';
+import {archiveViews} from '../dist/visits.mjs';
+import {regionalAccessStops} from '../dist/regional-access-plan.mjs';
+import {valleyStops} from '../dist/valley-places-plan.mjs';
+
+// The reference is the imported game in ee7209d. Membership, ordering,
+// fleet slots and unlock thresholds are independent of world coordinates.
+const digest=o=>createHash('sha256').update(JSON.stringify(o)).digest('hex');
+const ids=items=>items.map(o=>o.id);
+const catalogs=Object.fromEntries(Object.entries(explorationCatalog).map(([k,list])=>[k,ids(list)]));
+const stable={...catalogs,order:fleetHomes.map(o=>[o.name,o.profile]),unlocks:vehicleUnlockSteps,modern:ids(modernPlaces)};
+assert.equal(digest(stable),'5645a9c7c89626540bd3d18ea1707c000cbbef1ca64daf85163f1086cdcad3a9',
+ 'Keep every discovery ID, vehicle slot, reward rule and modern place');
+const additions=new Set(ids([...valleyStops,...regionalAccessStops.slice(3)]));
+const prior=ids(places).filter(id=>!additions.has(id));
+assert.equal(prior.length,157);
+assert.equal(digest(prior),'06dac2bfe21b9bd25b9a76750b0c802a6fdcdaf9c53a9de4108996ba27946468',
+ 'Previously bookmarked locations must survive a move');
+assert.equal(new Set(ids(places)).size,prior.length+additions.size);
+
+// Use the production link resolver, visit action, walking support, and
+// vehicle obstacles. Include the era changes tied to historical photographs.
+const flowURL=new URL('./check-time-travel-flow.mjs',import.meta.url);
+const source=await readFile(flowURL,'utf8'),boundary='// Exercise the actual URL/embedded-start bootstrap';
+assert.equal(source.split(boundary).length,2);
+const foundation=source.slice(0,source.indexOf(boundary))
+ .replace(/from\s*(['"])\.\.\/dist\//g,(_,q)=>'from '+q+new URL('../dist/',flowURL).href)
+ .replaceAll('import.meta.url',JSON.stringify(flowURL.href));
+const {harness}=await import('data:text/javascript;base64,'+Buffer.from(foundation+'\nexport {harness};').toString('base64'));
+const arrivals={},visited=new Set();
+for(const era of ['brick','photo','modern']){
+ const {ctx,flow}=harness();
+ ctx.timeTravel={...ctx.timeTravel,unlocked:true,unlimitedSwitches:true};
+ const all=era==='modern'?[...modernPlaces,...places]:places;
+ arrivals[era]=0;
+ for(const source of all){
+  if(source.finish&&source.finish!==era)continue;
+  assert(flow.changeFinish(era));ctx.ready=true;
+  const {id}=source,label=era+' '+id,stop=flow.linkedPlace(id);
+  assert.equal(stop?.id,id,label);
+  if(era==='modern'&&flow.legacyPlace(stop))continue;
+  assert(flow.go(stop,false),label+' must accept a visit');
+  assert.equal(ctx.timeTravel.era,archiveViews[id]?.finish??era,label+' arrives in the correct era');
+  const [x,z]=grid([ctx.x,ctx.z]),y=ctx.y,floor=flow.walkHeight(x,z,y);
+  assert(Number.isFinite(floor)&&Math.abs(floor-y)<.35,label+' must have a supporting surface');
+  assert(!flow.otherObstacle(x,z,y,.18),label+' must be clear of scenery and parked vehicles');
+  arrivals[era]++;visited.add(id);
+ }
+}
+for(const id of ids([...places,...modernPlaces]))assert(visited.has(id),'No supported visit to '+id);
+console.log({arrivals,unique:visited.size,previous:prior.length,newStops:additions.size,
+ discoveries:Object.values(catalogs).flat().length,fleet:fleetHomes.length,rewards:vehicleUnlockSteps.length});

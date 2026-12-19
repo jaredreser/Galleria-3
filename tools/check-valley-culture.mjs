@@ -24,8 +24,11 @@ assert.deepEqual(displays.map(t=>t.id).sort(),[...ids].sort());
 assert.deepEqual(Object.keys(valleyCultureHistories).sort(),[...ids].sort());
 const legacy=valleyTributes.filter(t=>!newIds.has(t.id)).map(({build,...entry})=>entry);
 assert.equal(legacy.length,25);
-assert.equal(hash(JSON.stringify(legacy)),'03c6b069e732e76a9bbacd8f53d91129a83a57ee995c1db3819609a70015fbc3',
- 'All 25 preexisting locations, clues, stories, sources, era rules and saved IDs remain byte-identical');
+// Frozen at the Galleria 3 import (ee7209d). Six markers move with their
+// sites. Reader positions and approaches are tested in the world below.
+const stories=valleyTributes.map(({build,p,readerPoint,walkRoute,...entry})=>entry);
+assert.equal(hash(JSON.stringify(stories)),'8da650704f9d29a2ef49c2401298604f69e22b5bfe054bd7399015a371a51388',
+ 'All 34 clues, stories, sources, era rules and saved IDs match the imported release');
 
 const wordCounts={};
 for(const t of valleyTributes.filter(t=>newIds.has(t.id))){
@@ -104,7 +107,7 @@ for(const era of developed){
 }
 const modules=['valley-tributes.mjs','valley-culture-history.mjs','tribute-valley-culture.mjs','tribute-valley-pioneers.mjs'];
 const hashes=Object.fromEntries(await Promise.all(modules.map(async name=>[name,hash(await readFile(new URL('../dist/'+name,import.meta.url)))])));
-const receipt={status:'PASS',release:143,subjects:ids,guideEntries:34,legacyEntries:25,legacyMetadataUnchanged:true,
+const receipt={status:'PASS',release:'Galleria 3',subjects:ids,guideEntries:34,legacyEntries:25,storyContentUnchanged:true,
  walkingSteps,approaches,readerPositions,savedStories:34,wordCounts,hashes,
  limitations:['Production movement and save logic run with state adapters, not a browser renderer.','This does not measure physical-device stability, GPU memory or frame rate.']};
 if(process.argv[2])await writeFile(process.argv[2],JSON.stringify(receipt,null,2)+'\n');

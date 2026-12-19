@@ -35,7 +35,7 @@ const byEra=new Map([
  ["iceland","",""],
  ["van-nuys-wash","",""],
  ["sherman-oaks-hospital","",""],
- ["sherman-oaks-park","","modern"],
+ ["sherman-oaks-park","",""],
  ["lamplighter","photo","modern"],
  ["sherman-oaks-cinema","photo","modern"],
  ["casa-de-cadillac","photo","modern"],
