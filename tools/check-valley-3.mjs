@@ -7,7 +7,7 @@ import {advanceCar,createDriveState,fleetHomes,vehicleGroundHeight} from '../dis
 import {worldDamage} from '../dist/world-damage.mjs';
 import {valleyBounds,balboaX,vanNuysX,shermanZ,victoryZ,burbankZ,airportHayvenhurstX,tunnel,tunnelHeight} from '../dist/valley-grid.mjs';
 import {hayvenhurstRoad,onBoulevard,venturaCenterZ,sepulvedaCenterX} from '../dist/road-grid.mjs';
-import {valleyLots,valleyLandmarks} from '../dist/valley-places-plan.mjs';
+import {valleyLots,valleyLandmarks,valleyPoint,valleyRoof,valleyHeight,washBay} from '../dist/valley-places-plan.mjs';
 import {valleyJunctions} from '../dist/valley-junctions.mjs';
 import {moonBridge,gardenBridgeHeight,velodrome,trackHeight} from '../dist/valley-recreation-plan.mjs';
 import {regionalAccessRoadAt,regionalAccessRoads,regionalRiverBridges} from '../dist/regional-access-plan.mjs';
@@ -46,9 +46,17 @@ for(const blvd of ['Balboa Bl','Hayvenhurst Av','Sepulveda Bl','Van Nuys Bl']){
  }
 }
 assert.equal(stats.bridges,8);
+// On Burbank the river is nearly north-south. Its full swept width must
+// remain inside the bridge, including both right and left shoulders.
+const [bw,bn,be,bs]=regionalRiverBridges.find(b=>b.road==='burbank').bounds;
+for(let x=bw-36;x<=be+36;x++){
+ const z=riverCenterZ(x);
+ if(z+riverHalfWidth>=bn&&z-riverHalfWidth<=bs)assert(x>=bw&&x<=be,'Burbank deck ends in the river');
+}
 const overlaps=([w,n,e,s],[a,b,c,d],pad=0)=>w<c+pad&&e>a-pad&&n<d+pad&&s>b-pad;
 const occupied=[...sceneryBuildingBounds,...northRetailSites.map(o=>o.lot),genestaPark.lot,losEncinosPark.lot,
- basinDam.bounds,vanNuysAirport.bounds,vanNuysAirport.runway.bounds,fashionSquare.bounds,...valleyCollege.grounds,
+ basinDam.bounds,vanNuysAirport.bounds,vanNuysAirport.runway.bounds,fashionSquare.bounds,fashionSquare.northApproach,fashionSquare.southApproach,
+ ...valleyCollege.grounds,...valleyCollege.approaches,
  ...[...districtBuildings,...neighborhoodBuildings,...scatteredHouses,...valleyCollege.buildings,
   ...fashionSquare.buildings,...vanNuysAirport.buildings].map(o=>o.bounds)].filter(Boolean);
 const freewaySegments=regionalRoads.flatMap(({points,halfWidth})=>points.slice(1).map((p,i)=>[p,points[i],halfWidth+4]));
@@ -74,8 +82,9 @@ for(const {id,lot} of valleyLots){
  occupied.push(lot);
 }
 console.log('Lot and grid checks passed.');
+let openTunnel=false;
 function support(x,z,y,modern){
- for(const h of [heightAt(x,z,y,0,true,modern),vehicleGroundHeight(x,z,y,{modern})]){
+ for(const h of [heightAt(x,z,y,0,openTunnel,modern),vehicleGroundHeight(x,z,y,{modern})]){
   assert(h!=null&&Math.abs(h-y)<.04,'Unexpected floor '+h+' at '+[x,z,y]+' modern='+modern);
  }
  stats.footAndWheelProbes++;
@@ -97,7 +106,7 @@ function drive(label,start,end,home,modern){
  car.speed=13;
  let low=0;
  for(let i=0;i<len*1.25;i++){
-  advanceCar(car,{forward:car.speed<13},1/30,true,()=>false,false,modern);
+  advanceCar(car,{forward:car.speed<13},1/30,openTunnel,()=>false,false,modern);
   stats.frames++;
   assert(car.speed>5&&Number.isFinite(car.y)&&!car.airborne,label+' obstruction at '+[car.x,car.z,car.y]);
   low=Math.min(low,car.y);
@@ -111,11 +120,18 @@ function drive(label,start,end,home,modern){
 const truck=fleetHomes.find(v=>v.body?.height===3.9&&v.body?.halfLength>=6.5);
 assert(truck&&fleetHomes.length===58);
 for(const era of ['brick','photo','modern']){
- worldDamage.setEra(era);
+ worldDamage.setEra(era);openTunnel=era==='brick';
  const modern=era==='modern';
  for(const {p,y=0,name} of fleetHomes){
-  assert(heightAt(...p,y,0,true,modern)!=null&&vehicleGroundHeight(...p,y,{modern})!=null,name+' parking blocked');
+  assert(heightAt(...p,y,0,openTunnel,modern)!=null&&vehicleGroundHeight(...p,y,{modern})!=null,name+' parking blocked');
   stats.parkingChecks++;
+ }
+ const wash=valleyLandmarks.find(o=>o.kind==='wash');
+ for(const u of [10,29,45])for(let v=-45;v<=42;v+=3){
+  const p=valleyPoint(wash,u,v);
+  support(...p,0,modern);support(...p,washBay.top,modern);
+  assert.equal(valleyRoof(...p,modern),washBay.top);
+  assert.equal(valleyHeight(...p,0,modern,true,4.6),null,'The wash canopy limits vehicle clearance');
  }
  for(const {x,z} of valleyJunctions)support(x,z,0,modern);
  for(let x=tunnel.west;x<=tunnel.east;x+=2)for(const lane of [-20,0,20])support(x,shermanZ+lane,tunnelHeight(x),modern);
@@ -127,6 +143,7 @@ for(const era of ['brick','photo','modern']){
   const a=i*Math.PI/180,{x,z,rx,rz}=velodrome;
   support(x+r*rx*Math.cos(a),z+r*rz*Math.sin(a),trackHeight(r,a),modern);
  }
+ if(process.argv.includes('--surfaces-only'))continue;
  for(const [name,a,b] of legs)for(const home of [fleetHomes[0],truck]){
   drive(name,a,b,home,modern);drive(name,b,a,home,modern);
  }

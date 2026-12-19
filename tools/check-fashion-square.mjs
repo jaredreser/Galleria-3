@@ -19,9 +19,9 @@ const center=b=>[(b[0]+b[2])/2,(b[1]+b[3])/2],clear=()=>false;
 const sceneWalkOnly=process.argv.includes('--scene-walk-only');
 assert.deepEqual(fashionSquareStops.map(s=>s.id),['fashion-square','fashion-square-court']);
 assert.equal(site.courtStop.outdoor,false);assert.equal(site.visitorStop.outdoor,true);
-assert.deepEqual(site.bounds,[850,-395,1570,360],'The inland mall clears the original frontage and the freeway');
-assert.deepEqual(site.northEntry,[1490,-360],'The retained East Valley road connection does not move');
-assert.equal(site.southEntry[0],1360,'The Ventura connection continues to clear named frontage');
+assert.deepEqual(site.bounds,[1950,-1215,2670,-460],'The inland mall clears the original frontage and the freeway');
+assert.deepEqual(site.northEntry,[2590,-1265],'Rear connection to Fulton');
+assert.deepEqual(site.southEntry,[2460,-402],'Visitor driveway ends at Riverside Drive');
 assert.deepEqual(site.drives.map(d=>d.width),[28,36,36],'Lane widths stay full-size');
 assert.equal(site.fountain.radius,5.2,'The fountain stays round and full-size');
 assert.equal(site.storefronts.length,20,'The occupied retail fronts belong to the shared plan');
@@ -50,7 +50,7 @@ for(const road of regionalRoads)for(const [x,z] of road.points)for(const dz of [
  assert(!fashionSquareContains(x,z+dz),'The north parking parcel must not claim freeway support');
 assert.equal(fleetHomes.filter(h=>h.id==='ferris-ferrari').length,1);
 assert.deepEqual(fleetHomes.find(h=>h.id==='ferris-ferrari').p,fashionSquareFerrariParking.p);
-assert(casaDeCadillac.lot[0]-site.southApproach[2]>40,'The entire south road stays west of Casa de Cadillac');
+assert(site.southApproach[0]-casaDeCadillac.lot[2]>40&&casaDeCadillac.lot[1]>site.southEntry[1],'Riverside driveway is northeast of Casa de Cadillac');
 for(const p of districtPalms)assert(!fashionSquareReservedAt(...p.p),'Unreserved district palm at '+p.p);
 for(const h of fleetHomes.filter(h=>h.id!=='ferris-ferrari'))assert(!fashionSquareContains(...h.p),'Mall occupies existing vehicle home '+h.id);
 for(const road of regionalAccessRoads)for(let i=1;i<road.points.length;i++){
@@ -85,7 +85,7 @@ const stats=buildFashionSquare({material,box,panel,beam,cylinder,shape,add,at,ca
 scene.updateMatrixWorld(true);const ray=new T.Raycaster(),down=new T.Vector3(0,-1,0);
 const visible=o=>{for(let p=o;p;p=p.parent)if(!p.visible)return false;return true};
 function cast(p,y,direction,max){ray.set(at(p,y),direction);ray.near=.0001;ray.far=max;return ray.intersectObject(scene,true).filter(h=>visible(h.object))}
-let geometryRays=0,walkingSamples=0,drives=0,closedStops=0,canopyStops=0,bollardStops=0,landings=0,snowRays=0,retainedStorageStops=0;
+let geometryRays=0,walkingSamples=0,drives=0,closedStops=0,canopyStops=0,bollardsChecked=0,landings=0,snowRays=0,retainedStorageStops=0;
 for(const s of [...site.solids,...site.roundSolids]){
  const p=s.p||center(s.bounds),top=fashionSquareFlightHeight(...p),hit=cast(p,top+2,down,top+3)[0];
  assert(hit,'Missing actual solid '+s.id);near(hit.point.y,top,'Shared and rendered top '+s.id,.065);geometryRays++;
@@ -147,7 +147,7 @@ for(const [a,b] of [[[site.ferrariParking.apron[2]+2,site.ferrariParking.p[1]],s
   for(const dir of [new T.Vector3(1,0,0),new T.Vector3(-1,0,0),new T.Vector3(0,0,1),new T.Vector3(0,0,-1)])assert(!cast(p,.7,dir,.95).length,'Ferrari body clearance matches the actual mesh');geometryRays+=5;
  }
 }
-const storageRearWall=mcgeesStorage.point(-8,29.9),openMallPavement=[1280,Z(460)];
+const storageRearWall=mcgeesStorage.point(-8,29.9),openMallPavement=A([1830,460]);
 assert(mcgeesGroundBlocked(...storageRearWall));
 assert(!fashionSquareContains(...storageRearWall),'The retained storage rear corner is outside mall ownership');
 assert.equal(fashionSquareHeight(...storageRearWall,0),undefined,'Mall ground cannot override the retained wall');
@@ -212,12 +212,22 @@ for(const era of ['brick','photo','modern']){
  assert(mcgeesGroundBlocked(storageCar.x+Math.sin(storageCar.yaw)*front/SCALE,storageCar.z-Math.cos(storageCar.yaw)*front/SCALE,0),'The car stops close to the actual storage wall');retainedStorageStops++;
  if(sceneWalkOnly)continue;
  for(const route of site.driveRoutes)for(const direction of [route,[...route].reverse()])for(const home of [coupe,truck])follow(home,direction,era);
- for(const [home,p,edge,kind] of [[coupe,A([2085,320]),260,'wall'],[truck,A([2085,320]),276,'canopy'],[coupe,A([1720,330]),284,'bollard']]){
+ // Vehicle scenery is permeable. The bollards still prevent walking
+ // through their footprints and the actual car can cross the row.
+ for(const {p} of site.bollards){
+  assert.equal(heightAt(...p,0,0,era==='brick',modern),null,'Walking respects entrance posts');
+  near(fashionSquareHeight(...p,0,{vehicle:true}),0,'Vehicles ignore non-structural posts');
+  bollardsChecked++;
+ }
+ const approach=createDriveState({...coupe,p:A([1720,330]),y:0,yaw:0});
+ for(let i=0;i<300&&approach.z>Z(269);i++)advanceCar(approach,{forward:true},1/60,era==='brick',clear,false,modern);
+ assert(approach.z<=Z(269)&&approach.speed>0,'The row allows a moving vehicle to pass');
+ for(const [home,p,edge,kind] of [[coupe,A([2085,320]),260,'wall'],[truck,A([2085,320]),276,'canopy']]){
   const car=createDriveState({...home,p,y:0,yaw:0});let stationary=0;
   for(let i=0;i<720&&stationary<45;i++){advanceCar(car,{forward:true},1/60,era==='brick',clear,false,modern);stationary=i>45&&car.speed===0?stationary+1:0}
   assert.equal(car.speed,0,'Real '+kind+' stops the vehicle');const nose=car.z-carBody(car).halfLength/SCALE;
   assert(nose>Z(edge)-1&&nose<Z(edge)+2.2,'The car stops at the visible '+kind+': '+nose);
-  if(kind==='wall')closedStops++;else if(kind==='canopy')canopyStops++;else bollardStops++;
+  if(kind==='wall')closedStops++;else canopyStops++;
  }
  for(const [p,h] of [[A([1350,-60]),15.2],[A([2085,-60]),15.6]])for(const home of fleetHomes.filter(h=>h.canFly||h.profile==='DeLorean')){
   const car=createDriveState({...home,p,y:h+6,yaw:0});Object.assign(car,{flightMode:'hover',flightBlend:1,hoverTarget:car.y});
@@ -228,4 +238,4 @@ for(const era of ['brick','photo','modern']){
 }
 for(const p of [[1350,-60],[1720,0],[2085,-60]].map(A))near(flightSolidHeight(...p,false,true),0,'Wilderness has no mall collision');
 worldDamage.restoreCurrentEra();
-console.log(JSON.stringify({ok:true,coverage:sceneWalkOnly?'scene-and-walking':'full',...stats,walkingSamples,drives,closedStops,canopyStops,bollardStops,landings,retainedStorageStops,geometryRays,snowRays,triangles,materials:materials.size,textures:maps.length}));
+console.log(JSON.stringify({ok:true,coverage:sceneWalkOnly?'scene-and-walking':'full',...stats,walkingSamples,drives,closedStops,canopyStops,bollardsChecked,landings,retainedStorageStops,geometryRays,snowRays,triangles,materials:materials.size,textures:maps.length}));

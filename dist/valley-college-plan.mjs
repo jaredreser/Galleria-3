@@ -265,10 +265,10 @@ const stadiumStop=F({id:'monarch-stadium',name:'Monarch Stadium',directoryName:'
  p:rotate(2974,-2088),target:track.center,height:2.96,level:0,pitch:-.04959,fov:57,outdoor:true,regional:true,shared:true});
 const mapSurfaces=F([
  ...grounds.map(b=>F({outline:outline(b),color:'#b4c69a'})),
- ...approaches.map(b=>F({outline:outline(b),color:'#2158e95'})),
+ ...approaches.map(b=>F({outline:outline(b),color:'#999e95'})),
  ...parking.map(p=>F({outline:outline(p.bounds),color:'#b6b7a9'})),
- F({outline:track.outline,color:'#1777e91'}),F({outline:track.innerOutline,color:'#94ad70'}),
- F({outline:field.outline,color:'#1686f4f'}),
+ F({outline:track.outline,color:'#618e91'}),F({outline:track.innerOutline,color:'#94ad70'}),
+ F({outline:field.outline,color:'#527f4f'}),
  ...buildings.map(b=>F({outline:b.outline,color:b.style==='union'?'#cfb54c':b.style==='library'?'#bd8d73':'#ddd6c0'}))
 ]);
 export const valleyCollege=F({id:'valley-college',name:'Los Angeles Valley College',bounds,outline:campusOutline,grounds,approach,approaches,street,athleticsBounds,publicConnector,

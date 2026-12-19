@@ -1,6 +1,7 @@
 // Exercise complete new ground routes through the actual controller and scene.
 import assert from 'node:assert/strict';
 import * as T from '../dist/vendor/three.module.min.js';
+import {surfaceStreetHeight} from '../dist/surface-streets-plan.mjs';
 import {SCALE,world,grid,heightAt} from '../dist/plan.mjs';
 import {regionalAccessRoads,regionalRiverBridges,regionalAccessHeight,regionalAccessSolids,regionalAccessReservedAt,regionalAccessRoadAt} from '../dist/regional-access-plan.mjs';
 import {freewayVehiclePassages,freewayDeck,freewayDeckHeight,freewayVehicleHeight,freewayPassageCeiling,freewayHeight,footPassage,westPoint,westShift} from '../dist/freeway-plan.mjs';
@@ -14,7 +15,7 @@ const dt=1/60,clear=()=>false,near=(a,b,message)=>assert(Number.isFinite(a)&&Mat
 const coupe=fleetHomes[0],optimus=fleetHomes.find(h=>h.id==='optimus-prime');
 const truck={...optimus,id:'access-clearance-probe',profile:'access-clearance-probe',name:'Tall truck',power:null};
 let drives=0,frames=0,walking=0,clearanceRays=0,floorRays=0,closedPortalStops=0,closedPortalRays=0;
-assert.equal(regionalRiverBridges.length,3);assert.equal(freewayVehiclePassages.length,3);
+assert.equal(regionalRiverBridges.length,8);assert.equal(freewayVehiclePassages.length,6);
 assert(truck.body.height>=3.9&&truck.body.halfLength>=6.5,'Probe retains the complete tall, long truck body');
 const northRoad=regionalAccessRoads.find(r=>r.id==='north-neighborhood-underpass');
 const eastRoad=regionalAccessRoads.find(r=>r.id==='east-valley-link');
@@ -22,8 +23,22 @@ const eastRoad=regionalAccessRoads.find(r=>r.id==='east-valley-link');
 const northOnly=process.argv.includes('--north-crossing');
 const airportOnly=process.argv.includes('--airport-approach');
 assert(!(northOnly&&airportOnly),'Choose one focused road check');
-const checkedRoads=airportOnly?[regionalAccessRoads.find(r=>r.id==='airport-approach')]:northOnly
- ?[northRoad,{...eastRoad,points:eastRoad.points.slice(0,2)}]:regionalAccessRoads;
+// Drive actual crossings end to end, including a truck length of approach.
+// check-surface-streets covers every connecting street in both directions,
+// steering around bends instead of resetting on each tiny polyline segment.
+const airport=regionalAccessRoads.find(r=>r.id==='airport-approach');
+const recreation=[northRoad,{...eastRoad,points:eastRoad.points.slice(0,2)}];
+const bridges=regionalRiverBridges.map(({id,road,axis,bounds:[w,n,e,s]})=>{
+ const x=(w+e)/2,z=(n+s)/2;
+ return {id,halfWidth:regionalAccessRoads.find(r=>r.id===road).halfWidth,
+  points:axis==='x'?[[w-24,z],[e+24,z]]:[[x,n-24],[x,s+24]]};
+});
+const portals=freewayVehiclePassages.map(({id,z})=>{
+ const road=regionalAccessRoadAt(westShift(z)+(freewayDeck.west+freewayDeck.east)*.5,z);
+ return {id,halfWidth:road.halfWidth,points:[westPoint([freewayDeck.west-44,z]),westPoint([freewayDeck.east+44,z])]};
+});
+const checkedRoads=airportOnly?[airport]:northOnly?recreation:[...bridges,...portals,airport,...recreation];
+const sceneOnly=process.argv.includes('--scene-only');
 assert.deepEqual(northRoad.points.at(-1),eastRoad.points[0],'The relocated tunnel and East Valley street meet without a jog');
 assert.equal(northRoad.points.length,2,'The old southern detour is removed');
 assert(northRoad.points.every(p=>p[1]===-415),'The road stays north of the former tunnel and dam');
@@ -50,7 +65,7 @@ for(const era of ['brick','photo','modern']){
  worldDamage.setEra(era);worldDamage.restoreCurrentEra();
  for(const road of checkedRoads)for(let i=1;i<road.points.length;i++){
   const a=road.points[i-1],b=road.points[i];
-  for(const home of [coupe,truck]){straight(home,a,b,era);straight(home,b,a,era)}
+  if(!sceneOnly)for(const home of [coupe,truck]){straight(home,a,b,era);straight(home,b,a,era)}
   const dx=b[0]-a[0],dz=b[1]-a[1],length=Math.hypot(dx,dz),n=Math.ceil(length/3);
   for(let j=0;j<=n;j++)for(const side of [-15,0,15]){
    const x=a[0]+dx*j/n-dz/length*side,z=a[1]+dz*j/n+dx/length*side;
@@ -67,8 +82,8 @@ for(const era of ['brick','photo','modern']){
  }
  // Keep the car continuous across both sides of Sepulveda. The wide-body
  // runs include both usable lanes rather than only the road centerline.
- for(const side of [-7,7])for(const home of [coupe,truck]){
-  const a=[-1060,-415+side],b=[1250,-415+side];
+ if(!sceneOnly)for(const side of [-7,7])for(const home of [coupe,truck]){
+  const a=[-1060,-415+side],b=[eastRoad.points[1][0],-415+side];
   straight(home,a,b,era);straight(home,b,a,era);
  }
  // The removed vehicle opening must be a real wall again from both sides.
@@ -143,7 +158,7 @@ for(const era of ['brick','photo','modern']){
   const samples=Math.ceil(length/28);
   for(let j=1;j<samples;j++){
    const p=[a[0]+dx*j/samples,a[1]+dz*j/samples];ray.set(v(p,2),new T.Vector3(0,-1,0));ray.near=0;ray.far=2.3;
-   const hit=ray.intersectObjects(meshes,false)[0];assert(hit&&Math.abs(hit.point.y-.012)<.035,`${era} ${road.id} rendered road supports ${p}`);floorRays++;
+   const hit=ray.intersectObjects(meshes,false)[0];assert(hit&&Math.abs(hit.point.y-surfaceStreetHeight(...p))<.035,`${era} ${road.id} rendered road supports ${p}`);floorRays++;
   }
  }
  for(const z of [-312,-300,-288])for(const [edge,direction] of [[freewayDeck.west,1],[freewayDeck.east,-1]])for(const height of [.4,1.6,3.95]){
@@ -156,7 +171,7 @@ for(const era of ['brick','photo','modern']){
  }
 }
 console.log(JSON.stringify({scope:airportOnly?'airport-approach':northOnly?'north-crossing':'all-regional',drives,frames,walking,clearanceRays,floorRays,closedPortalStops,closedPortalRays}));
-console.log(northOnly
+console.log(sceneOnly?'Scene and support checks passed.':northOnly
  ?'North crossing passed: continuous two-lane coupe/truck travel across Sepulveda to the recreation grounds, actual rendered floor and full-width body clearance, six car stops and 54 mesh rays at the sealed former portal, retained pedestrian-tunnel rules, and freeway support and clearance.'
  :airportOnly?'Airport approach passed: shortened road reaches the moved airport in both directions with coupe and tall truck, actual rendered pavement and complete body-height clearance, retained river bridge and freeway support, plus intact historic tunnel rules.'
- :'Regional access passed: three usable river bridges and three clear vehicle tunnels, the straight north recreation road across Sepulveda, a visibly and physically sealed former tunnel, retained pedestrian tunnel rules, complete roads and airport approach in both directions with coupe and tall truck, actual rendered floor and body clearance, bridge rails, freeway decks, and protected lakes and airport.');
+ :'Regional access passed: eight river bridges and six vehicle tunnels, the straight north recreation road across Sepulveda, a visibly and physically sealed former tunnel, retained pedestrian tunnel rules, complete crossings and airport approach in both directions with coupe and tall truck, actual rendered floor and body clearance, bridge rails, freeway decks, and protected lakes and airport.');

@@ -12,6 +12,16 @@ import {valleyProjection,paintValleyMap,valleyHit} from '../dist/valley-map.mjs'
 import {grid,heightAt} from '../dist/plan.mjs';
 import {valleyBounds} from '../dist/valley-grid.mjs';
 
+import {valleyCollege} from '../dist/valley-college-plan.mjs';
+import {fashionSquare} from '../dist/fashion-square-plan.mjs';
+
+for(const site of [valleyCollege,fashionSquare]){
+ for(const {color,outline} of site.mapSurfaces){
+  assert.match(color,/^#[0-9a-f]{6}$/i,site.name+' uses valid map colors');
+  assert(outline.length>2&&outline.every(p=>p.every(Number.isFinite)),'Invalid outline in '+site.name);
+ }
+}
+
 const require=createRequire(resolve(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES||'node_modules','guide.cjs'));
 let createCanvas;
 try{({createCanvas}=require('@napi-rs/canvas'))}catch{

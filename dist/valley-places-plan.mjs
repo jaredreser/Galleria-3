@@ -63,12 +63,18 @@ export const valleyLandmarks=[
  site('iceland','Iceland Ice Skating Center','ice',1895,-2401,'W',186,193,7.1,82),
  site('van-nuys-motors','Van Nuys Motors','dealer',1844,-2022,'W',214,125,7.6,84),
  site('van-nuys-imports','Van Nuys Imports','dealer',1460,-1933,'E',201,116,6.5,104),
- site('van-nuys-wash','Van Nuys Car Wash','wash',1799,-1630,'W',124,103,5.3,47),
+ site('van-nuys-wash','Van Nuys Car Wash','wash',1799,-1590,'W',124,103,5.3,47),
  site('sherman-oaks-hospital','Sherman Oaks Hospital','hospital',1494,-1094,'E',159,147,17.6,58),
  site('sherman-oaks-park','Van Nuys Sherman Oaks Park','park',1814,-903,'S',201,596,0,0),
  site('lamplighter','Lamplighter Coffee Shop','diner',1549,-914,'E',74,80,4.3,38),
  site('sherman-oaks-cinema','Sherman Oaks Cinema I & II','cinema',1797,299,'W',134,137,8.2,35)
 ];
+// Keep the passage, roof and visual canopy together when moving the wash.
+// Horizontal values are relative to the storefront. Heights are in metres.
+export const washBay=Object.freeze({u:29,v:-3,width:63,depth:98,bottom:4.54,top:4.91});
+const wash=valleyLandmarks.find(o=>o.kind==='wash');
+const [washW,washN,washE,washS]=valleyRect(wash,washBay.u,washBay.v,washBay.width,washBay.depth);
+const insideWash=(x,z)=>x>=washW&&x<=washE&&z>=washN&&z<=washS;
 // Residential and commercial frontages. Addresses for these are illustrative.
 export const valleyLots=[...valleyLandmarks,...valleyBlocks.map((b,i)=>site('frontage-'+i,'',...b))];
 
@@ -82,7 +88,7 @@ const views=[
  ['fox-van-nuys',[1683,-3150],.165],['firestone',[1649,-3346]],['harts',[1662,-3054]],
  ['van-nuys-city-hall',[1632,-2784],.208,61],['law-dogs',[1652,-2690]],
  ['pollard-chevrolet',[1664,-2291]],['bills-burgers',[1056,-2237]],['iceland',[1694,-2513],.08,60,[1810,-2404]],
- ['van-nuys-wash',[1652,-1549]],['sherman-oaks-hospital',[1652,-1138],.15,66],
+ ['van-nuys-wash',[1652,-1509]],['sherman-oaks-hospital',[1652,-1138],.15,66],
  ['sherman-oaks-park',[1804,-1074],-.045,67,[1776,-976]],['lamplighter',[1651,-864]],['sherman-oaks-cinema',[1659,219],.064]
 ];
 export const valleyStops=[
@@ -153,16 +159,16 @@ function buildingAt(x,z,modern=false){
 export function valleyRoof(x,z,modern=false){
  const h=buildingAt(x,z,modern);
  if(h!==undefined)return h;
- if(x>=1747.5&&x<=1850.5&&z>=-1629&&z<=-1572)return 4.91;
+ if(insideWash(x,z))return washBay.top;
  return parkFloor(x,z,true);
 }
 export function valleyHeight(x,z,previous,modern=false,vehicle=false,bodyHeight=1.64){
  const roof=buildingAt(x,z,modern);
  if(roof!==undefined)return Math.abs(previous-roof)<.34?roof:null;
  // Clear passage inside the actual wash bay, with a separate flight roof.
- if(x>=1747.5&&x<=1850.5&&z>=-1629&&z<=-1572){
-  if(Math.abs(previous-4.91)<.34)return 4.91;
-  if(previous+bodyHeight>4.47)return null;
+ if(insideWash(x,z)){
+  if(Math.abs(previous-washBay.top)<.34)return washBay.top;
+  if(previous+bodyHeight>washBay.bottom-.07)return null;
  }
  const ground=parkFloor(x,z,vehicle);
  if(ground!==undefined)return ground===null||Math.abs(ground-previous)>(vehicle?.57:.46)?null:ground;

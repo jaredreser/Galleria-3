@@ -68,7 +68,7 @@ function verticalRiverSpan(x,half){
  return [x-half-2,Math.min(a,b)-riverHalfWidth-6,x+half+2,Math.max(a,b)+riverHalfWidth+6];
 }
 export const regionalRiverBridges=freeze([
- freeze({id:'basin-connector-bridge',name:'Burbank bridge',road:'burbank',axis:'x',bounds:rect([-804,-1428,-689,-1372]),height:0}),
+ freeze({id:'basin-connector-bridge',name:'Burbank bridge',road:'burbank',axis:'x',bounds:rect([-780,-1428,-703,-1372]),height:0}),
  ...[['castle-river-bridge','Castle Park west bridge','castle-river-link',35,18],
      ['east-valley-river-bridge','Kester bridge','kester',1160,18],
      ['balboa-river-bridge','Balboa bridge','balboa',balboaX,30],

@@ -1,3 +1,4 @@
+import {washBay} from './valley-places-plan.mjs';
 import {cream,white,asphalt,steel,chrome,glass,ink,rust,palm,shadeTree,hedge,door,lamp,poleSign,parking,parkedCar,wheel} from './valley-fixtures.mjs';
 
 function showroom(k,o){
@@ -57,7 +58,8 @@ function wash(k,o){
  k.block(58,0,0,8,o.d,4.5,0xc5c8bc);
  k.slab(28,0,53,144,0x61747c,.023);
  for(const i of [4,41,50])k.slab(i,1,.52,122,white,.036);
- k.block(29,-3,4.54,63,98,.37,chrome);
+ const {u,v,bottom,width,depth,top}=washBay;
+ k.block(u,v,bottom,width,depth,top-bottom,chrome);
  for(let j=0;j<7;j++){
   const v=-44+j*17.83;
   // Slanted, parallel blue steel bents. The middle lane is fully driveable.

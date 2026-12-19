@@ -17,9 +17,16 @@ const id='ferris-ferrari',home=hiddenVehicleHomes.find(h=>h.id===id),slot=fleetH
 const oldPoint=[-297,332],oldApron=[-315,323,-279,343],priorMallPoint=[1590,350],dt=1/60;
 const near=(a,b,label,tolerance=1e-6)=>assert(Number.isFinite(a)&&Math.abs(a-b)<=tolerance,label+': '+a+' vs '+b);
 const inside=(p,b)=>p[0]>=b[0]&&p[0]<=b[2]&&p[1]>=b[1]&&p[1]<=b[3];
-const fresh=()=>{const progress=createExplorationProgress({catalog:explorationCatalog,storage:null});return {progress,observer:createExplorationObserver(progress)}};
+// Test pickup after the existing journal reward is earned. A first visit
+// with an empty save cannot discover a locked specialty vehicle.
+const fresh=(unlocked=true)=>{
+ const storage={getItem:()=>JSON.stringify({version:2,unlockedVehicles:unlocked?[id]:[]}),setItem(){}};
+ const progress=createExplorationProgress({catalog:explorationCatalog,storage});
+ assert.equal(progress.isVehicleUnlocked(id),unlocked);
+ return {progress,observer:createExplorationObserver(progress)};
+};
 const visit=(era,p,cars)=>({era,gx:p[0],gz:p[1],height:0,yaw:0,cars});
-assert.equal(fleetHomes.length,48,'Relocating the Ferrari preserves the complete fleet');
+assert.equal(fleetHomes.length,58,'Relocating the Ferrari preserves the complete fleet');
 assert.equal(slot,37,'The Ferrari retains its stable fleet slot');
 assert.equal(vehicleProgressId(home,slot),id);
 assert.equal(home.profile,'Ferris Ferrari');
@@ -35,7 +42,7 @@ assert.deepEqual(parking.exitRoute[0],home.p,'The road route begins at the actua
 assert(parking.exitRoute.length>=5,'The verified departure includes the public-road connection');
 assert(inside(home.p,mall.bounds),'The Ferrari follows the current compact mall parcel');
 assert(parking.apron[0]>=mall.bounds[0]&&parking.apron[2]<=mall.bounds[2],'Its full parking pocket stays inside the restored map');
-assert.deepEqual(parking.exitRoute.at(-1),mall.southEntry,'The departure reaches the retained Ventura entrance');
+assert.deepEqual(parking.exitRoute.at(-1),mall.southEntry,'The departure reaches the Riverside entrance');
 assert.equal(parking.apron[2]-parking.apron[0],36,'Compaction preserves the Ferrari apron width');
 assert.equal(parking.apron[3]-parking.apron[1],24,'Compaction preserves the Ferrari apron depth');
 
@@ -77,7 +84,9 @@ for(const era of ['brick','photo','modern']){
   near(heightAt(x,z,0,0,era==='brick',era==='modern'),0,era+': old stall ground stays open');
   assert(!blocked(x,z,0),era+': no car or fixture remains in the vacated stall');oldGroundSamples++;
  }
- const pickup=door(car,era,fleet),discovery=fresh();
+ const pickup=door(car,era,fleet),discovery=fresh(),locked=fresh(false);
+ locked.observer.sample(visit(era,pickup.p,fleet));
+ assert(!locked.progress.has('specialFound',id),'The new location still respects the reward gate');
  discovery.observer.sample(visit(era,oldPoint,fleet));
  assert(!discovery.progress.has('specialFound',id),'The old location no longer discovers the Ferrari');
  discovery.observer.sample(visit('wilderness',pickup.p,fleet));

@@ -74,7 +74,11 @@ export function buildFashionSquare({material,box,panel,beam,cylinder,shape,add,a
  // exact hole here prevents nearly coplanar duplicate parking surfaces.
  shape(site.outline,[site.ferrariParking.apronOutline],.005,grass);
  if(snowCaps)shape(site.outline,[site.ferrariParking.apronOutline],.011,snowCaps);
- for(const b of site.parking)flat(b,.017,asphalt,b[1]>0?[site.ferrariParking.apronOutline]:[]);
+ for(const b of site.parking){
+  const [x,z]=site.ferrariParking.p;
+  const hasApron=x>=b[0]&&x<=b[2]&&z>=b[1]&&z<=b[3];
+  flat(b,.017,asphalt,hasApron?[site.ferrariParking.apronOutline]:[]);
+ }
  flat(site.southApproach,.012,asphalt);flat(site.northApproach,.012,asphalt);
  buildLocalStreets({roads,shape,panel,asphalt,paving,paint,parking:site.parking.map(b=>[rectangle(b)])});
  for(const {z,end,ferrari} of site.parkingRows)for(let x=X(1220);x<X(2230);x+=9.5){
