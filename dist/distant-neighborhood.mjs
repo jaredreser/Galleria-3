@@ -26,7 +26,7 @@ function addBuilding(sector,x,z,row,column){
 for(const [row,x] of [85,305,535,765].map(offset=>regionalBounds[2]+offset).entries()){
  for(let column=0;column<9;column++)addBuilding('east',x+(rnd()-.5)*45,-1310+column*344+(row%2)*85+(rnd()-.5)*36,row,column);
 }
-for(const [row,x] of [-1680,-1880,-2080].entries()){
+for(const [row,x] of [165,365,565].map(offset=>regionalBounds[0]-offset).entries()){
  for(let column=0;column<9;column++)addBuilding('west',x+(rnd()-.5)*36,-1300+column*352+(row%2)*90+(rnd()-.5)*36,row,column);
 }
 for(const [row,z] of [230,410,590].map(offset=>regionalBounds[1]-offset).entries()){
@@ -74,8 +74,8 @@ export function createDistantNeighborhood(parent){
  // walkable map untouched. They share the roof batch and its snow color.
  const [nearW,nearN,nearE,nearS]=regionalTerrainBounds;
  const farE=Math.max(2820,regionalBounds[2]+1225);
- for(const [w,n,e,s] of [[-2820,regionalBounds[1]-950,farE,nearN],[-2820,nearS,farE,2780],
-  [-2820,nearN,nearW,nearS],[nearE,nearN,farE,nearS]]){
+ for(const [w,n,e,s] of [[-3350,regionalBounds[1]-950,farE,nearN],[-3350,nearS,farE,2780],
+  [-3350,nearN,nearW,nearS],[nearE,nearN,farE,nearS]]){
   const [x,z]=world([(w+e)/2,(n+s)/2]);
   box(caps,x,groundY-.07,z,(e-w)*SCALE,.13,(s-n)*SCALE);
  }

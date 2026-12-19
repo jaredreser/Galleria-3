@@ -69,7 +69,7 @@ export function createVenturaTrail(root,makeCanvas=()=>document.createElement('c
  const positions=[],colors=[],indices=[],northEdge=[],segments=80,groundY=.035;
  const edge=new T.Color(0x81613e),centre=new T.Color(0x97724b),color=new T.Color();
  for(let i=0;i<=segments;i++){
-  const x=-1150+2400*i/segments,z=venturaTrailZ(x),half=venturaTrailHalfWidth(x)/SCALE;
+  const x=-2380+5250*i/segments,z=venturaTrailZ(x),half=venturaTrailHalfWidth(x)/SCALE;
   const variation=.98+.035*Math.sin(x*.031)+.015*Math.cos(x*.017);
   for(let j=0;j<3;j++){
    const [wx,wz]=world([x,z+(j-1)*half]);positions.push(wx,groundY,wz);

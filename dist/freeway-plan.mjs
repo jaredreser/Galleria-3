@@ -1,12 +1,13 @@
+import {north405} from './valley-grid.mjs';
 import {freewayVehiclePassages,freewayPassageAtZ} from './freeway-passages-plan.mjs';
 export {freewayVehiclePassages} from './freeway-passages-plan.mjs';
 import {venturaCenterZ,onVentura} from './road-grid.mjs';
 // Plan coordinates use the directory grid (0.31 m per unit). Heights are metres.
-export const freewayDeck={west:-188,east:-96,north:-1400,south:1450,height:5.65};
+export const freewayDeck={west:-188,east:-96,north:north405,south:1450,height:5.65};
 // The remote ends descend within the existing corridor, leaving a level apron
 // before each open end. Heights are shared by the mesh, walking and car probes.
 export const freewayEndRamps=Object.freeze({
- north:Object.freeze({crest:-1140,foot:-1360,end:freewayDeck.north}),
+ north:Object.freeze({crest:-4225,foot:-4500,end:freewayDeck.north}),
  south:Object.freeze({crest:1170,foot:1410,end:freewayDeck.south})
 });
 function easedGrade(t){
@@ -22,7 +23,7 @@ export function freewayDeckHeight(z){
 // The west boundary of the mall widens toward Ventura. The transport corridor
 // follows that shallow bend, then straightens before crossing the boulevard.
 // x values in freewayDeck and the service street are local cross-sections.
-const alignment=[[-1500,-130],[-1400,-150],[-1100,-180],[-850,-130],[-650,-80],[-400,-35],
+const alignment=[[-4610,260],[-4090,255],[-3770,227],[-3180,167],[-2900,157],[-2350,45],[-1930,-70],[-1500,-130],[-1400,-150],[-1100,-180],[-850,-130],[-650,-80],[-400,-35],
  [-180,0],[-100,0],[-35,5],[100,31],[260,73],[400,96],[460,98],[529,100],[650,89],
  [790,65],[990,16],[1190,-48],[1450,-126]];
 const grade=i=>{

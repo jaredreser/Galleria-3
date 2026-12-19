@@ -9,7 +9,7 @@ import {venturaCenterZ} from './road-grid.mjs';
 // those businesses. The same plan is used in every time period.
 // Local u runs east along Ventura, v runs north; local units are metres.
 const M=.31,slope=.06,norm=Math.hypot(1,slope),freeze=Object.freeze;
-const anchor=freeze([-550,venturaCenterZ(-550)-40]);
+const anchor=freeze([-1710,venturaCenterZ(-1710)-40]);
 export function losEncinosParkPoint(u,v){return [anchor[0]+(u+slope*v)/(M*norm),anchor[1]+(slope*u-v)/(M*norm)]}
 export function losEncinosParkLocal(x,z){const dx=(x-anchor[0])*M/norm,dz=(z-anchor[1])*M/norm;return [dx+slope*dz,slope*dx-dz]}
 const rect=([w,n,e,s])=>[[w,n],[e,n],[e,s],[w,s]];

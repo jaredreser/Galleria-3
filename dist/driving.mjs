@@ -1,3 +1,4 @@
+import {tunnelSupport,tunnelCeiling} from './valley-grid.mjs';
 import {cornerOfficeGroundBlocked} from './ventura-office-corners-plan.mjs';
 import {deloreanHome} from './delorean.mjs';
 import {airwolfHome} from './airwolf-plan.mjs';
@@ -228,6 +229,8 @@ function support(x,z,previous,blocked,offroad=false,wilderness=false,modern=fals
  }
  if(wilderness)return wildernessHeightAt(x,z,previous,{vehicle:true,bodyHeight});
  if(!inRect(x,z,regionalBounds))return null;
+ const underpass=tunnelSupport(x,z,previous,bodyHeight);
+ if(underpass!==undefined)return underpass;
  // These two locked cars remain solid even inside a cleared building area.
  if(barrysCarBlocked(x,z,previous,bodyHeight,.16))return null;
  const ramp=ignoreRamp?undefined:vehicleRamp.heightAt(x,z,previous,{vehicle:true});
@@ -342,7 +345,7 @@ function launchHeight(x){
 // Match the existing rendered parking slabs, ramp undersides and low headers.
 // Only taller custom bodies use this extra gate; ordinary cars keep their routes.
 function parkingCeiling(x,z,floor){
- let ceiling=Math.min(executiveParkingCeiling(x,z,floor),imperialRooftopCeiling(x,z,floor,{vehicle:true}),northRetailCeiling(x,z,floor,{vehicle:true}),twentyVideoCeiling(x,z,floor,{vehicle:true}),losEncinosCeiling(x,z,floor),valleyCollegeCeiling(x,z,floor,{vehicle:true}),fashionSquareCeiling(x,z,floor,{vehicle:true}),apartmentCeiling(x,z,floor,{vehicle:true}),easternHouseCeiling(x,z,floor,{vehicle:true}),airportHouseCeiling(x,z,floor,{vehicle:true}),collettHouseCeiling(x,z,floor,{vehicle:true}),newcastleCeiling(x,z,floor,{vehicle:true}),courtyardCeiling(x,z,floor,{vehicle:true}));
+ let ceiling=Math.min(tunnelCeiling(x,z,floor),executiveParkingCeiling(x,z,floor),imperialRooftopCeiling(x,z,floor,{vehicle:true}),northRetailCeiling(x,z,floor,{vehicle:true}),twentyVideoCeiling(x,z,floor,{vehicle:true}),losEncinosCeiling(x,z,floor),valleyCollegeCeiling(x,z,floor,{vehicle:true}),fashionSquareCeiling(x,z,floor,{vehicle:true}),apartmentCeiling(x,z,floor,{vehicle:true}),easternHouseCeiling(x,z,floor,{vehicle:true}),airportHouseCeiling(x,z,floor,{vehicle:true}),collettHouseCeiling(x,z,floor,{vehicle:true}),newcastleCeiling(x,z,floor,{vehicle:true}),courtyardCeiling(x,z,floor,{vehicle:true}));
  if(isHayvenhurstRevealed())ceiling=Math.min(ceiling,southernHouseCeiling(x,z,floor,{vehicle:true}),ranchCeiling(x,z,floor,{vehicle:true}),endHouseCeiling(x,z,floor,{vehicle:true}));
  const damCeiling=basinDamCeiling(x,z);
  if(damCeiling>floor+.05)ceiling=Math.min(ceiling,damCeiling);

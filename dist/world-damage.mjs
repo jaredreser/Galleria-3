@@ -9,8 +9,11 @@ export const WORLD_DAMAGE_STORAGE_KEY='galleria-world-damage-v1';
 // production mask pads that lattice, rather than stretching any saved holes.
 export const WORLD_DAMAGE_RESOLUTION=768;
 export const WORLD_DAMAGE_LEGACY_BOUNDS=Object.freeze([-1500,-1550,1500,1520]);
-export const WORLD_DAMAGE_DIMENSIONS=Object.freeze([832,1281]);
-export const WORLD_DAMAGE_BOUNDS=Object.freeze([-1652.34375,-3600.6640625,1597.65625,1520]);
+const previousBounds=[-1652.34375,-3600.6640625,1597.65625,1520];
+const addedColumns=188,addedRows=256;
+export const WORLD_DAMAGE_DIMENSIONS=Object.freeze([1348,1537]);
+export const WORLD_DAMAGE_BOUNDS=Object.freeze([
+ previousBounds[0]-addedColumns*3000/768,previousBounds[1]-addedRows*3070/768,previousBounds[2]+328*3000/768,1520]);
 export const WORLD_DAMAGE_FLOOR_SKIN=.03;
 export const WORLD_DAMAGE_SUPPORT_RISE=1.40;
 const SCALE=.31,HEIGHT_OFFSET=32,HEIGHT_STEPS=256;
@@ -362,7 +365,9 @@ export function createWorldDamage(options={}){
     const direct=width===rows&&data.resolution===width&&sameBounds(data.bounds);
     const legacy=!customGrid&&data.resolution===768&&JSON.stringify(data.bounds)===JSON.stringify(WORLD_DAMAGE_LEGACY_BOUNDS);
     if(!direct&&!legacy)throw new Error('Saved destruction uses an incompatible world grid');
-    if(legacy){sourceWidth=sourceRows=768;offsetX=39;offsetZ=513}
+    if(legacy){sourceWidth=sourceRows=768;offsetX=39+addedColumns;offsetZ=513+addedRows}
+   }else if(!customGrid&&data.version===2&&data.width===832&&data.height===1281&&JSON.stringify(data.bounds)===JSON.stringify(previousBounds)){
+    sourceWidth=832;sourceRows=1281;offsetX=addedColumns;offsetZ=addedRows;
    }else if(data.version!==2||data.width!==width||data.height!==rows||!sameBounds(data.bounds))
     throw new Error('Saved destruction uses an incompatible world grid');
    if(!data.eras||typeof data.eras!=='object'||Array.isArray(data.eras)||Object.keys(data.eras).some(era=>!ERAS.includes(era)))

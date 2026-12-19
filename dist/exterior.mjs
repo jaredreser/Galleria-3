@@ -1,3 +1,5 @@
+import {buildShermanUnderpass} from './sherman-underpass.mjs';
+import {tunnelCuts} from './valley-grid.mjs';
 import {paintCanvas} from './mobile-graphics.mjs';
 import {buildVenturaJunction} from './ventura-junction.mjs';
 import {cornerRadius,roundedCorner} from './ventura-junction-plan.mjs';
@@ -139,10 +141,7 @@ export function buildExterior({historic=draw=>draw(),modernOnly=()=>{},originalH
   [...bank.filter(p=>p[0]<groundE),[groundE,riverCenterZ(groundE)+side*riverHalfWidth]]:bank;
  const northBank=eastBank(riverBankNorth,-1),southBank=eastBank(riverBankSouth,1);
  shape([[groundW,southBank[0][1]],...southBank,[groundE,groundS],[groundW,groundS]],[lowerOpening,parkingDriveCut,sepulvedaParkingCut],-.19,green);
- shape([[groundW,groundN],[groundE,groundN],...northBank.slice().reverse(),[groundW,northBank[0][1]]],[],-.19,green);
- // Only the western horizon needs fill beyond the river. At the eastern
- // boundary the channel meets gray, undrivable scenery with no green bypass.
- shape(rectOutline([groundW,riverBankNorth[0][1],-1600,riverBankSouth[0][1]]),[],-.19,green);
+ shape([[groundW,groundN],[groundE,groundN],...northBank.slice().reverse(),[groundW,northBank[0][1]]],tunnelCuts,-.19,green);
  const [vn,vs]=boulevard.ventura,[sw,se]=boulevard.sepulveda;
  buildSurfaceStreets({add,at,shape,material,asphalt,buff,paint,gold});
  buildHayvenhurstRoad({shape,panel,box,beam,asphalt,curb,paint,gold,metal,iron,glow});
@@ -193,16 +192,16 @@ export function buildExterior({historic=draw=>draw(),modernOnly=()=>{},originalH
  };
  for(const z of [566.8,570]){
   const hx=hayvenhurstRoad.centerX;
-  stripe([-1598,z],[hx-40,z],.10,gold);stripe([hx+40,z],[425,z],.10,gold);stripe([576,z],[1598,z],.10,gold);
+  stripe([groundW+2,z],[hx-40,z],.10,gold);stripe([hx+40,z],[425,z],.10,gold);stripe([576,z],[groundE-2,z],.10,gold);
  }
- for(const x of [499.2,502.2]){stripe([x,-1190],[x,490],.10,gold);stripe([x,648],[x,1340],.10,gold)}
+ for(const x of [499.2,502.2]){stripe([x,groundN+2],[x,490],.10,gold);stripe([x,648],[x,1340],.10,gold)}
  // Continue the same lane spacing west of the mall, leaving both junctions clear.
- for(let x=-900-18*37;x<=1584;x+=37){
+ for(let x=-900-39*37;x<=groundE-16;x+=37){
   const hx=hayvenhurstRoad.centerX;
   if(x+14>=hx-40&&x<=hx+40||x+14>=422&&x<=581)continue;
   for(const z of [548,588])stripe([x,z],[x+14,z],.13,paint);
  }
- for(let z=-900;z<1340;z+=37)if(z+14<489||z>650)for(const x of [482,521])stripe([x,z],[x,z+14],.13,paint);
+ for(let z=-900-100*37;z<1340;z+=37)if(z+14<489||z>650)for(const x of [482,521])stripe([x,z],[x,z+14],.13,paint);
  buildVenturaJunction({material,panel,modernOnly,shape,box,beam,cylinder,add,at,canvasMap,metal,iron,paint});
 
  freewayScenery(()=>{
@@ -542,6 +541,7 @@ export function buildExterior({historic=draw=>draw(),modernOnly=()=>{},originalH
  buildNewcastleTowers(boulevardKit);
  buildCourtyardApartments(boulevardKit);
  buildVanNuysAirport(boulevardKit);
+ buildShermanUnderpass({box,at,quad,beam,sign,asphalt,curb,buff,paint,gold,iron,metal,glow});
  const basinDetails=buildSepulvedaBasin(boulevardKit);
  buildStCyril(boulevardKit);
  buildMcgeesStorage(boulevardKit);

@@ -1,3 +1,4 @@
+import {inCut} from './valley-grid.mjs';
 import {protectorStop,protectorBlocks} from './protector-display.mjs';
 import {roofWalkHeight,roofAccess,roofSkylight} from './roof-walk.mjs';
 import {boothView,boothFurniture} from './window-booth.mjs';
@@ -508,7 +509,7 @@ export function heightAt(x,z,previous,liftY=0,openTunnel=false,modern=false) {
  const base=baseHeightAt(x,z,previous,liftY,openTunnel,modern);
  if(Number.isFinite(base)){
   const same=h=>Number.isFinite(h)&&Math.abs(h-base)<.001;
-  const support=Math.abs(base)<.26||same(northGarageHeight(x,z,previous))||
+  const support=inCut(x,z)||Math.abs(base)<.26||same(northGarageHeight(x,z,previous))||
    same(freewayHeight(x,z,previous,openTunnel))||same(regionalRoadHeight(x,z,previous))||same(basinHeightAt(x,z,previous))||
    (onParkingDrive(x,z)||inRect(x,z,lowerParking))&&same(lowerPlazaHeight(x,z,previous,RISE,modern));
   if(!worldDamage.surfaceRemoved(x,z,base,{support}))return base;
@@ -520,6 +521,8 @@ export function heightAt(x,z,previous,liftY=0,openTunnel=false,modern=false) {
 
 // Undamaged architecture is also used to validate a new temporary ramp.
 export function baseHeightAt(x,z,previous,liftY=0,openTunnel=false,modern=false) {
+ // Sherman Way descends below grade outside the lower plaza.
+ if(inCut(x,z))return districtHeight(x,z,previous,RISE,openTunnel,modern);
  // The rebuilt property has its own circulation and elevations. Shared parking
  // stays in exactly the same coordinates, while the vanished mall has no floors.
  if(modern){

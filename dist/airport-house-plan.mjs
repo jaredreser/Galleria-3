@@ -3,7 +3,7 @@ import {collisionParts} from './vehicle-scenery-policy.mjs';
 // supplied photos guide the architecture, not an exact geographic address.
 // Local u is east and v is south, in metres; the shared world grid is .31 m.
 const M=.31,F=Object.freeze,point=p=>F([...p]),bounds=b=>F([...b]);
-const origin=point([-459,-1960]);
+const origin=point([-118,-3720]);
 export const airportHousePoint=(u,v)=>[origin[0]+u/M,origin[1]+v/M];
 export const airportHouseLocal=(x,z)=>[(x-origin[0])*M,(z-origin[1])*M];
 const localBounds=([w,n,e,s])=>bounds([...airportHousePoint(w,n),...airportHousePoint(e,s)]);
@@ -55,9 +55,9 @@ const buildings=F([
  F({id:'airport-house',name:'Airport neighborhood house',bounds:localBounds([-1.15,-6.4,8.4,6.4]),outline:mainOutline,floors:1}),
  F({id:'airport-back-house',name:'Airport back house',bounds:localBounds([15,5.1,25.3,9.9]),outline:outline(localBounds([15,5.1,25.3,9.9])),floors:1})
 ]);
-const driveway=F({bounds:bounds([-498,...airportHousePoint(0,7.15).slice(1),...airportHousePoint(15,10.85)]),height:.012});
+const driveway=F({bounds:bounds([-157,...airportHousePoint(0,7.15).slice(1),...airportHousePoint(15,10.85)]),height:.012});
 const driveOutline=outline(driveway.bounds);
-const walk=F({bounds:bounds([-498,...airportHousePoint(0,-.38).slice(1),...airportHousePoint(-.55,1.12)]),height:.012});
+const walk=F({bounds:bounds([-157,...airportHousePoint(0,-.38).slice(1),...airportHousePoint(-.55,1.12)]),height:.012});
 const court=F({bounds:localBounds([8.4,3.2,15,10.85]),height:.012});
 const surfaces=F([F({...driveway,outline:driveOutline}),F({...walk,outline:outline(walk.bounds)}),F({...court,outline:outline(court.bounds)})]);
 const hedges=F([
@@ -67,11 +67,11 @@ const hedges=F([
  F({bounds:localBounds([9.4,-12.8,26.7,-12.15]),height:.70})
 ]);
 export const airportHouse=F({
- id:'airport-house',name:'Airport neighborhood house',facing:'west',origin,bounds:bounds([-492,-2010,-365,-1918]),
+ id:'airport-house',name:'Airport neighborhood house',facing:'west',origin,bounds:bounds([-151,-3770,-24,-3678]),
  building:buildings[0].bounds,outline:mainOutline,buildings,walls,roofs,fixtures,trees,hedges,surfaces,
  driveway:F({...driveway,outline:driveOutline}),walk:F({...walk,outline:outline(walk.bounds)}),courtyard:F({...court,outline:outline(court.bounds)}),roofTop:5.12,
  lawns:F([localBounds([-10,-12.0,-.6,-1.8]),localBounds([-8.8,1.55,-2.0,6.7]),localBounds([8.9,-12.0,27.4,2.8])]),
- visitorStop:F({id:'airport-house',name:'Airport neighborhood house',directoryName:'Airport neighborhood house',p:point([-531,-1960]),target:point(airportHousePoint(2,.25)),height:0,level:0,pitch:.045,fov:58,outdoor:true,regional:true,shared:true,description:'The gray-green bungalow facing west just east of Van Nuys Airport, with a separate gray-roofed back house.'}),
+ visitorStop:F({id:'airport-house',name:'Airport neighborhood house',directoryName:'Airport neighborhood house',p:point([-190,-3720]),target:point(airportHousePoint(2,.25)),height:0,level:0,pitch:.045,fov:58,outdoor:true,regional:true,shared:true,description:'The gray-green bungalow facing west just east of Van Nuys Airport, with a separate gray-roofed back house.'}),
  discovery:F({p:point(airportHousePoint(-.35,.35)),height:.07}),
  walkRoute:localPath([[-18.6,.35],[-12.1,.35],[-7,.35],[-2,.35],[-.4,.35],[.35,.35]]),
  driveRoute:localPath([[-18.6,9],[-12.1,9],[-4,9],[5,9],[11.6,9]]),

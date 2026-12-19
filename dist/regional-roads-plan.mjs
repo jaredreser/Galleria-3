@@ -39,15 +39,16 @@ function zAt(points,x){
 }
 
 const freeway101Trace=smoothPoints([
- [-1450,-1190,11.8],[-1100,-1180,11.8],[-850,-1090,11.8],[-600,-910,11.8],
- [-400,-750,11.8],[-230,-650,11.8],[0,-545,11.8],[250,-510,11.8],
- [501,-500,11.8],[950,-510,11.8],[1450,-450,11.8]
+ [-2350,-1480,11.8],[-1890,-1450,11.8],[-1670,-1250,11.8],[-1380,-920,11.8],
+ [-1060,-798,11.8],[-650,-750,11.8],[-450,-726,11.8],[-215,-615,11.8],[0,-545,11.8],
+ [501,-500,11.8],[960,-505,11.8],[1380,-433,11.8],[1660,-345,11.8],
+ [2010,-189,11.8],[2390,-150,11.8],[2830,-170,11.8]
 ],45);
 // Descend inside the existing model footprint and leave a level, unfenced
 // landing before each world boundary. The interchange remains at deck height.
 export const freeway101Ends=Object.freeze({
- west:Object.freeze({crest:-1000,foot:-1390,end:-1450}),
- east:Object.freeze({crest:1000,foot:1390,end:1450})
+ west:Object.freeze({crest:-1920,foot:-2300,end:-2350}),
+ east:Object.freeze({crest:2390,foot:2780,end:2830})
 });
 export function freeway101HeightAtX(x){
  const end=x<0?freeway101Ends.west:freeway101Ends.east;
@@ -79,10 +80,10 @@ export const regionalRoads=Object.freeze([
  ]),
  ramp('north-to-west','I-405 South to US 101 West','west',[
   lane405('west',-1050),lane405('west',-940),lane405('west',-850,-24),
-  [-440,-885,8.6],[-550,-960,11.8],lane101(-650,-1),lane101(-820,-1)
+  [-440,-885,8.6],[-550,-818,11.8],lane101(-650,-1),lane101(-820,-1)
  ]),
  ramp('west-to-south','US 101 East to I-405 South','west',[
-  lane101(-930,1),lane101(-780,1),[-620,-810,11.8],[-490,-725,8.3],
+  lane101(-930,1),lane101(-780,1),[-620,-712,11.8],[-490,-725,8.3],
   [-350,-630,6.6],lane405('west',-510,-20),lane405('west',-420),lane405('west',-330)
  ])
 ]);
@@ -142,8 +143,10 @@ export function regionalRoadNameAt(x,z,height){
 }
 
 export const riverPoints=smoothPoints([
- [-1600,-1450],[-1100,-1350],[-650,-1150],[-250,-950],[100,-850],
- [501,-810],[900,-780],[1250,-650],[1600,-530]
+ [-2380,-2635],[-1850,-2275],[-1410,-2130],[-1020,-1900],[-898,-1730],
+ [-810,-1570],[-743,-1410],[-692,-1180],[-620,-972],[-463,-924],[-272,-905],
+ [100,-853],[501,-816],[960,-750],[1330,-633],[1660,-495],[1760,-437],
+ [1840,-306],[1970,-150],[2300,-62],[2620,28],[2870,98]
 ],55);
 export const riverBankNorth=Object.freeze(riverPoints.map(([x,z])=>Object.freeze([x,z-riverHalfWidth])));
 export const riverBankSouth=Object.freeze(riverPoints.map(([x,z])=>Object.freeze([x,z+riverHalfWidth])));

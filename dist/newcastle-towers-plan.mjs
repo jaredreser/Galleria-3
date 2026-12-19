@@ -4,7 +4,7 @@ import {genestaParkPoint} from './genesta-park-plan.mjs';
 // Horizontal coordinates use .31 m grid units; elevations and radii use metres.
 // Visible boxes, rails, stair treads and tree stems are the shared hard geometry.
 const M=.31,F=Object.freeze;
-export const newcastleOffset=F([-6,191]);
+export const newcastleOffset=F([-585,156.26]);
 export const newcastlePoint=([x,z])=>[x+newcastleOffset[0],z+newcastleOffset[1]];
 const P=p=>F(newcastlePoint(p)),B=b=>F([b[0]+newcastleOffset[0],b[1]+newcastleOffset[1],b[2]+newcastleOffset[0],b[3]+newcastleOffset[1]]);
 const inside=(x,z,b,m=0)=>x>=b[0]-m&&x<=b[2]+m&&z>=b[1]-m&&z<=b[3]+m;
@@ -119,7 +119,7 @@ const court=B([-1620,86,-1533,159]);
 const entranceBounds=B([-1533,117,-1512,130]);
 // The rear roof meets the unchanged border. Clip only the former 0.93 m
 // strip of decorative lawn beyond it; the complete building retains its size.
-const translatedParcel=B([-1647,55,-1490,190]),parcel=F([Math.max(-1650,translatedParcel[0]),translatedParcel[1],translatedParcel[2],translatedParcel[3]]);
+const translatedParcel=B([-1647,55,-1490,190]),parcel=F([translatedParcel[0],translatedParcel[1],translatedParcel[2],translatedParcel[3]]);
 export const newcastleTowers=F({
  id:'newcastle-towers',name:'Newcastle Towers',bounds:parcel,building,outline:rect(building),walls,roofs:F(roofs),
  solids:F(solids),beams:F(beams),gallerySlabs:F(gallerySlabs),steps:F(steps),stairFlights:F(stairFlights),railRuns:F(railRuns),trees,pool,sign,court,entranceBounds,entryPath,pathWidth,

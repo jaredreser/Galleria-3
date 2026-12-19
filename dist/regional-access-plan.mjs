@@ -1,7 +1,7 @@
+import {valleyBounds,balboaX,vanNuysX,victoryZ,shermanZ,burbankZ,airportHayvenhurstX,tunnel} from './valley-grid.mjs';
 import {freewayVehiclePassages,freewayDeck,freewayPassageCeiling,westShift} from './freeway-plan.mjs';
 import {riverCenterZ,riverHalfWidth,pointNearRiver} from './regional-roads-plan.mjs';
-import {sepulvedaCenterX} from './road-grid.mjs';
-import {basinBridges} from './sepulveda-basin-plan.mjs';
+import {sepulvedaCenterX,venturaCenterZ} from './road-grid.mjs';
 import {vanNuysAirport,airportPoint} from './van-nuys-airport-plan.mjs';
 import {roundStreetPath,onStreetSurface} from './street-geometry.mjs';
 
@@ -10,37 +10,72 @@ import {roundStreetPath,onStreetSurface} from './street-geometry.mjs';
 const freeze=Object.freeze,M=.31,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const point=p=>freeze([...p]);
 const road=(id,name,points,halfWidth=18)=>freeze({id,name,halfWidth,controlPoints:freeze(points.map(point)),points:freeze(roundStreetPath(points,halfWidth).map(point)),height:0});
-// Cross the retained west river bridge before bending toward the airport.
-// The short approach sits north of the river and south of the entrance sign.
-const airportGate=airportPoint(501,-1030),airportApproachZ=airportGate[1]+35;
-const northCrossingZ=freewayVehiclePassages.find(p=>p.id==='north-neighborhood-underpass').z;
+// Place the eight main streets on one street graph. Hayvenhurst stops
+// at the basin, then resumes at Victory by the airport. The cut and cover
+// section of Sherman Way has its own lower surface under the runway.
+const [w,n,e,s]=valleyBounds,airportGate=airportPoint(501,-1030);
 export const regionalAccessRoads=freeze([
- ...freewayVehiclePassages.map(p=>road(p.id,p.name,p.id==='basin-underpass'
-  ?[[-1060,p.z],[160,p.z],[200,-1195],[501,-1195]]
-  :[[-1060,p.z],[sepulvedaCenterX(p.z),p.z]])),
- // One continuous east/west street joins the recreation grounds, new 405
- // portal, Castle Park bridge and East Valley loop at the same junction.
- road('castle-river-link','Castle Park west river bridge',[[35,northCrossingZ],[35,-1480]]),
- road('east-valley-link','East Valley river bridge',[[501,northCrossingZ],[1250,northCrossingZ],[1490,-360],[1490,-1580],[501,-1580]]),
- // Keep the existing west river span, then approach the relocated airport
- // from its original west entrance. The runway and buildings stay intact.
- road('airport-approach','Van Nuys Airport approach',[[-1060,195],[-1060,-1270],[-1310,-1270],
-  [-1310,airportApproachZ],[airportGate[0],airportApproachZ],airportGate,vanNuysAirport.driveRoute[1]],21)
+ road('balboa','Balboa Boulevard',[[balboaX,n],[balboaX,415],[-1980,605],[-2090,815],[-2150,1195],[-2240,s]],30),
+ road('hayvenhurst-north','Hayvenhurst Avenue',[[airportHayvenhurstX,victoryZ],[airportHayvenhurstX,-4210],[-1290,-4370],[-1340,n]],23),
+ road('hayvenhurst-south','Hayvenhurst Avenue',[[-1060,195],[-1060,-1350]],22),
+ road('van-nuys','Van Nuys Boulevard',[[vanNuysX,n],[vanNuysX,640],[1625,920],[1590,1180]],32),
+ road('burbank','Burbank Boulevard',[[w,-1650],[-1900,-1650],[-1730,-1620],[-1510,-1485],[-1320,-1420],[-1060,-1350],[-890,-1400],[-660,-1400],[-535,burbankZ],[e,burbankZ]],26),
+ road('victory','Victory Boulevard',[[w,victoryZ],[e,victoryZ]],31),
+ road('sherman-west','Sherman Way',[[w,shermanZ],[tunnel.west,shermanZ]],29),
+ road('sherman-east','Sherman Way',[[tunnel.east,shermanZ],[e,shermanZ]],29),
+ road('woodley-north','Woodley Avenue',[[-175,n],[-175,-3620],[-360,-3390],[-790,victoryZ]],18),
+ road('woodley','Woodley Avenue',[[-790,victoryZ],[-790,-2300],[-765,-2050],[-765,-1810],[-520,burbankZ]],18),
+ road('airport-approach','Van Nuys Airport approach',[airportGate,vanNuysAirport.driveRoute[1]],17),
+ road('oxnard','Oxnard Street',[[501,-2240],[2649,-2240]],18),
+ road('fulton','Fulton Avenue',[[2649,-2240],[2649,burbankZ],[2750,-1280],[2750,-402]],18),
+ road('fulton-south','Fulton Avenue',[[2260,-402],[2260,venturaCenterZ(2260)]],18),
+ road('fashion-north','Fashion Square north drive',[[vanNuysX,-1265],[2750,-1265]],16),
+ road('riverside','Riverside Drive',[[vanNuysX,-125],[1800,-110],[1878,-142],[1878,-340],[1930,-402],[e,-402]],18),
+ road('vanowen','Vanowen Street',[[w,-3530],[airportHayvenhurstX,-3530]],19),
+ road('vanowen-east','Vanowen Street',[[-250,-3530],[e,-3530]],19),
+ road('kester','Kester Avenue',[[1160,n],[1160,-225],[1160,320]],18),
+ road('castle-river-link','Castle Park west river bridge',[[35,-415],[35,burbankZ]]),
+ road('east-valley-link','East Valley river bridge',[[501,-415],[935,-415],[1160,-345],[vanNuysX,-125]]),
+ road('north-neighborhood-underpass','Recreation access',[[-1060,-415],[501,-415]]),
+ road('south-neighborhood-underpass','South neighborhood',[[-1060,1100],[sepulvedaCenterX(1100),1100]]),
+ road('moorpark','Moorpark Street',[[balboaX,25],[-1060,25],[-810,25],[-800,60],[-695,60]],15),
+ road('haskell','Haskell Avenue',[[-1460,-3520],[-1460,n]],14),
+ road('saticoy','Saticoy Street',[[w,-4450],[-1320,-4450]],17),
+ road('civic-east','Sylmar Avenue',[[2040,-4500],[2040,-2240]],15),
+ road('sylvan','Sylvan Street',[[1160,-2875],[2040,-2875]],14),
+ road('woodman','Woodman Avenue',[[2520,n],[2520,victoryZ]],19),
+ road('kittridge','Kittridge Street',[[501,-2580],[2040,-2580]],14),
+ road('victory-north','Gilmore Street',[[1160,-3320],[2520,-3320]],14),
+ road('valley-west','White Oak Avenue',[[-2300,-4470],[-2300,-155]],17),
+ road('encino-lane','Magnolia Boulevard',[[w,-765],[-1670,-765],[-1380,-670],[-1060,-622]],15),
+ road('encino-park','Addison Street',[[-2300,-486],[-1060,-486]],13),
+ road('east-moorpark','Moorpark Street',[[830,135],[2750,135]],15),
+ road('ranch','Tyrone Avenue',[[2470,135],[2470,venturaCenterZ(2470)]],13),
+ road('cedros','Cedros Avenue',[[950,-415],[950,135]],13),
+ road('willis','Willis Avenue',[[1350,-2240],[1350,-945]],13),
+ road('valley-glen','Chandler Boulevard',[[501,-1310],[1660,-1310]],14),
+ road('north-encino','White Oak neighborhood',[[-2300,-3860],[balboaX,-3860]],12),
+ road('airport-west','Valerio Street',[[balboaX,-3790],[airportHayvenhurstX,-3790]],13),
+ road('valley-industrial','Keswick Street',[[501,-4460],[2520,-4460]],14),
+ road('moorpark-west','Moorpark Street',[[-2300,25],[balboaX,25]],15)
 ]);
 const rect=b=>freeze([...b]);
-function horizontalRiverSpan(z,half){
- const hits=[];
- for(let x=-900;x<-350;x++)if([-half,0,half].some(d=>pointNearRiver(x,z+d)))hits.push(x);
- return [Math.min(...hits)-8,z-half-2,Math.max(...hits)+8,z+half+2];
-}
+// Burbank crosses an angled reach near the dam. The north/south
+// bridges use channel elevations at both ends of their curbs.
 function verticalRiverSpan(x,half){
  const a=riverCenterZ(x-half-2),b=riverCenterZ(x+half+2);
  return [x-half-2,Math.min(a,b)-riverHalfWidth-6,x+half+2,Math.max(a,b)+riverHalfWidth+6];
 }
 export const regionalRiverBridges=freeze([
- freeze({id:'basin-connector-bridge',name:'Basin connector bridge',road:'basin-underpass',axis:'x',bounds:rect(horizontalRiverSpan(-1110,18)),height:0}),
- freeze({id:'castle-river-bridge',name:'Castle Park west bridge',road:'castle-river-link',axis:'z',bounds:rect(verticalRiverSpan(35,18)),height:0}),
- freeze({id:'east-valley-river-bridge',name:'East Valley bridge',road:'east-valley-link',axis:'z',bounds:rect(verticalRiverSpan(1490,18)),height:0})
+ freeze({id:'basin-connector-bridge',name:'Burbank bridge',road:'burbank',axis:'x',bounds:rect([-804,-1428,-689,-1372]),height:0}),
+ ...[['castle-river-bridge','Castle Park west bridge','castle-river-link',35,18],
+     ['east-valley-river-bridge','Kester bridge','kester',1160,18],
+     ['balboa-river-bridge','Balboa bridge','balboa',balboaX,30],
+     ['van-nuys-bridge','Van Nuys bridge','van-nuys',vanNuysX,32],
+     ['fulton-bridge','Fulton bridge','fulton-south',2260,18],
+     ['riverside-bridge','Riverside bridge','riverside',1878,18],
+     ['white-oak-bridge','White Oak bridge','valley-west',-2300,17]].map(([id,name,road,x,half])=>
+  freeze({id,name,road,axis:'z',bounds:rect(verticalRiverSpan(x,half)),height:0}))
 ]);
 const inside=(x,z,[w,n,e,s],margin=0)=>x>=w-margin&&x<=e+margin&&z>=n-margin&&z<=s+margin;
 const roadData=regionalAccessRoads.map(r=>({road:r,segments:r.controlPoints.slice(1).map((b,i)=>{
@@ -80,9 +115,8 @@ export function regionalAccessHeight(x,z,previous,{vehicle=false,bodyHeight=1.64
   const passage=freewayVehiclePassages.find(p=>Math.abs(z-p.z)<p.halfWidth-.65);
   if(!passage||bodyHeight+.05>freewayPassageCeiling(x,z))return null;
  }
- // The older west bridge retains its own deck and railing physics in the
- // basin plan. Let that exact support resolve after these new roads.
- if(pointNearRiver(x,z)&&!bridge)return basinBridges.some(b=>inside(x,z,b.bounds))?undefined:vehicle?0:null;
+ // Only actual spans carry a street across the channel.
+ if(!bridge&&pointNearRiver(x,z))return undefined;
  return 0;
 }
 export function regionalAccessSolidHeight(x,z,{vehicle=false}={}){

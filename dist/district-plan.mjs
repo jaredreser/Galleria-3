@@ -1,3 +1,4 @@
+import {tunnelSupport} from './valley-grid.mjs';
 import {junctionSolidHeight} from './ventura-junction-plan.mjs';
 import {valleyOutline,valleyGarageOutline,unionBounds,cornerOfficeGroundBlocked} from './ventura-office-corners-plan.mjs';
 import {rubinsBounds,rubinsView,rubinsFixture} from './ventura-frontage.mjs';
@@ -235,6 +236,8 @@ export const anchorWalls=[
 ];
 export function districtHeight(x,z,previous,rise,openTunnel=false,modern=false){
  if(!inRect(x,z,regionalBounds))return null;
+ const underpass=tunnelSupport(x,z,previous);
+ if(underpass!==undefined)return underpass;
  if(barrysCarBlocked(x,z,previous))return null;
  if(encinoOakGroundBlocked(x,z,previous,1.64,modern?'modern':'brick'))return null;
  if(losEncinosParkContains(x,z)){

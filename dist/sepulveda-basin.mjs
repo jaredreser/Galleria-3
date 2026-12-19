@@ -81,14 +81,7 @@ export function buildSepulvedaBasin({material,box,panel,beam,cylinder,shape,quad
  // Retain the authored bridge decks, trails and recreation paving here.
  for(const bridge of basinBridges){
   const b=bridge.bounds,foot=bridge.id.endsWith('footbridge');slab(b,bridge.height+.035,foot?.16:.28,foot?wood:concrete);
-  if(bridge.id==='river-access-bridge'){
-   for(const x of [b[0]+.65,b[2]-.65]){
-    panel([x,b[1]+2],[x,b[3]-2],.31,.62,.25,concrete);
-    for(let z=b[1]+6;z<b[3]-3;z+=15)beam([x,z],.61,[x,z],1.09,.055,metal);
-    beam([x,b[1]+2],1.09,[x,b[3]-2],1.09,.055,metal);
-   }
-   ribbon([[(b[0]+b[2])/2,b[1],0],[(b[0]+b[2])/2,b[3],0]],19,.044,asphalt);
-  }
+
  }
  for(const path of basinTrails){
   const y=(path.height??.037),board=path.id==='wildlife-boardwalk';
@@ -121,7 +114,7 @@ export function buildSepulvedaBasin({material,box,panel,beam,cylinder,shape,quad
  const unique=xs=>[...new Set(xs)].sort((a,b)=>a-b);
  const [dw,dn,de,ds]=d.bounds,[cw,cn,ce,cs]=d.crest,centerZ=d.westCrest[1];
  const xs=unique([...range(dw,cw,14.5),...range(cw,de,14),ce]);
- const zs=unique([...range(dn,ds,12),cn,centerZ,cs,-260,-240,-184]);
+ const zs=unique([...range(dn,ds,12),cn,centerZ,cs,dn+100,dn+120,dn+176]);
  // Subdivide only where the two clearance notches bend across a triangle.
  // This keeps the rendered surface within4cm of the shared height field.
  function patch(w,n,e,s,depth=0){

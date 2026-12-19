@@ -33,7 +33,7 @@ export function scatteredHouseRoofAt(house,u){
 function makeHouse(row,col,p){
  const style=['ranch','spanish','midcentury','craftsman'][(row*3+col)%4];
  const h={id:'scattered-house-'+row+'-'+col,row,col,p:freeze(p),style,
-  yaw:(Math.round(hash(row,col,2)*3)*Math.PI/2)+(hash(row,col,3)-.5)*.18,
+  yaw:row<18||row===23&&col===15?([-573,-3620].includes(p[1])?Math.PI:0):(Math.round(hash(row,col,2)*3)*Math.PI/2)+(hash(row,col,3)-.5)*.18,
   width:[13.4,11.8,14.6,11.4][(row*3+col)%4],depth:9.5+hash(row,col,4)*2.0,
   height:style==='spanish'?3.35:3.05,eave:.42,roofLift:style==='midcentury'?1.0:style==='spanish'?1.2:1.65,
   palette:(row+col*3)%6,roofPalette:(row+col)%3};
@@ -93,16 +93,18 @@ const acceptedCells=freeze([
  [24,0],[24,1],[24,4],[24,5],[24,8],[24,10],[24,11],[24,14],[24,15],
  [5,0],[7,2],[7,3],[5,5],[7,0],[9,2],[7,4],[7,5]
 ]);
-// The park's existing authored move stays exact. Restored northwest homes
-// flank an open green, clear of the compact world edge and Burbank approach.
-// Every other home keeps its original coordinate, style and proportions.
-const authoredHouseCenters=freeze({
- '18,5':freeze([-580,60]),
- '5,0':freeze([-1334,-2414]),'7,2':freeze([-1115,-2409]),
- '7,3':freeze([-889,-2416]),'5,5':freeze([-666,-2408]),
- '7,0':freeze([-1338,-2189]),'9,2':freeze([-1111,-2197]),
- '7,4':freeze([-887,-2186]),'7,5':freeze([-666,-2192])
-});
+// The rows at the old airport and basin have moved to residential
+// streets. Keep each model's original stable house ID and dimension seed.
+const movedCells=acceptedCells.filter(([r,c])=>r<18||r===23&&c===15);
+const replacementLots=[
+ ...[-2180,-2070,-1960,-1740,-1630,-1520,-1410,-1300,-1190].map(x=>[x,-573]),
+ ...[-2170,-2060,-1950,-1740,-1630,-1520,-1410,-1300,-1190].map(x=>[x,-397]),
+ ...[2150,2255,2360,2465,2570,2675,2780].map(x=>[x,-3440]),
+ ...[2140,2245,2350,2455,2560,2665,2770].map(x=>[x,-3620]),
+ ...[2140,2245,2350,2455,2560,2665,2770].map(x=>[x,-4050])
+];
+const authoredHouseCenters=freeze(Object.fromEntries([['18,5',[-580,60]],
+ ...movedCells.map(([r,c],i)=>[r+','+c,replacementLots[i]])]));
 const homes=acceptedCells.map(([row,col])=>makeHouse(row,col,authoredHouseCenters[row+','+col]??[
  -1650+100+col*step+(hash(row,col,0)-.5)*23,
  -3600+100+row*step+(hash(row,col,1)-.5)*23

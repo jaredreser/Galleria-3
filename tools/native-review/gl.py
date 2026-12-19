@@ -16,7 +16,8 @@ os.environ['EGL_PLATFORM'] = 'surfaceless'
 
 U, I, F, B, P = C.c_uint, C.c_int, C.c_float, C.c_ubyte, C.c_void_p
 _egl = C.CDLL(ctypes.util.find_library('EGL') or 'libEGL.so.1')
-_gles = C.CDLL(ctypes.util.find_library('GLESv2') or 'libGLESv2.so.2')
+# Linux GLVND also dispatches the ES entry points from libGL when only that shim is installed.
+_gles = C.CDLL(ctypes.util.find_library('GLESv2') or ctypes.util.find_library('GL') or 'libGLESv2.so.2')
 
 
 def _bind(library, name, result, *arguments):

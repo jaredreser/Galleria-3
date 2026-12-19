@@ -1,3 +1,4 @@
+import {valleyBounds} from './valley-grid.mjs';
 import {insideStreetRegion,streetSegmentDistance} from './street-geometry.mjs';
 // Shared street corridors, in the original mall tracing grid (0.31 m/unit).
 // Modern reference maps guide the bearings; the old mall remains schematic.
@@ -8,8 +9,10 @@ export const venturaCenterZ=x=>569+venturaSlope*(x-501);
 export const sepulvedaCenterX=z=>501-.00055*Math.max(0,Math.min(805,z-795))**2;
 export const venturaPoint=([x,z])=>[x,z+venturaCenterZ(x)-569];
 export const sepulvedaPoint=([x,z])=>[x+sepulvedaCenterX(z)-501,z];
-export const venturaOutline=[[-1600,529],[1600,529],[1600,609],[-1600,609]].map(venturaPoint);
-const stations=Array.from({length:206},(_,i)=>-1680+i*16);
+const [west,north,east,south]=valleyBounds;
+export const venturaOutline=[[west,529],[east,529],[east,609],[west,609]].map(venturaPoint);
+// Only the approach to the pass bends. Keep the long northern section straight.
+const stations=[north,795,...Array.from({length:46},(_,i)=>Math.min(south,811+i*16))];
 export const sepulvedaOutline=[...stations.map(z=>sepulvedaPoint([463,z])),...stations.slice().reverse().map(z=>sepulvedaPoint([539,z]))];
 export const onVentura=(x,z)=>Math.abs(z-venturaCenterZ(x))<=40;
 export const onSepulveda=(x,z)=>Math.abs(x-sepulvedaCenterX(z))<=38;

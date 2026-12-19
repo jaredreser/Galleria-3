@@ -1,3 +1,4 @@
+import {tunnelCeiling,inCut} from './valley-grid.mjs';
 import {compact,launchGuard} from './mobile-graphics.mjs';
 import {movieStops,movieById,publicPhones,filmObstacle} from './movie-locations.mjs';
 import {protectorStop,nearProtector} from './protector-display.mjs';
@@ -1107,6 +1108,7 @@ function screenPortal(fromX,fromZ,toX,toZ){
 }
 const mayFootprint=districtBuildings.find(b=>b.id==='may').bounds;
 function isOutside(gx,gz){
+ if(inCut(gx,gz))return true;
  if(inWilderness())return true;
  if(driving>=0&&isFlying(cars[driving]))return true;
  if(insideGymnasticsBuilding(gx,gz,y))return false;
@@ -1121,6 +1123,7 @@ function isOutside(gx,gz){
 }
 const streetLandmarks=[laReinaPlan,encinoCarWash,gelsonsMarket,hayvenhurstCorners,genestaPark,...boulevardParcels];
 function streetLocation(gx,gz){
+ if(y<-.18&&inCut(gx,gz))return 'Sherman Way · Van Nuys Airport underpass';
  if(losEncinosParkContains(gx,gz))return losEncinosPark.name;
  if(inRect(gx,gz,airportHouse.bounds))return airportHouse.name;
  if(inRect(gx,gz,collettHouse.bounds))return collettHouse.name;
@@ -1183,7 +1186,7 @@ function currentMap(){
  if(driving>=0&&isFlying(cars[driving]))return -5;
  const [gx,gz]=grid([x,z]);
  if(in2000s()){
-  if(y<-.18)return -1;
+  if(y<-.18&&!inCut(gx,gz))return -1;
   if(inRect(gx,gz,modernSiteBounds))return y<3?0:y<8?1:2;
   return inRect(gx,gz,localMapBounds)?-2:-5;
  }
@@ -1315,8 +1318,8 @@ function updateLabels(){
   const atNorthernCourt=Math.hypot(gx-modernChristmasCourt.p[0],gz-modernChristmasCourt.p[1])<14;
   const nearChristmas=timeChoice.value==='xmas'&&atNorthernCourt;
   setHudProperty($('holiday-visit'),'hidden',timeChoice.value!=='xmas'||viewId===modernChristmasCourt.id&&nearChristmas);
-  setHudProperty($('level'),'textContent',recordShop?'2000s · TOWER RECORDS':y<-.18?'2000s · LOWER PARKING':map===1?'2000s · UPPER WALK':map===2?'2000s · CINEMA LEVEL':'2000s · OPEN AIR');
-  setHudProperty($('location-name'),'textContent',recordShop?'Tower Records · Music, movies & browsing':atNorthernCourt?(nearChristmas?modernChristmasCourt.name:modernNorthernCourt.name):y<-.05&&onSepulvedaParking(gx,gz)?'Sepulveda parking entrance':namedStop?.name||site?.name||(y<-.18?'Underground parking':streetLocation(gx,gz)));
+  setHudProperty($('level'),'textContent',recordShop?'2000s · TOWER RECORDS':y<-.18&&!inCut(gx,gz)?'2000s · LOWER PARKING':map===1?'2000s · UPPER WALK':map===2?'2000s · CINEMA LEVEL':'2000s · OPEN AIR');
+  setHudProperty($('location-name'),'textContent',recordShop?'Tower Records · Music, movies & browsing':atNorthernCourt?(nearChristmas?modernChristmasCourt.name:modernNorthernCourt.name):y<-.05&&onSepulvedaParking(gx,gz)?'Sepulveda parking entrance':namedStop?.name||site?.name||(y<-.18&&!inCut(gx,gz)?'Underground parking':streetLocation(gx,gz)));
   updateCarPrompt(gx,gz);return;
  }
  const f=level(),[gx,gz]=grid([x,z]),outside=isOutside(gx,gz);
@@ -2027,9 +2030,9 @@ function positionCarCamera(car){
   camera.lookAt(gaze.set(x+sn*3.4,y+(aircraft?car.camera.targetHeight:1.0),z-cs*3.4));return;
  }
  // Use a driver's-eye view under low ceilings. A tail camera would pass through the deck above.
- const underground=car.y<-.22&&(onParkingDrive(car.x,car.z)||inRect(car.x,car.z,lowerParking));
+ const underground=car.y<-.22&&(inCut(car.x,car.z)||onParkingDrive(car.x,car.z)||inRect(car.x,car.z,lowerParking));
  const historicCeiling=losEncinosCeiling(car.x,car.z,car.y);
- const passageCeiling=inWilderness()?historicCeiling:Math.min(historicCeiling,freewayPassageCeiling(car.x,car.z),basinDamCeiling(car.x,car.z),northRetailCeiling(car.x,car.z,car.y,{vehicle:true}),twentyVideoCeiling(car.x,car.z,car.y,{vehicle:true}),airportHouseCeiling(car.x,car.z,car.y,{vehicle:true}),collettHouseCeiling(car.x,car.z,car.y,{vehicle:true}),isHayvenhurstRevealed()?ranchCeiling(car.x,car.z,car.y,{vehicle:true}):Infinity,isHayvenhurstRevealed()?endHouseCeiling(car.x,car.z,car.y,{vehicle:true}):Infinity,valleyCollegeCeiling(car.x,car.z,car.y,{vehicle:true}),fashionSquareCeiling(car.x,car.z,car.y,{vehicle:true}));
+ const passageCeiling=inWilderness()?historicCeiling:Math.min(historicCeiling,tunnelCeiling(car.x,car.z,car.y),freewayPassageCeiling(car.x,car.z),basinDamCeiling(car.x,car.z),northRetailCeiling(car.x,car.z,car.y,{vehicle:true}),twentyVideoCeiling(car.x,car.z,car.y,{vehicle:true}),airportHouseCeiling(car.x,car.z,car.y,{vehicle:true}),collettHouseCeiling(car.x,car.z,car.y,{vehicle:true}),isHayvenhurstRevealed()?ranchCeiling(car.x,car.z,car.y,{vehicle:true}):Infinity,isHayvenhurstRevealed()?endHouseCeiling(car.x,car.z,car.y,{vehicle:true}):Infinity,valleyCollegeCeiling(car.x,car.z,car.y,{vehicle:true}),fashionSquareCeiling(car.x,car.z,car.y,{vehicle:true}));
  const underpass=Number.isFinite(passageCeiling)&&car.y+body.height<passageCeiling;
  const covered=underpass||(!inWilderness()&&((garage&&car.y<northRoofLaunch.roof-.18)||underground));
  if(covered){
