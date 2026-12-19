@@ -88,10 +88,19 @@ for(const renovated of [false,true]){
   const delta=b.clone().sub(a);ray.far=delta.length();ray.set(a,delta.normalize());
   return ray.intersectObjects(targets,false)[0];
  };
- const pier=meshes.filter(m=>['Lift • pearl grey tile','Lift • oxblood course','Lift • mirrored piers'].includes(m.material.name));
+ const pier=meshes.filter(m=>['Lift • pearl grey tile','Lift • oxblood course','Lift • satin piers'].includes(m.material.name));
  const names=new Set(meshes.map(m=>m.material.name));
- assert.equal(names.has('Lift • mirrored piers'),renovated);
+ assert.equal(names.has('Lift • satin piers'),renovated);
  assert.equal(names.has('Lift • curved fascia'),renovated);
+ assert.equal(names.has('Lift • observation glass'),!renovated);
+ for(const name of ['Lift • teal glass','Lift • teal interior glass','Lift • satin piers','Lift • deep teal cab','Lift • steel edges']){
+  const items=meshes.filter(m=>m.material.name===name);
+  assert.equal(items.length>0,renovated,name);
+  for(const {material} of items){
+   assert(!material.map&&!material.envMap,'No painted reflection on '+name);
+   if(name.endsWith('glass'))assert(material.transparent&&material.opacity<.5&&!material.depthWrite);
+  }
+ }
  assert.equal(names.has('Lift • oxblood course'),!renovated);
  assert.equal(names.has('Lift • pearl grey tile'),!renovated);
  for(const f of [0,1,2]){
@@ -100,7 +109,7 @@ for(const renovated of [false,true]){
    const u=side*1.5+off;
    for(const dy of [.042,.221,.308,1.95,3.16]){
     const hit=cast(at(u,-1.32,y+dy),at(u,-.32,y+dy),pier);
-    assert.equal(hit?.object.material.name,renovated?'Lift • mirrored piers':
+    assert.equal(hit?.object.material.name,renovated?'Lift • satin piers':
      dy<.2575?'Lift • oxblood course':'Lift • pearl grey tile','One glazed course at each landing');
     counts.courseRays++;
    }

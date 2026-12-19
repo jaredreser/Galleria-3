@@ -432,6 +432,13 @@ function bodyGround(x,z,yaw,previous,blocked,offroad,wilderness=false,modern=fal
  if(body.mainRotor&&!rotorClear({pitch},x,z,ground,yaw,blocked,modern,body,wilderness))return null;
  return {y:ground,pitch};
 }
+// An era change is a stationary placement, so check both bumpers and the
+// entire body with exactly the same clearances as the next driving step.
+export function vehicleArrivalSupport(car,x,z,previous,blocked=clear,modern=false,wilderness=false){
+ const body=carBody(car);
+ if(!insideWorld(x,z,car.yaw,body))return null;
+ return bodyGround(x,z,car.yaw,previous,blocked,false,wilderness,modern,body);
+}
 function footprintPoints(x,z,yaw,body){
  const s=Math.sin(yaw)/SCALE,c=Math.cos(yaw)/SCALE,points=[];
  const rows=Math.max(2,Math.ceil(body.halfLength/1.1));

@@ -83,7 +83,7 @@ function flushImages(){
   image.onload?.();
  }
 }
-const e={console,Image:ImageAdapter,ResizeObserver:class{observe(){}},$,
+const e={console,eraAnchor:null,Image:ImageAdapter,ResizeObserver:class{observe(){}},$,
  window:{devicePixelRatio:3},timeTravel:{era:'photo'},valleyStillPath,cartoonVehicleStops,cinemaSlideshow:null,
  ready:true,usingStillViews:false,graphicsViewport:null,graphicsLifecycle:null,graphicsSettings:{refresh(state){assert.equal(state.available,false)}},
  root:{dataset:{fallbackViews:'./photo-views/fallback.webp'}},canvas:{},redrawStill:null,
@@ -105,6 +105,16 @@ function show(era,mode,id,outside=true){
  [e.x,e.z]=world(stop?.p||[568,631]);e.y=stop?.height||0;
  draws.length=0;e.redrawStill();flushImages();
  return draws.at(-1);
+}
+// A comparison still takes its orientation from the earlier stop.
+for(const id of ['elevator-court','glass-lift','photo-elevator-court','court-overlook','food'])for(const era of ['brick','photo']){
+ const suffix=id==='food'?id+'-'+era:id;
+ show('modern','day','modern-fitness');
+ e.eraAnchor={origin:{x:e.x,z:e.z,viewId:id,era}};
+ draws.length=0;e.redrawStill();flushImages();
+ assert.equal(draws.at(-1)?.src,'./photo-views/modern-match-'+suffix+'.webp');
+ assert.match(notice.textContent,/Daytime still/);
+ e.eraAnchor=null;
 }
 // Directory stops now have their own per-era, single-frame Valley views.
 // Preserve the earlier sky and mailbox sheets wherever they still apply.

@@ -7,10 +7,14 @@ import {heightAt,world,SCALE} from '../dist/plan.mjs';
 import {animationStudio,animationStudioStop,animationStudioDiscoveries} from '../dist/animation-studio-plan.mjs';
 import {modernBuildings,modernShopSigns,modernStairs,modernSurfaces,modernInside,modernSiteObstacle} from '../dist/modern-galleria-plan.mjs';
 import {baseFlightSolidHeight} from '../dist/delorean-flight.mjs';
+import {roadEraBrightness} from '../dist/road-era-finish.mjs';
+const bankPaint=[];
 const noop=()=>{},gradient=()=>({addColorStop:noop});
 globalThis.document={createElement:()=>{
  const canvas={width:0,height:0};
- const state={canvas,createLinearGradient:gradient,createRadialGradient:gradient,
+ const state={canvas,fillText(label,x,y){
+   if(String(label).replace(/\s/g,'')==='IMPERIALBANK')bankPaint.push({canvas,ink:this.fillStyle,x,y});
+  },createLinearGradient:gradient,createRadialGradient:gradient,
   createImageData:(w,h)=>({width:w,height:h,data:new Uint8ClampedArray(w*h*4)}),
   measureText:t=>({width:String(t).length*16,actualBoundingBoxAscent:73,actualBoundingBoxDescent:0})};
  const context=new Proxy(state,{get:(o,k)=>k in o?o[k]:noop,set:(o,k,v)=>(o[k]=v,true)});
@@ -18,11 +22,13 @@ globalThis.document={createElement:()=>{
 },createElementNS:()=>({addEventListener(){},removeEventListener(){}})};
 const {buildMall}=await import('../dist/architecture.mjs');
 const scene=new T.Group(),mall=buildMall(scene),ray=new T.Raycaster(),v=new T.Vector3();
+assert.equal(bankPaint.length,1,'Paint the Imperial Bank name once with no faded second line');
+assert.deepEqual([bankPaint[0].ink,bankPaint[0].x,bankPaint[0].y],['#842e3b',0,0]);
 const visible=()=>{const list=[];scene.traverseVisible(n=>{if(n.isMesh)list.push(n)});return list};
 const select=era=>{mall.setFinish(era!=='brick');mall.setModern(era==='modern');scene.updateMatrixWorld(true)};
 const to3=(p,y)=>{const[x,z]=world(p);return new T.Vector3(x,y,z)};
 const [west,north]=world([324,3]),[east,south]=world([445,98]);
-function facadeSignature(){
+function facadeSignature(era){
  const records=[];
  for(const mesh of visible()){
   if(mesh.isInstancedMesh)continue;
@@ -31,11 +37,19 @@ function facadeSignature(){
   const box=geometry.boundingBox.clone().applyMatrix4(mesh.matrixWorld);
   if(box.max.x<west||box.min.x>east||box.max.z<north||box.min.z>south||box.max.y<5)continue;
   const material=Array.isArray(mesh.material)?mesh.material[0]:mesh.material;
+  let finish=material.color?.getHex();
+  // Road finishes deliberately age the asphalt on the roof. Check that
+  // tint separately, then compare the entire facade, geometry and maps.
+  if(material.name==='Imperial rooftop helipad asphalt'){
+   const asphalt=new T.Color(0x3b4549);
+   assert.equal(finish,asphalt.clone().multiplyScalar(roadEraBrightness[era]).getHex());
+   finish=asphalt.getHex();
+  }
   for(let i=0;i<n;i+=3){
    const points=[0,1,2].map(j=>new T.Vector3().fromBufferAttribute(p,idx?idx.getX(i+j):i+j).applyMatrix4(mesh.matrixWorld));
    const center=points[0].clone().add(points[1]).add(points[2]).multiplyScalar(1/3);
    if(center.y<5||center.x<west-.05||center.x>east+.05||center.z<north-.05||center.z>south+.05)continue;
-   records.push([material.name,material.color?.getHex(),material.map?.uuid??'',...points.flatMap(point=>point.toArray().map(n=>n.toFixed(5)))].join('|'));
+   records.push([material.name,finish,material.map?.uuid??'',...points.flatMap(point=>point.toArray().map(n=>n.toFixed(5)))].join('|'));
   }
  }
  records.sort();assert(records.length>500,'The actual classic tower facade must be present');
@@ -79,7 +93,11 @@ const entry=[459,105],approach=[entry,[446,105],[382,105],animationStudio.entran
 let baseline,roofBaseline;
 for(const era of ['brick','photo','modern']){
  select(era);
- const signature=facadeSignature();baseline??=signature;assert.deepEqual(signature,baseline,era+' changed the original tower facade');
+ const signs=visible().filter(m=>m.material?.map?.image===bankPaint[0].canvas);
+ assert.equal(signs.length,1,'One visible nameplate per era');
+ const g=signs[0].geometry;
+ assert.equal(g.index?.count??g.attributes.position.count,6,'Single sheet of lettering');
+ const signature=facadeSignature(era);baseline??=signature;assert.deepEqual(signature,baseline,era+' changed the original tower facade');
  const roof=[];
  for(const p of [[333,15],[434,15],[434,89],[360,85]]){
   ray.set(to3(p,80),new T.Vector3(0,-1,0));ray.near=.01;ray.far=40;

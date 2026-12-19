@@ -106,7 +106,7 @@ const roadData=regionalRoads.map(road=>{
  const xs=road.points.map(p=>p[0]),zs=road.points.map(p=>p[1]),w=road.halfWidth;
  return {road,segments,length,bounds:[Math.min(...xs)-w,Math.min(...zs)-w,Math.max(...xs)+w,Math.max(...zs)+w]};
 });
-function roadMatch(x,z,previous,vehicle=false,label=false){
+function roadMatch(x,z,previous,vehicle=false,label=false,arrival=false){
  if(!Number.isFinite(x)||!Number.isFinite(z)||!Number.isFinite(previous))return null;
  let match=null,best=Infinity;
  for(const data of roadData){
@@ -121,7 +121,7 @@ function roadMatch(x,z,previous,vehicle=false,label=false){
   }
   if(nearestDistance>data.road.halfWidth-(label?0:vehicle?.9:.6))continue;
   const difference=Math.abs(nearest.height-previous);
-  if(difference>(label?.8:vehicle?.56:.46))continue;
+  if(!arrival&&difference>(label?.8:vehicle?.56:.46))continue;
   if(!label&&!vehicle&&data.road.kind==='freeway'){
    // Apply barriers to the closest segment, not any nearby segment's rounded
    // endpoint. Otherwise neighbouring samples could let cars cross a median.
@@ -138,6 +138,11 @@ function roadMatch(x,z,previous,vehicle=false,label=false){
 // its own surface. Unsupported road edges then follow the normal world checks.
 export function regionalRoadHeight(x,z,previous,vehicle=false){
  return roadMatch(x,z,previous,vehicle)?.height;
+}
+// A traveler approaching vertically can reach a deck from a time
+// before its ramps existed. Normal movement still observes the step limit.
+export function regionalArrivalHeight(x,z,previous,vehicle=false){
+ return roadMatch(x,z,previous,vehicle,false,true)?.height;
 }
 export function regionalRoadNameAt(x,z,height){
  return roadMatch(x,z,height,false,true)?.road.name??null;

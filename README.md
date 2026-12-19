@@ -20,6 +20,17 @@ Choose **Maps**, then select a place from the list or tap a pin and choose **Vis
 
 Use **W A S D** or the arrow keys to walk. Drag the scene to look around. Stand beside an unlocked car and press **Space** or **Drive**. Use **W** to accelerate, **A** and **D** to steer, and **B** to brake. Stop before getting out. **M** opens the current map. Open **?** for touch controls, flight, the bicycle, films and the exploration journal.
 
+### Compare a place across time
+
+Use the era buttons or the **Historical era** menu to change the world around you. The first five switches are free. Enter the DeLorean to unlock the **1880s** and unlimited travel. At Ventura and Sepulveda, try looking toward the Galleria and cycling through all four eras.
+
+You keep your heading and position where the building or ground permits. A missing floor can change your height. A wall or new counter can move you to the nearest clear spot. Switch back without walking or driving to return to the original position. Selecting the current era checks for a safe way out without using a trip.
+
+- In the original mall, visit **Elevator court** or **Food court** and choose the **2000s**. The Courtyard building has a walkable lobby and a garden. Follow the brass arrows to the plaza beside Starbucks. [Office plan and comparison points](tools/reference/four-eras.md)
+- The DeLorean can travel while driving or flying. If a new building covers the road, you may arrive hovering above it. Fly to open ground and choose **Land**. Other vehicles stay in the developed Valley.
+- Choose **Return to trail** or press **M** in the 1880s to visit the clearing. Go east past the general store to the wagon and working wind pump. Go west toward the sheep pasture and the adobe at **Rancho Los Encinos**.
+- Visit the south shore of **Lake Balboa** and switch to the 1880s to see a seasonal wash. At Los Encinos, the small spring-fed pond dates to 1874. See [the historical sources and scenery notes](tools/reference/valley/landscape.md).
+
 ### Short trips around the Valley
 
 - Follow Burbank east past **Iceland** and the **Circus Liquor** clown. Take the last right at the **Fashion Square** parking sign. Turn left at the brick mailbox for the yellow house, its open carport and the pool garden. The original `#eastern-house` bookmark still works.

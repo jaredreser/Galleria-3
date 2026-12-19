@@ -60,7 +60,9 @@ for(let i=0;i<30;i++){
  assert.equal(e.timeTravel.era,era,'Every later normal-era request succeeds');
  assert.equal(e.timeTravel.unlimitedSwitches,true);
  assert.equal(e.timeTravel.unlocked,false);
- assert.equal(get('time-travel-notice').hidden,true);
+ // A rebuilt wall may cause a brief clearance notice. The switch-limit
+ // reminder must remain dismissed regardless of the scenery.
+ assert(get('time-travel-notice').hidden||/^Moved \d+ m to clear an obstacle/.test(get('time-travel-message').textContent));
 }
 assert(e.timeTravel.switches>30,'The shortcut removes the limit instead of adding another five-switch allowance');
 const current=e.timeTravel;get('galleria-logo').onclick();

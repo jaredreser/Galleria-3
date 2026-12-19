@@ -34,7 +34,7 @@ The mall entrance in the [reconstruction archive](https://www.observedimpulse.co
 
 Choose **Central atrium** on the mall map and walk around to the doors, or open the `#glass-lift` bookmark in either enclosed era. The car starts on Level 2. At the landing select **Call elevator** and wait for the doors. Walk through or select **Step inside**. Choose a level, then turn around and leave through the open doors. The `#elevator-court` bookmark faces the observation bay and `#court-overlook` looks down from Level 3.
 
-The new local frame in `dist/glass-lift-plan.mjs` places the bay toward the open court. The opposite side joins two angled bridges. The guard, bridge limits, moving cabin and controller use the same frame. The register of red tiles stays fixed as the car moves. The mirrored highlights and skylight reflections are painted on lightweight procedural textures. The game draws nearby store fixtures in batches and omits distant floors.
+The new local frame in `dist/glass-lift-plan.mjs` places the bay toward the open court. The opposite side joins two angled bridges. The guard, bridge limits, moving cabin and controller use the same frame. The register of red tiles stays fixed as the car moves. The 1980s glass retains its skylight treatment. The 1990s observation bay uses plain, transparent teal panes and satin metal piers. You can see the actual court and interior through the glass as the car moves. The game draws nearby store fixtures in batches and omits distant floors.
 
 For regression coverage run the following from the project root.
 

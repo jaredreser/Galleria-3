@@ -35,7 +35,10 @@ for(const match of html.matchAll(/<i\b[^>]*\bid="([^"]+)-files"[^>]*>/g)){
  const data=Object.fromEntries([...match[0].matchAll(/data-([\w-]+)="([^"]*)"/g)].map(m=>[m[1],m[2]]));
  if(!data.model||data.times==='era'||data.junction)continue;
  const special=data['sky-eras']?'sky':data['retro-eras']?'retro':data['current-xmas']==='true'?'xmas':null;
- const base=stops.get(special?id.slice(special.length+1):id),p=base&&placeForEra(base,era);
+ const officeStop=data['office-stop'];
+ const base=stops.get(officeStop||(special?id.slice(special.length+1):id));
+ const source=base&&placeForEra(base,data['source-era']||era);
+ const p=officeStop?{...source,height:1.2,outdoor:true}:source;
  if(!p?.p||!p.target)continue;
  const [x,z]=world(p.p),[tx,tz]=world(p.target),height=(p.height??p.level*RISE)+1.64;
  cameras[id]={eye:[x,height,z],look:[tx,height+Math.hypot(tx-x,tz-z)*Math.tan(p.pitch??0),tz],fov:p.fov||69,near:cameraNear,far:cameraFar,area:p.outdoor?'outdoor':'indoor',mode:special==='retro'?'retrowave':special==='xmas'?'xmas':'day',lensShift:p.lensShift||0};

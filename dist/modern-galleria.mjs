@@ -3,6 +3,8 @@ import {cacheStaticTransform} from './static-transform.mjs';
 import {MODERN_SCALE,modernBuildings,modernCourtyards,modernSurfaces,modernStairs,modernRails,modernCanopies,modernRotunda,modernFountain,modernPalms,modernPlanters,modernTables,modernBenches,modernShopSigns,modernWayfinding,modernEntranceFacades} from './modern-galleria-plan.mjs';
 import {sepulvedaParking} from './sepulveda-parking-plan.mjs';
 import {towerDoorContains,towerDoorSpans} from './tower-records-plan.mjs';
+import {officeFrontage} from './office-court-plan.mjs';
+import {buildOfficeCourt} from './office-court.mjs';
 import {buildTowerRecords} from './tower-records.mjs';
 import {modernTreadRun} from './modern-circulation.mjs';
 import {buildModernEntrance} from './modern-galleria-entrance.mjs';
@@ -245,7 +247,7 @@ export function buildModernGalleria(parent,makeCanvas=()=>document.createElement
    const {kept,opening}=subtractParkingPortal(b.poly);
    for(const poly of kept)floor(poly,[],base+.008,shadow);
    if(opening.length>2)floor(opening,[],levels[1],shadow);
-  }else floor(b.poly,b.holes||[],base+.008,shadow);
+  }else floor(b.shopfront??b.poly,b.holes||[],base+.008,shadow);
   const rings=[b.poly,...b.holes||[]];
   for(const ring of rings)for(let edge=0;edge<ring.length;edge++){
    const a=ring[edge],c=ring[(edge+1)%ring.length];
@@ -254,7 +256,16 @@ export function buildModernGalleria(parent,makeCanvas=()=>document.createElement
    const signedArea=ring.reduce((sum,p,i)=>{const q=ring[(i+1)%ring.length];return sum+p[0]*q[1]-q[0]*p[1]},0);
    const orient=signedArea>0?1:-1,nx=(c[1]-a[1])*orient,nz=(a[0]-c[0])*orient;
    const plazaFacing=nx>Math.abs(nz)*.12||nz>Math.abs(nx)*.12;
-   const groundSpans=(parkingPortal?outsideParkingPortal(a,c):[[a,c]])
+   const lower=ring===b.poly&&b.shopfront;
+   const foot=lower?lower[edge]:a,end=lower?lower[(edge+1)%lower.length]:c;
+   const inset=foot[0]!==a[0]||foot[1]!==a[1]||end[0]!==c[0]||end[1]!==c[1];
+   if(inset){
+    const h=levels[1]-.60;
+    quad([at(a,h),at(c,h),at(end,h),at(foot,h)],shadow);
+   }
+   const gardenWall=ring===b.office?.garden;
+   const access=b.office&&officeFrontage(b.id,a,c);
+   const groundSpans=gardenWall?[]:access?access.ranges:(parkingPortal?outsideParkingPortal(a,c):[[foot,end]])
     .flatMap(([p,q])=>b.id==='tower-records'?towerDoorSpans(p,q):[[p,q]]);
    // These facade panels follow the real tenant polygons, including the
    // rounded Tower Records tip and the cuts beside the rotunda entrance.
@@ -269,8 +280,8 @@ export function buildModernGalleria(parent,makeCanvas=()=>document.createElement
     if(retail)panel(a,c,high-.66,.075,.24,silver);
     const bays=Math.max(1,Math.ceil(span/(bank?2.8:retail?3.2:3.8)));
     for(let i=0;i<=bays;i++){
-     const q=mix(a,c,i/bays);
-     if(level===0&&(parkingPortal&&inParkingPortal(q,.32)||b.id==='tower-records'&&towerDoorContains(...q)))continue;
+     const q=level===0&&inset?mix(foot,end,i/bays):mix(a,c,i/bays);
+     if(level===0&&(gardenWall||access?.opening(q)||parkingPortal&&inParkingPortal(q,.32)||b.id==='tower-records'&&towerDoorContains(...q)))continue;
      const postTop=Math.min(high,top-fasciaDepth),postHeight=postTop-low;
      if(postHeight>0)box(q,low+postHeight/2,retail?.16:.11,postHeight,.18,retail?graphite:silver);
     }
@@ -280,7 +291,8 @@ export function buildModernGalleria(parent,makeCanvas=()=>document.createElement
     const count=Math.max(1,Math.ceil(span/7.2));
     const entrancePiers=b.id==='cheesecake'?modernEntranceFacades.find(front=>front.edge===edge)?.piers:undefined;
     for(let i=0;i<=count;i++){
-     const p=entrancePiers?.[i]??mix(a,c,i/count),bottom=parkingPortal&&inParkingPortal(p,.85)||b.id==='tower-records'&&towerDoorContains(...p)?levels[1]:base;
+     if(inset)box(mix(foot,end,i/count),(base+levels[1])/2,.38,levels[1]-base,.38,graphite);
+     const p=entrancePiers?.[i]??mix(a,c,i/count),bottom=inset||parkingPortal&&inParkingPortal(p,.85)||b.id==='tower-records'&&towerDoorContains(...p)?levels[1]:base;
      box(p,bottom+(top-fasciaDepth-bottom)/2,.48,top-fasciaDepth-bottom,.48,graphite);
     }
    }
@@ -295,6 +307,8 @@ export function buildModernGalleria(parent,makeCanvas=()=>document.createElement
   }
  }
  modernBuildings.forEach(facade);
+ buildOfficeCourt({at,box,cyl,panel,beam,quad,floor,add,crown,mat,stone,cream,graphite,silver,glass,
+  darkGlass,railGlass,darkPaving,timber,bark,leaf,lightLeaf,pot,soil,lamps});
  buildModernEntrance({at,beam,panel,quad,slab,mat,mix,makeCanvas,roofGlass,roofFinish,stone,silver,buildings:modernBuildings});
  buildTowerRecords({box,panel,floor,mat,sign,add,at,makeCanvas});
  modernShopSigns.forEach(mountedSign);

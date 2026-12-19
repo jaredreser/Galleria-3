@@ -41,8 +41,8 @@ function setup({ready=true,era='photo'}={}){
  Object.assign(e,{boothSeat,atWindowBooth,createCarMixtape,createTributeReader,explorationCatalog,valleyTributes,nearbyLosEncinosStory,
   glassLiftDistance:0,nextTributeSample:0,lastTributeView:'',
   prevTime:0,lastArcadeFrame:-1,pendingDamageShadow:false,nextDamageShadow:0,cinemaSlideshow:null,
-  vehicleUnlockUI:{advance(){},enqueue(){}},
-  first:false,prepareStreetArt:undefined,pointer:null,strafeMouse:false,gaze:new e.T.Vector3()});
+  first:false,pointer:null,strafeMouse:false,gaze:new e.T.Vector3()});
+ e.wilderness.advance=()=>{h.calls.pumpFrames=(h.calls.pumpFrames||0)+1;return false};
  e.damageRevision=e.worldDamage.revision;
  e.graphicsSettings.profile=()=>graphicsProfile('original');
  e.moveLabels=vm.runInContext('('+source.match(/^const moveLabels=([^\n]+);$/m)[1]+')',e);
@@ -303,6 +303,15 @@ for(const era of ['brick','photo'])for(const [from,to] of [[0,2],[2,0],[1,2],[1,
  const before=e.progress.snapshot();h.liftButtons[0].onclick();h.frame(160);
  assert.equal(e.y,0);assert.deepEqual(e.progress.snapshot(),before,'A completed return ride does not add credit');
  pass('Completed actual glass-elevator ascent awards once; descent remains repeatable');
+}
+{
+ const h=setup({era:'wilderness'}),e=h.ctx;
+ h.frame();assert.equal(h.calls.pumpFrames,1);
+ e.reducedMotion.matches=true;h.frame();
+ e.reducedMotion.matches=false;e.panel.open=true;h.frame();
+ e.panel.open=false;setEra(h,'modern');h.frame();
+ assert.equal(h.calls.pumpFrames,1,'Reduced motion, open panels and other eras suspend the wind pump');
+ pass('The 1880s pump respects motion preferences and the pause state');
 }
 for(const scenario of ['idle','empty-cabin','phantom-height','short-trip','left-cabin','modern','wilderness','fallback','hidden']){
  const h=setup(),e=h.ctx;place(h,e.liftCenter);e.liftTarget=e.RISE;

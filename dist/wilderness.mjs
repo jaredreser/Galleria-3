@@ -3,12 +3,14 @@ import {SCALE,world} from './plan.mjs';
 import {districtBounds,inRect} from './district-plan.mjs';
 import {venturaTrailZ,venturaTrailHalfWidth,trailSign,trailArrival,createVenturaTrail,losEncinosTrailReservedAt} from './ventura-trail.mjs';
 import {wildernessBounds,wildernessRiver,wildernessGeneralStore,wildernessReservedArea,wildernessSettlementObstacle,wildernessSettlementSolidHeight} from './wilderness-plan.mjs';
+import {ranchObstacle,ranchSolidHeight,ranchReserved} from './wilderness-ranch-plan.mjs';
+export {ranchName} from './wilderness-ranch-plan.mjs';
+import {createRanchLandscape} from './wilderness-ranch.mjs';
 import {createWildernessSettlement} from './wilderness-settlement.mjs';
 import {ridgeSubdivisions,ridgeSection,ridgeColors,ridgeSegments} from './distant-ridge-plan.mjs';
 import {losEncinosParkContains,losEncinosReservedAt,losEncinosParkHeight,losEncinosGroundBlocked,losEncinosFlightHeight} from './los-encinos-plan.mjs';
 import {encinoOakReservedAt,encinoOakGroundBlocked,encinoOakFlightHeight} from './encino-oak-plan.mjs';
-// Keep the visitor beside the marker and DeLorean, while making the welcoming
-// general-store frontage the first view on arrival and Return to trail.
+// The explicit Return to trail command faces the general store.
 export const wildernessArrival=Object.freeze({...trailArrival,target:wildernessGeneralStore.entrance,pitch:.02});
 export {wildernessBounds,wildernessCarHome} from './wilderness-plan.mjs';
 
@@ -53,14 +55,14 @@ for(let i=0;i<45&&trees.length<396;i++){
 // Filtering after generation preserves every other tree's seeded position/form.
 for(let i=trees.length-1;i>=0;i--){
  const t=trees[i],canopy=6.5*t.size;
- if(losEncinosReservedAt(t.x,t.z,canopy)||losEncinosTrailReservedAt(t.x,t.z,canopy)||encinoOakReservedAt(t.x,t.z,canopy))trees.splice(i,1);
+ if(ranchReserved(t.x,t.z,canopy)||losEncinosReservedAt(t.x,t.z,canopy)||losEncinosTrailReservedAt(t.x,t.z,canopy)||encinoOakReservedAt(t.x,t.z,canopy))trees.splice(i,1);
 }
 export const wildernessTrees=Object.freeze(trees);
 
 export function wildernessHeightAt(gx,gz,previous=0,options={}){
  if(!Number.isFinite(gx)||!Number.isFinite(gz)||!inRect(gx,gz,wildernessBounds))return null;
  if(!options.vehicle&&encinoOakGroundBlocked(gx,gz,previous,options.bodyHeight??1.64,'wilderness'))return null;
- if(options.vehicle){const body=options.bodyHeight??1.55;for(const h of [previous,previous+body*.5,previous+body])if(wildernessSettlementObstacle(gx,gz,h,0,true))return null;}
+ if(options.vehicle){const body=options.bodyHeight??1.55;for(const h of [previous,previous+body*.5,previous+body])if(ranchObstacle(gx,gz,h)||wildernessSettlementObstacle(gx,gz,h,0,true))return null;}
  return losEncinosParkContains(gx,gz)?losEncinosParkHeight(gx,gz,previous,options)??null:0;
 }
 
@@ -75,6 +77,7 @@ for(const tree of trees){
 export function wildernessObstacle(gx,gz,height=0,margin=0){
  if(encinoOakGroundBlocked(gx,gz,height,0,'wilderness',margin))return true;
  if(losEncinosGroundBlocked(gx,gz,height,0,margin))return true;
+ if(ranchObstacle(gx,gz,height,margin))return true;
  if(height<-.3||height>8||!Number.isFinite(gx)||!Number.isFinite(gz))return false;
  if(wildernessSettlementObstacle(gx,gz,height,margin))return true;
  const padding=.18+Math.max(0,margin),range=Math.max(1,Math.ceil((padding+.34)/(SCALE*cell)));
@@ -94,7 +97,7 @@ export function wildernessObstacle(gx,gz,height=0,margin=0){
 // buckets also keep canopy probes local instead of scanning the whole forest.
 export function wildernessSolidHeight(gx,gz,{vehicle=false}={}){
  if(!Number.isFinite(gx)||!Number.isFinite(gz)||!inRect(gx,gz,wildernessBounds))return Infinity;
- let top=Math.max(wildernessSettlementSolidHeight(gx,gz,{vehicle}),losEncinosFlightHeight(gx,gz,{vehicle})??0,vehicle?0:encinoOakFlightHeight(gx,gz,{era:'wilderness'})??0);
+ let top=Math.max(ranchSolidHeight(gx,gz),wildernessSettlementSolidHeight(gx,gz,{vehicle}),losEncinosFlightHeight(gx,gz,{vehicle})??0,vehicle?0:encinoOakFlightHeight(gx,gz,{era:'wilderness'})??0);
  if(vehicle)return top;
  if(Math.abs(gx-trailSign.x)*SCALE<=trailSign.width/2&&Math.abs(gz-trailSign.z)*SCALE<=trailSign.depth/2)top=Math.max(top,trailSign.y+trailSign.height/2);
  const cx=Math.floor(gx/cell),cz=Math.floor(gz/cell);
@@ -124,7 +127,7 @@ export function createWilderness(scene,makeCanvas){
  const grass=new T.Mesh(new T.PlaneGeometry(3920,4070),new T.MeshStandardMaterial({map:grassMap,roughness:1}));
  grass.name='Open grassland';grass.rotation.x=-Math.PI/2;grass.receiveShadow=true;root.add(grass);
  createVenturaTrail(root,makeCanvas);
- createWildernessSettlement(root,makeCanvas);
+ const settlement=createWildernessSettlement(root,makeCanvas);
 
  const barkMaterial=new T.MeshStandardMaterial({color:0x6f6354,roughness:.76});
  const crownMaterial=new T.MeshStandardMaterial({color:0xffffff,roughness:.76});
@@ -185,5 +188,12 @@ export function createWilderness(scene,makeCanvas){
   const ridge=new T.Mesh(geometry,new T.MeshStandardMaterial({color:ridgeColors[layer],roughness:.76,side:T.DoubleSide}));
   ridge.name='Distant ridgeline '+(layer+1);root.add(ridge);
  }
- return {root,setVisible(visible){root.visible=visible}};
+ // Build once on first use. Normal visits to the developed Valley
+ // neither allocate the ranch geometry nor run its motion loop.
+ let turnWheel;
+ return {root,setVisible(visible){
+  if(visible&&!turnWheel)turnWheel=createRanchLandscape(settlement);
+  root.visible=visible;
+ },advance(camera,dt){return root.visible&&turnWheel(camera,dt)}};
+
 }

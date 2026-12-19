@@ -7,10 +7,14 @@ import {modernPlazaOutline,sepulvedaPlazaEdges} from './modern-plaza-outline.mjs
 import {modernHeight,modernObstacle,modernPolygonContains,modernStairSurface} from './modern-circulation.mjs';
 import {pfChangsCourt,modernNorthernCourt,modernCourtObstacle} from './modern-holiday-court-plan.mjs';
 import {towerRecordsInterior} from './tower-records-plan.mjs';
+import {officeCourt,cinemaWalk} from './office-court-plan.mjs';
+export {officeCourt,officeLocation} from './office-court-plan.mjs';
 // Imperial Bank's original tower and Warner Bros. suite survive the mall
 // redevelopment. Do not replace them with the shifted traced bank mass.
 export const modernBuildings=tracedModernBuildings.filter(b=>b.id!=='comerica')
- .map(b=>b.id==='tower-records'?{...b,interior:towerRecordsInterior}:b);
+ .map(b=>b.id==='tower-records'?{...b,interior:towerRecordsInterior}:
+  officeCourt.forBuilding(b.id)?{...b,office:officeCourt}:
+  b.id==='retail-rotunda-west'?{...b,shopfront:cinemaWalk}:b);
 export const modernSourcePoint=sourceToModernGrid;
 export const MODERN_SCALE=.31;
 export const modernFloorHeights=[1.2,5.7,10.2];

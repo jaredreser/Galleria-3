@@ -69,11 +69,11 @@ function harness(){
   walkFov:69,leavingPhoto:false,lensShift:0,finishChoice:{value:'photo'},
   cars:[{x:0,z:0,y:0,yaw:0,pitch:0,roll:0,speed:0,canFly:true,flightMode:'drive',flightBlend:0}],
   bike:{on:false,active(){return this.on},advance(...args){calls.bike.push(args);return false}},
-  gymRope:{active:()=>false},
+  gymRope:{active:()=>false},cinemaSlideshow:null,
   pressed:(...codes)=>codes.some(code=>ctx.keys.has(code)),
   isFlying:car=>!!car?.canFly&&car.flightMode!=='drive',
   atLiftElevation:()=>false,liftMoving:()=>false,inCabin:()=>false,grid:p=>p,world:p=>p,
-  inWilderness:()=>false,in2000s:()=>false,otherObstacle:()=>false,
+  inWilderness:()=>false,in2000s:()=>false,otherObstacle:()=>false,vehicleObstacle:()=>false,
   showCar(){},recordDiscovery(){},discoveryObserver:{recordDriving(){}},
   advanceCar(...args){calls.car.push(args)},bikePose(){},syncBike(){},projectView(){},
   setFilming(){},toggleFlightMode(){},useTowerLift(){},useBike(){},changeBoothSeat(){},toggleCar(){},openVisit(){},
@@ -158,6 +158,7 @@ for(const modifier of ['ctrlKey','metaKey','altKey']){
 for(const [code,action] of [['KeyW','forward'],['ArrowUp','forward'],['KeyS','reverse'],['ArrowDown','reverse']]){
  const h=harness();h.ctx.driving=0;h.press(code,3);h.ctx.motionFrame(.05);
  const controls=h.calls.car.at(-1)?.[1];assert(controls,'Driver input reaches car physics');
+ assert.equal(h.calls.car.at(-1)[4],h.ctx.vehicleObstacle,'Resume with the vehicle collision query');
  assert.equal(controls[action],true);assert.equal(controls[action+'SpeedScale'],3);
  assert.equal(controls[(action==='forward'?'reverse':'forward')+'SpeedScale'],1);
  const bike=harness();bike.ctx.bike.on=true;bike.press(code,2);bike.ctx.motionFrame(.05);

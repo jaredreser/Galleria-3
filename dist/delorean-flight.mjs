@@ -351,6 +351,19 @@ function airClear(car,x,z,y,yaw,blocked,modern,body,allowance=.025,wilderness=fa
  }
  return rotorClear(car,x,z,y,yaw,blocked,modern,body,wilderness,allowance);
 }
+// Do not let the footprint cache carry a roof from the previous world.
+// A new roof under a hovering car needs only a vertical correction.
+export function flightArrivalHeight(car,x,z,blocked,modern,body,wilderness=false){
+ resetFlightQueries(body);
+ const floor=footprintFloor(car,x,z,car.yaw,modern,body,wilderness);
+ const ceiling=flightCeilingFor(car);
+ let h=Math.min(car.y,ceiling);
+ if(h<floor+.025)h=floor+.55;
+ for(let i=0;i<14&&h<=ceiling;i++,h+=.55){
+  if(airClear(car,x,z,h,car.yaw,blocked,modern,body,0,wilderness))return h;
+ }
+ return null;
+}
 function landingSurface(car,blocked,modern,body,groundAt,wilderness=false){
  const historicRoof=losEncinosRoofHeight(car.x,car.z);
  const roof=wilderness?undefined:imperialRooftopHeight(car.x,car.z,imperialRooftop.height,{vehicle:true,bodyHeight:body.height,margin:0});

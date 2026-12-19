@@ -64,8 +64,18 @@ function withinBuilding(building,x,z,y,pad,scale){
  if(y<bottom-.25||y>=top+.12)return false;
  const edge=(building.wallMargin??.16)/scale+pad/scale;
  if(!inBounds(x,z,building.bounds,edge))return false;
- const outer=modernPolygonContains(x,z,building.poly)||nearEdge(x,z,building.poly,edge);
+ const outline=building.shopfront&&y>=building.base-.25&&y<5.1?building.shopfront:building.poly;
+ const outer=modernPolygonContains(x,z,outline)||nearEdge(x,z,outline,edge);
  if(!outer)return false;
+ // A walk through two adjacent shells from the garden to the plaza.
+ // Clearance applies only at the office level. Cars and aircraft retain
+ // the full exterior footprint and roof.
+ const lobby=building.office;
+ if(lobby&&y>=lobby.floor-.25&&y<lobby.ceiling-.1&&
+    (modernPolygonContains(x,z,lobby.outer)||lobby.entries.some(r=>inBounds(x,z,r)))){
+  if(lobby.walls.some(([a,b])=>segmentDistance(x,z,a,b)<edge))return true;
+  return lobby.fixtures.some(f=>y<lobby.floor+f.height+.2&&inBounds(x,z,f.bounds,(.08+pad)/scale));
+ }
  const room=building.interior;
  if(room&&y>=room.floor-.25&&y<room.ceiling-.1){
   const door=room.door,doorway=Math.abs(x-door.x)<door.width/(2*scale)-pad/scale&&Math.abs(z-door.z)<1.3+pad/scale;

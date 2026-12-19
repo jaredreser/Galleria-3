@@ -120,17 +120,20 @@ export function buildExterior({historic=draw=>draw(),modernOnly=()=>{},originalH
  });
  const smoked=material('reflective office glass',0xe6dfd4,{map:glassMap,roughness:.3,metalness:.17});
  const dark=material('lobby glazing',0x374651,{roughness:.35,metalness:.20}), sill=material('window shadow reveal',0x70726a);
- function lettering(a,b,y,h,label,{ink='#34342f',face='bold 80px Georgia',paper,wordWidth,anchor}={}){
+ function lettering(a,b,y,h,label,{ink='#34342f',face='bold 80px Georgia',paper,wordWidth,anchor,shadow=true}={}){
   const tex=canvasMap(1024,128,(ctx,w,hh)=>{
    if(anchor){paintAnchorStoreSign(ctx,w,hh,anchor.brand,{aspect:Math.hypot(b[0]-a[0],b[1]-a[1])*SCALE/h,caption:anchor.caption});return}
    if(paper){ctx.fillStyle=paper;ctx.fillRect(0,0,w,hh)}
    ctx.fillStyle=ink;ctx.font=face;ctx.textAlign='center';ctx.textBaseline='middle';
    ctx.translate(w/2,hh*.53);
    if(wordWidth){
+    // Apply the width once. A second maxWidth on just the foreground
+    // squeezes long text inside a much wider, ghosted copy of the name.
     ctx.scale(w*wordWidth/ctx.measureText(label).width,1);
-    ctx.fillStyle='#ac9e90';ctx.fillText(label,1.6,3);ctx.fillStyle=ink;
-   }
-   ctx.fillText(label,0,0,w*.95);});
+    if(shadow){ctx.fillStyle='#ac9e90';ctx.fillText(label,1.6,3);ctx.fillStyle=ink}
+    ctx.fillText(label,0,0);
+   }else ctx.fillText(label,0,0,w*.95);
+  });
   const mat=new T.MeshBasicMaterial({map:tex,transparent:true,alphaTest:.08,side:T.FrontSide,depthWrite:false,toneMapped:false,...overlayDepth});
   const p=at(a,y),q=at(b,y),g=new T.PlaneGeometry(p.distanceTo(q),h);
   const angle=-Math.atan2(q.z-p.z,q.x-p.x);add(g,mat,p.add(q).multiplyScalar(.5),new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),angle));g.dispose();
@@ -391,7 +394,7 @@ export function buildExterior({historic=draw=>draw(),modernOnly=()=>{},originalH
   }
   if(snowCaps)shape(rectOutline(b.bounds),[],floors*fh+.015,snowCaps);
   if(tower)lettering([w+9,s+.28],[e-9,s+.28],floors*fh-.96,1.79,'I M P E R I A L   B A N K',
-   {face:'bold 101px Arial, sans-serif',ink:'#842e3b',wordWidth:.86});
+   {face:'bold 101px Arial, sans-serif',ink:'#842e3b',wordWidth:.86,shadow:false});
   if(tower){
    const service=[w+8,n+11,w+(e-w)*.43,n+(s-n)*.48];
    slab(service,floors*fh+1.08,1.08,sill);

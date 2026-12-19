@@ -25,34 +25,7 @@ function ceramicMap(){
  map.wrapS=map.wrapT=T.RepeatWrapping;map.anisotropy=4;return map;
 }
 
-// The narrow chrome returns reflect alternating bands of skylight, shopfront
-// and railing. Keep the reflected shapes on the metal, clear of the glazing.
-function mirrorMap(){
- const canvas=document.createElement('canvas');
- canvas.width=128;canvas.height=512;
- const g=canvas.getContext('2d'),sky=g.createLinearGradient(0,0,0,512);
- for(const [y,tone] of [[0,'#bfd1dc'],[.12,'#f6f8ef'],[.25,'#817a6b'],[.35,'#342e2d'],[.51,'#dce5ec'],[.66,'#595653'],[.84,'#343033'],[1,'#ddd4c5']])sky.addColorStop(y,tone);
- g.fillStyle=sky;g.fillRect(0,0,128,512);
- for(let i=0;i<3;i++){
-  g.save();g.translate(0,82+i*158);g.transform(1,i%2?.18:-.15,0,1,0,0);
-  for(const [y,h,color] of [[-34,25,'#59473b60'],[-13,12,'#1a1f24ad'],[-10,3,'#ebcf94aa'],[16,4,'#565b66'],[21,26,'#404850ad'],[48,7,'#252832bb'],[56,21,'#f3eee5cc'],[77,3,'#f7f5ef']]){
-   g.fillStyle=color;g.fillRect(0,y,128,h);
-  }
-  for(let x=13;x<128;x+=38){
-   g.fillStyle='#27333e';g.fillRect(x,16,4,34);
-   g.fillStyle='#fcf8dd';g.fillRect(x,-4,8,3);
-  }
-  g.restore();
- }
- const light=g.createLinearGradient(0,0,128,0);
- for(const [t,color] of [[0,'#212633d0'],[.04,'#fffffff4'],[.09,'#ffffff23'],[.67,'#acbbc929'],[.93,'#eaf8ff9d'],[1,'#2527329a']])light.addColorStop(t,color);
- g.fillStyle=light;g.fillRect(0,0,128,512);
- const map=new T.CanvasTexture(canvas);
- map.name='Court reflected in mirror returns';map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;return map;
-}
-
-// One continuous reflection spans the bay. The light diagonals pick up
-// the pitched skylight, while the reflection map follows the viewer.
+// Only the original 1980s bay carries the skylight artwork.
 function skylightGlass(){
  const c=document.createElement('canvas');c.width=384;c.height=192;
  const g=c.getContext('2d'),sky=g.createLinearGradient(0,0,0,192);
@@ -116,11 +89,16 @@ export function buildGlassLift({scene,add,at,box,beam,panel,cylinder,shape,quad,
  const enamel=material('Lift • red enamel reveal',0x931325,{metalness:.25,roughness:.21,envMap:reflections,envMapIntensity:.32});
  const white=material('Lift • porcelain cab',0xf5f2ed,{metalness:.15,roughness:.34,envMap:reflections,envMapIntensity:.33});
  const silver=material('Lift • satin doors',0xdddcd6,{metalness:.37,roughness:.32,envMap:reflections,envMapIntensity:.45});
- const smoke=material('Lift • observation glass',0xffffff,{map:skylightGlass(),transparent:true,opacity:.54,depthWrite:false,side:T.BackSide,roughness:.11,metalness:.28,envMap:reflections,envMapIntensity:.74});
+ const smoke=material('Lift • observation glass',0xfcfdff,{map:skylightGlass(),transparent:true,opacity:.55,depthWrite:false,side:T.BackSide,roughness:.11,metalness:.28,envMap:reflections,envMapIntensity:.74});
  // A rider looks through much less reflected skylight from the inside.
  const clear=material('Lift • view from inside',0xc1d4df,{transparent:true,opacity:.13,depthWrite:false,roughness:.14,metalness:.08,envMap:reflections,envMapIntensity:.3});
- const dark=material('Lift • deep teal cab',0x225052,{roughness:.20,metalness:.4,envMap:reflections,envMapIntensity:.64});
- const metal=material('Lift • mirrored piers',0xffffff,{map:mirrorMap(),roughness:.11,metalness:.39,envMap:reflections,envMapIntensity:.82,side:T.DoubleSide});
+ // Plain tinted glass on the remodeled car. The view through each side
+ // is the actual cabin or atrium, with no painted sky or reflected scene.
+ const teal=material('Lift • teal glass',0x509990,{transparent:true,opacity:.39,depthWrite:false,side:T.BackSide,roughness:.47});
+ const insideTeal=material('Lift • teal interior glass',0x71aba6,{transparent:true,opacity:.14,depthWrite:false,roughness:.47});
+ const dark=material('Lift • deep teal cab',0x255455,{roughness:.45,metalness:.19});
+ const steel=material('Lift • satin piers',0xbcc5c8,{roughness:.55,metalness:.21,side:T.DoubleSide});
+ const edge=material('Lift • steel edges',0xe1e5e3,{roughness:.46,metalness:.26});
  const limestone=material('Lift • limestone veneer',0xe1ceaf,{roughness:.41,metalness:.08});
  const shadow=material('Lift • warm soffit',0x644239,{roughness:.61,side:T.DoubleSide});
  const lens=floorLens(),lamp=new T.PlaneGeometry(1,1),axis=new T.Vector3(0,1,0);
@@ -137,17 +115,17 @@ export function buildGlassLift({scene,add,at,box,beam,panel,cylinder,shape,quad,
  }
  // A strip carries true-length UVs around rounded ends. Only the angle at
  // each tile joint needs geometry. Individual ceramic faces share one batch.
- function strip(path,lo,hi,mat,tiles=1,courses=1,start=0){
+ function strip(path,lo,hi,mat,tiles=1,courses=1,start=0,inside){
   const pos=[],uv=[],indices=[],n=path.length-1;
   for(const [i,p] of path.entries()){
-   const u=(start+tiles*i/n)/(mat===metal||mat===smoke?1:8);
-   pos.push(...P(p,lo).toArray(),...P(p,hi).toArray());uv.push(u,0,u,mat===metal||mat===smoke?1:courses/4);
+   const u=(start+tiles*i/n)/(inside?1:8);
+   pos.push(...P(p,lo).toArray(),...P(p,hi).toArray());uv.push(u,0,u,inside?1:courses/4);
    if(i){const j=2*i;indices.push(j-2,j,j+1,j-2,j+1,j-1)}
   }
   const g=new T.BufferGeometry();
   g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
   g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(indices);
-  g.computeVertexNormals();add(g,mat);if(mat===smoke)add(g,clear);g.dispose();
+  g.computeVertexNormals();add(g,mat);if(inside)add(g,inside);g.dispose();
  }
  const arc=(u,v,r,from,to,n)=>Array.from({length:n+1},(_,i)=>{
   const a=from+(to-from)*i/n;return [u+r*Math.cos(a),v+r*Math.sin(a)];
@@ -208,23 +186,23 @@ export function buildGlassLift({scene,add,at,box,beam,panel,cylinder,shape,quad,
   }
  });
  variant(renovated,()=>{
-  // The mirror returns are flat. On the landing face only, limestone and
+  // The steel returns are flat. On the landing face only, limestone and
   // dark reveals replace the original continuous grey tile.
   const h=cap-.08;
   for(const side of [-1,1]){
    const a=side*1.105,b=side*1.93;
-   strip([[b,-.75],[a,-.75]],0,h,metal,1,1,0);
-   strip([[b,.37],[b,-.75]],0,h,metal,-side,1,side>0?1:0);
-   B(side*1.531,h/2,-.15,.79,h,1.19,mirror);
-   for(const x of [a,b])B(x,h/2,-.751,.036,h,.045,mirror);
+   strip([[b,-.75],[a,-.75]],0,h,steel);
+   strip([[b,.37],[b,-.75]],0,h,steel);
+   B(side*1.531,h/2,-.15,.79,h,1.19,edge);
+   for(const x of [a,b])B(x,h/2,-.751,.036,h,.045,edge);
    for(let j=1;j<10;j++)B(side*1.517,j*h/10,-.757,.818,.012,.014,darkRail);
    B(side*1.317,h/2,1.185,1.217,h,.265,limestone);
-   B(side*1.114,h/2,.117,.074,h,1.732,mirror);
-   B(side*1.084,h/2,.096,.033,h,1.653,mirror);
+   B(side*1.114,h/2,.117,.074,h,1.732,edge);
+   B(side*1.084,h/2,.096,.033,h,1.653,edge);
    B(side*1.53,h/2,.744,.78,h,.644,limestone);
    for(let j=1;j<5;j++)B(side*(.71+j*.243),h/2,1.319,.008,h,.004,trim);
    B(side*.669,h/2,1.058,.124,h,.144,darkRail);
-   B(side*.601,h/2,.997,.038,h,.12,mirror);
+   B(side*.601,h/2,.997,.038,h,.12,edge);
   }
   for(let f=0;f<3;f++){
    const y=f*RISE,block=(f===2?h-y:RISE)-2.265;
@@ -240,7 +218,7 @@ export function buildGlassLift({scene,add,at,box,beam,panel,cylinder,shape,quad,
    B(0,y+2.293,1.202,1.433,.065,.258,darkRail);
    indicator(liftFace+.038,y+2.965,.41);
   }
-  B(0,h,.271,3.866,.066,2.074,mirror);
+  B(0,h,.271,3.866,.066,2.074,edge);
   B(0,h-.011,1.312,3.866,.058,.052,darkRail);
   for(let f=0;f<3;f++){
    const low=f*RISE+2.25,high=f===2?h:(f+1)*RISE;
@@ -313,7 +291,6 @@ export function buildGlassLift({scene,add,at,box,beam,panel,cylinder,shape,quad,
   for(let i=0;i<4;i++)B(0,.055,.73+i*.036,1.39,.012,.014,trim);
   for(let i=0;i<perimeter.length-1;i++){
    const a=perimeter[i],b=perimeter[i+1],r=inner[i],t=inner[i+1];
-   strip([a,b],.199,2.209,smoke,1/6,1,i/6);
    pipe(r,.976,t,.976,.031,trim);
    pipe(r,.976,a,.976,.018,trim);
    bar(a,b,.203,.033,.081,darkRail);
@@ -338,16 +315,17 @@ export function buildGlassLift({scene,add,at,box,beam,panel,cylinder,shape,quad,
     for(const [cy,h] of [[-.115,.627],[2.55,.708]])B(a[0],cy,a[1],.091,h,.091,body);
     if(!b)continue;
     const t=inner[i+1];
+    strip([a,b],.199,2.209,after?teal:smoke,1/6,1,i/6,after?insideTeal:clear);
     bar(a,b,-.115,.627,.085,body);
     bar(a,b,2.55,.708,.085,body);
-    bar(a,b,2.317,.012,.089,after?mirror:trim);
+    bar(a,b,2.317,.012,.089,after?edge:trim);
     if(!after){
      pipe(r,3.035,t,3.035,.016,rail);
      pipe(r,2.90,r,3.033,.014,rail);
     }else{
      bar(a,b,.32,.234,.056,dark);
      bar(a,b,2.122,.17,.052,dark);
-     bar(a,b,-.41,.045,.091,mirror);
+     bar(a,b,-.41,.045,.091,edge);
     }
    }
    if(!after)pipe(inner.at(-1),3.035,inner[0],3.035,.016,rail);
@@ -454,7 +432,7 @@ export function buildGlassLift({scene,add,at,box,beam,panel,cylinder,shape,quad,
   // wings meet the curved pink counter, clear of the hydraulic mount.
   const desk=material('Lift • rose information counter',0xe6aabd,{roughness:.26});
   const ivory=material('Lift • curved fascia',0xe9dbd2,{roughness:.39});
-  const skirt=material('Lift • stone pit surround',0x183532,{roughness:.28,envMap:reflections});
+  const skirt=material('Lift • stone pit surround',0x183532,{roughness:.45});
   cover(lateGuard,.012,skirt);
   for(let i=0;i<lateGuard.length-1;i++){
    const a=lateGuard[i],b=lateGuard[i+1];
@@ -513,8 +491,8 @@ export function buildGlassLift({scene,add,at,box,beam,panel,cylinder,shape,quad,
   carTrim[0].visible=!after;carTrim[1].visible=!!after;
   backing.color.set(after?0x9ca6b4:0xf0eee8);
   silver.color.set(after?0x8994a0:0xdddcd6);
-  smoke.color.set(after?0x5d9d91:0xfcfdff);smoke.opacity=after?.63:.55;
-  clear.color.set(after?0x71aba6:0xc1d4df);clear.opacity=after?.21:.13;
+  silver.envMapIntensity=after?0:.45;
+  white.envMapIntensity=after?0:.33;
  }
  // Both ground-level reference views have the car on the middle storey.
  lamp.dispose();moveCabin(RISE);

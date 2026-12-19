@@ -60,7 +60,10 @@ function extract(marker,arrow=false){
  }
  assert.fail('Unterminated production controller '+marker);
 }
-const names=['isFlying','showCar','syncVehicleUnlocks','nearbyCar','park','otherObstacle','vehicleObstacle','screenPortal',
+import * as arrivals from '../dist/era-arrival.mjs';
+import {getDirectoryPlaces} from '../dist/curated-directory.mjs';
+import {christmasCourt} from '../dist/holiday-court.mjs';
+const names=['eraOrigin','planEraPose','placeCompanion','settleParkedCars','syncEraBookmark','isFlying','showCar','syncVehicleUnlocks','nearbyCar','park','otherObstacle','vehicleObstacle','screenPortal',
  'enterWilderness','leaveWilderness','returnToTrail','changeFinish','recordDiscovery','updateProgress',
  'walkHeight','settleEraPose','legacyPlace','onTowerRoof','inTowerLobby','setTowerCabin','syncTimeControls','updateBookmark'];
 const bindings=['vehicleId','cars','vehicleObstacles','pendingVehicleAnnouncements'].map(name=>{
@@ -90,7 +93,7 @@ function harness(saved=storage()){
   if(!elements.has(id))elements.set(id,{value:'',hidden:false,disabled:false,onclick:null,querySelector:key=>element(id+key),setAttribute:noop});
   return elements.get(id);
  };
- const ctx={...plan,...driving,...travel,...district,...modern,...tower,...freeway,...nature,...roof,...hayvenhurst,
+ const ctx={...arrivals,getDirectoryPlaces,christmasCourt,eraAnchor:null,clearTimeout:noop,noticeTimer:null,updateFlightControls:noop,...plan,...driving,...travel,...district,...modern,...tower,...freeway,...nature,...roof,...hayvenhurst,
   T,progress,discoveryObserver:createExplorationObserver(progress),vehicleUnlockThreshold,vehicleLocationHint,motors,scene,createVehicleObstacleIndex,
   movieStops,movieById,filmObstacle,deloreanHome,deloreanStop,archiveViews,resetAirwolfMotion,
   holidayObstacle,modernHolidayObstacle,encinoOakGroundBlocked,losEncinosGroundBlocked,barrysCarBlocked,vanNuysAirport,
@@ -110,7 +113,7 @@ function harness(saved=storage()){
   bike:{active:()=>false,closeTunnel:noop,startAtCamarillo:noop},visits:{setFinish:noop},
   panel:{open:false,close(){this.open=false}},wheel:{clear:noop},canvas:{focus:noop},redrawStill:null,
   roofPlaces:[roof.roofAccess,roof.roofSkylight],
-  releaseMovement:noop,stopGymRope:noop,stopTowerRide:noop,closeArcadeGames:noop,leaveBike:noop,syncBike:noop,settleRampForEra:noop,
+  releaseMovement:noop,stopGymRope:noop,stopTowerRide:noop,closeArcadeGames:noop,leaveBike:noop,syncBike:noop,settleRampForEra:()=>new Set(),
   projectView:noop,updateLabels:noop,
   travelNotice(...copy){notices.push(copy)},
  };

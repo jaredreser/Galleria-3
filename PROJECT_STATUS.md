@@ -6,9 +6,17 @@ Keep all development and publication in **jaredreser/Galleria-3**, branch **main
 
 The source snapshot was imported from release 181, commit `a2995f689361ddc9422230c5d62c482654316b55`. The predecessor and its Site are separate projects. Archived handoff files preserve historical technical information only.
 
+## Time travel
+
+Both era controls now resolve the current player position in the new world. Explicit directory, bookmark, viewpoint and trail commands still navigate. The time circuits and discovery requirements are unchanged. A different light still refreshes the ordinary travel allowance.
+
+The controller in `dist/walk.mjs` holds a comparison position across automatic adjustments. Player movement supersedes it. `era-arrival.mjs` tests the original point, nearby levels, exits and local space using the real walking and vehicle queries. A vehicle in flight checks its full footprint over the new roof. A blocked time machine can hover. The kept coordinates are session state and are separate from directory URLs. See [the 1880s field notes](tools/reference/valley/landscape.md) for sources, scene placement and tests.
+
+The 2000s Courtyard building now has a walkable ground floor at the old Elevator Court and Food Court coordinates. Keep the floor, entrances and facade cuts together. [Four-era notes](tools/reference/four-eras.md) describe the architectural source, artistic choices and covered viewpoints.
+
 ## Enclosed mall
 
-The 1980s and 1990s glass elevator now shares a single set of physical landings with two period finishes. The observation bay faces the open court, and the boarding side faces the bridges. The public `glass-lift` bookmark starts beside the call controls. The car starts at Level 2. See [court photographs, retail references and reconstruction choices](tools/reference/glass-lift-and-robinsons.md).
+The 1980s and 1990s glass elevators share a single set of physical landings with two period finishes. The observation bay faces the open court, and the boarding side faces the bridges. The public `glass-lift` bookmark starts beside the call controls. The car starts at Level 2. The 1990s car uses transparent tinted glass and satin steel in place of painted reflections. The Imperial Bank sign above the studio uses one layer of lettering. See [court photographs, retail references and reconstruction choices](tools/reference/glass-lift-and-robinsons.md).
 
 `glass-lift-plan.mjs` defines the local coordinates, cabin and access limits. `glass-lift.mjs` builds the moving car and fixed architecture. `robinsons-sales-plan.mjs` defines fixture locations for both the visible shop and collisions. `robinsons-sales.mjs` builds and groups the nearby sales floors. Keep the route from the mall to Ventura and the cross aisles to the stairs clear.
 
@@ -68,6 +76,8 @@ Run the relevant Node scripts from the repository root. The game is buildless. T
 | Airport, parked aircraft and runway access | `node tools/check-van-nuys-airport.mjs` |
 | Dam, trails and launch physics | `node tools/check-sepulveda-basin-physics.mjs`, `node tools/check-sepulveda-basin-scene.mjs`, `node tools/check-dam-runup.mjs` |
 | Vehicle unlocks, exits and the 1880s trails | `node tools/check-hidden-vehicles.mjs`, `node tools/check-wilderness-driving.mjs` |
+| Office court doors, walking routes and shop signs | `node tools/check-office-court.mjs`, `node tools/check-modern-galleria.mjs`, `node tools/check-modern-store-signs.mjs` |
+| Cross-era placement and flight clearances | `node tools/check-era-arrival.mjs`, `node tools/check-wilderness-ranch.mjs` |
 | Era transitions, fleet and damage migration | `node tools/check-time-travel-flow.mjs`, `node tools/check-vehicle-scenery.mjs`, `node tools/check-world-damage-migration.mjs` |
 | Idle texture uploads and input interruptions | `node tools/check-drive-textures.mjs` |
 | Art and buffer allocations | `node tools/check-mobile-scene.mjs --mobile`, `node --expose-gc tools/check-geometry-memory.mjs` |
