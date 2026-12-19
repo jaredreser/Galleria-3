@@ -187,10 +187,18 @@ export function paintValleyMap(g,width,height,{center,zoom=1,entries=[],active,p
  shield(405,[westShift(-3295)-142,-3295]);shield(101,station(main,0,1060));
  if(zoom>1.4){
   shield(405,[westShift(-1030)-142,-1030]);shield(101,station(main,0,-1130));
-  for(const [str,u,v,vertical] of [['Woodley',-790,-2250,1],['Kester',1160,-3628,1],['Vanowen',-1825,-3530],['Oxnard',1748,-2240],['Fulton',2649,-1901,1],['Moorpark',1225,135],['Riverside',2357,-402]]){
+  const secondary=[
+   ['Woodley',-790,-2250,1],['Kester',1160,-3628,1],['Vanowen',-1825,-3530],['Oxnard',1748,-2240],
+   ['Fulton',2649,-1901,1],['Moorpark',1225,135],['Riverside',2357,-402],['Dickens',1940,895],
+   ['Greenleaf',1985,1189],['Valley Vista',1953,1388],['Beverly Glen',2327,1088,1],['Bosque',-1660,696],
+   ['Adlon',-1930,1057],['Woodman',2813,1205,1],['Empress',-1707,935,1]
+  ];
+  for(const [str,u,v,vertical] of secondary){
    const [x,y]=P([u,v]);
-   if(!clear(x,y,vertical?14:70,vertical?64:14))continue;
-   text(str,x,y,'#74694d',font*.87,600,vertical?-Math.PI/2:0);reserve(x,y,vertical?13:70,vertical?64:13);
+   const fs=font*.87;g.font='600 '+fs+'px Arial';
+   const len=g.measureText(str).width+7,h=fs+4,a=vertical?h:len,b=vertical?len:h;
+   if(!clear(x,y,a,b))continue;
+   text(str,x,y,'#74694d',fs,600,vertical?-Math.PI/2:0);reserve(x,y,a,b);
   }
  }
  function marker(o,highlight){

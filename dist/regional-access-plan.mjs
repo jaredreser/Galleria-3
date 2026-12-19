@@ -18,7 +18,7 @@ export const regionalAccessRoads=freeze([
  road('balboa','Balboa Boulevard',[[balboaX,n],[balboaX,415],[-1980,605],[-2090,815],[-2150,1195],[-2240,s]],30),
  road('hayvenhurst-north','Hayvenhurst Avenue',[[airportHayvenhurstX,victoryZ],[airportHayvenhurstX,-4210],[-1290,-4370],[-1340,n]],23),
  road('hayvenhurst-south','Hayvenhurst Avenue',[[-1060,195],[-1060,-1350]],22),
- road('van-nuys','Van Nuys Boulevard',[[vanNuysX,n],[vanNuysX,640],[1625,920],[1590,1180]],32),
+ road('van-nuys','Van Nuys Boulevard',[[vanNuysX,n],[vanNuysX,640],[1625,920],[1577,1280]],32),
  road('burbank','Burbank Boulevard',[[w,-1650],[-1900,-1650],[-1730,-1620],[-1510,-1485],[-1320,-1420],[-1060,-1350],[-890,-1400],[-660,-1400],[-535,burbankZ],[e,burbankZ]],26),
  road('victory','Victory Boulevard',[[w,victoryZ],[e,victoryZ]],31),
  road('sherman-west','Sherman Way',[[w,shermanZ],[tunnel.west,shermanZ]],29),
@@ -58,7 +58,20 @@ export const regionalAccessRoads=freeze([
  road('north-encino','White Oak neighborhood',[[-2300,-3860],[balboaX,-3860]],12),
  road('airport-west','Valerio Street',[[balboaX,-3790],[airportHayvenhurstX,-3790]],13),
  road('valley-industrial','Keswick Street',[[501,-4460],[2520,-4460]],14),
- road('moorpark-west','Moorpark Street',[[-2300,25],[balboaX,25]],15)
+ road('moorpark-west','Moorpark Street',[[-2300,25],[balboaX,25]],15),
+ // The lower hills have shorter blocks than the boulevard grid. North-to-
+ // south order and winding approaches follow the TIGER/Line street traces.
+ road('dickens','Dickens Street',[[831,938],[1132,895],[2813,895]],13),
+ road('greenleaf','Greenleaf Street',[[827,1090],[1599,1090],[1710,1189],[2633,1189]],12),
+ road('valley-vista','Valley Vista Boulevard',[[1209,1090],[1283,1115],[1420,1117],[1467,1216],[1577,1280],
+  [1666,1388],[1770,1388],[2460,1388],[2633,1388],[2655,1464],[2813,1464]],14),
+ road('kester-south','Kester Avenue',[[844,venturaCenterZ(844)],[831,938],[827,1090]],12),
+ road('beverly-glen','Beverly Glen Boulevard',[[2290,venturaCenterZ(2290)],[2290,861],[2327,940],[2327,1149],[2320,1388],[2287,1486]],14),
+ road('longridge','Longridge Avenue',[[2633,895],[2633,1388]],12),
+ road('woodman-south','Woodman Avenue',[[2813,venturaCenterZ(2813)],[2813,1464]],14),
+ road('bosque','Bosque Drive',[[-2013,668],[-1835,665],[-1715,695],[-1550,696],[-1396,730],[-1248,714.5],[-1060,714.5]],10),
+ road('adlon','Adlon Road',[[-2131,1070],[-1863,1052],[-1721,1080],[-1621,1108],[-1450,1118]],13),
+ road('empress','Empress Avenue',[[-1715,695],[-1702,913],[-1721,1080],[-1770,1352]],12)
 ]);
 const rect=b=>freeze([...b]);
 // Burbank crosses an angled reach near the dam. The north/south

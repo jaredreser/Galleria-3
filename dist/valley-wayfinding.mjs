@@ -3,6 +3,10 @@
 // panel points to the only connecting lane modeled in the game.
 import {regionalRoads} from './regional-roads-plan.mjs';
 import {freewayDeck,freewayDeckHeight,westShift} from './freeway-plan.mjs';
+import {regionalAccessRoads} from './regional-access-plan.mjs';
+import {valleyBounds} from './valley-grid.mjs';
+import {sepulvedaCenterX,venturaCenterZ} from './road-grid.mjs';
+import {hedge,palm,shadeTree} from './valley-fixtures.mjs';
 
 const silver=0xb8bab5,steel=0x7c8380;
 const destinations={
@@ -103,4 +107,91 @@ function gantry(at,{x,z,h,w,yaw,through,exit}){
   });
  }
 }
-export function buildWayfinding(at){for(const spec of gantries)gantry(at,spec)}
+
+// The picnic road and airport approach have similar widths. Give each
+// entrance a distinct, double-sided landmark readable along the boulevard.
+export const entranceBoards=[
+ {id:'lake-balboa',name:'LAKE BALBOA',x:-1792,z:-2451},
+ {id:'van-nuys-airport',name:'VAN NUYS AIRPORT',x:-1144,z:-3903}
+];
+function entrance(at,{x,z,name,id}){
+ const k=at(x,z),lake=id==='lake-balboa',color=lake?0x533721:0x12476a;
+ const light=lake?0xe8be82:0xf6f1db,base=lake?0xb1865e:0xc3baaa;
+ const sign=k.art.sign(name,lake?'#294833':'#104666',lake?'#ffe6a3':'#fffce3',lake?'serif':'bold');
+ k.slab(0,0,49,19,lake?0x81954e:0x828d51,.021);
+ k.shadow(0,0,52,15,true);
+ k.block(0,0,0,40,6,.61,base);
+ k.block(0,0,.61,37,3.8,1.87,color);
+ k.block(0,0,2.48,38.5,4.75,.12,light);
+ for(const dir of [-1,1]){
+  k.label(0,dir*2.04,.74,35.8,1.6,sign,dir>0?0:2);
+  if(lake)k.block(19*dir,0,.43,2,4.6,2.36,color);
+  else k.block((18+dir)*dir,0,0,2.1,4.6,dir<0?4.6:3.03,light);
+  k.trim(()=>{
+   for(let i=-2;i<=2;i++){
+    k.canopy(i*8,dir*5.5,.41,5.16,3,.76,[0x354228,0x66722c,0x899348],i*dir,6,false);
+    k.block(i*8,dir*3.05,.05,.23,.17,.46,0x9c886b);
+   }
+  });
+ }
+ if(lake){
+  shadeTree(k,39,-19,9.2,3,true);
+  shadeTree(k,57,-6,7.5,6);
+  hedge(k,32,5,14,6,.65);
+ }else{
+  for(const u of [30,56])palm(k,u,2,12+u%5,u);
+  hedge(k,43,1,39,6,.69);
+  k.block(-19,0,4.6,2.1,4.6,.31,0xe8842b);
+  for(let i=0;i<3;i++)k.block(-19,0,3.12+.4*i,2.5,4.95,.19,color);
+ }
+}
+
+// Only the ends at the actual edge of the playable terrain are closed.
+// Keep every turn, internal T junction and freeway landing unobstructed.
+const [west,north,east,south]=valleyBounds;
+const perimeter=[...regionalAccessRoads,
+ {id:'ventura',halfWidth:40,points:[west,east].map(x=>[x,venturaCenterZ(x)])},
+ {id:'sepulveda',halfWidth:38,points:[north,south].map(z=>[sepulvedaCenterX(z),z])}
+];
+export const roadEnds=perimeter.flatMap(({points,halfWidth,id})=>{
+ const ends=[];
+ for(const [x,z] of [points[0],points.at(-1)]){
+  const face=x===west?'E':x===east?'W':z===north?'S':z===south?'N':null;
+  if(face)ends.push({x,z,face,id,halfWidth});
+ }
+ return ends;
+});
+function barricade(at,{x,z,face,halfWidth}){
+ const k=at(x,z,face),post=0x777970,white=0xfff9eb;
+ const warning=k.art.sign('ROAD CLOSED','#fffdf5','#191c22','frame');
+ const stripes=k.art.tile('barricade',g=>{
+  g.fillStyle='#fff8e7';g.fillRect(0,0,256,64);
+  g.fillStyle='#ec5915';
+  for(let i=-1;i<9;i++){
+   const x=i*31;
+   g.beginPath();g.moveTo(x,0);g.lineTo(x+15,0);g.lineTo(x,64);g.lineTo(x-15,64);g.fill();
+  }
+ });
+ // The near side stays just beyond the physical stop in every lane.
+ const count=halfWidth>23?4:2,span=2*halfWidth/count;
+ for(let i=0;i<count;i++){
+  const u=span*(i+.5-count/2);
+  for(const v of [-1,1]){
+   const p=u+v*(span*.39);
+   k.bar([p,0,-2.7],[p,1.51,-2.7],.094,post);
+   k.trim(()=>k.block(p,-2.7,0,1.15,4,.11,post));
+  }
+  for(const y of [.31,.77,1.23])k.wall(u,-2.43,y,span-.48,.24,stripes);
+ }
+ for(const u of [-halfWidth*.92,halfWidth*.92]){
+  k.block(u,-2.66,1.46,.8,.63,.21,0x564b34);
+  k.block(u,-2.66,1.65,.74,.55,.21,0xffa514);
+ }
+ k.block(0,-2.15,.69,10.6,.36,1.06,white);
+ k.label(0,-1.91,.71,10.53,1.02,warning);
+}
+export function buildWayfinding(at){
+ for(const spec of gantries)gantry(at,spec);
+ for(const spec of entranceBoards)entrance(at,spec);
+ for(const spec of roadEnds)barricade(at,spec);
+}

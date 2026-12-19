@@ -9,7 +9,7 @@ import {regionalRoads} from '../dist/regional-roads-plan.mjs';
 import {freewayDeck,westPoint,freewayRamps,freewayDeckHeight,rampSection} from '../dist/freeway-plan.mjs';
 import {sepulvedaCenterX,venturaCenterZ} from '../dist/road-grid.mjs';
 import {valleyBounds,tunnel,tunnelHeight} from '../dist/valley-grid.mjs';
-import {gantries} from '../dist/valley-wayfinding.mjs';
+import {gantries,entranceBoards,roadEnds} from '../dist/valley-wayfinding.mjs';
 
 const [w,n,e,s]=valleyBounds;
 const cells=new Map(),size=100,key=(x,z)=>Math.floor(x/size)+Math.floor(z/size)*120;
@@ -47,6 +47,9 @@ const failures=new Map();
 let points=0,edges=0,triangles=0;
 function probe(x,y,z,label){
  if(y<.1||y>16)return;
+ // Round end caps extend beyond the travel area. Barricades are checked
+ // separately by a ray in the direction of travel on each road below.
+ if(x<w-.01||x>e+.01||z<n-.01||z>s+.01)return;
  points++;
  for(const q of cells.get(key(x,z))??[]){
   const u=x-q.x,v=z-q.z,t=Math.max(0,Math.min(1,(u*q.dx+v*q.dz)/q.d2));
@@ -102,3 +105,32 @@ for(const {id,x,z,h,w,yaw,through,exit} of gantries){
   assert.equal(hit?.object.material.name,'Valley lightboxes','Correct sign faces the approach to '+id);
  }
 }
+for(const {id,x,z} of entranceBoards)for(const dir of [-1,1]){
+ const [u,v]=world([x,z]);
+ const blvd=surfaceStreets.find(r=>r.id===(id==='lake-balboa'?'balboa':'hayvenhurst-north'));
+ const lane=world([blvd.points[0][0]+dir*9,z])[0];
+ for(const distance of [55,85,116]){
+  const start=new T.Vector3(lane,1.63,v+distance*SCALE*dir);
+  for(const a of [-11,0,11]){
+   const aim=new T.Vector3(u+a*SCALE,1.53,v+2*SCALE*dir).sub(start);
+   const ray=new T.Raycaster(start,aim.clone().normalize(),0,aim.length()+.04);
+   const hit=ray.intersectObject(scene,true)[0];
+   assert.equal(hit?.object.material.name,'Valley lightboxes','Approach to '+id+' from '+dir+' at '+distance+', offset '+a);
+   assert(Math.abs(hit.distance-aim.length())<.1);
+  }
+ }
+}
+assert.equal(roadEnds.length,23);
+for(const {x,z,face,halfWidth,id} of roadEnds){
+ const [u,v]=world([x,z]);
+ const [dx,dz]={E:[1,0],W:[-1,0],N:[0,-1],S:[0,1]}[face];
+ assert(x===w||x===e||z===n||z===s);
+ for(const offset of [0,-.71,.71]){
+  const a=offset*halfWidth*SCALE;
+  const start=new T.Vector3(u+dx*3+dz*a,1.34,v+dz*3-dx*a);
+  const hit=new T.Raycaster(start,new T.Vector3(-dx,0,-dz),0,5).intersectObject(scene,true)[0];
+  assert(hit?.distance>3&&hit.distance<4,'Visible barrier beyond the last drivable metre of '+id);
+  if(!offset)assert.equal(hit.object.material.name,'Valley lightboxes',id+' closure lettering');
+ }
+}
+console.log('Verified main road limits, gateway signs and overhead directions in both travel directions.');

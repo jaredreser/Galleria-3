@@ -1,6 +1,7 @@
 import {freewayDeck,westShift} from './freeway-plan.mjs';
 import {basinRoads} from './sepulveda-basin-plan.mjs';
 import {valleyJunctions} from './valley-junctions.mjs';
+import {entranceBoards} from './valley-wayfinding.mjs';
 import {valleyLots,valleyStops,valleyPoint} from './valley-places-plan.mjs';
 import {regionalAccessRoadAt,regionalRiverBridges,regionalAccessRoads} from './regional-access-plan.mjs';
 import {surfaceStreetHeight} from './surface-streets-plan.mjs';
@@ -137,6 +138,7 @@ function streetside(at){
  function reserved(x,z){
   return (z>=freewayDeck.north&&z<=freewayDeck.south&&Math.abs(x+142-westShift(z))<62)||
    basinRoads.some(r=>r.points.some((p,i)=>i&&streetSegmentDistance(x,z,r.points[i-1],p)<r.halfWidth+8))||
+   entranceBoards.some(b=>Math.abs(x-b.x)<32&&Math.abs(z-b.z)<85)||
    valleyStops.some(v=>streetSegmentDistance(x,z,v.p,v.target)<14)||
    pointNearRiver(x,z)||onBoulevard(x,z)||regionalAccessRoadAt(x,z,4)||
    valleyLots.some(o=>near(x,z,o.bounds,4))||regionalRiverBridges.some(b=>near(x,z,b.bounds,7))||

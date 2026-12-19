@@ -55,7 +55,9 @@ export function buildSurfaceStreets({add,at,shape,material,asphalt,buff,paint,go
   for(const i of [0,2,1,0,3,2]){const p=points[i],q=at(p,surfaceStreetHeight(...p)+.014);positions.push(q.x,q.y,q.z)}
  }
  const unmarked=new Set(['lake-balboa-access','wildlife-access','dam-approach']);
+ const residential=new Set(['adlon','bosque','empress','dickens','greenleaf','longridge','kester-south','encino-park','ranch']);
  for(const own of network.roads){
+  if(residential.has(own.road.id))continue;
   const {road}=own,others=network.roads.filter(r=>r!==own).map(r=>r.paintClearance);
   const exclusions=[...principalStreetRegions,...network.airport,...network.localConnections,...others];
   const boulevard=road.halfWidth>=22;

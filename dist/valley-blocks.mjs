@@ -42,7 +42,8 @@ row('E',-1090,-346,-156,'rr');
 row('N',495,-1784,-1607,'sc');
 row('N',532,-1285,-1117,'ar');
 row('E',-2264,889,1367,'rrrrr');
-row('W',-2036,866,1402,'rrarrr');
+row('W',-2036,866,1038,'rr');
+row('W',-2036,1081,1402,'arrr');
 // West Valley industrial streets and the short shopping strips at Sherman.
 row('W',-2270,-3047,-2711,'aaw');
 row('E',-1887,-3039,-2425,'rrarraa');
@@ -141,8 +142,21 @@ row('S',618,2292,2435,'c');
 row('S',635,2504,2848,'osc');
 row('W',1697,380,510,'c');
 row('N',721,1713,2268,'ccmaos');
-row('N',753,2315,2829,'ascss');
+row('N',753,2315,2790,'ascss');
 row('N',923,1705,2304,'rarrrra');
 row('S',1170,1708,2288,'rrarrrr');
-row('S',1366,1726,2576,'rrarrrarrr');
-row('E',2790,922,1431,'raarra');
+row('S',1366,1726,2301,'rrarrra');
+row('S',1366,2340,2588,'rrr');
+row('E',2790,922,1431,'raarra',69);
+// The gently rising edge below Mulholland. Keep the existing house IDs
+// stable by appending the short rows to the original frontage list.
+row('E',-1749,743,1016,'rrr');
+row('W',-1675,761,1028,'rrr',70);
+row('S',643,-1911,-1777,'rr');
+row('N',697,-1983,-1831,'rr');
+row('E',-1788,1129,1397,'rrr');
+row('N',925,2361,2607,'rrr');
+row('S',1165,2361,2607,'rrr');
+row('W',2654,936,1362,'rrrrr',65);
+row('N',1413,1772,2273,'rrarrra');
+row('N',1413,2345,2598,'rrr');

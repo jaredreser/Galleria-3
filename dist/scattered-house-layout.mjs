@@ -27,10 +27,24 @@ export function scatteredHouseRoofAt(house,u){
  const span=house.width/2+house.eave;
  return house.height+.15+house.roofLift*(house.style==='midcentury'?clamp((u+span)/(2*span),0,1):1-clamp(Math.abs(u)/span,0,1));
 }
+// Align the existing porches with the short streets and garden courts
+// beyond Ventura. Each entry gives degrees about Y and the distance from
+// the centre of the house to the nearest edge of its drive in plan units.
+const southFronts={
+ '20,0':[176,88],'20,1':[186,98],
+ '21,0':[348,95],'21,3':[90,110],'21,12':[88,63],'21,13':[183,79],'21,15':[180,65],
+ '22,0':[177,89],'22,5':[180,59],'22,6':[180,60],'22,8':[180,74],'22,9':[180,72],'22,15':[262,58],
+ '23,0':[357,95],'23,1':[180,102],'23,2':[267,53],'23,3':[0,97],
+ '23,5':[0,106],'23,6':[0,95],'23,8':[0,94],'23,11':[270,86],'23,14':[359,89],
+ '24,0':[0,85],'24,1':[0,96],'24,4':[0,95],'24,5':[0,87],
+ '24,8':[0,49],'24,10':[0,57],'24,11':[0,64],'24,14':[0,90],'24,15':[0,94]
+};
 function makeHouse(row,col,p){
  const style=['ranch','spanish','midcentury','craftsman'][(row*3+col)%4];
+ const front=southFronts[row+','+col];
  const h={id:'scattered-house-'+row+'-'+col,row,col,p:freeze(p),style,
-  yaw:row<18||row===23&&col===15?([-573,-3620].includes(p[1])?Math.PI:0):(Math.round(hash(row,col,2)*3)*Math.PI/2)+(hash(row,col,3)-.5)*.18,
+  frontEdge:front?.[1],yaw:front?front[0]*Math.PI/180:
+   row<18||row===23&&col===15?([-573,-3620].includes(p[1])?Math.PI:0):(Math.round(hash(row,col,2)*3)*Math.PI/2)+(hash(row,col,3)-.5)*.18,
   width:[13.4,11.8,14.6,11.4][(row*3+col)%4],depth:9.5+hash(row,col,4)*2.0,
   height:style==='spanish'?3.35:3.05,eave:.42,roofLift:style==='midcentury'?1.0:style==='spanish'?1.2:1.65,
   palette:(row+col*3)%6,roofPalette:(row+col)%3};

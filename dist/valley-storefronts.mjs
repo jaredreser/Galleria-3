@@ -30,6 +30,11 @@ export function buildBlock(k,o){
   k.wall(a*.53,z+.18,.06,w*.35,2.42,k.art.pane('bay',1,2));
   k.wall(-a*.53,z+.17,1.05,w*.24,1.36,k.art.pane('condo',1,3));
   k.trim(()=>{
+   // At the next cross street a bungalow shows its kitchen and bedroom
+   // windows. Reuse the front window tile for these narrower openings.
+   const windows=k.art.pane('condo',1,3);
+   k.wall(-w*.14,-z-.14,1.04,w*.51,1.43,windows,2);
+   for(const s of [-1,1])k.wall(s*(a+.14),s*d*.1,1.16,d*.43,1.27,windows,s===1?1:3);
    k.block(-a*.11,z+1,h-.74,w*.45,9,.16,cream);
    k.slab(-a*.11,z+apron/2,4.3,apron,0xc8bea6,.025);
    k.wall(-a*.11,z+.2,.05,3.8,2.35,undefined,0,trim);
