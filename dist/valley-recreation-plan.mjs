@@ -16,7 +16,25 @@ export function gardenBridgeHeight(z){
  const t=2*(z-moonBridge.z)/moonBridge.length;
  return .129+1.02*Math.max(0,1-t*t);
 }
+// Local offsets from the Van Nuys Sherman Oaks Recreation Center.
+export const recreationCenter={x:1814,z:-903,courts:[[-37,-101],[37,-101]],fields:[45,204]};
+export const tennisCourt={baseline:11.8872/.31,services:6.4008/.31,doubles:5.4864/.31,singles:4.1148/.31,
+ net:6.4008/.31,screen:59};
+function parkFixture(x,z){
+ const {courts,fields}=recreationCenter;
+ for(const [u,v] of courts){
+  const dx=Math.abs(x-u),dz=Math.abs(z-v);
+  if(dx<tennisCourt.net+.6&&dz<.85||dx<31.6&&Math.abs(dz-tennisCourt.screen)<.85)return true;
+ }
+ for(const v of fields){
+  if(Math.abs(x)<17&&Math.abs(z-v-65)<.85)return true;
+  if(Math.abs(Math.abs(x)-42)<15.4&&Math.abs(z-v-45)<4.5)return true;
+ }
+ return Math.abs(x+96)<1.6&&Math.abs(z+24)<20.3;
+}
 export function parkFloor(x,z,vehicle=false){
+ if(!vehicle&&Math.abs(x-recreationCenter.x)<105&&Math.abs(z-recreationCenter.z)<298&&
+  parkFixture(x-recreationCenter.x,z-recreationCenter.z))return null;
  if(x<-1900&&x>-2270&&z<-1927&&z>-2150){
   const q=velodrome,u=(x-q.x)/q.rx,v=(z-q.z)/q.rz,r=Math.hypot(u,v);
   if(r<1.095)return trackHeight(r,Math.atan2(v,u));

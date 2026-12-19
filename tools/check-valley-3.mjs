@@ -9,7 +9,7 @@ import {valleyBounds,balboaX,vanNuysX,shermanZ,victoryZ,burbankZ,airportHayvenhu
 import {hayvenhurstRoad,onBoulevard,venturaCenterZ,sepulvedaCenterX} from '../dist/road-grid.mjs';
 import {valleyLots,valleyLandmarks,valleyPoint,valleyRoof,valleyHeight,washBay} from '../dist/valley-places-plan.mjs';
 import {valleyJunctions} from '../dist/valley-junctions.mjs';
-import {moonBridge,gardenBridgeHeight,velodrome,trackHeight} from '../dist/valley-recreation-plan.mjs';
+import {moonBridge,gardenBridgeHeight,velodrome,trackHeight,recreationCenter,tennisCourt} from '../dist/valley-recreation-plan.mjs';
 import {regionalAccessRoadAt,regionalAccessRoads,regionalRiverBridges} from '../dist/regional-access-plan.mjs';
 import {regionalRoads,riverCenterZ,riverHalfWidth} from '../dist/regional-roads-plan.mjs';
 import {streetSegmentDistance} from '../dist/street-geometry.mjs';
@@ -142,6 +142,23 @@ for(const era of ['brick','photo','modern']){
  for(let i=0;i<360;i++)for(const r of [.80,.89,.98]){
   const a=i*Math.PI/180,{x,z,rx,rz}=velodrome;
   support(x+r*rx*Math.cos(a),z+r*rz*Math.sin(a),trackHeight(r,a),modern);
+ }
+ const {x:rx,z:rz,courts,fields}=recreationCenter;
+ for(let offset=-287;offset<=287;offset+=3){
+  for(const side of [-1,1])support(rx+86*side,rz+offset,0,modern);
+ }
+ for(const [x,z] of courts){
+  for(const d of [-tennisCourt.screen,0,tennisCourt.screen]){
+   const u=rx+x,v=rz+z+d;
+   assert.equal(heightAt(u,v,0,0,openTunnel,modern),null,'The tennis nets and windscreens block walking');
+   assert.equal(vehicleGroundHeight(u,v,0,{modern}),0,'Nets are decorative for vehicles');
+   support(u-33,v,0,modern);support(u+33,v,0,modern);
+  }
+  for(const side of [-1,1])support(rx+x,rz+z+side*tennisCourt.baseline,0,modern);
+ }
+ for(const f of fields){
+  support(rx,rz+f+53,0,modern);
+  assert.equal(heightAt(rx,rz+f+65,0,0,openTunnel,modern),null,'Behind home plate the backstop blocks walking');
  }
  if(process.argv.includes('--surfaces-only'))continue;
  for(const [name,a,b] of legs)for(const home of [fleetHomes[0],truck]){

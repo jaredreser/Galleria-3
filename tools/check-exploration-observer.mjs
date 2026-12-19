@@ -46,8 +46,8 @@ const fresh=()=>{
  return {progress,observer:createExplorationObserver(progress)};
 };
 const unlockFleet=progress=>{
- for(const group of ['areas','interactions','props'])for(const item of explorationCatalog[group])progress.discover(group,item.id);
- assert(progress.snapshot().percent>=80,'The physical vehicle fixture earns every milestone from real catalog goals');
+ for(const group of ['areas','interactions','props','eras','portals'])for(const item of explorationCatalog[group])progress.discover(group,item.id);
+ assert(progress.snapshot().percent>=85,'The physical vehicle fixture earns every milestone from real catalog goals');
 };
 const revealForPhysicalCheck=progress=>{
  progress.discover('interactions',hayvenhurstRevealId);setHayvenhurstRevealed(true);

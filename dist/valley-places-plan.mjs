@@ -1,5 +1,5 @@
 import {tunnelHeight} from './valley-grid.mjs';
-import {parkFloor,velodrome} from './valley-recreation-plan.mjs';
+import {parkFloor,velodrome,recreationCenter} from './valley-recreation-plan.mjs';
 // Coordinates share the original .31 m tracing grid. Heights are metres.
 // +v is the street-facing wall. Lots, facade directions, visitor views and
 // collision all follow the same plan, including after an era change.
@@ -65,7 +65,7 @@ export const valleyLandmarks=[
  site('van-nuys-imports','Van Nuys Imports','dealer',1460,-1933,'E',201,116,6.5,104),
  site('van-nuys-wash','Van Nuys Car Wash','wash',1799,-1590,'W',124,103,5.3,47),
  site('sherman-oaks-hospital','Sherman Oaks Hospital','hospital',1494,-1094,'E',159,147,17.6,58),
- site('sherman-oaks-park','Van Nuys Sherman Oaks Park','park',1814,-903,'S',201,596,0,0),
+ site('sherman-oaks-park','Van Nuys Sherman Oaks Park','park',recreationCenter.x,recreationCenter.z,'S',201,596,0,0),
  site('lamplighter','Lamplighter Coffee Shop','diner',1549,-914,'E',74,80,4.3,38),
  site('sherman-oaks-cinema','Sherman Oaks Cinema I & II','cinema',1797,299,'W',134,137,8.2,35)
 ];
@@ -89,7 +89,7 @@ const views=[
  ['van-nuys-city-hall',[1632,-2784],.208,61],['law-dogs',[1652,-2690]],
  ['pollard-chevrolet',[1664,-2291]],['bills-burgers',[1056,-2237]],['iceland',[1694,-2513],.08,60,[1810,-2404]],
  ['van-nuys-wash',[1652,-1509]],['sherman-oaks-hospital',[1652,-1138],.15,66],
- ['sherman-oaks-park',[1804,-1074],-.045,67,[1776,-976]],['lamplighter',[1651,-864]],['sherman-oaks-cinema',[1659,219],.064]
+ ['sherman-oaks-park',[1777,-951],.018,61,[1784,-1090]],['lamplighter',[1651,-864]],['sherman-oaks-cinema',[1659,219],.064]
 ];
 export const valleyStops=[
  {...makeStop('sherman-tunnel','Sherman Way runway tunnel',[-1015,-4139],[-657,-4141],-.022,61),height:tunnelHeight(-1015)},

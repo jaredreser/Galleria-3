@@ -15,7 +15,7 @@ import {genestaPark} from './genesta-park-plan.mjs';
 import {losEncinosPark} from './los-encinos-plan.mjs';
 import {scatteredHouses} from './scattered-houses-plan.mjs';
 import {northRetailSites} from './north-retail-plan.mjs';
-import {pondEdge,velodrome} from './valley-recreation-plan.mjs';
+import {pondEdge,velodrome,recreationCenter} from './valley-recreation-plan.mjs';
 
 const [w,n,e,s]=valleyBounds,ink='#224a43',paper='#f7f1db',water='#79bac5',green='#b7cf96',brick='#ab3e27';
 export const valleyMidpoint=[(w+e)/2,(n+s)/2];
@@ -91,7 +91,15 @@ export function paintValleyMap(g,width,height,{center,zoom=1,entries=[],active,p
  rect([-2290,-2271,-1874,-1690],green);
  rect([-2260,-3484,-1896,-3155],'#c6d8aa');
  rect(genestaPark.lot,green);rect(losEncinosPark.lot,green);
- rect([1708,-1208,1920,-598],green);
+ const {x:parkX,z:parkZ,courts,fields}=recreationCenter;
+ rect([parkX-106,parkZ-305,parkX+106,parkZ+305],green);
+ rect([parkX-64,parkZ-264,parkX+40,parkZ-196],'#c3a47e');
+ for(const [u,v] of courts)rect([parkX+u-31,parkZ+v-59,parkX+u+31,parkZ+v+59],'#85afab');
+ for(const v of fields){
+  poly(ellipse(parkX,parkZ+v,78,74),'#8ab173');
+  poly(ellipse(parkX,parkZ+v+8,48,51),'#d5af72');
+  poly([[0,-27],[38,11],[0,49],[-38,11]].map(([x,z])=>[x+parkX,z+parkZ+v]),'#92b879');
+ }
  rect(vanNuysAirport.bounds,'#cbd0bf');
  for(const bounds of valleyCollege.grounds)rect(bounds,'#e4d6b8');
  rect(fashionSquare.bounds,'#e4d6b8');

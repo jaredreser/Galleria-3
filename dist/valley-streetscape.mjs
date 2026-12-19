@@ -1,3 +1,4 @@
+import {buildCampusGrounds} from './valley-campus.mjs';
 import {buildRiverBanks} from './valley-river.mjs';
 import {buildYards} from './valley-yards.mjs';
 import {valleyLots} from './valley-places-plan.mjs';
@@ -16,6 +17,7 @@ export function buildValley(parent,world){
  buildGardens(at);
  buildStreets(at);
  buildYards(at);
+ buildCampusGrounds(at);
  buildRiverBanks(at);
  return finish();
 }

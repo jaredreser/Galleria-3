@@ -2,8 +2,8 @@
 const TAU=Math.PI*2;
 export const cream=0xf0e5c8,white=0xf4f3e4,asphalt=0x787976,steel=0x696d69,chrome=0xb3b7ae;
 export const glass=0x335461,ink=0x20333b,rust=0xb1472e,grass=0x8fa462;
-export function palm(k,x,z,h=12,seed=0){
- const lean=Math.sin(seed+x)*2.1,ax=x+lean;
+export function palm(k,x,z,h=12,seed=0,lean=Math.sin(seed+x)*2.1){
+ const ax=x+lean;
  k.bar([x,0,z],[ax,h-.1,z],.38,0x826242);
  k.shadow(x+.5,z,10,11);k.shadow(ax+1,z-h*.34,23,20);
  k.drum(ax,z,h-1.52,1.46,1.46,1.49,0x694a32,5,1.74,false);

@@ -1,4 +1,4 @@
-import {velodrome,trackHeight} from './valley-recreation-plan.mjs';
+import {velodrome,trackHeight,tennisCourt,recreationCenter} from './valley-recreation-plan.mjs';
 import {valleyLandmarks} from './valley-places-plan.mjs';
 import {cream,white,ink,glass,grass,chrome,steel,rust,palm,shadeTree,hedge,door,lamp,parking,poleSign} from './valley-fixtures.mjs';
 
@@ -114,39 +114,127 @@ function track(at){
  for(let j=0;j<7;j++)shadeTree(k,-158+j*51,-143,7+j%4,j);
  poleSign(k,124,90,47,1.67,2.8,k.art.sign('ENCINO  VELODROME','#254658','#fffbdc'),steel);
 }
+function courtLight(k,x,z){
+ k.shadow(x,z,5,5);
+ k.bar([x,0,z],[x,9,z],.17,steel);
+ k.block(x,z,0,1.6,1.6,.68,chrome);
+ for(const i of [-1,1]){
+  k.block(x+i*1.35,z,8.85,2.64,2.52,.43,ink);
+  k.slab(x+i*1.35,z,2.28,2.23,0xfff2c4,8.82);
+ }
+}
+// A full 78 × 36 ft doubles court, separate singles sidelines, an open
+// net that sags from 42 to 36 inches, and space to run behind the lines.
+function tennis(k,x,z,side){
+ const {baseline:b,services:v,doubles:w,singles:u,net:n,screen:d}=tennisCourt;
+ k.slab(x,z,69,128,0x46816a,.014);
+ k.slab(x,z,2*w,2*b,0x4f7fa5,.021);
+ for(const s of [-1,1]){
+  for(const offset of [u,w])k.slab(x+s*offset,z,.23,2*b,white,.033);
+  k.slab(x,z+s*v,2*u,.23,white,.033);
+  k.slab(x,z+s*b,2*w+.24,.31,white,.033);
+  k.slab(x,z+s*(b-.53),.24,1.06,white,.033);
+  k.bar([x+s*n,0,z],[x+s*n,1.14,z],.092,ink);
+  courtLight(k,x+side*32,z+s*32);
+  // Side gates remain open on the two paths beyond the court.
+  const f=z+s*d;
+  k.wall(x,f,.08,62,1.64,undefined,0,0x225548);
+  k.bar([x-31,2.34,f],[x+31,2.34,f],.047,steel);
+  for(let j=-2;j<=2;j++)k.bar([x+j*15.5,0,f],[x+j*15.5,2.38,f],.053,chrome);
+  k.trim(()=>{
+   for(let i=1;i<5;i++)k.wall(x,f,1.68+i*.13,62,.011,undefined,0,steel);
+   for(let i=-55;i<=55;i++)k.wall(x+i*.56,f,1.7,.045,.635,undefined,0,steel);
+  });
+ }
+ k.slab(x,z,.26,2*v,white,.033);
+ const top=i=>.94+.153*(i/n)**2;
+ function strip(i,j,offset,width,c){
+  const l=top(i)-offset,r=top(j)-offset;
+  k.quad([x+i,l-width,z],[x+j,r-width,z],[x+j,r,z],[x+i,l,z],c);
+ }
+ for(let j=-3;j<3;j++){
+  const l=n*j/3,r=n*(j+1)/3;
+  strip(l,r,0,.065,white);
+  k.trim(()=>{for(let i=1;i<=7;i++)strip(l,r,.111*i,.019,ink)});
+ }
+ k.trim(()=>{
+  for(let j=-48;j<=48;j++){
+   const u=n*j/48;
+   k.wall(x+u,z,.094,j===0?.18:.06,top(u)-.14,undefined,0,j===0?white:ink);
+  }
+ });
+}
+function infield(k,z){
+ const clay=0xc79566,turf=0x659553;
+ k.disk(0,z,.012,79,74,0x76a054,40);
+ k.disk(0,z+8,.017,48,51,clay,36);
+ k.quad([-38,.023,z+11],[0,.023,z+49],[38,.023,z+11],[0,.023,z-27],turf);
+ k.disk(0,z+11,.026,7,7,clay,16);
+ k.slab(0,z+11,1.92,.56,white,.032);
+ for(const [x,t] of [[-42,11],[0,-31],[42,11]]){
+  k.disk(x,z+t,.025,6.1,6.1,clay,16);
+  k.block(x,z+t,.026,1.63,1.63,.084,white);
+ }
+ k.quad([-.91,.033,z+53],[.91,.033,z+53],[.91,.033,z+52],[-.91,.033,z+52],white);
+ k.quad([-.91,.033,z+53],[0,.033,z+54],[.91,.033,z+53],null,white);
+ for(const s of [-1,1]){
+  k.quad([0,.03,z+53],[s*68,.03,z-15],[s*67.55,.03,z-15],[0,.03,z+52.55],white);
+  k.bar([s*68,0,z-15],[s*68,5,z-15],.09,0xe5b536);
+  k.trim(()=>{
+   for(let i=0;i<4;i++){
+    const y=.27+i*.32,v=z+42+2*i;
+    k.block(s*42,v,y,30,2,.116,chrome);
+    for(const d of [-1,1])k.block(s*42+11*d,v,0,.67,.81,y,steel);
+   }
+  });
+  courtLight(k,s*69,z+53);
+ }
+ // Backstop with a low padded skirt behind home plate.
+ const v=z+65;
+ k.wall(0,v,.047,33,.9,undefined,0,0x255545);
+ k.bar([-16.5,3.8,v],[16.5,3.8,v],.074,steel);
+ for(const x of [-16.5,-5.5,5.5,16.5])k.bar([x,0,v],[x,3.83,v],.072,steel);
+ k.trim(()=>{
+  for(let i=1;i<=16;i++)k.wall(0,v,.88+i*.168,33,.014,undefined,0,steel);
+  for(let i=-30;i<=30;i++)k.wall(i*.55,v,.9,.046,2.91,undefined,0,steel);
+ });
+}
 function recPark(at){
- const k=at(1814,-903);
+ const {x,z,courts,fields}=recreationCenter,k=at(x,z);
  k.slab(0,0,208,593,0x8ca35c,-.026);
  k.slab(-86,0,8,588,0xc8b28d,.019);k.slab(86,0,8,588,0xc8b28d,.019);
  k.slab(0,-176,177,8,0xc8b28d,.019);
+ k.slab(-12,-191,22,27,0xcbbfae,.023);
  k.block(-12,-230,.03,104,68,5.6,0xbd9b70,k.art.pane('office',2,10));
  k.hip(-12,-230,5.59,109,78,1.13,0x6b6248,.84);
- k.label(-12,-195.73,3.35,82,1.27,k.art.sign('VAN NUYS SHERMAN OAKS PARK','#285843','#fff4cb'));
+ k.block(-12,-195.4,3.26,99,1.42,1.53,0x27533e);
+ k.label(-12,-194.55,3.35,96,1.34,k.art.sign('VAN NUYS SHERMAN OAKS PARK','#285843','#fff4cb'));
  door(k,-12,-195.8,9);
- for(let j=0;j<2;j++){
-  const x=j*74-37;
-  k.slab(x,-101,69,128,0x507967,.014);k.slab(x,-101,47,94,0x6387a3,.021);
-  for(const s of [-1,1]){
-   for(const u of [19,23.5])k.slab(x+s*u,-101,.46,94,white,.033);
-   for(const z of [25,47])k.slab(x,-101+s*z,47,.46,white,.033);
-   k.bar([x+s*27,0,-101],[x+s*27,1.24,-101],.08,chrome);
-  }
-  k.slab(x,-101,.45,50,white,.033);
-  k.wall(x,-101,.18,54,.89,undefined,0,0x374541);
-  k.wall(x,-101,1.01,54,.083,undefined,0,white);
+ for(const i of [-1,1]){
+  const a=-12+i*36;
+  hedge(k,a,-190,27,5,.77);
+  palm(k,-12+i*53,-184,10+i,1+i);
+  shadeTree(k,i*71,-219,8,i);
  }
- for(let j=0;j<2;j++){
-  const z=45+j*159;
-  k.disk(0,z,.012,77,74,0x77a456,24);
-  k.disk(0,z+15,.017,42,46,0xc2945f,24);
-  k.quad([-28,.022,z+21],[0,.022,z+50],[28,.022,z+21],[0,.022,z-7],0x82a460);
-  for(const [a,b] of [[-31,21],[0,52],[31,21],[0,-10]])k.slab(a,z+b,2.75,2.75,white,.029);
-  for(const s of [-1,1]){
-   k.bar([0,.035,z+52],[s*67,.035,z-15],.129,white);
-   lamp(k,s*66,z+58,10.9);
-  }
- }
+ for(const [u,v] of courts)tennis(k,u,v,Math.sign(u));
+ for(const offset of fields)infield(k,offset);
  for(let j=0;j<12;j++)for(const s of [-1,1])shadeTree(k,96*s,-270+48*j,6+(j+3*s)%4,j);
+ for(const s of [-1,1]){
+  palm(k,s*77,-44,9+s,s);
+  palm(k,s*76,131,12-s,s+1);
+  hedge(k,s*56,-29,32,4,.59);
+  k.trim(()=>{
+   const x=s*77;
+   k.block(x,-101,.43,1.76,10,.097,0x54755c);
+   k.block(x+s*.8,-101,.54,.18,10,.46,0x54755c);
+   for(const t of [-1,1])k.block(x,-101+t*3.7,0,.7,.73,.43,steel);
+  });
+ }
+ // Monument on the Van Nuys frontage, visible from both the road and path.
+ const park=at(x-96,z-24,'W');
+ park.block(0,0,.03,39,2.29,1.75,0x9f8360);
+ park.block(0,0,1.76,40,2.71,.15,cream);
+ park.label(0,1.27,.29,37.9,1.35,park.art.sign('VAN NUYS • SHERMAN OAKS|RECREATION CENTER','#27533e','#fff8dd','serif'));
 }
 export function gateGarden(k){
  k.block(-735,-2899,0,2,38,1.13,0x866e51);

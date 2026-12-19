@@ -88,7 +88,21 @@ for(const [i,bottom,b] of [[0,8.4,[2179,-2125,2199,-2106]],[1,8.4,[2449,-2125,24
  [5,8.7,[3141,-2140,3161,-2120]],[6,8.7,[3389,-2140,3400,-2120]]])
  solid('roof-plant-'+i,b,bottom,bottom+1.1,'hvac');
 
-const quad=F({bounds:rect([2194,-1980,2504,-1780]),outline:outline([2194,-1980,2504,-1780]),
+// Keep the planted beds and palms beside the existing walking routes.
+// The Valley renderer draws the crowns in indexed batches.
+const palms=F([[2289,-1960,11],[2289,-1921,13],[2374,-1960,12],[2374,-1921,11],
+ [2289,-1842,12.5],[2289,-1804,10],[2219,-1924,10.5],[2474,-1920,11.5]].map(([x,z,h],i)=>{
+ const p=point([x,z]),id='quad-palm-'+i;
+ roundSolids.push(F({id,p,radius:.23,bottom:0,top:h,kind:'tree'}));
+ crowns.push(F({id:id+'-crown',p,y:h+.25,rx:2.87,rz:2.87,ry:1.48}));
+ return F({p,h,seed:i});
+}));
+const beds=F([[2267,-1907,34],[2398,-1907,36],[2259,-1965,27],[2408,-1965,28]].map((b,i)=>{
+ const [x,z,w]=b;
+ solid('quad-flower-bed-'+i,[x-w/2,z-2.4,x+w/2,z+2.4],0,.86,'planter');
+ return rect(b);
+}));
+const quad=F({palms,beds,bounds:rect([2194,-1980,2504,-1780]),outline:outline([2194,-1980,2504,-1780]),
  lawns:F([[2204,-1973,2306,-1903],[2359,-1973,2494,-1903],[2204,-1860,2306,-1790],[2359,-1860,2494,-1847]].map(outline))});
 const path=(id,points,width)=>F({id,points:F(points.map(point)),width});
 let paths=F([
@@ -256,11 +270,20 @@ walkRoutes=F([...walkRoutes.slice(0,3),
 driveRoutes=F([driveRoutes[0],F([[2129,-2240],[2129,-3000],[2459,-3000]].map(point))]);
 drives=F([drives[0],path('athletics-parking-road',[[2129,-2240],[2129,-3000],[2459,-3000]],24)]);
 parking=F([parking[0],F({bounds:rect([2109,-3020,2169,-2310]),axis:'z',rows:F([2161]),z0:-2980,z1:-2350,side:-1})]);
+// Stalls at the south entrance. Leave the historic van and the main
+// walk behind it clear. These parked models share one collision plan.
+const parkedCars=F([[2,3,6,15,21,22,29,30,35,45,49,52],[18,25,26,36,37,38,42,51,54]].flatMap((stalls,j)=>
+ stalls.map((n,i)=>{
+  const x=parking[0].x0+(n+.5)*9,z=parking[0].rows[j]+(j?-8.5:8.5),paint=i*2+j;
+  const length=paint%3?7.7:6.9;
+  solid('quad-parking-'+j+'-'+i,[x-3,z-length,x+3,z+length],0,paint%4?1.4:1.6,'parked-car');
+  return F({p:point([x,z]),side:j?'N':'S',paint});
+ })));
 const campusOutline=F([[2109,-3055],[2699,-3055],[2699,-2280],[2143,-2280],[2143,-2180],[2621,-2180],
  [2621,-1535],[1969,-1535],[1969,-2180],[2115,-2180],[2115,-2280],[2109,-2280]].map(point));
 
 const visitorStop=F({id:'valley-college',name:'Los Angeles Valley College',directoryName:'Los Angeles Valley College · Library and quad',
- p:point([2262,-1894]),target:point([2321,-2004]),height:0,level:0,pitch:.115,fov:56,outdoor:true,regional:true,shared:true});
+ p:point([2296,-1886]),target:point([2337,-1993]),height:0,level:0,pitch:.106,fov:58,outdoor:true,regional:true,shared:true});
 const stadiumStop=F({id:'monarch-stadium',name:'Monarch Stadium',directoryName:'Monarch Stadium · Los Angeles Valley College',
  p:rotate(2974,-2088),target:track.center,height:2.96,level:0,pitch:-.04959,fov:57,outdoor:true,regional:true,shared:true});
 const mapSurfaces=F([
@@ -272,7 +295,7 @@ const mapSurfaces=F([
  ...buildings.map(b=>F({outline:b.outline,color:b.style==='union'?'#cfb54c':b.style==='library'?'#bd8d73':'#ddd6c0'}))
 ]);
 export const valleyCollege=F({id:'valley-college',name:'Los Angeles Valley College',bounds,outline:campusOutline,grounds,approach,approaches,street,athleticsBounds,publicConnector,
- buildings,canopies,unionRails,quad,paths,walkRoutes,driveRoutes,drives,parking,track,field,bleachers:F(bleachers),signs:F(signs),goals,lights,campusLamps,tables,benches,trees,
+ buildings,canopies,unionRails,quad,paths,walkRoutes,driveRoutes,drives,parking,parkedCars,track,field,bleachers:F(bleachers),signs:F(signs),goals,lights,campusLamps,tables,benches,trees,
  solids:F(solids),roundSolids:F(roundSolids),crowns:F(crowns),roofs:F(roofs),mapSurfaces,visitorStop,stadiumStop});
 export const valleyCollegeStops=F([visitorStop,stadiumStop,...gymnasticsStops]);
 export const valleyCollegeAthleticsContains=(x,z)=>inside(x,z,athleticsBounds);

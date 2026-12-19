@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import * as T from '../dist/vendor/three.module.min.js';
 import {valleyCollege as site,valleyCollegeStops,valleyCollegeHeight,valleyCollegeRoofHeight,valleyCollegeFlightHeight,valleyCollegeCeiling,valleyCollegeGroundBlocked,valleyCollegeContains,valleyCollegeReservedAt,valleyCollegeAthleticsPoint,valleyCollegeAthleticsContains} from '../dist/valley-college-plan.mjs';
+import {buildCampusGrounds} from '../dist/valley-campus.mjs';
+import {createValleyMesh} from '../dist/valley-mesh.mjs';
 import {buildValleyCollege} from '../dist/valley-college.mjs';
 import {northRetailSites} from '../dist/north-retail-plan.mjs';
 import {fireStationPlan} from '../dist/fire-station-plan.mjs';
@@ -77,7 +79,16 @@ function panel(a,b,y,h,d,m){const dx=(b[0]-a[0])*SCALE,dz=(b[1]-a[1])*SCALE;box(
 function shape(poly,holes,y,m){const points=p=>p.map(([x,z])=>new T.Vector2(x*SCALE,-z*SCALE)),s=new T.Shape(points(poly));s.holes=holes.map(p=>new T.Path(points(p)));const g=new T.ShapeGeometry(s);g.rotateX(-Math.PI/2);add(g,m,new T.Vector3(0,y,0));g.dispose()}
 function canvasMap(w,h,paint){const g=new Proxy({},{get:()=>()=>{},set:()=>true});paint(g,w,h);const t=new T.CanvasTexture({width:w,height:h});maps.push(t);return t}
 function loadTexture(url){loaded.push(url);const t=new T.Texture();t.userData.assetUrl=url;maps.push(t);return t}
-buildValleyCollege({material,box,panel,beam,cylinder,shape,add,at,canvasMap,loadTexture});scene.updateMatrixWorld(true);
+buildValleyCollege({material,box,panel,beam,cylinder,shape,add,at,canvasMap,loadTexture});
+// Campus landscaping and occupied stalls share the outdoor Valley batches.
+// Exercise both builders together when comparing surfaces to visible tops.
+const noop=()=>{},gradient={addColorStop:noop};
+const ctx=new Proxy({createRadialGradient:()=>gradient,measureText:v=>({width:v.length*17})},{get:(o,k)=>o[k]??noop});
+globalThis.document={createElement:()=>({getContext:()=>ctx})};
+const campus=createValleyMesh(scene,([x,z])=>[x*SCALE,z*SCALE]);
+buildCampusGrounds(campus.at);
+const planting=campus.finish();planting.setEra('brick');delete globalThis.document;
+scene.updateMatrixWorld(true);
 const ray=new T.Raycaster(),down=new T.Vector3(0,-1,0);
 function cast(p,y,direction,max){ray.set(at(p,y),direction);ray.near=.0001;ray.far=max;return ray.intersectObject(scene,true)}
 let geometryRays=0,walkingSamples=0,driveRoutes=0,wallStops=0,canopyStops=0,roofLandings=0,underpassChecks=0;

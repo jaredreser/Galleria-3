@@ -238,7 +238,7 @@ export function buildValleyCollege({material,box,panel,beam,cylinder,shape,add,a
   if(sign.id==='college-entry-sign')plane([p[0]-.005/M,p[1]],.74,10.7,.48,normal,names,0);
  }
  for(const r of site.roundSolids){
-  if(r.id.startsWith('gym-'))continue;
+  if(r.id.startsWith('gym-')||r.id.startsWith('quad-palm-'))continue;
   if(r.kind==='tree')cylinder(r.p,(r.bottom+r.top)/2,r.radius,r.top-r.bottom,bark);
   else if(r.kind==='goal')cylinder(r.p,(r.bottom+r.top)/2,r.radius,r.top-r.bottom,yellow);
   else cylinder(r.p,(r.bottom+r.top)/2,r.radius,r.top-r.bottom,dark);
