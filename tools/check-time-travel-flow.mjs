@@ -145,7 +145,7 @@ const arcadeBindings=[
 assert(arcadeBindings.every(Boolean),'Both production game-discovery callbacks must exist');
 const inputHelpers=source.slice(source.indexOf('const tapSpeedKeys='),source.indexOf('const moveLabels='));
 assert(inputHelpers,'Production movement helpers must exist');
-const visitBindings=['visitActions','visitStops'].map(name=>source.match(new RegExp('^const '+name+'=[^\\n]+','m'))?.[0]);
+const visitBindings=['visitActions','visitStops','courtOverlook'].map(name=>source.match(new RegExp('^const '+name+'=[^\\n]+','m'))?.[0]);
 assert(visitBindings.every(Boolean),'The production physical visit-action bindings must exist');
 const mailboxStopBinding=source.match(/^const hayvenhurstMailboxStop=\{[\s\S]+?^ height:[^\n]+;/m)?.[0];
 const mailboxStateBinding=source.match(/^setHayvenhurstRevealed\(progress\.has\('interactions',hayvenhurstRevealId\)\);/m)?.[0];

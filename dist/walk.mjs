@@ -1225,6 +1225,7 @@ const showTradeCounter=wireTradeCounter($);
 const keepsakeStop={id:'roof-keepsake'};
 let botGreeted=false,scanStart=null;
 const visitActions={'chopping-mall-bot':'Greet the bot · Space','roof-keepsake':'Inspect the mixtape · Space','canyon-flight':'Play Thunder Blade · Space',theatre:'Box office · showtimes','galleria-history':'Read the history · Space'};
+const courtOverlook=places.find(p=>p.id==='court-overlook');
 const visitStops=places.filter(p=>archiveViews[p.id]||p.id==='theatre'||p.id==='canyon-flight'||p.id==='galleria-history');
 let currentShop=null;
 let browsing=null;
@@ -1347,8 +1348,9 @@ function updateLabels(){
  else if(inside(gx,gz,robinsonsStairs.cutout)&&y>=0&&y<=2*RISE+.1)name='Robinson’s stairs';
  else if(gz>=376&&gx>=55&&gx<=301&&gz<=501&&f>=0&&f<=2)name=f===1?'Robinson’s · Fashion & shoes':f===2?'Robinson’s · Children’s center':site?.id==='robinsons-counters'&&Math.hypot(site.p[0]-gx,site.p[1]-gz)<22?site.name:'Robinson’s';
  else if(inRect(gx,gz,mayFootprint))name=f===0?'May Co.':'May Co. · north parking passage';
- else if(inCabin(gx,gz))name='Glass elevator';
+ else if(inCabin(gx,gz)||nearLift(gx,gz))name='Glass elevator';
  else if(Math.abs(y-f*RISE)>.32)name=gx>173?'Escalators':'North stairs';
+ else if(f===courtOverlook.level&&Math.hypot(gx-courtOverlook.p[0],gz-courtOverlook.p[1])<9)name=courtOverlook.name;
  else if(site&&!site.id.startsWith('inside-')&&Math.hypot(site.p[0]-gx,site.p[1]-gz)<36)name=site.name;
  currentShop=nearbyBrowseShop();
  if(currentShop)name=placeName(currentShop.view,finishChoice.value).slice(7);
@@ -2012,7 +2014,8 @@ function tick(time){
    if(liftY===liftTarget)liftSpeed=0;
   }
   model.moveCabin(liftY,liftDoors);
-  if(ridingGlass){y=liftY;glassLiftDistance+=Math.abs(liftY-beforeLiftY)}
+  // The car already eases in and out. Walking smoothing would move the eye relative to the windows.
+  if(ridingGlass){eyeY=y=liftY;glassLiftDistance+=Math.abs(liftY-beforeLiftY)}
   dirty=true;
   if(ridingGlass&&!liftMoving()){if(glassLiftDistance>=.5)recordInteraction('ride-glass-lift');glassLiftDistance=0}
  }

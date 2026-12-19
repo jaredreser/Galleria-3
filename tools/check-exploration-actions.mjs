@@ -232,6 +232,15 @@ for(const scenario of ['remote','wrong-height','modern','wilderness','fallback',
  pass('Window seat rejects '+scenario+' credit');
 }
 
+for(const era of ['brick','photo']){
+ const h=setup({era});
+ for(const id of ['glass-lift','elevator-court','court-overlook']){
+  const stop=h.ctx.places.find(p=>p.id===id);
+  assert(h.flow.go(stop,false));h.labels();
+  assert.equal(h.get('location-name').textContent,stop.name,era+' '+id+' location label');
+ }
+}
+
 // Test the visible controls at each actual waiting area, including a direct
 // 1→3 and 3→1. Model arguments and the rider must agree on every frame.
 for(const era of ['brick','photo'])for(const [from,to] of [[0,2],[2,0],[1,2],[1,0]]){
@@ -242,7 +251,8 @@ for(const era of ['brick','photo'])for(const [from,to] of [[0,2],[2,0],[1,2],[1,
  place(h,e.liftPoint(0,-3.3),start);refresh();
  assert(h.get('lift-controls').hidden);
  const initial=e.liftY;action.onclick();assert.equal(e.liftTarget,initial,'No boarding from the glass or the information desk');
- place(h,e.liftPoint(.38,4.5),start);refresh();
+ place(h,e.liftPoint(.38,4.5),start);refresh();h.labels();
+ assert.equal(h.get('location-name').textContent,'Glass elevator');
  assert.equal(h.get('lift-controls').hidden,false);assert.equal(action.textContent,'Call elevator');
  action.onclick();assert.equal(e.liftTarget,start);
  for(let i=0;e.liftMoving()&&i<180;i++){
@@ -259,7 +269,8 @@ for(const era of ['brick','photo'])for(const [from,to] of [[0,2],[2,0],[1,2],[1,
  for(let i=0;e.liftMoving()&&i<200;i++){
   const prev=e.liftY;
   h.frame();refresh();
-  assert.equal(e.y,e.liftY);assert.equal(h.calls.cabinHeight,e.y);assert.equal(h.calls.doors,e.liftDoors);
+  assert.equal(e.y,e.liftY);assert.equal(e.eyeY,e.y,'Camera stays aligned with the moving car');
+  assert.equal(h.calls.cabinHeight,e.y);assert.equal(h.calls.doors,e.liftDoors);
   if(e.liftMoving())assert(h.liftButtons.every(b=>b.disabled));
   if(e.liftDoors===0)closed=true;
   if(prev!==e.y){
