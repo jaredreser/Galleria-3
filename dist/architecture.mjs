@@ -1183,7 +1183,7 @@ export function buildMall(worldScene) {
    exteriorDetails.updatePalms(camera,visible);
    return updateIndoorDetails(camera,openWalls||!visible);
   },
-  valleyStats:valley.stats,
+  valleyStats:valley.stats,advanceCarousel:valley.advanceCarousel,
   neighborhoodStats:distantNeighborhood.stats,scatteredHouseStats,tributes,
   bankCanyonSeat,bankCastleCanyonSeat,
   setFreewayVisible(visible){freewayGroup.visible=visible},

@@ -149,7 +149,14 @@ for(const {p,zone,gelsons} of candidates){
  // Balboa now runs across the original *seed* of the oak's feather
  // palm. Check the actual relocated site, preserving its profile and ID.
  const oak=p[0]===-1430&&p[1]>venturaCenterZ(p[0]);
- const site=oak?encinoOakPoint(-18,12.365093292655265):p;
+ // Frame the entrances and roof signs at Encino Place, Baxter Music and
+ // the Valley Inn. Use the original seeds for height and variation.
+ let site=oak?encinoOakPoint(-18,12.365093292655265):p;
+ if(zone==='ventura'){
+  const shift=p[1]<venturaCenterZ(p[0])?(p[0]===754?-27:p[0]===715?-10:p[0]===-728?-8:0):
+   p[0]===-221?24:p[0]===-182?9:0;
+  if(shift)site=[p[0]+shift,p[1]+.06*shift];
+ }
  if(!originalPalmSiteClear(...site)||palms.some(t=>Math.hypot(t.p[0]-site[0],t.p[1]-site[1])<(gelsons?32:22)))continue;
  if(palmIndex===1)palmIndex++; // ID 1 belongs to the oak's companion.
  const i=oak?1:palmIndex++,style=gelsons?'fan':i%7===1?'feather':i%7===4?'date':'fan';

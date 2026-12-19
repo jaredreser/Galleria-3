@@ -1,3 +1,6 @@
+import {buildVenturaWest} from './valley-ventura-west.mjs';
+import {buildEast} from './valley-east.mjs';
+import {buildNorth} from './valley-north.mjs';
 import {buildGrounds} from './valley-grounds.mjs';
 import {buildDistrict} from './valley-districts.mjs';
 import {buildVentura} from './valley-ventura.mjs';
@@ -14,7 +17,7 @@ export function buildLandmark(k,o){
   k.slab(0,apron*.5,w+2*(o.pad??6),d+apron,civic.has(kind)?0xb8b5a3:asphalt,.014,true);
   k.slab(0,(d-5)*.5+apron,w+2*(o.pad??6),5,0xccc4b3,.026);
  }
- if(buildDistrict(k,o))return;
+ if(buildVenturaWest(k,o)||buildEast(k,o)||buildNorth(k,o)||buildDistrict(k,o))return;
  if(civic.has(kind))return buildCivic(k,o);
  if(roadside.has(kind))return buildRoadside(k,o);
  if(!['club','track','park','tillman','tea'].includes(kind))buildMotors(k,o);

@@ -156,7 +156,7 @@ function vanNuysHigh(k,{w,d,h,apron}){
  }
  for(const s of [-1,1]){
   for(let i=0;i<5;i++)for(const y of [1.28,5.34])k.wall(s*(w/2+.1),42-i*21,y,12.8,2.71,sash,s>0?1:3);
-  for(const x of [50,91,130])shadeTree(k,x*s,z+14,11+(x%4),x+s,false,14.8);
+  for(const x of [50,91,130])shadeTree(k,x*s,z+14,11+(x%4),x+s,14.8);
   k.block(57*s,z+8,.01,60,10,.57,stone);
   hedge(k,57*s,z+8,57,8,1.12);
   k.block(s*32,z+19,.01,2.9,21,.87,relief);
@@ -198,7 +198,7 @@ function birmingham(k,{w,d,h,apron}){
   shadeTree(k,s*121,z+61,11.8,3+s);
   shadeTree(k,s*62,z+26,12.8,4+s);
   hedge(k,s*89,z+34,96,6,1.22);
-  for(let j=0;j<3;j++)shadeTree(k,s*(72+j*29),z+89,8.7+j,1+s,false,10);
+  for(let j=0;j<3;j++)shadeTree(k,s*(72+j*29),z+89,8.7+j,1+s,10);
  }
  k.block(0,z+.45,4.13,56,30,.86,brick);
  k.block(0,z+15,4.53,56,1.94,.46,blue);

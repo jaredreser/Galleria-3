@@ -68,6 +68,8 @@ class VertexBatch{
 }
 export function createValleyMesh(parent,world){
  const art=createValleyArt(),cells=new Map(),colors=new Map(),layers=[];
+ const rotors=[];
+ let pivot,angle=0;
  const stats={meshes:0,triangles:0,bytes:0,tiles:0};
  function paint(tint){
   if(colors.has(tint))return colors.get(tint);
@@ -76,19 +78,24 @@ export function createValleyMesh(parent,world){
  }
  function at(x,z,face='S',yaw=0){
   const [wx,wz]=world([x,z]),[c,s]=yaw?[Math.cos(yaw),Math.sin(yaw)]:side[face],batches={};
-  let detail=false,era='all',lit=false,shade=false,b;
+  let detail=false,era='all',lit=false,shade=false,moving='',b;
   function layer(){
-   const type=(shade?'shade':lit?'signs':detail?'trim':'shell')+era;
+   const type=moving+(shade?'shade':lit?'signs':detail?'trim':'shell')+era;
    if(batches[type])return b=batches[type];
    const size=shade?285:lit?250:detail?155:355;
    const id=type+':'+Math.floor(wx/size)+':'+Math.floor(wz/size);
    b=cells.get(id);
    if(!b)cells.set(id,b=new VertexBatch(type,lit,detail,era,shade));
+   if(moving)b.moving=moving;
    batches[type]=b;
   }
   layer();
   function trim(draw){const prev=detail;detail=true;layer();draw();detail=prev;layer()}
   function period(value,draw){const prev=era;era=value;layer();draw();era=prev;layer()}
+  function turntable(u,v,part,draw){
+   pivot??=new T.Vector3(wx+M*(c*u+s*v),0,wz+M*(-s*u+c*v));
+   moving=part;layer();draw();moving='';layer();
+  }
   function vertex([u,y,v],rgb,a,bv){
    b.vertex(wx+M*(c*u+s*v),y,wz+M*(-s*u+c*v),rgb,a,bv);
   }
@@ -137,11 +144,16 @@ export function createValleyMesh(parent,world){
    quad([l,y,f],[r,y,f],[r,y,n],[l,y,n],tint,art.blank,snow);
   }
   // Front, right, rear, left. Rotating the endpoints also keeps text readable.
-  function wall(x,z,y,w,h,uv,dir=0,color=white){
-   const du=[1,0,-1,0][dir]*w/2,dv=[0,-1,0,1][dir]*w/2;
+  function wall(x,z,y,w,h,uv,dir=0,color=white,turn=0){
+   const du=(turn?Math.cos(turn+dir*Math.PI/2):[1,0,-1,0][dir])*w/2;
+   const dv=(turn?-Math.sin(turn+dir*Math.PI/2):[0,-1,0,1][dir])*w/2;
    quad([x-du,y,z-dv],[x+du,y,z+dv],[x+du,y+h,z+dv],[x-du,y+h,z-dv],color,uv);
   }
   function label(...args){lit=true;layer();wall(...args);lit=false;layer()}
+  // A strip of bulbs can also face down, under a ceiling.
+  function lightPanel(a,d,e,f,uv){
+   lit=true;layer();quad(a,d,e,f,white,uv);lit=false;layer();
+  }
   function block(x,z,y,w,d,h,tint,front,side,roof=tint){
    if(front||side){
     wall(x,z+d/2,y,w,h,front,0,front?white:tint);
@@ -189,13 +201,19 @@ export function createValleyMesh(parent,world){
    function pt(p,i,j){return [p[0]+r*(i*u+j*v*y/len)/M,p[1]+r*j*flat/len,p[2]+r*(i*v-j*u*y/len)/M]}
    for(const [i,j] of [[1,1],[1,-1],[-1,-1],[-1,1]])quad(pt(a,i,j),pt(a,j,-i),pt(d,j,-i),pt(d,i,j),color);
   }
-  return {art,trim,period,quad,canopy,slab,shadow,wall,label,block,disk,drum,hip,bar};
+  return {art,trim,period,turntable,quad,canopy,slab,shadow,wall,label,lightPanel,block,disk,drum,hip,bar};
  }
  function finish(){
   const {map,tileCount,restore}=art.finish();
   const walls=new T.MeshLambertMaterial({map,vertexColors:true,side:T.DoubleSide});
-  const signs=new T.MeshBasicMaterial({map,vertexColors:true,side:T.DoubleSide,toneMapped:false});
+  // Cutout signs use an outward-facing panel on each readable side.
+  // Culling the back avoids reversed letters showing through a curved edge.
+  const signs=new T.MeshBasicMaterial({map,vertexColors:true,toneMapped:false,alphaTest:.4});
   walls.name='Valley architecture';signs.name='Valley lightboxes';
+  // A small warm fill from the bulbs under the canopy, sharing the atlas
+  // and shader with the walls. No per-fragment point lights or shadow maps.
+  const carousel=walls.clone();carousel.name='Encino Place carousel';
+  carousel.emissive.setHex(0x351e0a);
   const group=cacheStaticTransform(new T.Group());group.name='San Fernando Valley streets';parent.add(group);
   stats.tiles=tileCount;
   const ambient=new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,toneMapped:false,polygonOffset:true,polygonOffsetUnits:-1});
@@ -203,9 +221,10 @@ export function createValleyMesh(parent,world){
   for(const b of cells.values()){
    if(!b.used)continue;
    const g=b.geometry();
-   const mesh=cacheStaticTransform(new T.Mesh(g,b.shadow?ambient:b.lit?signs:walls));
+   const mesh=cacheStaticTransform(new T.Mesh(g,b.shadow?ambient:b.lit?signs:b.moving?carousel:walls));
    mesh.name='Valley '+b.type;mesh.receiveShadow=!b.lit&&!b.shadow;group.add(mesh);
    const reach=b.shadow?(compact?68:120):b.lit?(compact?165:260):b.detail?(compact?86:155):Infinity;
+   if(b.moving)rotors.push({mesh,lift:b.moving==='odd'?1:b.moving==='even'?-1:0});
    layers.push({mesh,era:b.era,snow:b.snow,sphere:g.boundingSphere,reach});
    stats.meshes++;stats.triangles+=g.index.count/3;
    stats.bytes+=Object.values(g.attributes).reduce((n,a)=>n+a.array.byteLength,g.index.array.byteLength);
@@ -232,7 +251,25 @@ export function createValleyMesh(parent,world){
     a.needsUpdate=true;
    }
   }
-  return {stats,restore,update,setSnow,setEra(era){current=era;update(position,group.visible)}};
+  // Only the carousel turns. Keep its four batches in the normal atlas
+  // and move whole meshes about the common pivot. No geometry uploads,
+  // timers or forced frames away from the court or while looking away.
+  function advanceCarousel(camera,dt){
+   if(!pivot||!group.visible||!dt)return false;
+   const dx=camera.position.x-pivot.x,dz=camera.position.z-pivot.z;
+   if(dx*dx+dz*dz>36*36||Math.abs(camera.position.y)>15)return false;
+   const m=camera.matrixWorld.elements;
+   if(dx*m[8]+dz*m[10]+(camera.position.y-2)*m[9]<-4.5)return false;
+   angle=(angle+dt*.44)%TAU;
+   const c=1-Math.cos(angle),s=Math.sin(angle),lift=Math.sin(5*angle)*.113;
+   const x=pivot.x*c-pivot.z*s,z=pivot.z*c+pivot.x*s;
+   for(const {mesh,lift:phase} of rotors){
+    mesh.matrix.makeRotationY(angle).setPosition(x,lift*phase,z);
+    mesh.matrixWorldNeedsUpdate=true;
+   }
+   return true;
+  }
+  return {stats,restore,update,setSnow,advanceCarousel,setEra(era){current=era;update(position,group.visible)}};
  }
  return {at,finish};
 }

@@ -2082,6 +2082,7 @@ function tick(time){
  if(Math.abs(eyeY-y)>.001){eyeY+=(y-eyeY)*(1-Math.exp(-dt*16));dirty=true}
  else eyeY=y;
  if(!panel.open&&motors?.advance(dt))dirty=true;
+ if(!panel.open&&!inWilderness()&&model.advanceCarousel?.(camera,dt))dirty=true;
  updateProgress(time);
  if(worldDamage.revision!==damageRevision){damageRevision=worldDamage.revision;pendingDamageShadow=true;dirty=true}
  if(pendingDamageShadow&&time>=nextDamageShadow){renderer.shadowMap.needsUpdate=true;pendingDamageShadow=false;nextDamageShadow=time+250;dirty=true}

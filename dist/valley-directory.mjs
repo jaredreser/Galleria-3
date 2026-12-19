@@ -2,9 +2,10 @@
 // exploration journal and vehicle unlocks keep their own catalogs.
 import {places,placeForEra} from './plan.mjs';
 import {modernPlaces} from './modern-galleria-plan.mjs';
+import {galleryCourt} from './valley-additions-plan.mjs';
 import {valleyName,valleyLandmarks} from './valley-places-plan.mjs';
 import {valleyJunctions} from './valley-junctions.mjs';
-import {onSepulveda,onVentura} from './road-grid.mjs';
+import {onSepulveda,onVentura,venturaCenterZ} from './road-grid.mjs';
 
 export const valleyDistricts=['All areas','Sherman Oaks','Encino','Sepulveda Basin','Lake Balboa & airport','Van Nuys','Valley Glen'];
 // Short cartographic labels are separate from the original bookmark names.
@@ -84,7 +85,22 @@ const entries=[
  ['gelsons-market',2,'Ventura & Hayvenhurst','Gelson’s'],
  ['encino-car-wash',2,'Ventura · east of Hayvenhurst','Encino Car Wash'],
  ['ventura-restaurants',2,'Ventura · east of Hayvenhurst','Restaurants'],
- ['st-cyril',2,'Ventura Boulevard','St. Cyril']
+ ['st-cyril',2,'Ventura Boulevard','St. Cyril'],
+ ['hearts-coffee',4,'Balboa · north of Sherman Way','Heart’s Coffee Shop'],
+ ['aero-squadron',4,'Hayvenhurst · northwest edge of the runway','94th Aero Squadron'],
+ ['van-nuys-brewery',4,'North of Beeps · west of the 405','Budweiser'],
+ ['sound-city',5,'Sepulveda · west side, north of Sherman Way','Sound City'],
+ ['galpin-ford',5,'Sepulveda · across from Sound City','Galpin Ford'],
+ ['van-nuys-assembly',5,'Van Nuys · north of Sherman Way','GM Assembly'],
+ ['wagon',5,'Van Nuys · just south of Sherman Way','Arby’s'],
+ ['valley-plaza',6,'Victory · east of Valley College','Valley Plaza'],
+ ['great-wall',6,'Burbank · along the east edge of Valley College','Great Wall'],
+ ['circus-liquor',6,'Burbank · east of Iceland','Circus Liquor'],
+ ['van-nuys-library',5,'Victory · west of the post office','Van Nuys Library'],
+ ['corbin-bowl',2,'Balboa · southwest of Ventura','Corbin Bowl'],
+ ['encino-place',2,'Ventura · between Marshalls and IHOP','Encino Place'],
+ ['valley-inn',1,'Ventura · just west of the 405','Valley Inn'],
+ ['baxter-northup',1,'Ventura · next to Union Bank Plaza','Baxter Music']
 ];
 const catalog=new Map([...places,...modernPlaces].map(p=>[p.id,p]));
 export function getValleyDirectory(era){
@@ -93,13 +109,14 @@ export function getValleyDirectory(era){
   const id=key==='galleria'?era==='modern'?'modern-corner':'ventura-view':key;
   const source=placeForEra(catalog.get(id),era),site=valleyLandmarks.find(o=>o.id===id);
   const name=key==='galleria'?'Sherman Oaks Galleria':key==='castle-park'&&era==='brick'?'Malibu Castle':valleyName(source,era);
-  const label=key==='sherman-theatre'&&era!=='brick'?'15052 Ventura':key==='castle-park'&&era==='brick'?name:key==='sepulveda-drive-in'&&era!=='brick'?'Plaza':key==='sherman-oaks-cinema'&&era==='modern'?'Shops':short;
+  const label=key==='van-nuys-assembly'&&era==='modern'?name:key==='sherman-theatre'&&era!=='brick'?'15052 Ventura':key==='castle-park'&&era==='brick'?name:key==='sepulveda-drive-in'&&era!=='brick'?'Plaza':key==='sherman-oaks-cinema'&&era==='modern'?'Shops':short;
   return {id,key,name,label,address,region,featured:!!featured,point:point??(site?[site.x,site.z]:source.p),source};
  });
 }
 // A visit often places the player across the road, in front of a
 // different building. The selected stop wins only at the arrival point.
 const arrivals=new Map();
+const arcade=valleyLandmarks.find(o=>o.kind==='carousel');
 function activeArrival(era,id){
  if(era==='wilderness')return;
  if(!arrivals.has(era))arrivals.set(era,new Map(getValleyDirectory(era).map(o=>[o.id,o])));
@@ -113,6 +130,9 @@ export function valleyLocation(x,z,y,era,viewId){
  if(active&&arrival.key!=='galleria'&&Math.abs(y-(active.height??0))<.44&&Math.hypot(x-active.p[0],z-active.p[1])<13)return arrival.name;
  const at=valleyLandmarks.find(o=>near(x,z,o.lot));
  if(at&&y<at.h+3)return valleyName(at,era);
+ // This narrow path runs between two existing storefronts, beyond
+ // the courtyard's rectangular lot. The approach keeps its own name.
+ if(Math.abs(x-arcade.x)<=galleryCourt.post&&z>arcade.lot[3]&&z<venturaCenterZ(x)-40&&y<5.5)return arcade.name;
  if(x>=-754&&x<=-329&&z>=-2195&&z<=-1830)return 'The Japanese Garden';
  if(Math.abs(y)<.5){
   const corner=valleyJunctions.find(j=>Math.abs(x-j.x)<=j.halfX+5&&Math.abs(z-j.z-j.slope*(x-j.x))<=j.halfZ+5);
@@ -137,6 +157,6 @@ export function valleyArea(x,z){
  if(x<=-1420)return z< -1430?'Lake Balboa':'Encino';
  if(x< -240&&(z< -1350||x> -1280&&z< -944))return 'Sepulveda Basin';
  if(x>1265&&z< -1480)return 'Valley Glen';
- if(x< -840)return 'Encino';
+ if(x< -840||z>=0&&x< -380)return 'Encino';
  return z< -1480?'Van Nuys':'Sherman Oaks';
 }

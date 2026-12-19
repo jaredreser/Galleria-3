@@ -27,7 +27,7 @@ if(origin){
 const width=1700,height=1100,ink='#143f36',paper='#fff9e9',gold='#ffd171';
 const entries=getValleyDirectory('brick');
 const palette=[ink,'#a63823','#66446a','#177046','#165a74','#96510b','#354a8a'];
-const groups=[[1,3,6],[5,2,4]];
+const groups=[[1,4,6],[5,2,3]];
 // The tour runs clockwise. Its numbered pictures refer to the printed map,
 // so they remain useful when a paper copy is folded to the reverse side.
 const sorted=groups.flat().flatMap(region=>entries.filter(e=>e.region===region));
@@ -45,15 +45,34 @@ const tour=[
  ['sherman-oaks-newsstand','Turn right at the newsstand and head west.'],
  ['la-reina-theatre','Pass the marquee on the way to the Galleria.']
 ];
-async function loadTour(){
- assert.equal(new Set(tour.map(([key])=>key)).size,12);
- return Promise.all(tour.map(async([key,direction])=>{
+// Fifteen close-ups, grouped by approach. These use the same eye-level
+// cameras, place IDs, numbering and links as the original driving loop.
+const landmarks=[
+ ['hearts-coffee','Look for the red heart on Balboa.','Find the stone wall under the awning.'],
+ ['aero-squadron','Take Hayvenhurst to the runway.','Find the little red biplane on the lawn.'],
+ ['van-nuys-brewery','Look north from Beeps.','The tanks are behind the red sign.'],
+ ['sound-city','Head north on Sepulveda.','Drive under the recording studio sign.'],
+ ['galpin-ford','Cross Sepulveda from Sound City.','Look for the Horseless Carriage.'],
+ ['van-nuys-assembly','Go north on Van Nuys Boulevard.','The 2000s bring The Plant cinemas.'],
+ ['wagon','Head south past Sherman Way.','Spot the hat beside the arched roof.'],
+ ['van-nuys-library','Follow Victory west from City Hall.','Walk under the tall concrete fins.'],
+ ['valley-plaza','Drive east on Victory.','Look up for the 1984 mural.'],
+ ['great-wall','Walk behind the college gym.','Follow six scenes of California history.'],
+ ['circus-liquor','Take Burbank east past Iceland.','Come back at night to see the clown.'],
+ ['baxter-northup','Find the MUSIC CO. sign on Ventura.','Walk in and look right for the guitars.'],
+ ['valley-inn','Look west of the 405 on Ventura.','The entrance has a red canopy.'],
+ ['encino-place','Enter by Marshalls and IHOP.','Watch the horses under the lights.'],
+ ['corbin-bowl','Head south on Balboa at Ventura.','Four round signs spell out BOWL.']
+];
+async function loadTour(stops){
+ assert.equal(new Set(stops.map(([key])=>key)).size,stops.length);
+ return Promise.all(stops.map(async([key,direction,tip])=>{
   const number=sorted.findIndex(o=>o.key===key)+1;
   assert(number,'Unlisted tour stop '+key);
   const place=sorted[number-1],path=valleyStillPath(place.id,'brick','day');
   const image=await loadImage(readFileSync(new URL('../dist/'+path,import.meta.url)));
   assert.equal(image.width/image.height,5/3);
-  return {place,direction,image,number};
+  return {place,direction,tip,image,number};
  }));
 }
 const names={
@@ -67,6 +86,7 @@ const names={
 // Keep the actual lot visible at the end of a short leader in clusters.
 const offsets={
  'ventura-van-nuys':[1,-2],
+ 'great-wall':[3,5],
  'pollard-chevrolet':[5,4],
  'pacific-telephone':[0,3],
  'firestone':[0,-3],
@@ -120,7 +140,7 @@ function horizon(g){
  palm(153,39,61,-7);palm(115,53,46,5);palm(224,54,43,4);
  g.restore();
 }
-function draw(g,pdf,pictures){
+function draw(g,pdf,pictures,detail=false){
  const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
  const line=(x,y,X,Y,size,c)=>{
   g.strokeStyle=c;g.lineWidth=size;g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);g.stroke();
@@ -131,9 +151,9 @@ function draw(g,pdf,pictures){
   g.fillText(str,x,y);g.restore();
  };
  const badge=(x,y,i,c,map=false)=>{
-  g.beginPath();g.arc(x,y,map?11.6:9.22,0,2*Math.PI);g.fillStyle=c;g.fill();
+  g.beginPath();g.arc(x,y,map?11.6:7.95,0,2*Math.PI);g.fillStyle=c;g.fill();
   if(map){g.strokeStyle=paper;g.lineWidth=1.6;g.stroke()}
-  label(String(i),x,y+.45,map?'bold 14px Arial':'bold 12px Arial','#fffef5','center');
+  label(String(i),x,y+.45,map?'bold 14px Arial':'bold 11.6px Arial','#fffef5','center');
  };
  const link=(x,y,w,h,id)=>{
   if(origin&&pdf)g.annotateLinkUrl(x,y,x+w,y+h,origin.href+'?finish=1980s#'+id);
@@ -145,21 +165,24 @@ function draw(g,pdf,pictures){
  label('S H E R M A N   O A K S',117,31,'bold 17px Arial',gold);
  label('GALLERIA 3',115,65,'bold 39px Arial',paper);
  line(372,19,372,85,1,'#81a890');
- label(pictures?'Around the Valley':'San Fernando Valley',406,52,'italic bold 66px Georgia',paper,'left',740);
- label(pictures?'1980s   /   ROAD TRIP':'1980s   /   STREET GUIDE',1666,35,'bold 26px Arial',gold,'right');
+ label(detail?'Valley landmarks':pictures?'Around the Valley':'San Fernando Valley',406,52,'italic bold 66px Georgia',paper,'left',740);
+ label(detail?'1980s   /   CLOSE UP':pictures?'1980s   /   ROAD TRIP':'1980s   /   STREET GUIDE',1666,35,'bold 26px Arial',gold,'right');
  label((pictures?pictures.length:entries.length)+' STOPS    •    LOS ANGELES, CA',1666,70,'bold 18px Arial',paper,'right');
  horizon(g);
  if(pictures){
-  for(const [index,{place,number,image,direction}] of pictures.entries()){
-   const x=30+415*(index%4),y=135+300*Math.floor(index/4),w=395,h=226;
+  const columns=detail?5:4,stride=1660/columns;
+  assert.equal(pictures.length,columns*3);
+  for(const [index,{place,number,image,direction,tip}] of pictures.entries()){
+   const x=30+stride*(index%columns),y=135+300*Math.floor(index/columns),w=stride-20,h=detail?187:226;
    const c=palette[place.region];
    const ch=image.width*h/w;
    g.drawImage(image,0,(image.height-ch)/2,image.width,ch,x,y,w,h);
    rect(x,y+h,w,3,c);
    badge(x+12,y+h+21,number,c);
-   label(names[place.key]??place.name,x+33,y+h+21,'bold 21px Arial',ink,'left',w-33);
-   label(direction,x,y+h+45,'17.5px Arial',ink,'left',w);
-   link(x,y,w,h+56,place.id);
+   label(names[place.key]??place.name,x+33,y+h+21,detail?'bold 18px Arial':'bold 21px Arial',ink,'left',w-33);
+   label(direction,x,y+h+45,detail?'16.5px Arial':'17.5px Arial',ink,'left',w);
+   if(tip)label(tip,x,y+h+66,'16.5px Arial',ink,'left',w);
+   link(x,y,w,h+(tip?79:56),place.id);
   }
   line(30,1036,1670,1036,1.4,'#b7ac8a');
   label(origin?'Select a picture to visit. Numbers match the street guide.':'Read left to right. Numbers match the street guide.',30,1059,'bold 17px Arial',ink);
@@ -183,8 +206,8 @@ function draw(g,pdf,pictures){
   g.fillStyle=color;g.fillText(str,0,0);g.restore();
  };
  minor('L.A. River',[33,-946],.11,'#195f76','#e1eddb','italic bold 16px Georgia');
- minor('S E P U L V E D A',[-865,-1310],0,'#395f39','#b7cf96','bold 12px Arial');
- minor('B A S I N',[-865,-1210],0,'#395f39','#b7cf96','bold 12px Arial');
+ minor('S E P U L V E D A',[-865,-1310],0,'#395f39','#b7cf96','bold 11.6px Arial');
+ minor('B A S I N',[-865,-1210],0,'#395f39','#b7cf96','bold 11.6px Arial');
  const nx=776,ny=1007;
  g.beginPath();g.arc(nx,ny,32,0,Math.PI*2);g.fillStyle=paper;g.fill();g.lineWidth=1.1;g.strokeStyle=ink;g.stroke();
  g.beginPath();g.moveTo(nx,ny-10);g.lineTo(nx-11,ny+18);g.lineTo(nx,ny+12);g.lineTo(nx+11,ny+18);g.closePath();g.fillStyle=ink;g.fill();
@@ -205,14 +228,14 @@ function draw(g,pdf,pictures){
     const [a,b]=frame.project(point),[dx,dy]=offsets[key]??[0,0];
     const u=mx+a+dx,v=my+b+dy;
     const i=pins.push({u,v,a:mx+a,b:my+b,id,c,leader:Math.hypot(dx,dy)>12});
-    const row=19.9;
+    const row=17;
     if(j%2===0)rect(x,y,w,row,'#f7efd9');
     badge(x+17,y+row/2,i,c);
-    label(names[key]??name,x+38,y+row/2,'16.5px Arial',ink,'left',w-41);
+    label(names[key]??name,x+38,y+row/2,'15.3px Arial',ink,'left',w-41);
     link(x,y,w,row,id);
     y+=row;
    }
-   y+=9;
+   y+=5;
   }
   assert.ok(y<1046,'Directory runs into footer');
  }
@@ -232,10 +255,10 @@ function draw(g,pdf,pictures){
 }
 const pdf=new PDFDocument({title:'Galleria 3  •  San Fernando Valley street guide',creator:'Galleria 3',
  subject:'1980s map, visitor directory and road trip',encodingQuality:88,compressionLevel:9});
-const pictures=await loadTour();
-for(const reverse of [false,true]){
+for(const stops of [null,tour,landmarks]){
+ const pictures=stops&&await loadTour(stops);
  const g=pdf.beginPage(1224,792);
- g.scale(.72,.72);draw(g,true,reverse&&pictures);pdf.endPage();
+ g.scale(.72,.72);draw(g,true,pictures,stops===landmarks);pdf.endPage();
 }
 writeFileSync(prefix+'.pdf',pdf.close());
 if(!origin){

@@ -1,3 +1,5 @@
+import {cabinet,type,path} from './valley-signs.mjs';
+import {easternHouse} from './eastern-house-plan.mjs';
 // The stretches with no shopfronts in Encino and along the river have
 // their own planting patterns. Keep each opening and sightline deliberate.
 import {valleyLots,valleyStops} from './valley-places-plan.mjs';
@@ -9,8 +11,7 @@ const colors=[
  [0x34482b,0x547043,0x91a764],  // olive
  [0x474e32,0x65763d,0xaaab58],  // oak
  [0x324636,0x487348,0x81a256],
- [0x2f413c,0x47634f,0x6d8768],  // eucalyptus
- [0x455051,0x736ba2,0xb998ce]   // jacaranda
+ [0x2f413c,0x47634f,0x6d8768]   // eucalyptus
 ];
 const cypress=[0x243729,0x40583b,0x678451];
 function open(x,z,r){
@@ -55,7 +56,7 @@ function stands(at){
   [1375,-3012,1381,-2781,8],[1303,-2965,1162,-2969,5],
   [560,-3030,963,-3042,11],[1260,-2738,1174,-2754,3],
   [994,-2940,987,-3003,4],[1297,-1960,1301,-1750,7],
-  [1288,-1369,1388,-1354,4],[1969,-1392,1959,-1282,4],
+  [1288,-1369,1388,-1354,4],[1902,-1281,2000,-1278,4],
   // North bank parkway and the bend south of US 101. Rows follow
   // the bend, leaving views through to the Sunkist building.
   [593,-763,833,-723,8],[612,-614,876,-607,7],[947,-374,823,-345,5],
@@ -74,13 +75,12 @@ function stands(at){
    const h=9.6+Math.cos(phase)*2.91+(i%3)*1.46,r=10.8+3.9*Math.sin(phase*.52);
    if(!open(u,v,r))continue;
    const k=at(u,v),tall=i%5===0,thin=i%4===2;
-   const bloom=(i+n+Math.abs(x+2*z))%17===4;
-   const leaves=thin?cypress:colors[bloom?4:(i+n)%4];
-   const width=thin?4.31:bloom?18.7:r*1.43,top=tall&&!bloom?h*1.42:h;
+   const leaves=thin?cypress:colors[(i+n)%4];
+   const width=thin?4.31:r*1.43,top=tall?h*1.42:h;
    k.shadow(2,0,width*3.22,width*2.38);
    k.bar([0,-.19,0],[1,top*.58,-1],thin?.23:.46,0x665239);
    k.canopy(1,0,top*(thin?.51:.71),width,width*1.07,top*(thin?.76:.56),leaves,phase,thin?5:7,false);
-   if(!thin&&(tall||bloom))k.canopy(-6,3,top*.51,width*.83,width*.74,top*.32,leaves,phase+.53,6,false);
+   if(!thin&&tall)k.canopy(-6,3,top*.51,width*.83,width*.74,top*.32,leaves,phase+.53,6,false);
   }
  }
 }
@@ -100,7 +100,7 @@ function terminus(k,r,seed){
    const [u,,v]=pt(i,r+8,0);
    const h=7+2.2*Math.sin(i*71+seed);
    if(i===3||i===-9)palm(k,u,v,11+seed,i);
-   else shadeTree(k,u,v,h,i,i===-3,9.5);
+   else shadeTree(k,u,v,h,i,9.5);
   }
   k.quad(a,b,pt(i+1,r+3,.16),pt(i,r+3,.16),kerb);
   const [u,,v]=pt(i+.5,r+6,0);
@@ -116,7 +116,7 @@ function plantedStrip(k,width,depth,seed){
   const u=width*((i+.5)/n-.5),v=depth*.5-9-3*Math.sin(i*2.71+seed);
   const h=1.01+Math.cos(i*1.75+seed)*.36;
   k.canopy(u,v,h*.68,11.7,6.3,h,colors[(i+seed)%4],i,6,false);
-  if((i+seed)%4===2)shadeTree(k,u,v-6,8.2+h,seed+i,i===6,11);
+  if((i+seed)%4===2)shadeTree(k,u,v-6,8.2+h,seed+i,11);
   else if((i+seed)%5===3)k.canopy(u-3,v,3.87,4.95,5.16,6.86,cypress,i,6);
  }
 }
@@ -149,6 +149,40 @@ function gardenWalls(at){
   }
  }
 }
+// A private concrete apron joins the existing Fashion Square drive to
+// the yellow house. Leave its balcony view and the carport axis open.
+function eastGarden(at){
+ const [w,n,e,s]=easternHouse.bounds;
+ const x=1846,z=(s+n)/2+19,k=at(x,z),length=w-4-x;
+ for(let i=0;i<9;i++){
+  const a=i/9,b=(i+1)/9;
+  const edge=(t,side)=>[t*length,.013,side*(6.8+7*(t-.36)**2+10*Math.max(0,t-.78))];
+  k.quad(edge(a,1),edge(b,1),edge(b,-1),edge(a,-1),i%2?0xccc0ac:0xd1c6b1,k.art.blank,true);
+  if(i)k.slab(a*length,0,.2,13.6+14*(a-.36)**2,0xa69f8d,.015);
+ }
+ k.slab(length-2,0,4,19,0xccb69f,.016);
+ k.slab(length*.5,-39,length-1,51,0x8b9c61,.004);
+ k.slab(length*.5,19,length-1,16,0x8d9d5c,.004);
+ k.shadow(length+34,-28,55,55,true);
+ for(const u of [10,31,54,77]){
+  k.canopy(u,-57,1.44,9,5,1.92,colors[0],u);
+  k.canopy(u,25,.84,8.4,5.8,1.49,colors[1],u+1,6);
+ }
+ shadeTree(k,17,-52,8.4,3,10.2);
+ palm(k,58,-60,11,5);
+ // Brick mailbox and a low fence set the entry apart from the street.
+ k.block(9,-13,.035,1.87,1.72,1.03,0xaa714b);
+ k.block(9,-13,1.05,2.2,2.13,.13,0xe0ceb3);
+ k.block(9,-13,1.18,1.64,1.06,.31,0x3c514d);
+ k.block(9,-13,1.53,1.34,.87,.08,0x32453e);
+ k.block(9,-12.42,1.36,.93,.1,.14,0xb93c2b);
+ for(const [a,b] of [[-59,-18],[14,27]]){
+  for(let u=a;u<=b;u+=8)k.block(6.5,u,.02,.76,.76,1.03,0xe3dbc3);
+  for(const y of [.4,.82])k.block(6.5,(a+b)/2,y,.55,b-a,.13,0xece6cc);
+ }
+ // The hedge backs onto the boundary. A pair of taller palms frame it.
+ for(const zz of [n+7,s-8])palm(at(e-6,zz),0,0,12.1+Math.sin(zz),zz);
+}
 function parkingEnds(at){
  // The short rear driveway at Fashion Square curls back to the parking
  // aisle, leaving the freeway landing and the Ferrari approach unobstructed.
@@ -160,16 +194,39 @@ function parkingEnds(at){
   hedge(k,s*50,27,19,5,1.1);
   palm(k,s*52,26,11,13);
  }
+ // From Iceland the turn into Fashion Square is also the last turn
+ // before the east boundary. Angle the low sign toward eastbound drivers.
+ const entry=at(1864,-1434,'S',-2.17),umber=0x665040;
+ const fascia=entry.art.tile('fashion-square-drive',g=>{
+  g.fillStyle='#f5efdf';g.fillRect(0,0,256,64);
+  type(g,'S H E R M A N   O A K S',128,17,16,154,'#885737','700');
+  type(g,'FASHION SQUARE',128,41,31,230,'#30493c','bold','Georgia, serif');
+ },224);
+ const parking=entry.art.tile('fashion-parking',g=>{
+  g.fillStyle='#604637';g.fillRect(0,0,256,64);
+  type(g,'PARKING',93,32,42,151,'#fff2ce','700');
+  path(g,[[181,26],[210,26],[210,12],[239,32],[210,52],[210,38],[181,38]],'#ffd078');
+ },152);
+ entry.shadow(0,1,43,13);
+ entry.block(0,0,.035,13,3.4,2.48,umber);
+ cabinet(entry,0,0,2.45,26,1.9,fascia,umber,0,true,3.6);
+ cabinet(entry,0,.22,1.16,16,1.15,parking,umber,0,false,3.5);
+ entry.block(0,0,4.35,27.2,4,.12,0xbf9159);
+ entry.block(0,0,.02,31,8,.3,0xd6c6a8);
+ hedge(entry,0,0,30,7,.78);
+ palm(entry,-12,-6,10.7,9);
  const north=at(1830,-1241);
  north.slab(0,0,94,54,asphalt,.009);
  for(const s of [-1,1]){
   for(let i=0;i<5;i++)north.slab(s*38,i*10-19,14,.33,white,.027);
   north.slab(s*49,0,4,55,chrome,.014);
   shadeTree(north,s*56,-5,7.9,4);
+  palm(north,s*51,15,12.8,14+s);
  }
 }
 export function buildEdges(at){
  stands(at);
+ eastGarden(at);
  gardenWalls(at);
  terminus(at(-1540,1180,'N'),44,1);
  terminus(at(1560,1002,'N'),47,2);

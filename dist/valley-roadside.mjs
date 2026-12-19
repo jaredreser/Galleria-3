@@ -1,3 +1,4 @@
+import {signFace,type,path} from './valley-signs.mjs';
 import {cream,white,glass,ink,chrome,rust,palm,hedge,door,parkedCar,poleSign,awning,arch} from './valley-fixtures.mjs';
 
 function beeps(k,o){
@@ -19,24 +20,23 @@ function beeps(k,o){
   k.label(i*38.2,0,3.64,38,.87,k.art.sign('DRIVE  IN','#b82e61','#fff4da','shadow'),i<0?3:1);
  }
  door(k,10,27.9,6.7);
- // Projecting two-tier pole sign at the Woodley corner.
+ // One level row of five medallions. Reverse the positions on the back.
  const x=-29,v=z+20;
  k.block(x,v,0,1.83,1.9,7.51,0x212e39);
- k.block(x,v,6.69,28,2.7,2.51,0x193448);
+ k.block(x,v,6.69,31.5,2.7,2.51,0x193448);
  k.block(x,v,9.26,23,1.9,.61,cream);
- k.label(x,v+1.15,9.3,22,.54,k.art.sign('OPEN   •   7 DAYS','#f0e6c6','#a02c50'));
+ for(const s of [-1,1])k.label(x,v+1.15*s,9.3,22,.54,k.art.sign('OPEN   •   7 DAYS','#f0e6c6','#a02c50'),s<0?2:0);
  for(let i=0;i<5;i++){
-  const u=i===4?x+9:x-9+i*6,h=i===4?4.62:6.94;
-  if(i===4)k.block(u,v,h-.13,7,2.47,2.52,0x193448);
+  const u=x+(i-2)*6,h=6.94;
   const art=k.art.tile('beeps'+i,g=>{
    g.fillStyle='#193448';g.fillRect(0,0,256,64);g.fillStyle='#64c8c9';
-   g.beginPath();g.ellipse(128,32,121,28,0,0,Math.PI*2);g.fill();
+   g.beginPath();g.ellipse(128,32,108,26.8,0,0,Math.PI*2);g.fill();
    g.strokeStyle='#fff0ca';g.lineWidth=2;g.stroke();
    g.scale(4,1);g.fillStyle='#152c40';g.font='italic 900 43px Georgia,serif';
    g.textAlign='center';g.textBaseline='middle';g.fillText('BEEPS'[i],31,35);
   },68);
   k.label(u,v+1.48,h,5.85,2.04,art);
-  k.label(i===4?u:2*x-u,v-1.48,h,5.85,2.04,art,2);
+  k.label(2*x-u,v-1.48,h,5.85,2.04,art,2);
  }
  poleSign(k,26,z+14,13,1.75,4.8,k.art.sign('Beeps|BURGERS','#ffe2af','#a3304d','script'),ink,1);
  for(const x of [-7,25]){
@@ -186,19 +186,11 @@ export function buildRoadside(k,o){
  if(kind==='fox'||kind==='cinema')return theatres(k,o);
  if(kind==='screen')return driveIn(k,o);
  const red=0xb23e2a;
- const hot=kind==='dogs',burger=kind==='burgers',wagon=kind==='wagon';
+ if(kind==='wagon')return coveredWagon(k,o);
+ const hot=kind==='dogs',burger=kind==='burgers';
  k.block(0,0,0,w,d,h,cream,k.art.pane('cafe'),k.art.pane('store'));
  k.block(0,0,0,w+.4,d+.5,.98,hot?red:0x604439);
- if(wagon){
-  for(let i=0;i<18;i++){
-   const p=(j,u)=>[Math.sin(j*Math.PI/18-Math.PI/2)*(a+3),3.1+2.72*Math.sin(j*Math.PI/18),u];
-   k.quad(p(i,z+3),p(i+1,z+3),p(i+1,-z),p(i,-z),white);
-   k.bar(p(i,z+3),p(i+1,z+3),.35,red);
-  }
-  k.label(0,z+.44,2.91,43,1.17,k.art.sign('ROAST BEEF','#c72e1b','#fff4d4','serif'));
-  poleSign(k,a-5,z+16,22,1.55,5.3,k.art.sign('ROAST BEEF','#bf372e','#fff7c3'),red);
-  door(k,8,z+.5);palm(k,-a,z-5,12,5);
- }else if(hot||burger){
+ if(hot||burger){
   if(burger){
    k.hip(0,0,h,w+4,d+4,1.22,0x66523f,.9);
    poleSign(k,a-2,z+14,14,2.58,4.13,k.art.sign('BILL’S|BURGERS','#252822','#fff8d8','frame'),ink);
@@ -237,4 +229,44 @@ export function buildRoadside(k,o){
    awning(k,0,z+4.1,2.31,w+3,5,0xc6603e,0xaa4228,19);
   }else for(const i of [-1,1])parkedCar(k,i*21,z+12,3+i);
  }
+}
+
+// The original Van Nuys Arby's took its silhouette from a covered wagon.
+// Carry the white shell down to the spring line with no flat box above it.
+function coveredWagon(k,{w,d}){
+ const a=w/2,z=d/2,red=0xb52b20,brown=0x603828;
+ k.block(0,0,.02,w,d,3.08,brown,k.art.pane('cafe'),k.art.pane('store',1,6));
+ k.block(0,0,0,w+.53,d+.6,.86,red);
+ const p=(i,v)=>[-Math.cos(i*Math.PI/18)*(a+3),3.1+2.72*Math.sin(i*Math.PI/18),v];
+ for(let i=0;i<18;i++){
+  const r=p(i,z+3),s=p(i+1,z+3);
+  k.quad(r,s,p(i+1,-z-2),p(i,-z-2),white,k.art.blank,true);
+  for(const v of [z,-z])k.quad(p(i,v),p(i+1,v),[0,3.09,v],null,brown);
+  k.bar(r,s,.31,red);
+  k.trim(()=>{
+   for(const v of [-z-2,-9,10,z+1])k.bar(p(i,v),p(i+1,v),.119,v===-z-2?red:chrome);
+   if(i>1&&i<16)k.wall((r[0]+s[0])/2,z+.13,3.15,.31,Math.min(r[1],s[1])-3.16,undefined,0,0x976346);
+  });
+ }
+ k.block(0,z+.51,3.05,72,3.2,.32,red);
+ k.label(0,z+1.02,3.51,41,1.54,k.art.sign('Arby’s roast beef','#642e21','#fff1be','serif'));
+ door(k,8,z+.5);palm(k,-a,z-5,12,5);
+ for(const s of [-1,1]){
+  hedge(k,s*22,z+11,21,7,.93);
+  k.block(a*s,z+2,0,1.41,2.3,3.16,red);
+ }
+ const hat=signFace(k,'roast-beef-hat',113,3,(g,w,h)=>{
+  const edge=[[10,109],[22,109],[31,17],[32,0,51,11],[68,-1,73,15],[83,109],
+   [94,103],[103,95,101,115],[94,145,54,141],[9,145,3,115],[2,97,10,109]];
+  path(g,edge,'#922413','#611f1c',4);path(g,edge,null,'#ffcf52',2.3);
+  path(g,[[15,115],[54,124,91,113]],null,'#ffbf4b',2,false);
+  type(g,'Arby’s',53,49,28,40,'#ffeaac','italic 700','Georgia');
+  type(g,'ROAST',53,79,19,47,'#fff1bd');
+  type(g,'BEEF',53,99,21,47,'#fff1bd');
+  g.fillStyle='#791d14';g.fillRect(17,145,71,20);
+  type(g,'VAN NUYS',52,155,13,64,'#ffdb65');
+ });
+ const x=a-7,v=z+19;
+ k.block(x,v,.04,1.52,1.87,8,red);
+ for(const s of [-1,1])hat(x+s*.89,v,3.14,18.78,8.67,s>0?1:3);
 }

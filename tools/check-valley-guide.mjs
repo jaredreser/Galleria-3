@@ -66,7 +66,7 @@ const sizes=[[286,295],[344,390],[450,300],[575,546],[790,680],[966,1026]];
 const near=(a,b)=>assert(Math.abs(a-b)<1e-6,a+' vs '+b);
 for(const era of ['brick','photo','modern']){
  const entries=getValleyDirectory(era),keys=entries.map(o=>o.key);
- assert.equal(new Set(keys).size,75);
+ assert.equal(new Set(keys).size,90);
  for(const [width,height] of sizes)for(let i=1;i<valleyDistricts.length;i++){
   const selected=entries.filter(o=>o.region===i);
   const {center,zoom}=fitValleyView(width,height,selected);
@@ -141,7 +141,9 @@ for(const era of ['brick','photo','modern']){
   ['VNY','van-nuys-airport'],['LAVC','valley-college'],['I-405','interchange-overlook'],
   ['Van Nuys and Ventura','ventura-van-nuys'],['Courthouse','van-nuys-city-hall'],['Corky’s','lamplighter'],
   ['Baseball','encino-little-league'],['Tower Records','sherman-oaks-newsstand'],['Chevron','ventura-van-nuys'],
-  ['LA River','los-angeles-river'],['Civic Center','van-nuys-city-hall'],['Ventura and Sepulveda','galleria']
+  ['LA River','los-angeles-river'],['Carousel','encino-place'],['clown','circus-liquor'],
+  ['Judith Baca','great-wall'],['GM','van-nuys-assembly'],['The Plant','van-nuys-assembly'],
+  ['Arbys','wagon'],['biplane','aero-squadron'],['Cabrito','sound-city'],['guitar','baxter-northup'],['Civic Center','van-nuys-city-hall'],['Ventura and Sepulveda','galleria']
  ]){
   search.value=term;search.oninput();flush();
   const name=entries.find(q=>q.key===key).name;

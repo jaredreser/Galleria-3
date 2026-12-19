@@ -135,7 +135,7 @@ function entrance(at,{x,z,name,id}){
   });
  }
  if(lake){
-  shadeTree(k,39,-19,9.2,3,true);
+  shadeTree(k,39,-19,9.2,3);
   shadeTree(k,57,-6,7.5,6);
   hedge(k,32,5,14,6,.65);
  }else{

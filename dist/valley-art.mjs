@@ -4,43 +4,41 @@ import {paintCanvas} from './mobile-graphics.mjs';
 // A single small texture holds the original shop signs, street blades and
 // stylized glazing. All lettering is painted locally, including on mobile.
 export function createValleyArt(){
- const tw=2048,th=1536,w=256,h=64,cache=new Map(),tiles=[],partial=[];
+ const tw=2048,th=1536,w=256,h=64,cache=new Map(),tiles=[],rows=[];
  let cells=0;
  function tile(key,draw,width=w){
   if(cache.has(key))return cache.get(key);
-  // Small signals and vertical lettering can share a standard sign cell.
-  // Keep their four-pixel insets even on a reduced-resolution atlas.
-  if(width<9||width>w)throw Error('Invalid Valley sign width');
-  let slot=width===w?null:partial.find(s=>s.used+width<=w);
-  if(!slot){
-   slot={index:cells++,used:0};
-   if(width<w)partial.push(slot);
-  }
-  const x=slot.index%8*w+slot.used,y=Math.floor(slot.index/8)*h;
-  slot.used+=width;
-  if(y+h>th)throw Error('Valley sign sheet full');
+  // Pack along the entire row. A narrow panel can share the space
+  // beside a large mural without reserving a 256-pixel column.
+  if(!Number.isInteger(width)||width<9||width>w)throw Error('Invalid Valley sign width');
+  let row=rows.findIndex(used=>used+width<=tw);
+  if(row<0){row=rows.length;rows.push(0)}
+  const x=rows[row],y=row*h;
+  if(y+h>th)throw Error('Valley sign sheet full at '+key);
+  rows[row]+=width;
+  cells=Math.max(cells,(tw/w)*row+Math.ceil(rows[row]/w));
   // Four pixels of bleed between panels keep distant lettering tidy.
   const uv=[(x+4)/tw,1-(y+h-4)/th,(x+width-4)/tw,1-(y+4)/th];
   cache.set(key,uv);tiles.push({x,y,width,draw});return uv;
  }
- const blank=tile('white',g=>{g.fillStyle='#fff';g.fillRect(0,0,w,h)});
- blank[0]=blank[2]=.5*w/tw;blank[1]=blank[3]=1-.5*h/th;
+ const blank=tile('white',g=>{g.fillStyle='#fff';g.fillRect(0,0,w,h)},24);
+ blank[0]=blank[2]=12/tw;blank[1]=blank[3]=1-.5*h/th;
  // Contact pools add depth in Performance mode without shadow-map draws.
  const shade=tile('shade',g=>{
   g.clearRect(0,0,w,h);g.translate(128,32);g.scale(4,1);
   const radial=g.createRadialGradient(0,0,0,0,0,27);
   radial.addColorStop(0,'rgba(22,31,35,.4)');radial.addColorStop(.58,'rgba(23,31,35,.26)');
   radial.addColorStop(1,'rgba(16,29,39,0)');g.fillStyle=radial;g.fillRect(-32,-32,64,64);
- });
+ },112);
  const contact=tile('contact',g=>{
   g.clearRect(0,0,w,h);g.fillStyle='rgba(20,27,35,.052)';
   for(let i=0;i<10;i++)g.fillRect(4+i*2.1,5+i,248-4.2*i,54-i*2);
- });
+ },96);
  function sign(label,bg='#183951',fg='#fff9da',style='bold'){
-  // Reserve a full cell for long lines. Two short shop names or three
-  // dates fit side by side, keeping the sheet the same size on mobile.
+  // Keep the longest lines and custom art at full resolution. Size
+  // shorter signs by their longest line to leave room for other facades.
   const rows=String(label).split('|'),letters=Math.max(...rows.map(row=>row.length));
-  const width=style==='letter'?70:letters<=4?85:letters<=12?128:w;
+  const width=style==='letter'?70:Math.min(letters<=12?128:w,Math.max(68,11*letters+14));
   return tile([label,bg,fg,style].join('|'),g=>{
    g.fillStyle=bg;g.fillRect(0,0,w,h);
    const street=style==='street',script=style==='script',cinema=style==='cinema',framed=style==='frame'||street;
@@ -63,7 +61,16 @@ export function createValleyArt(){
    }
   },width);
  }
- function pane(type='store',rows=1,cols=8){
+ function pane(type='store',rows=1,count=8){
+  // Reuse the same painted row for different window counts. Each row
+  // starts on a pane boundary. Keep close-up doors at full width.
+  const cols=type==='door'&&count<=3?count:
+   Math.max(count,type==='condo'||type==='office'&&rows>2?12:
+    type==='bay'||type==='shop'||type==='cafe'&&rows>1?6:16);
+  const uv=windowStrip(type,rows,cols);
+  return count===cols?uv:[uv[0],uv[1],uv[0]+(uv[2]-uv[0])*count/cols,uv[3]];
+ }
+ function windowStrip(type,rows,cols){
   return tile('pane-'+type+rows+'-'+cols,g=>{
    const shop=type==='store'||type==='cafe',a=type==='condo',door=type==='door',bay=type==='bay';
    g.fillStyle=a?'#f5ebd6':bay?'#dfdaca':'#1b343e';g.fillRect(0,0,w,h);
@@ -102,7 +109,7 @@ export function createValleyArt(){
    }
    if(bay)return;
    g.save();g.beginPath();g.moveTo(0,4);g.lineTo(120,4);g.lineTo(42,60);g.lineTo(0,60);g.closePath();g.fillStyle='#d9fdff18';g.fill();g.restore();
-  },cols<=7?128:w);
+  },Math.min(w,Math.max(104,18*cols+8)));
  }
  function paint(g){
   for(const t of tiles){

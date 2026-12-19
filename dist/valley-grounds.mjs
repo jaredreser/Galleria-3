@@ -56,7 +56,7 @@ function headquarters(k,{w,d,h}){
  k.label(37,b+17.12,.57,31.2,1.48,name);
  k.label(0,b+1.53,11.49,36,1.83,name);
  for(const s of [-1,1])k.label(s*(a+1.55),0,11.49,33,1.86,name,s===1?1:3);
- for(const u of [-63,-35,63])shadeTree(k,u,b+15,8.7+u%3,7,false,10);
+ for(const u of [-63,-35,63])shadeTree(k,u,b+15,8.7+u%3,7,10);
  k.trim(()=>{
   for(const s of [-1,1]){
    hedge(k,s*48,b+6,69,7.5,1.14);
@@ -119,8 +119,8 @@ function littleLeague(k,{w,d}){
    }
    k.block(u,39,.54,31,1.85,.14,cream);
   });
-  shadeTree(k,s*(a-8),39,9,3+s,false,10.8);
-  shadeTree(k,s*(a-6),9,8+s,8,false,9.1);
+  shadeTree(k,s*(a-8),39,9,3+s,10.8);
+  shadeTree(k,s*(a-6),9,8+s,8,9.1);
   for(const v of [-49,24]){
    const x=s*77;
    k.bar([x,0,v],[x,13.2,v],.19,steel);
@@ -213,13 +213,13 @@ function allotments(k,{w,d}){
   const post=(x,z,h)=>k.block(x,z,.03,1.03,.86,h,timber);
   for(let i=0;i<8;i++)post((14+i*14.5)*s,b-5,1.14);
   for(const y of [.34,.89])k.block(s*65,b-5,y,102,.54,.12,timber);
-  for(const z of [-100,-58,-11,34,85])shadeTree(k,(a-4)*s,z,7+Math.abs(z%4),z,s===1&&z<0);
+  for(const z of [-100,-58,-11,34,85])shadeTree(k,(a-4)*s,z,7+Math.abs(z%4),z);
  }
  const u=-32;
  k.block(u,b-5,.17,38,3,2.14,deep);
  k.label(u,b-3.35,.6,36,1.38,k.art.sign('SEPULVEDA GARDEN CENTER','#305237','#f7e9c8','serif'));
  k.block(u,b-5,2.31,40,4,.19,timber);
- for(const x of [-82,57,96])shadeTree(k,x,b-7,8.4+x%3,x,x<0,10);
+ for(const x of [-82,57,96])shadeTree(k,x,b-7,8.4+x%3,x,10);
  for(const x of [-76,-32,14,47,91])shadeTree(k,x,-b+9,10.1+x%4,x);
  // A grape arbor over the central path has no colliding overhead edge
  // for a pedestrian, and no posts in the path itself.

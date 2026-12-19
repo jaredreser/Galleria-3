@@ -8,6 +8,7 @@ import {valleyLots,valleyStops,valleyPoint} from './valley-places-plan.mjs';
 import {regionalAccessRoadAt,regionalRiverBridges,regionalAccessRoads} from './regional-access-plan.mjs';
 import {surfaceStreetHeight} from './surface-streets-plan.mjs';
 import {onBoulevard,venturaCenterZ} from './road-grid.mjs';
+import {encinoOakReservedAt} from './encino-oak-plan.mjs';
 import {pointNearRiver,regionalRoads} from './regional-roads-plan.mjs';
 import {streetSegmentDistance} from './street-geometry.mjs';
 import {districtPalms} from './district-palms-plan.mjs';
@@ -135,7 +136,7 @@ function streetside(at){
    basinRoads.some(r=>r.points.some((p,i)=>i&&streetSegmentDistance(x,z,r.points[i-1],p)<r.halfWidth+8))||
    entranceBoards.some(b=>Math.abs(x-b.x)<32&&Math.abs(z-b.z)<85)||
    valleyStops.some(v=>streetSegmentDistance(x,z,v.p,v.target)<14)||
-   pointNearRiver(x,z)||onBoulevard(x,z)||regionalAccessRoadAt(x,z,4)||
+   pointNearRiver(x,z)||encinoOakReservedAt(x,z,2)||onBoulevard(x,z)||regionalAccessRoadAt(x,z,4)||
    valleyLots.some(o=>near(x,z,o.lot,o.kind==='plots'?22:4))||near(x,z,ventura76.lot,6)||near(x,z,casaDeCadillac.lot,6)||regionalRiverBridges.some(b=>near(x,z,b.bounds,7))||
    valleyJunctions.some(o=>Math.abs(x-o.x)<o.halfX+18&&Math.abs(z-o.z)<o.halfZ+19)||
    districtPalms.some(p=>Math.abs(x-p.p[0])<18&&Math.abs(z-p.p[1])<18)||
@@ -159,7 +160,7 @@ function streetside(at){
     if((i+s)%5===0)continue;
     const h=9.6+Math.sin(a*2.77+b)*3+i%6;
     // Narrow, high crowns leave truck clearance at the outer lane.
-    if(i%4===1&&z!==shermanZ)shadeTree(k,0,0,10.3+h*.083,i,false,7.4);
+    if(i%4===1&&z!==shermanZ)shadeTree(k,0,0,10.3+h*.083,i,7.4);
     else palm(k,0,0,h,i*s);
    }
   }

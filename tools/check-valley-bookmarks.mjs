@@ -33,7 +33,9 @@ assert.equal(new Set(ids(places)).size,prior.length+additions.size);
 const expanded=new Set([
  'ventura-van-nuys','sherman-theatre','la-frite','mels-drive-in','hamburger-hamlet','sherman-oaks-newsstand',
  'casa-vega','sherman-oaks-plaza','reseda-theater','pacific-telephone','irelands-32','st-mary',
- 'valley-beth-shalom','sunkist','sepulveda-garden','encino-little-league','home-savings','balboa-sports'
+ 'valley-beth-shalom','sunkist','sepulveda-garden','encino-little-league','home-savings','balboa-sports',
+ 'hearts-coffee','aero-squadron','van-nuys-brewery','sound-city','galpin-ford','van-nuys-assembly',
+ 'wagon','valley-plaza','great-wall','circus-liquor','van-nuys-library','corbin-bowl','encino-place','valley-inn','baxter-northup'
 ]);
 function checkExisting(items,size,expected){
  const all=ids(items),existing=all.filter(id=>!expanded.has(id)).sort();

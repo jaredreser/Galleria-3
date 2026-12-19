@@ -108,9 +108,9 @@ function bank(k,o){
  for(const x of [-39,35]){
   k.block(x,66,0,33,6,1.12,stone);
   hedge(k,x,66,32,5,1.69);
-  shadeTree(k,x-5,66,6.4,1,false,7.1);shadeTree(k,x+7,66,5.8,3,false,6);
+  shadeTree(k,x-5,66,6.4,1,7.1);shadeTree(k,x+7,66,5.8,3,6);
  }
- for(const z of [-32,-6,22,47])shadeTree(k,-59,z,5.4,2,false,6.3);
+ for(const z of [-32,-6,22,47])shadeTree(k,-59,z,5.4,2,6.3);
  palm(k,56,64,15.7,2);
  k.block(-31,70,0,21,2,1.75,0x645746);
  k.block(-31,70,1.74,21.8,2.5,.09,stone);
@@ -232,8 +232,8 @@ function hamlet(k,{w,d,h}){
   k.block(x,v+3,.02,16,3.57,.6,0x8d6750);
   hedge(k,x,v+3,15,3.2,1.05);
  }
- shadeTree(k,-62,v+3,7,0,false,8);
- shadeTree(k,70,v+3,6,3,false,7.8);
+ shadeTree(k,-62,v+3,7,0,8);
+ shadeTree(k,70,v+3,6,3,7.8);
 }
 
 
@@ -467,7 +467,7 @@ function sherman(k,{w,d,h}){
   }
   k.block(21,v-.29,0,18,2,13.4,0xe3d3ba);
   k.label(21,v+.87,3.35,17,.93,k.art.sign('15052','#625743','#fff2cd','serif'));
-  for(const x of [-39,38])shadeTree(k,x,v+5,7,1,false,7.8);
+  for(const x of [-39,38])shadeTree(k,x,v+5,7,1,7.8);
  });
 }
 
@@ -575,7 +575,7 @@ function frite(k,{w,d,h}){
  k.block(x,p,6.48,3.5,14.8,3.08,green);
  for(const i of [-1,1])k.label(x+i*1.83,p,6.55,14.8,2.92,title,i===1?1:3);
  k.block(x,p,9.53,3.81,15,.18,lemon);
- shadeTree(k,-50,v+18,7.8,2,false,7.28);
+ shadeTree(k,-50,v+18,7.8,2,7.28);
 }
 function chamberlain(k,{w,d,h}){
  const v=d/2,a=w/2;
@@ -601,7 +601,7 @@ function chamberlain(k,{w,d,h}){
  k.wall(0,v+7.22,3.07,31,.32,k.art.sign('14724   V E N T U R A','#ccc4ac','#312f2e'));
  for(const x of [-29,29]){
   k.block(x,v+8,0,17,8,.61,concrete);hedge(k,x,v+8,16,7,1.2);
-  shadeTree(k,x,v+9,6.7,1,false,7.1);
+  shadeTree(k,x,v+9,6.7,1,7.1);
  }
 }
 
@@ -618,7 +618,7 @@ function cleaners(k,{w,d}){
  door(k,26,v,7,2.68);
  k.slab(0,v+29,w+5,27,asphalt,.022);
  for(let i=-3;i<=3;i++)k.slab(i*10,v+28,.28,24,cream,.036);
- shadeTree(k,29,v+9,6.5,3,false,7.33);
+ shadeTree(k,29,v+9,6.5,3,7.33);
 }
 function beck(k,{w,d,h}){
  const a=w/2,v=d/2;
@@ -633,7 +633,7 @@ function beck(k,{w,d,h}){
  k.block(-18,v+4,2.95,51,9,.37,0x635446);
  k.wall(-18,v+8.75,3,48,.33,k.art.sign('B E C K    B U I L D I N G','#605241','#ffe8ae'));
  k.block(17,-22,h,62,30,1.52,0x7c7b72);
- for(const x of [-83,-48,12,41,80])shadeTree(k,x,v+14,7.33+x*.021,2,false,10);
+ for(const x of [-83,-48,12,41,80])shadeTree(k,x,v+14,7.33+x*.021,2,10);
  for(const x of [-65,56])k.block(x,v+7,.01,65,8,.44,0x9f7f64);
 }
 function casaVega(k,{w,d,h}){
@@ -665,7 +665,7 @@ function casaVega(k,{w,d,h}){
  k.block(-41,v+1,6.14,16,1.77,.22,cream);
  k.block(-54,v+9,0,1,1,6.75,ink);k.block(-54,v+9,6.24,2,16,2.1,0xa72b25);
  for(const i of [-1,1])k.label(-54+1.11*i,v+9,6.34,15.7,1.91,sign,i===1?1:3);
- palm(k,54,v+5,13,2);shadeTree(k,28,v+7,5.54,0,false,6.2);
+ palm(k,54,v+5,13,2);shadeTree(k,28,v+7,5.54,0,6.2);
 }
 function pizza(k,{w,d,h}){
  const v=d/2;
@@ -709,7 +709,7 @@ function colonial(k,{w,d,h}){
  door(k,0,v+1.07,12,3.22);
  k.wall(0,v+.29,4.98,35,.91,k.art.sign('13814','#eee4d2','#1e3f42','serif'));
  for(const x of [-64,-21,26,62]){
-  k.block(x,v+8,.04,8,8,.51,stone);shadeTree(k,x,v+8,6.75,1,false,6.89);
+  k.block(x,v+8,.04,8,8,.51,stone);shadeTree(k,x,v+8,6.75,1,6.89);
  }
 }
 function apartments(k,{w,d,h}){
@@ -724,7 +724,7 @@ function apartments(k,{w,d,h}){
   k.block(x,16,.01,40,66,h,0xf2e6cd,k.art.pane('condo',2,4),k.art.pane('condo',2,6));
   k.hip(x,16,h,45,72,2.16,0x715d45,.26);
   hedge(k,x,v+4,37,5,.92);
-  shadeTree(k,s*23,21,9,1,false,11.31);
+  shadeTree(k,s*23,21,9,1,11.31);
   for(const z of [-8,33])hedge(k,s*17,z,16,7,.65);
  }
  k.wall(-56,v+.22,2.92,11,.51,k.art.sign('4301','#ebe3d6','#38322a','serif'));

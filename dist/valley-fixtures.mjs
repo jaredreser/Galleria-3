@@ -31,9 +31,9 @@ const foliage=[
  [0x465a38,0x647936,0x879544],[0x515d31,0x687834,0x8c994f],
  [0x324d33,0x486439,0x66834b],[0x4c6335,0x647f43,0x80954d]
 ];
-export function shadeTree(k,x,z,h=8,variant=0,bloom=false,r=h*1.48){
+export function shadeTree(k,x,z,h=8,variant=0,r=h*1.48){
  const turn=x*.7+z+variant;
- const leaves=bloom?[0x484960,0x796da4,0xbca3d5]:foliage[Math.floor(Math.abs(variant))%4];
+ const leaves=foliage[Math.floor(Math.abs(variant))%4];
  k.shadow(x+r*.16,z-r*.23,r*3.48,r*3.11);
  k.bar([x,0,z],[x+Math.cos(turn),h*.61,z],.39,0x695037);
  k.canopy(x,z,h*.74,r*.96,r*.88,h*.46,leaves,turn,8);

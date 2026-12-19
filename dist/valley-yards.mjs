@@ -34,7 +34,7 @@ function foothillGroves(at){
   const r=11+2.5*Math.cos(i*.85+seed);
   k.shadow(1,-1,r*3.22,r*2.71);
   k.bar([0,0,0],[2,h*.64,0],.45,0x6a523b);
-  const color=seed%19===0?[0x565275,0x8877a9,0xc1a2de]:leaves[Math.abs(seed)%4];
+  const color=leaves[Math.abs(seed)%4];
   k.canopy(2,0,h*.73,r*1.31,r*1.12,h*.53,color,seed,7,false);
  }
 }
@@ -60,7 +60,7 @@ function yard(at,h,i){
  if(i%4===1){
   palm(k,treeX,z,11+i%5,i);
   cypress(k,treeX+2,-7,7.4);
- }else shadeTree(k,treeX,z,7+(i*7)%5,i,i%7===3);
+ }else shadeTree(k,treeX,z,7+(i*7)%5,i);
  if(i%3===0){
   for(const n of [-1,1])cypress(k,span*.36,6+n*8,6+i%4+.54*n);
  }else if(i%3===1)shadeTree(k,span*.38,15,6.5,i);

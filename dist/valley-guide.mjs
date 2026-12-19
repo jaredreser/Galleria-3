@@ -28,7 +28,22 @@ const aliases={
  'lake-balboa':'Anthony C Beilenson Park',
  'interchange-overlook':'US 101 I 405 Ventura Freeway San Diego Freeway',
  'sepulveda-dam':'Sepulveda Basin flood control',
- 'los-angeles-river':'LA River'
+ 'los-angeles-river':'LA River',
+ 'hearts-coffee':'Hearts Coffee Shop Harvey’s Saticoy',
+ 'aero-squadron':'94th Aero Squadron Ninety Fourth Raymer biplane Van Nuys Airport',
+ 'van-nuys-brewery':'Budweiser Anheuser Busch Roscoe Woodley',
+ 'sound-city':'Sound City recording studio Cabrito',
+ 'galpin-ford':'Galpin Square Roscoe',
+ 'van-nuys-assembly':'The Plant General Motors GM Van Nuys Assembly Camaro Firebird',
+ 'wagon':'Arby’s roast beef cowboy hat',
+ 'valley-plaza':'Valley Plaza Federal Savings Laurel Canyon North Hollywood',
+ 'great-wall':'Judith Baca SPARC mural Tujunga Wash Valley Glen',
+ 'circus-liquor':'Circus Liquor clown neon Vineland North Hollywood',
+ 'van-nuys-library':'Van Nuys public library LAPL Sylvan',
+ 'corbin-bowl':'bowling lanes Tarzana',
+ 'encino-place':'merry go round carousel',
+ 'valley-inn':'The Valley Inn Sherman Oaks Avenue',
+ 'baxter-northup':'Baxter Northup music guitar instruments repair rental lessons'
 };
 const searchText=o=>clean([o.name,o.address,o.label,valleyDistricts[o.region],aliases[o.key]||''].join(' '));
 const limit=z=>Math.max(1,Math.min(6,z));

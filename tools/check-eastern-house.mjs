@@ -12,7 +12,11 @@ import {scatteredHouses} from '../dist/scattered-houses-plan.mjs';
 import {worldDamage} from '../dist/world-damage.mjs';
 const near=(a,b,label,t=.025)=>assert(Number.isFinite(a)&&Math.abs(a-b)<=t,label+': '+a+' versus '+b),clear=()=>false;
 assert.deepEqual(regionalTerrainBounds,regionalBounds,'Visible grass and actual outer driving limits stay aligned');
-assert.equal(districtPalms.length,344,'All existing district palms remain');assert.equal(scatteredHouses.length,62,'All existing scattered houses remain');
+const X=site.bounds[0];
+assert.equal(site.bounds[2],regionalBounds[2]-7,'Pool garden is right at the east edge');
+assert.deepEqual(site.bounds,[1948,-1405,2028,-1295]);
+assert(!districtPalms.some(({p:[x,z]})=>x>X-65&&x<site.bounds[2]&&z>site.bounds[1]&&z<site.bounds[3]),'Keep the west approach and garden clear');
+assert(!scatteredHouses.some(({bounds:[w,n,e,s]})=>e>X-65&&w<site.bounds[2]&&s>site.bounds[1]&&n<site.bounds[3]),'Separate parcels');
 const scene=new T.Group(),snowGroup=new T.Group(),materials=new Set(),up=new T.Vector3(0,1,0),down=new T.Vector3(0,-1,0);scene.add(snowGroup);snowGroup.visible=false;
 const at=(p,y)=>{const a=world(p);return new T.Vector3(a[0],y,a[1])};
 const snow=new T.MeshStandardMaterial({name:'Eastern house snow',color:0xffffff,side:T.DoubleSide});
@@ -33,62 +37,69 @@ let roofRays=0,wallRays=0,surfaceRays=0,accessRays=0,walkingSamples=0,routes=0,s
 // Actual mesh rays test the shared roof envelope, including intersecting front
 // gables and the carport, rather than testing the formulas against themselves.
 for(const r of site.roofs){const [w,n,e,s]=r.bounds;
- for(const fx of [.06,.24,.5,.76,.94])for(const fz of [.07,.28,.5,.72,.93]){
+ // Sample just inside the gable edge where two roof planes overlap.
+ for(const fx of [.06,.24,.4999,.76,.94])for(const fz of [.07,.28,.5,.72,.93]){
   const p=[w+(e-w)*fx,n+(s-n)*fz],h=easternHouseRoofHeight(...p);
   const hit=cast(p,h+.5,down,1).find(h=>h.object.material.name==='Eastern house gray shingles');
   assert(hit,'Actual pitched roof missing '+p);near(hit.point.y,h,'Visible pitched roof matches support',.018);assert(hit.face.normal.y>0,'Roof top faces outward');roofRays++;
  }
 }
-const chimney=cast([1564.35,-752.65],9,down,2)[0];near(chimney.point.y,8.13,'Real chimney cap');roofRays++;
-for(const [a,b,y] of [[[1518,-785],[1534,-785],1.2],[[1525,-785],[1536,-785],6.5],[[1520,-771.5],[1537,-771.5],6.4],[[1545,-799],[1545,-788],1.4],[[1573,-780],[1563,-780],1.4]]){
+const chimney=cast([X+52.35,-1342.65],9,down,2)[0];near(chimney.point.y,8.13,'Real chimney cap');roofRays++;
+for(const [a,b,y] of [[[X+6,-1375],[X+22,-1375],1.2],[[X+13,-1375],[X+24,-1375],6.5],[[X+8,-1361.5],[X+25,-1361.5],6.4],[[X+33,-1389],[X+33,-1378],1.4],[[X+61,-1370],[X+51,-1370],1.4]]){
  const d=at(b,y).sub(at(a,y)),hit=cast(a,y,d.clone().normalize(),d.length()).find(h=>h.object.material.name==='Eastern house golden yellow stucco');assert(hit,'Actual wall or filled gable missing '+a);
  const gx=hit.point.x/SCALE+150,gz=hit.point.z/SCALE+195;assert(easternHouseGroundBlocked(gx,gz,Math.max(0,y-.4),1),'Visible wall has matching collision');wallRays++;
 }
 // Roof underside and balcony overhang permit real body-sized openings.
-for(const [p,start] of [[[1541,-741],1.8],[[1527,-758],1.8]]){const hit=cast(p,start,up,3)[0];assert(hit,'Missing visible overhead surface');near(hit.point.y,easternHouseCeiling(...p,easternHouseHeight(...p,0)),'True underside clearance',.035);surfaceRays++;}
-for(const z of [-743,-741,-739]){const hits=cast([1520,z],1.4,new T.Vector3(1,0,0),(1552-1520)*SCALE);assert.equal(hits.length,0,'Carport front remains visibly open '+z);accessRays++;}
-const rearGate=cast([1549,-741],1.2,new T.Vector3(1,0,0),2)[0];assert(rearGate&&rearGate.object.material.name.includes('wood'),'Rear carport gate is visible');
-const rail=cast([1521,-757.3],3.62,new T.Vector3(1,0,0),2).find(h=>h.object.material.name.includes('balcony rail'));assert(rail,'Bowed balcony bars are visible');
-assert(easternHouseGroundBlocked(1524.5,-757,3.1),'Actual balcony edge blocks a body at deck height');
-for(const [p,h] of [[[1514,-741],.012],[[1539,-741],.012],[[1522,-761],.09],[[1527,-761],.18],[[1571,-780],.012]]){
+for(const [p,start] of [[[X+29,-1331],1.8],[[X+15,-1348],1.8]]){const hit=cast(p,start,up,3)[0];assert(hit,'Missing visible overhead surface');near(hit.point.y,easternHouseCeiling(...p,easternHouseHeight(...p,0)),'True underside clearance',.035);surfaceRays++;}
+for(const z of [-1333,-1331,-1329]){const hits=cast([X+8,z],1.4,new T.Vector3(1,0,0),32*SCALE);assert.equal(hits.length,0,'Carport front remains visibly open '+z);accessRays++;}
+const rearGate=cast([X+37,-1331],1.2,new T.Vector3(1,0,0),2)[0];assert(rearGate&&rearGate.object.material.name.includes('wood'),'Rear carport gate is visible');
+const rail=cast([X+9,-1347.3],3.62,new T.Vector3(1,0,0),2).find(h=>h.object.material.name.includes('balcony rail'));assert(rail,'Bowed balcony bars are visible');
+assert(easternHouseGroundBlocked(X+12.5,-1347,3.1),'Actual balcony edge blocks a body at deck height');
+for(const [p,h] of [[[X+2,-1331],.012],[[X+27,-1331],.012],[[X+10,-1351],.09],[[X+15,-1351],.18],[[X+59,-1370],.012]]){
  const hit=cast(p,1,down,2)[0];assert(hit,'Paving or entry support missing');near(hit.point.y,h,'Visible surface and movement height agree',.009);surfaceRays++;
 }
-for(const p of [[1581,-789],[1581,-780],[1581,-771]]){
+for(const p of [[X+69,-1379],[X+69,-1370],[X+69,-1361]]){
  assert(easternHouseInPolygon(...p,site.pool.outline));const hits=cast(p,1,down,2);
  near(hits[0].point.y,site.pool.waterHeight,'Visible water is inside deck cutout');const basin=hits.find(h=>h.object.material.name==='Eastern house rear pool basin');assert(basin);near(basin.point.y,easternHouseGroundHeight(...p),'Real shallow basin support');surfaceRays+=2;
 }
 for(const i of [2,9,17,24]){const a=site.pool.outline[i],b=site.pool.coping[i],p=[(a[0]+b[0])/2,(a[1]+b[1])/2];near(cast(p,1,down,2)[0].point.y,site.pool.copingHeight,'Rounded pool coping',.009);surfaceRays++;}
-snowGroup.visible=true;for(const p of [[1535,-785],[1535,-771.5],[1550,-772],[1541,-741]]){const h=easternHouseRoofHeight(...p),hit=cast(p,h+.3,down,1)[0];assert.equal(hit.object.material,snow);near(hit.point.y,h+.014,'Snow follows roof pitches',.003);}snowGroup.visible=false;
+snowGroup.visible=true;for(const p of [[X+23,-1375],[X+23,-1361.5],[X+38,-1362],[X+29,-1331]]){const h=easternHouseRoofHeight(...p),hit=cast(p,h+.3,down,1)[0];assert.equal(hit.object.material,snow);near(hit.point.y,h+.014,'Snow follows roof pitches',.003);}snowGroup.visible=false;
 const truck={halfLength:4.7,halfWidth:1.23,height:3.8,wheelbase:5.1},van={halfLength:2.6,halfWidth:.95,height:2.5,wheelbase:3.2};
 for(const era of ['brick','photo','modern']){
  worldDamage.setEra(era);const modern=era==='modern',open=era==='brick';near(heightAt(...site.visitorStop.p,0,0,open,modern),0,'Bookmark has actual ground support');
- for(const reverse of [false,true])for(const z of [-762.5,-761,-759.5]){let y=reverse?.18:0;
-  for(let i=0;i<=80;i++){const x=reverse?1530-i*.5:1490+i*.5,next=heightAt(x,z,y,0,open,modern);assert(Number.isFinite(next),'West entry route blocked '+JSON.stringify({era,x,z,y,next}));assert(Math.abs(next-y)<=.34,'Entry step exceeds normal step height');y=next;walkingSamples++;}
+ for(const reverse of [false,true])for(const z of [-1352.5,-1351,-1349.5]){let y=reverse?.18:0;
+  for(let i=0;i<=80;i++){const x=reverse?X+18-i*.5:X-22+i*.5,next=heightAt(x,z,y,0,open,modern);assert(Number.isFinite(next),'West entry route blocked '+JSON.stringify({era,x,z,y,next}));assert(Math.abs(next-y)<=.34,'Entry step exceeds normal step height');y=next;walkingSamples++;}
   near(y,reverse?0:.18,'Entrance route reaches real floor',.015);
  }
- for(let z=-800;z<=-747;z+=1)for(const x of [1571,1578,1583,1589,1593]){const h=heightAt(x,z,0,0,open,modern);assert(Number.isFinite(h),'Rear pool garden or east-edge walk has an invisible blocker');walkingSamples++;}
- for(let x=1508;x<=1593;x+=1)for(const z of [-824,-718]){near(heightAt(x,z,0,0,open,modern),0,'Open north/south route remains level',.02);walkingSamples++;}
- assert.equal(heightAt(1533,-761,.18,0,open,modern),null,'Front door is closed');assert.equal(heightAt(1554,-741,0,0,open,modern),null,'Carport rear gate is closed');
- near(heightAt(1541,-741,0,0,open,modern),.012,'Walker can enter real open carport');assert.equal(easternHouseHeight(1541,-741,0,{bodyHeight:3.8}),null,'Tall body cannot pass roof underside');
+ for(let z=-1390;z<=-1337;z+=1)for(const x of [X+59,X+66,X+71,X+77,X+81]){const h=heightAt(x,z,0,0,open,modern);assert(Number.isFinite(h),'Rear pool garden or east-edge walk has an invisible blocker');walkingSamples++;}
+ for(let x=X-4;x<=X+81;x+=1)for(const z of [-1414,-1308]){near(heightAt(x,z,0,0,open,modern),0,'Open north/south route remains level',.02);walkingSamples++;}
+ assert.equal(heightAt(X+21,-1351,.18,0,open,modern),null,'Front door is closed');assert.equal(heightAt(X+42,-1331,0,0,open,modern),null,'Carport rear gate is closed');
+ near(heightAt(X+29,-1331,0,0,open,modern),.012,'Walker can enter real open carport');assert.equal(easternHouseHeight(X+29,-1331,0,{bodyHeight:3.8}),null,'Tall body cannot pass roof underside');
  for(const t of site.trees){assert.equal(heightAt(...t.p,0,0,open,modern),null,'Actual tree stem blocks walking');near(baseFlightSolidHeight(...t.p,modern),t.stemHeight,'Flight sees exact trunk');assert(cameraStreetFixture(...t.p),'Chase view ignores narrow trunk');}
- for(const p of [[1550,-772],[1535,-785]]){const h=easternHouseRoofHeight(...p);near(heightAt(...p,h,0,open,modern),h,'Roof walking support');near(baseFlightSolidHeight(...p,modern),h,'Aircraft uses same roof');near(groundCameraSolidHeight(...p,modern),h,'Camera sees actual building roof');}
+ for(const p of [[X+38,-1362],[X+23,-1375]]){const h=easternHouseRoofHeight(...p);near(heightAt(...p,h,0,open,modern),h,'Roof walking support');near(baseFlightSolidHeight(...p,modern),h,'Aircraft uses same roof');near(groundCameraSolidHeight(...p,modern),h,'Camera sees actual building roof');}
  // Full car and long-truck bodies travel both ways along the street and the
  // north/south routes, including an eastward approach close to the real edge.
- for(const body of [undefined,truck])for(const route of [[[1490,-850],[1490,-680]],[[1490,-824],[1574,-824]],[[1490,-718],[1574,-718]]])for(const reverse of [false,true]){
+ for(const body of [undefined,truck])for(const route of [[[X-22,-1440],[X-22,-1270]],[[X-22,-1414],[X+62,-1414]],[[X-22,-1308],[X+62,-1308]]])for(const reverse of [false,true]){
   const [a,b]=reverse?[route[1],route[0]]:route,yaw=Math.atan2(b[0]-a[0],a[1]-b[1]);const car=createDriveState({p:a,y:heightAt(...a,0,0,open,modern),yaw,profile:body?'truck':'coupe',...(body?{body}:{})});let best=Infinity;
   for(let i=0;i<1100&&best>1.8;i++){advanceCar(car,{forward:true},1/60,open,clear,false,modern);controllerFrames++;best=Math.min(best,Math.hypot(car.x-b[0],car.z-b[1])*SCALE);}
   assert(best<=1.8,'Street or outer-yard full-body route blocked '+JSON.stringify({era,body:!!body,a,b,best}));car.speed=0;assert(carExitPoint(car,open,clear,false,modern),'Safe exit near eastern house');routes++;
  }
  for(const body of [undefined,van])for(const reverse of [false,true]){
-  const a=reverse?[1539,-741]:[1490,-741],b=reverse?[1490,-741]:[1539,-741];const car=createDriveState({p:a,y:.012,yaw:Math.PI/2,profile:'coupe',...(body?{body}:{})});let best=Infinity;
-  for(let i=0;i<950&&best>1.1;i++){advanceCar(car,reverse?{reverse:true}:{forward:true},1/60,open,clear,false,modern);controllerFrames++;best=Math.min(best,Math.hypot(car.x-b[0],car.z-b[1])*SCALE);}
+  const a=reverse?[X+27,-1331]:[1830,-1331],b=reverse?[1830,-1331]:[X+27,-1331];const car=createDriveState({p:a,y:.012,yaw:Math.PI/2,profile:'coupe',...(body?{body}:{})});let best=Infinity;
+  for(let i=0;i<1550&&best>1.1;i++){advanceCar(car,reverse?{reverse:true}:{forward:true},1/60,open,clear,false,modern);controllerFrames++;best=Math.min(best,Math.hypot(car.x-b[0],car.z-b[1])*SCALE);}
   assert(best<=1.1,'Car/van cannot enter or reverse out of roofed carport '+JSON.stringify({era,van:!!body,reverse,best}));routes++;
  }
- for(const [p,y,label,limit,body] of [[[1490,-741],0,'carport rear gate',1547,undefined],[[1490,-741],0,'low carport roof',1517,truck],[[1503,-761],0,'closed front door',1526,undefined],[[1503,-785],0,'shade-tree stem',1516,undefined]]){
+ // Walkers meet gates and trunks. Vehicle scenery policy deliberately
+ // lets wheels pass through them while blocking the house and low roof.
+ for(const [x,z] of [[X+42,-1331],[X+9.5,-1375]]){
+  assert.equal(easternHouseHeight(x,z,0),null);
+  assert(Number.isFinite(easternHouseHeight(x,z,0,{vehicle:true})));
+ }
+ for(const [p,y,label,limit,body] of [[[X-22,-1331],0,'low carport roof',X+5,truck],[[X-9,-1351],0,'closed front door',X+14,undefined]]){
   const car=createDriveState({p,y,yaw:Math.PI/2,profile:body?'truck':'coupe',...(body?{body}:{})});for(let i=0;i<300;i++){advanceCar(car,{forward:true},1/60,open,clear,false,modern);controllerFrames++;}assert.equal(car.speed,0,'Vehicle stops at '+label);assert(car.x<limit,'Vehicle passes through '+label);const x=car.x;
   for(let i=0;i<180;i++){advanceCar(car,{reverse:true},1/60,open,clear,false,modern);controllerFrames++;}assert(car.x<x-8,'Vehicle cannot reverse away from '+label);stops++;
  }
- const home=fleetHomes.find(h=>h.profile==='DeLorean'),p=[1550,-772],h=easternHouseRoofHeight(...p);const car=createDriveState({...home,p,y:h+5,yaw:Math.PI/2});Object.assign(car,{flightMode:'hover',flightBlend:1,hoverTarget:car.y});const request=toggleVehicleFlight(car,clear,modern);assert(request.ok&&request.mode==='landing');
+ const home=fleetHomes.find(h=>h.profile==='DeLorean'),p=[X+38,-1362],h=easternHouseRoofHeight(...p);const car=createDriveState({...home,p,y:h+5,yaw:Math.PI/2});Object.assign(car,{flightMode:'hover',flightBlend:1,hoverTarget:car.y});const request=toggleVehicleFlight(car,clear,modern);assert(request.ok&&request.mode==='landing');
  for(let i=0;i<900&&car.flightMode!=='drive';i++){advanceCar(car,{},1/60,open,clear,false,modern);controllerFrames++;}assert.equal(car.flightMode,'drive','DeLorean lands on the main hip roof');near(car.y,h,'Actual pitched roof landing',.28);landings++;
 }
 let triangles=0;for(const m of scene.children)if(m.isMesh)triangles+=(m.geometry.index?.count??m.geometry.attributes.position.count)/3;

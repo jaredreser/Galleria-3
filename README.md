@@ -1,6 +1,6 @@
 # Galleria 3
 
-Explore a compact, playable San Fernando Valley around the Sherman Oaks Galleria. Walk through the original mall in the 1980s or 1990s, switch to the open-air 2000s, or unlock a trip back to the 1880s. The developed eras share a road network and 75 public destinations. The 1880s landscape keeps its own trails.
+Explore a compact, playable San Fernando Valley around the Sherman Oaks Galleria. Walk through the original mall in the 1980s or 1990s, switch to the open-air 2000s, or unlock a trip back to the 1880s. The developed eras share a road network and 90 public destinations. The 1880s landscape keeps its own trails.
 
 | Ventura & Sepulveda | Sherman Way east of the runway |
 | --- | --- |
@@ -9,12 +9,23 @@ Explore a compact, playable San Fernando Valley around the Sherman Oaks Galleria
 | ![The Art Deco tower and palms outside Van Nuys City Hall](dist/valley-views/van-nuys-city-hall.webp) | ![The red arched garden bridge over the pond](dist/valley-views/japanese-garden.webp) |
 | **Ventura & Van Nuys** | **Sherman Oaks Newsstand** |
 | ![Bronze glass of Fidelity Federal and the orange 76 globe](dist/valley-views/ventura-van-nuys.webp) | ![The newsstand, jewelry clock and Tower Records beside La Reina](dist/valley-views/sherman-oaks-newsstand.webp) |
+| **Circus Liquor on Burbank** | **Baxter Northup on Ventura** |
+| ![The neon clown standing beside the cream and red store](dist/valley-views/circus-liquor.webp) | ![A projecting MUSIC CO. sign and open shop doors](dist/valley-views/baxter-northup.webp) |
+| **The Great Wall of Los Angeles** | **Encino Place** |
+| ![A short illustrated history of California beside the wash](dist/valley-views/great-wall.webp) | ![The carousel and cream arcade at Encino Place](dist/valley-views/encino-place.webp) |
 
 ## Start exploring
 
 Choose **Maps**, then select a place from the list or tap a pin and choose **Visit**. Search by street or landmark, narrow the list to a neighborhood, or use **Find me** to center the map on your position. Drag to pan and pinch, scroll, or use the zoom buttons. **Full map** restores the overview. The blue arrow shows which direction you face. The other tabs open the Galleria floor plans.
 
 Use **W A S D** or the arrow keys to walk. Drag the scene to look around. Stand beside an unlocked car and press **Space** or **Drive**. Use **W** to accelerate, **A** and **D** to steer, and **B** to brake. Stop before getting out. **M** opens the current map. Open **?** for touch controls, flight, the bicycle, films and the exploration journal.
+
+### Short trips around the Valley
+
+- Follow Burbank east past **Iceland** and the **Circus Liquor** clown. Take the last right at the **Fashion Square** parking sign. Turn left at the brick mailbox for the yellow house, its open carport and the pool garden. The original `#eastern-house` bookmark still works.
+- Find **Baxter Northup Music Co.** beside Union Bank Plaza. Walk across the checkerboard threshold and turn right to see the blue guitar wall. Farther west on Ventura, the path between Marshalls and IHOP leads to the **Encino Place** carousel.
+- Go through the **Sound City Studios** gate on Sepulveda. Cross to **Galpin Ford** and find the Horseless Carriage restaurant. At **GM Van Nuys Assembly** switch to the 2000s to see The Plant cinemas on the same lot.
+- Start at **The Great Wall of Los Angeles** beside Valley College. Walk north along the mural toward the paintings on **Valley Plaza Tower**. Visit **Corbin Bowl** or **Beeps** after dark to see their signs lit up.
 
 ### Inside the enclosed Galleria
 
@@ -24,7 +35,7 @@ Visit **Robinson’s** for fragrance, handbags and gifts on Level 1, fashion and
 
 ### A loop from the Galleria
 
-Allow about five minutes to cover 2.3 miles at 28 mph, slowing down at turns. The twelve pictures on the back of the guide follow this drive.
+Allow about five minutes to cover 2.3 miles at 28 mph, slowing down at turns. The twelve pictures on page two of the guide follow this drive.
 
 1. Head west on Ventura. Look for the Encino Car Wash, the split directory sign of Encino Executive Plaza and the Los Encinos park entrance before turning right on Balboa.
 2. Continue north past Fire Station 83 and the Garden Center. Pass under the 101. The velodrome is on the left and Lake Balboa on the right. Cross Victory and turn right on Sherman Way.
@@ -33,9 +44,9 @@ Allow about five minutes to cover 2.3 miles at 28 mph, slowing down at turns. Th
 
 ### Take a map along
 
-The [printable 1980s street guide](docs/valley-guide.pdf) shows every public stop, grouped by neighborhood. The reverse side follows the loop in 12 street views. Each number matches a pin on the map. Print on 11 × 17 inch paper or choose **Fit** for letter size. Open Maps in the game and search for a name from the guide. Some signs and stores change when you switch decades.
+The [printable 1980s street guide](docs/valley-guide.pdf) shows every public stop, grouped by neighborhood. The second page follows the loop in 12 street views. The third shows the 15 newest stops with a detail to look for at each one. Each number matches a pin on the map. Print on 11 × 17 inch paper or choose **Fit** for letter size. Open Maps in the game and search for a name from the guide. Some signs and stores change when you switch decades.
 
-[![Map of the San Fernando Valley with 75 numbered stops](docs/valley-guide.png)](docs/valley-guide.pdf)
+[![Map of the San Fernando Valley with 90 numbered stops](docs/valley-guide.png)](docs/valley-guide.pdf)
 
 ## Geography
 
@@ -50,7 +61,7 @@ The playable area measures about 1.19 by 1.42 km. The Galleria and its interior 
 
 Hayvenhurst has **two separate sections**. The southern road ends at Burbank, and the airport section resumes at Victory. Use Balboa or Sepulveda to cross the basin. Burbank bends through the floodplain, Ventura angles along the foothills, and the river passes under bridges and through the dam. The 101, the 405 and their connecting ramps are drivable.
 
-The map draws on [geographic data](tools/reference/valley/SOURCES.md), [architectural references](tools/reference/valley/landmarks.md) and [street photographs](tools/reference/valley/compact.md). See the [uncompressed study area](tools/reference/valley/reference.png). These are interpretive models. Buildings from nearby streets share a frontage on the eight main roads. Some addresses and dates are approximate. Most new buildings are exterior landmarks. The 58-vehicle fleet, exploration rewards and hidden finds remain separate from the public map.
+The map draws on [geographic data](tools/reference/valley/SOURCES.md), [architectural references](tools/reference/valley/landmarks.md), [street photographs](tools/reference/valley/compact.md) and [roadside landmark notes](tools/reference/valley/icons.md). See the [uncompressed study area](tools/reference/valley/reference.png). These are interpretive models. Buildings from nearby streets share a frontage on the eight main roads. Some addresses and dates are approximate. Most new buildings are exterior landmarks. The 58-vehicle fleet, exploration rewards and hidden finds remain separate from the public map.
 
 ## Run locally
 

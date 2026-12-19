@@ -6,6 +6,7 @@ import {parkFloor,velodrome,recreationCenter} from './valley-recreation-plan.mjs
 // +v is the street-facing wall. Lots, facade directions, visitor views and
 // collision all follow the same plan, including after an era change.
 // Placement and architectural sources are in tools/reference/valley.
+import {addValleyFootprint} from './valley-additions-plan.mjs';
 import {valleyBlocks} from './valley-blocks.mjs';
 const sides={S:[1,0],E:[0,1],N:[-1,0],W:[0,-1]};
 export function valleyPoint({x,z,face='S'},u,v){
@@ -49,7 +50,7 @@ export const valleyLandmarks=[
  site('valley-presbyterian','Valley Presbyterian Hospital','round',721,-2504,'W',258,158,25.5,92),
  site('sepulveda-drive-in','Sepulveda Drive-In','screen',164,-2478,'E',256,16,17,282,{pad:0}),
  // Van Nuys Boulevard, Sherman Way to the downtown shopping district.
- site('wagon','Van Nuys wagon stand','wagon',1166,-2600,'W',77,55,5,26),
+ site('wagon','Arby’s Covered Wagon','wagon',1166,-2600,'W',77,55,5,26),
  site('firestone','Firestone','tires',1189,-2453,'W',128,81,5.8,34),
  site('van-nuys-bank','Bank of America','bank',961,-2478,'E',113,94,8.6,33),
  site('fox-van-nuys','Fox Van Nuys','fox',984,-2347,'E',94,101,9.7,13),
@@ -100,7 +101,26 @@ export const valleyLandmarks=[
  site('valley-beth-shalom','Valley Beth Shalom','temple',-540,348,'S',64,126,8.73,43),
  site('encino-tudor','17001 Ventura','tudor',-1726,383.8,'S',133,12,7.4,1,{roof:8.89}),
  site('home-savings','Home Savings and Loan','savings',-1721,568,'N',142,102,5.83,33),
- site('balboa-sports','Balboa Sports Center','rec',-1518,-1544,'E',104,69,7.37,21)
+ site('balboa-sports','Balboa Sports Center','rec',-1518,-1544,'E',104,69,7.37,21),
+ // North of Sherman Way. Fold Saticoy, Raymer, Cabrito and Roscoe
+ // onto the existing approaches, keeping the runway corridor clear.
+ site('hearts-coffee','Heart’s Coffee Shop','coffee',-1545,-3005,'E',118,72,4.18,51),
+ site('aero-squadron','94th Aero Squadron','squadron',-1071,-2959,'W',185,76,4.8,61),
+ site('van-nuys-brewery','Anheuser-Busch Brewery','brewery',-93,-2992,'S',119,141,18.4,36),
+ site('sound-city','Sound City Studios','studio',333,-2996,'E',134,134,7.75,56),
+ site('galpin-ford','Galpin Ford','galpin',650,-2964,'W',182,126,5.8,42),
+ site('van-nuys-assembly','GM Van Nuys Assembly','factory',1279,-2910,'W',248,192,9.5,55),
+ // The last few blocks of Victory and Burbank share the east edge
+ // with the campus. Leave its lot, public path and stadium accessible.
+ site('valley-plaza','Valley Plaza Tower','tower',1975,-2116,'N',97,99,37,31,{pad:4}),
+ site('great-wall','The Great Wall of Los Angeles','mural',1987,-1829,'E',318,12,3.6,39,{pad:2}),
+ site('circus-liquor','Circus Liquor','circus',1620,-1351,'N',145,84,4.4,51),
+ site('van-nuys-library','Van Nuys Branch Library','branch',652,-2092,'N',131,88,7.38,58),
+ // Ventura runs uphill on the map. Set back the larger courtyards.
+ site('corbin-bowl','Corbin Bowl','bowl',-1585,650,'E',102,96,6.28,34),
+ site('encino-place','Encino Place','carousel',-720,288,'S',142,78,10.4,16),
+ site('valley-inn','The Valley Inn','inn',-222,645,'N',104,64,4.1,22),
+ site('baxter-northup','Baxter Northup Music Co.','music',751,457,'S',56,98,6.62,9,{pad:4})
 ];
 // Keep the passage, roof and visual canopy together when moving the wash.
 // Horizontal values are relative to the storefront. Heights are in metres.
@@ -141,7 +161,22 @@ const views=[
  ['sunkist',[1683,-225],.111,53,[1829,-181]],
  ['sepulveda-garden',[-1411,-584],.051,57,[-1268,-470]],
  ['encino-little-league',[-1075,-589],.052,67,[-957,-552]],
- ['home-savings',[-1647,433],.083,63,[-1717,524]],['balboa-sports',[-1413,-1486],.104,61,[-1481,-1544]]
+ ['home-savings',[-1647,433],.083,63,[-1717,524]],['balboa-sports',[-1413,-1486],.104,61,[-1481,-1544]],
+ ['hearts-coffee',[-1411,-2954],.1,61,[-1490,-3007]],
+ ['aero-squadron',[-1199,-3013],.102,65,[-1116,-2961]],
+ ['van-nuys-brewery',[-168,-2837],.22,66,[-91,-2966]],
+ ['sound-city',[482,-3026],.097,60,[394,-2992]],
+ ['galpin-ford',[496,-2891],.117,63,[591,-2963]],
+ ['van-nuys-assembly',[1062,-2907],.12,65,[1184,-2910]],
+ ['wagon',[1073,-2657],.141,64,[1131,-2601]],
+ ['valley-plaza',[1858,-2253],.292,62,[1961,-2153]],
+ ['great-wall',[2024,-1766],.033,72,[1992,-1818]],
+ ['circus-liquor',[1525,-1501],.105,57,[1617,-1419]],
+ ['van-nuys-library',[702,-2249],.082,56,[654,-2133]],
+ ['corbin-bowl',[-1427,596],.148,54,[-1547,646]],
+ ['encino-place',[-720,375],.168,68,[-721,306]],
+ ['valley-inn',[-234,515],.097,58,[-221,612]],
+ ['baxter-northup',[793,580],.095,43,[751,503]]
 ];
 export const valleyStops=[
  makeStop('ventura-van-nuys','Ventura & Van Nuys',[vanNuysVenturaX-59,venturaCenterZ(vanNuysVenturaX)-.06*59+27],[1627,579],.094,68),
@@ -152,6 +187,7 @@ export const valleyStops=[
  })
 ];
 export function valleyName(site,era){
+ if(era==='modern'&&site.id==='van-nuys-assembly')return 'The Plant';
  if(era==='modern'&&site.id==='fidelity-federal')return 'California National Bank';
  if(era!=='brick'){
   if(site.id==='sherman-theatre')return 'Sherman Theatre site';
@@ -178,6 +214,7 @@ function occupy(bounds,h,id,disc=false,bottom=0,profile){
 for(const o of valleyLots){
  const rect=(u,v,w,d,h,disc=false,bottom=0,profile)=>occupy(valleyRect(o,u,v,w,d),h,o.id,disc,bottom,profile);
  const z=o.d/2;
+ if(addValleyFootprint(o,rect))continue;
  if(o.id==='birmingham-high'){
   // The Victory entrance has a gatehouse, two shorter wings and a
   // sheltered passage. The main hall ends well behind the front doors.
@@ -267,7 +304,7 @@ function buildingAt(x,z,modern=false,head=Infinity){
   if(x<w||x>e||z<n||z>s||disc&&Math.hypot(x-(e+w)*.5,z-(s+n)*.5)>(e-w)*.5)continue;
   // Only skip an elevated slab when there is room for the whole body.
   if(bottom&&head<=bottom-.07)continue;
-  const y=profile?profile(x,z):modern&&id==='flyaway'?8:id==='sherman-theatre'&&(modern||worldDamage.activeEra==='photo')?13.17:h;
+  const y=profile?profile(x,z,modern):modern&&id==='flyaway'?8:id==='sherman-theatre'&&(modern||worldDamage.activeEra==='photo')?13.17:h;
   if(y===undefined)continue;
   top=top===undefined?y:Math.max(y,top);
  }

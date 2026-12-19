@@ -74,7 +74,7 @@ export function buildCampusGrounds(at){
   for(const z of [-2004,-1880,-1760,-1640,-1547]){
    if(side<0&&z===-1640)continue;
    k.slab(side*19,z,16,12,0x84915f,.033);
-   shadeTree(k,side*19,z,5.76,side+2,false,5.45);
+   shadeTree(k,side*19,z,5.76,side+2,5.45);
   }
  }
 
