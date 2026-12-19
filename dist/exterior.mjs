@@ -76,7 +76,7 @@ import {movieVehicleAprons} from './movie-vehicles-plan.mjs';
 import {hiddenVehicleAprons} from './hidden-vehicles-plan.mjs';
 import {buildExecutiveTower,buildExecutiveGarage} from './valley-executive.mjs';
 import {portalHouses,backgroundBuildings} from './district-scenery.mjs';
-import {ridgeColors,ridgeSegments,ridgeSection} from './distant-ridge-plan.mjs';
+import {ridgeSubdivisions,ridgeColors,ridgeSegments,ridgeSection} from './distant-ridge-plan.mjs';
 import {buildDistantLandmarks} from './distant-landmarks.mjs';
 import {SCALE,RISE,outer} from './plan.mjs';
 import {buildNorthArrival} from './north-parking.mjs';
@@ -569,8 +569,8 @@ export function buildExterior({historic=draw=>draw(),modernOnly=()=>{},originalH
  const hills=ridgeColors.map((v,i)=>material('distant ridgeline '+i,v,{side:T.DoubleSide}));
  for(let layer=0;layer<3;layer++){
   let previous;
-  for(let i=0;i<=ridgeSegments;i++){
-   const profile=ridgeSection(layer,i).map(([p,h])=>at(p,h));
+  for(let i=0;i<=ridgeSegments*ridgeSubdivisions;i++){
+   const profile=ridgeSection(layer,i/ridgeSubdivisions).map(([p,h])=>at(p,h));
    if(previous)for(let j=1;j<profile.length;j++)
     quad([previous[j-1],profile[j-1],profile[j],previous[j]],hills[layer]);
    previous=profile;

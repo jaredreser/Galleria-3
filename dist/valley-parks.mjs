@@ -135,7 +135,7 @@ function lake(at){
  // Tree-lined walk with flowering cherries in the later decades.
  for(let j=0;j<17;j++){
   const x=-1746+31*j,z=-2518+Math.sin(j*1.32)*7;
-  if(x>-1450&&x<-1292||x>-1598&&x<-1514)continue;
+  if(x>-1480&&x<-1292||x>-1598&&x<-1514)continue;
   k.period('brick',()=>shadeTree(k,x,z,7+j%3,j));
   k.period('late',()=>{
    k.bar([x,0,z],[x,3.36,z],.22,0x695545);
@@ -156,8 +156,8 @@ function lake(at){
   for(const s of [-1,1])g.bar([s*2,.37,-2],[s*2,1.59,-2],.071,chrome);
   g.block(0,-1,1.61,6.13,6,.13,paint);
  }
- k.block(-1410,-2484,.26,14.3,7,2.39,0xa07a58);
- k.hip(-1410,-2484,2.65,17,11,.75,0x506c69);
- k.label(-1410,-2480.22,1.4,13,.68,k.art.sign('BOAT RENTALS','#245d65','#ffefbf'));
+ k.block(-1426,-2484,.02,14.3,7,2.63,0xa07a58);
+ k.hip(-1426,-2484,2.65,17,11,.75,0x506c69);
+ k.label(-1426,-2480.22,1.4,13,.68,k.art.sign('BOAT RENTALS','#245d65','#ffefbf'));
 }
 export function buildParks(at){golf(at);track(at);recPark(at);lake(at)}

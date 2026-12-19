@@ -34,7 +34,7 @@ function beeps(k,o){
    g.strokeStyle='#fff0ca';g.lineWidth=2;g.stroke();
    g.scale(4,1);g.fillStyle='#152c40';g.font='italic 900 43px Georgia,serif';
    g.textAlign='center';g.textBaseline='middle';g.fillText('BEEPS'[i],31,35);
-  });
+  },68);
   k.label(u,v+1.48,h,5.85,2.04,art);
   k.label(i===4?u:2*x-u,v-1.48,h,5.85,2.04,art,2);
  }

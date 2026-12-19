@@ -21,7 +21,7 @@ function lampHead(k,x,z,green){
    g.beginPath();g.ellipse(128,15.5+j*16.5,90,6.8,0,0,Math.PI*2);
    g.fillStyle=j===0&&!green?'#ff4623':j===2&&green?'#65ffb6':'#111312';g.fill();
   }
- });
+ },36);
  k.label(x,z+.81,4.76,1.39,1.22,lights);
 }
 function junction(at,o,index){

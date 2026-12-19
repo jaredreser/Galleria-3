@@ -1,6 +1,7 @@
 // Exercise the production driving frame and chase camera without a GPU.
 // This complements the pure geometry checks by keeping the live controller's
 // fleet query, steering/braking inputs and presentation calls in the loop.
+import {basinLakes,basinRecreation} from '../dist/sepulveda-basin-plan.mjs';
 import assert from 'node:assert/strict';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
@@ -44,8 +45,8 @@ const fixtures=[
  ['Costco streetlight',[595,-1785]],['fire-station flag',[378,-1101]],
  ['fire-station fountain',[416,-1090]],['fire-station hydrant',[450,-1125]],
  ['Ventura palm',[-260,577.34]],['Hayvenhurst traffic signal',[-1085,429.84]],
- ['Hayvenhurst mailbox',[-1025.5,1349]],['basin picnic table',[-1425,-554]],
- ['Lake Balboa',[-1325,-780]],['Wildlife Lake',[-860,-780]],
+ ['Hayvenhurst mailbox',[-1025.5,1349]],['basin picnic table',basinRecreation.picnicTables[3]],
+ ['Lake Balboa',basinLakes[0].center],['Wildlife Lake',[-607,-2230]],
  ['Los Angeles River',[200,riverCenterZ(200)]],
  // The booth center is only .76 m from the solid mall wall. The car crosses
  // its outer portion, with enough lateral clearance for the real building.
@@ -129,7 +130,7 @@ pass('Actual Exit control recovers from a pole or fountain and still refuses uns
 
 // Changing developed eras must not reset a valid vehicle pose simply because
 // the pedestrian support query rejects the water or pole underneath that car.
-for(const p of [[595,-1785],[-1325,-780]]){
+for(const p of [[595,-1785],basinLakes[0].center]){
  const h=setup('brick'),e=h.ctx,car=h.place(p),pose=[car.x,car.z,car.y];
  for(const era of ['modern','photo','brick']){
   assert(h.flow.changeFinish(era));

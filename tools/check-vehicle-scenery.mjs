@@ -12,7 +12,7 @@ import {northRetailSites,northRetailGroundBlocked} from '../dist/north-retail-pl
 import {valleyCollege} from '../dist/valley-college-plan.mjs';
 import {fashionSquare} from '../dist/fashion-square-plan.mjs';
 import {losEncinosPark,losEncinosParkPoint,losEncinosParkHeight} from '../dist/los-encinos-plan.mjs';
-import {basinHeightAt,basinLakes} from '../dist/sepulveda-basin-plan.mjs';
+import {basinHeightAt,basinLakes,basinRecreation,basinCreek} from '../dist/sepulveda-basin-plan.mjs';
 import {westShift} from '../dist/freeway-plan.mjs';
 import {neighborhoodGroundBlocked} from '../dist/neighborhood-infill-plan.mjs';
 import {riverCenterZ,regionalBounds} from '../dist/regional-roads-plan.mjs';
@@ -55,7 +55,7 @@ const fixtures=[
  {id:'ventura-palm',p:[-260,577.34]},
  {id:'hayvenhurst-signal',p:[-1085,429.84],yaw:Math.PI/2},
  {id:'hayvenhurst-mailbox',p:hayvenhurstMailbox.p,yaw:Math.PI/2},
- {id:'basin-picnic-table',p:[-1425,-554],yaw:Math.PI/2},
+ {id:'basin-picnic-table',p:basinRecreation.picnicTables[3],yaw:Math.PI/2},
  {id:'genesta-picnic-table',p:genestaParkPoint(-17,40)},
  {id:'castle-garden-fence',p:[110,-778]},
  {id:'frontage-telephone',p:[229,504.5],yaw:Math.PI/2,run:4.5}
@@ -65,11 +65,11 @@ const bridgeX=-142+westShift(bridgeZ),riverSlope=(riverCenterZ(bridgeX+1)-riverC
 const waters=[
  {id:'river-under-405',p:[bridgeX,bridgeZ],yaw:Math.atan2(1,-riverSlope)},
  {id:'la-river-bank-to-bank',p:[200,riverCenterZ(200)],run:15},
- {id:'lake-balboa-shore',p:[-1325,basinLakes[0].bounds[3]],run:5},
+ {id:'lake-balboa-shore',p:[-1368,basinLakes[0].bounds[3]],run:5},
  {id:'lake-balboa-water',p:basinLakes[0].center},
- {id:'wildlife-lake-shore',p:[-860,basinLakes[1].bounds[3]],run:5},
- {id:'wildlife-lake-water',p:[-890,-780]},
- {id:'haskell-creek',p:[-1018,-780],yaw:Math.PI/2},
+ {id:'wildlife-lake-shore',p:[-580,basinLakes[1].bounds[3]],run:5},
+ {id:'wildlife-lake-water',p:[-607,-2230]},
+ {id:'haskell-creek',p:basinCreek.points[1],yaw:Math.PI/2},
  {id:'los-encinos-pond-bank-to-bank',p:pond,yaw:Math.atan(.06),run:12}
 ];
 for(const era of eras){

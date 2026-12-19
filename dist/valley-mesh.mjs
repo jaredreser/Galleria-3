@@ -8,6 +8,55 @@ import {createValleyArt} from './valley-art.mjs';
 // Coarse shells keep the skyline. Fine trim only renders near the camera.
 const M=.31,white=0xffffff,TAU=Math.PI*2;
 const side={S:[1,0],W:[0,-1],N:[-1,0],E:[0,1]};
+// Grow per-cell typed arrays only as needed. Keep UVs and vertex colours
+// packed even while building, especially during the first mobile frame.
+class VertexBatch{
+ constructor(type,lit,detail,era,shadow){
+  Object.assign(this,{type,lit,detail,era,shadow});
+  this.snow=[];this.count=0;this.used=0;this.reserve(192);
+ }
+ reserve(n){
+  const allocate=(Type,length,prior)=>{
+   const data=new Type(length);
+   if(prior)data.set(prior);return data;
+  };
+  this.capacity=n;
+  this.points=allocate(Float32Array,n*3,this.points);
+  this.colors=allocate(Uint8Array,n*3,this.colors);
+  this.uv=allocate(Uint16Array,n*2,this.uv);
+  this.index=allocate(Uint16Array,n*1.5,this.index);
+ }
+ face(four){
+  const i=this.count;
+  if(i+4>this.capacity)this.reserve(this.capacity*2);
+  const a=this.index,j=this.used;
+  a[j]=i;a[j+1]=i+1;a[j+2]=i+2;
+  if(four){a[j+3]=i;a[j+4]=i+2;a[j+5]=i+3}
+  this.used+=four?6:3;
+  return i;
+ }
+ vertex(x,y,z,rgb,u,v){
+  const i=this.count++,j=3*i;
+  this.points[j]=x;this.points[j+1]=y;this.points[j+2]=z;
+  this.colors[j]=rgb[0];this.colors[j+1]=rgb[1];this.colors[j+2]=rgb[2];
+  this.uv[i*2]=Math.round(u*65535);this.uv[i*2+1]=Math.round(v*65535);
+ }
+ geometry(){
+  if(this.count>65535)throw new RangeError('Valley scenery cell exceeds 16-bit indices');
+  const g=new T.BufferGeometry(),n=this.count;
+  g.setAttribute('position',new T.BufferAttribute(this.points.slice(0,n*3),3));
+  g.setAttribute('color',new T.BufferAttribute(this.colors.slice(0,n*3),3,true));
+  g.setAttribute('uv',new T.BufferAttribute(this.uv.slice(0,n*2),2,true));
+  g.setIndex(new T.BufferAttribute(this.index.slice(0,this.used),1));
+  if(!this.lit&&!this.shadow){
+   g.computeVertexNormals();
+   const normals=g.attributes.normal.array;
+   g.setAttribute('normal',new T.BufferAttribute(Int8Array.from(normals,n=>Math.round(127*n)),3,true));
+  }
+  g.computeBoundingSphere();
+  return g;
+ }
+}
 export function createValleyMesh(parent,world){
  const art=createValleyArt(),cells=new Map(),colors=new Map(),layers=[];
  const stats={meshes:0,triangles:0,bytes:0,tiles:0};
@@ -18,28 +67,33 @@ export function createValleyMesh(parent,world){
  }
  function at(x,z,face='S',yaw=0){
   const [wx,wz]=world([x,z]),[c,s]=yaw?[Math.cos(yaw),Math.sin(yaw)]:side[face],batches={};
-  let detail=false,era='all',lit=false,b;
+  let detail=false,era='all',lit=false,shade=false,b;
   function layer(){
-   const type=(lit?'signs':detail?'trim':'shell')+era;
+   const type=(shade?'shade':lit?'signs':detail?'trim':'shell')+era;
    if(batches[type])return b=batches[type];
-   const size=lit?250:detail?155:355;
+   const size=shade?285:lit?250:detail?155:355;
    const id=type+':'+Math.floor(wx/size)+':'+Math.floor(wz/size);
    b=cells.get(id);
-   if(!b)cells.set(id,b={type,lit,detail,era,points:[],colors:[],uv:[],index:[],snow:[]});
+   if(!b)cells.set(id,b=new VertexBatch(type,lit,detail,era,shade));
    batches[type]=b;
   }
   layer();
   function trim(draw){const prev=detail;detail=true;layer();draw();detail=prev;layer()}
   function period(value,draw){const prev=era;era=value;layer();draw();era=prev;layer()}
   function vertex([u,y,v],rgb,a,bv){
-   b.points.push(wx+M*(c*u+s*v),y,wz+M*(-s*u+c*v));b.colors.push(rgb[0],rgb[1],rgb[2]);b.uv.push(a,bv);
+   b.vertex(wx+M*(c*u+s*v),y,wz+M*(-s*u+c*v),rgb,a,bv);
   }
   function quad(a,d,e,f,tint=white,uv=art.blank,snow=false){
-   const i=b.points.length/3,rgb=paint(tint);
+   const i=b.face(!!f),rgb=paint(tint);
    vertex(a,rgb,uv[0],uv[1]);vertex(d,rgb,uv[2],uv[1]);vertex(e,rgb,uv[2],uv[3]);
-   b.index.push(i,i+1,i+2);
-   if(f){vertex(f,rgb,uv[0],uv[3]);b.index.push(i,i+2,i+3)}
+   if(f)vertex(f,rgb,uv[0],uv[3]);
    if(snow)b.snow.push(i,f?4:3,rgb);
+  }
+  function shadow(x,z,w,d,rect=false,y=.058){
+   const l=x-w/2,r=x+w/2,n=z-d/2,f=z+d/2;
+   shade=true;layer();
+   quad([l,y,f],[r,y,f],[r,y,n],[l,y,n],white,rect?art.contact:art.shade);
+   shade=false;layer();
   }
   function slab(x,z,w,d,tint,y=.018,snow=false){
    const l=x-w/2,r=x+w/2,n=z-d/2,f=z+d/2;
@@ -98,7 +152,7 @@ export function createValleyMesh(parent,world){
    function pt(p,i,j){return [p[0]+r*(i*u+j*v*y/len)/M,p[1]+r*j*flat/len,p[2]+r*(i*v-j*u*y/len)/M]}
    for(const [i,j] of [[1,1],[1,-1],[-1,-1],[-1,1]])quad(pt(a,i,j),pt(a,j,-i),pt(d,j,-i),pt(d,i,j),color);
   }
-  return {art,trim,period,quad,slab,wall,label,block,disk,drum,hip,bar};
+  return {art,trim,period,quad,slab,shadow,wall,label,block,disk,drum,hip,bar};
  }
  function finish(){
   const {map,tileCount,restore}=art.finish();
@@ -107,18 +161,14 @@ export function createValleyMesh(parent,world){
   walls.name='Valley architecture';signs.name='Valley lightboxes';
   const group=cacheStaticTransform(new T.Group());group.name='San Fernando Valley streets';parent.add(group);
   stats.tiles=tileCount;
+  const ambient=new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,toneMapped:false,polygonOffset:true,polygonOffsetUnits:-1});
+  ambient.name='Valley ground shade';
   for(const b of cells.values()){
-   const g=new T.BufferGeometry();
-   g.setAttribute('position',new T.Float32BufferAttribute(b.points,3));
-   g.setAttribute('color',new T.Uint8BufferAttribute(b.colors,3,true));
-   g.setAttribute('uv',new T.Uint16BufferAttribute(b.uv.map(n=>Math.round(n*65535)),2,true));
-   g.setIndex(b.index);g.computeVertexNormals();
-   // Packed normals are sufficient for flat stucco and masonry.
-   g.setAttribute('normal',new T.Int8BufferAttribute(g.attributes.normal.array.map(n=>Math.round(127*n)),3,true));
-   g.computeBoundingSphere();
-   const mesh=cacheStaticTransform(new T.Mesh(g,b.lit?signs:walls));
-   mesh.name='Valley '+b.type;mesh.receiveShadow=!b.lit;group.add(mesh);
-   const reach=b.lit?(compact?165:260):b.detail?(compact?86:155):Infinity;
+   if(!b.used)continue;
+   const g=b.geometry();
+   const mesh=cacheStaticTransform(new T.Mesh(g,b.shadow?ambient:b.lit?signs:walls));
+   mesh.name='Valley '+b.type;mesh.receiveShadow=!b.lit&&!b.shadow;group.add(mesh);
+   const reach=b.shadow?(compact?68:120):b.lit?(compact?165:260):b.detail?(compact?86:155):Infinity;
    layers.push({mesh,era:b.era,snow:b.snow,sphere:g.boundingSphere,reach});
    stats.meshes++;stats.triangles+=g.index.count/3;
    stats.bytes+=Object.values(g.attributes).reduce((n,a)=>n+a.array.byteLength,g.index.array.byteLength);

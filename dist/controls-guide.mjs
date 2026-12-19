@@ -4,7 +4,7 @@ export const controlsEssentials=[
  ['Move','W A S D or arrow keys','W / S or Up / Down walk forward and backward. A / D step sideways; Left / Right turn. “On foot” means the normal walking pace.'],
  ['Look','Left mouse + drag','Hold the left mouse button and drag across the scene. On a touchscreen, drag the scene while holding an arrow with your other finger.'],
  ['Use something','Space','Use the action shown near a shop, vehicle, or object. You can click its button instead.'],
- ['Open the directory','M','Jump to one of the main destinations.'],
+ ['Open your current map','M','Use the Valley map tab to search for streets and landmarks.'],
  ['Move faster','Double-tap or triple-tap, then hold','Use W / Up for forward or S / Down for backward. Hold once for normal speed, tap twice and hold the second press for 2×, or tap three times and hold the third for 3×. Make the taps quickly.'],
  ['Close a panel','Escape','Return to the game. The close button works too.']
 ];
@@ -48,7 +48,7 @@ export const controlsSections=[
   ['Repair the current era','Repair scenery beside Reset view, or Restore damaged scenery in the visitor guide','Moves you to a safe outdoor viewpoint and repairs the current era. Vehicles inside repaired scenery return to their starting spots. Other eras and your exploration progress stay intact.']
  ],note:'Cars stay where you leave them during the current visit. Releasing a control ends its boost; vehicles coast or brake normally. Opening a panel, changing eras or vehicles, or leaving the game window clears the tap sequence.'},
  {id:'menus',title:'Menus, eras, and viewpoints',rows:[
-  ['Choose a starting place','Directory or M','Select one of ten main destinations. Walk onward to make discoveries.'],
+  ['Choose a starting place','Maps or M','Select a Valley destination or choose one of eleven starting points on the mall tabs.'],
   ['Change the view','Viewpoint menu','Choose the atrium or plaza, Outside, or Bird’s-eye view.'],
   ['Return to the starting view','Reset view','Return to the atrium or plaza. In the 1880s, return to the trail marker.'],
   ['Travel through time','Era buttons at the top','You have five free era changes. Choose a different lighting setting to get five more. Enter the DeLorean for unlimited travel and the 1880s. Backward travel remains available.'],

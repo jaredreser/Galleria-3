@@ -98,7 +98,7 @@ function pool(at){
   band(.82,.927,.026,0x589286);
   k.quad([q.x,.026,q.z],bank(b,.821,.026),bank(a,.821,.026),null,0x497f78);
   const [x,z]=pondEdge(a,1.019);
-  if(Math.abs(x+595)<9||x>-600&&x<-516&&z<-2740)continue;
+  if(Math.abs(x+595)<14||x>-600&&x<-516&&z<-2740)continue;
   if(i%3){
    k.drum(x,z,.029,3+i%5,4+i%4,.42+i%5*.13,i%2?0x817e70:0x999480,6,.56);
   }

@@ -5,16 +5,27 @@ import {paintCanvas} from './mobile-graphics.mjs';
 // stylized glazing. All lettering is painted locally, including on mobile.
 export function createValleyArt(){
  const tw=2048,th=1536,w=256,h=64,cache=new Map(),tiles=[];
- function tile(key,draw){
+ function tile(key,draw,width=w){
   if(cache.has(key))return cache.get(key);
   const index=tiles.length,x=index%8*w,y=Math.floor(index/8)*h;
   if(y+h>th)throw Error('Valley sign sheet full');
   // Four pixels of bleed between panels keep distant lettering tidy.
-  const uv=[(x+4)/tw,1-(y+h-4)/th,(x+w-4)/tw,1-(y+4)/th];
-  cache.set(key,uv);tiles.push({x,y,draw});return uv;
+  const uv=[(x+4)/tw,1-(y+h-4)/th,(x+width-4)/tw,1-(y+4)/th];
+  cache.set(key,uv);tiles.push({x,y,width,draw});return uv;
  }
  const blank=tile('white',g=>{g.fillStyle='#fff';g.fillRect(0,0,w,h)});
  blank[0]=blank[2]=.5*w/tw;blank[1]=blank[3]=1-.5*h/th;
+ // Contact pools add depth in Performance mode without shadow-map draws.
+ const shade=tile('shade',g=>{
+  g.clearRect(0,0,w,h);g.translate(128,32);g.scale(4,1);
+  const radial=g.createRadialGradient(0,0,0,0,0,27);
+  radial.addColorStop(0,'rgba(22,31,35,.4)');radial.addColorStop(.58,'rgba(23,31,35,.26)');
+  radial.addColorStop(1,'rgba(16,29,39,0)');g.fillStyle=radial;g.fillRect(-32,-32,64,64);
+ });
+ const contact=tile('contact',g=>{
+  g.clearRect(0,0,w,h);g.fillStyle='rgba(20,27,35,.052)';
+  for(let i=0;i<10;i++)g.fillRect(4+i*2.1,5+i,248-4.2*i,54-i*2);
+ });
  function sign(label,bg='#183951',fg='#fff9da',style='bold'){
   return tile([label,bg,fg,style].join('|'),g=>{
    g.fillStyle=bg;g.fillRect(0,0,w,h);
@@ -37,7 +48,7 @@ export function createValleyArt(){
     }
     g.fillStyle=fg;g.fillText(rows[i],0,0);g.restore();
    }
-  });
+  },style==='letter'?70:w);
  }
  function pane(type='store',rows=1,cols=8){
   return tile('pane-'+type+rows+'-'+cols,g=>{
@@ -82,10 +93,10 @@ export function createValleyArt(){
  }
  function paint(g){
   for(const t of tiles){
-   g.save();g.translate(t.x,t.y);g.beginPath();g.rect(0,0,w,h);g.clip();t.draw(g);g.restore();
+   g.save();g.translate(t.x,t.y);g.scale(t.width/w,1);g.beginPath();g.rect(0,0,w,h);g.clip();t.draw(g);g.restore();
   }
  }
- return {blank,sign,pane,tile,finish(){
+ return {blank,sign,pane,tile,shade,contact,finish(){
   const map=new T.CanvasTexture(paintCanvas(tw,th,paint));
   map.name='Valley street lettering and windows';map.colorSpace=T.SRGBColorSpace;
   map.anisotropy=4;

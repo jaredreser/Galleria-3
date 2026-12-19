@@ -4,7 +4,7 @@ import {districtBounds,inRect} from './district-plan.mjs';
 import {venturaTrailZ,venturaTrailHalfWidth,trailSign,trailArrival,createVenturaTrail,losEncinosTrailReservedAt} from './ventura-trail.mjs';
 import {wildernessBounds,wildernessRiver,wildernessGeneralStore,wildernessReservedArea,wildernessSettlementObstacle,wildernessSettlementSolidHeight} from './wilderness-plan.mjs';
 import {createWildernessSettlement} from './wilderness-settlement.mjs';
-import {ridgeSection,ridgeColors,ridgeSegments} from './distant-ridge-plan.mjs';
+import {ridgeSubdivisions,ridgeSection,ridgeColors,ridgeSegments} from './distant-ridge-plan.mjs';
 import {losEncinosParkContains,losEncinosReservedAt,losEncinosParkHeight,losEncinosGroundBlocked,losEncinosFlightHeight} from './los-encinos-plan.mjs';
 import {encinoOakReservedAt,encinoOakGroundBlocked,encinoOakFlightHeight} from './encino-oak-plan.mjs';
 // Keep the visitor beside the marker and DeLorean, while making the welcoming
@@ -173,7 +173,7 @@ export function createWilderness(scene,makeCanvas){
  // Use the same mountain skyline in every era.
  for(let layer=0;layer<3;layer++){
   const points=[],positions=[];
-  for(let i=0;i<=ridgeSegments;i++)points.push(ridgeSection(layer,i).map(([p,h])=>{
+  for(let i=0;i<=ridgeSegments*ridgeSubdivisions;i++)points.push(ridgeSection(layer,i/ridgeSubdivisions).map(([p,h])=>{
    const [x,z]=world(p);return [x,h,z];
   }));
   for(let i=1;i<points.length;i++)for(let j=1;j<points[i].length;j++){

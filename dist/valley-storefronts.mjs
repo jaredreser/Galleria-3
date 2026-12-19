@@ -21,6 +21,7 @@ export function buildBlock(k,o){
  const pad=residential?simple[seed%4]:asphalt;
  k.slab(0,apron*.5,w+6,d+apron,pad,.012,true);
  k.slab(0,curb-2.8,w+6,5.6,0xcac2ae,.022);
+ k.shadow(0,z-.3,w+12,home?12:18,true,.041);
  if(home){
   const r=1.15+v*.3;
   k.block(0,0,0,w,d,h,color);

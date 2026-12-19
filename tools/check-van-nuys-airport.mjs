@@ -8,6 +8,7 @@ import {fireStationPlan} from '../dist/fire-station-plan.mjs';
 import {sceneryBuildingBounds} from '../dist/district-scenery.mjs';
 import {neighborhoodBuildings} from '../dist/neighborhood-infill-plan.mjs';
 import {distantBuildings} from '../dist/distant-neighborhood.mjs';
+import {airportHayvenhurstX,tunnel,victoryZ} from '../dist/valley-grid.mjs';
 import {vanNuysAirport as site,airportLocalLayout,airportOffset,airportPlanePoint,airportGroundBlocked,airportFlightHeight,airportCeiling,airportSolidsAt} from '../dist/van-nuys-airport-plan.mjs';
 import {buildVanNuysAirport} from '../dist/van-nuys-airport.mjs';
 import {airwolfHome} from '../dist/airwolf-plan.mjs';
@@ -21,11 +22,12 @@ assert(site.bounds[0]>regionalBounds[0]&&site.bounds[1]>regionalBounds[1]&&site.
 assert(site.bounds[0]>=futureAirportParcel[0]&&site.bounds[1]>=futureAirportParcel[1]&&site.bounds[2]<=futureAirportParcel[2]&&site.bounds[3]<=futureAirportParcel[3],'The complete airport occupies its compact western reservation');
 assert(site.bounds[3]<basinBounds[1],'The airport remains north of the recreation area');
 assert(site.bounds[3]<Math.min(...regionalRoads.find(r=>r.id==='us101').points.map(p=>p[1])),'The airport remains north of US 101');
-assert(Math.abs((site.bounds[0]+site.bounds[2])/2+1060)<100,'The airport is aligned generally north of Hayvenhurst');
+assert(site.bounds[0]>airportHayvenhurstX&&site.bounds[2]<-175,'Airport lies between Hayvenhurst and Woodley');
+assert(site.runway.north<tunnel.z&&site.runway.south>tunnel.z&&site.runway.center>tunnel.westPortal&&site.runway.center<tunnel.eastPortal,'The runway spans the covered section of Sherman Way');
 assert.deepEqual([site.bounds[2]-site.bounds[0],site.bounds[3]-site.bounds[1],site.runway.width],[760,550,22],'Relocation preserves the complete airport and runway dimensions');
 const costco=northRetailSites.find(s=>s.id==='costco');
-assert(Math.abs((site.bounds[1]+site.bounds[3]-costco.building[1]-costco.building[3])/2)*SCALE<10,'Airport stays within ten metres of Costco’s latitude, with its full grounds clear of the river');
-assert.deepEqual(airportOffset,[-2055,-535]);
+assert(site.bounds[3]<victoryZ&&costco.building[1]>victoryZ,'The airport and Costco are on opposite sides of Victory');
+assert.deepEqual(airportOffset,[-1700,-2840]);
 assert.deepEqual(site.airwolfPad,airportLocalLayout.airwolfPad.map((n,i)=>n+airportOffset[i]),'Airwolf keeps its original spot relative to the runway');
 const excludedAirportParts=[site.runway.bounds,...site.buildings.map(b=>b.bounds),...site.planeFootprints.map(p=>[Math.min(...p.map(v=>v[0])),Math.min(...p.map(v=>v[1])),Math.max(...p.map(v=>v[0])),Math.max(...p.map(v=>v[1]))])];
 for(const road of basinRoads)for(let i=1;i<road.points.length;i++){

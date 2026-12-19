@@ -72,23 +72,23 @@ export const valleyLandmarks=[
 export const valleyLots=[...valleyLandmarks,...valleyBlocks.map((b,i)=>site('frontage-'+i,'',...b))];
 
 const views=[
- ['station-83',[-1846,-268]],['balboa-donuts',[-1850,-4107]],['birmingham-high',[-2034,-3117]],
- ['balboa-golf',[-1520,-1601]],['encino-velodrome',[-2092,-1924],-.015,82],
- ['woodley-lakes',[-809,-2846]],['japanese-garden',[-622,-2576],.034,54],
- ['tillman',[-508,-2773],.07,64],['flyaway',[-205,-4491]],['beeps',[-160,-4131],.089,62],
+ ['station-83',[-1832,-205],.073,58],['balboa-donuts',[-1850,-4107]],['birmingham-high',[-2034,-3117]],
+ ['balboa-golf',[-1618,-2011],-.075,67,[-1653,-2065]],['encino-velodrome',[-2225,-2046],-.079,73,[-2152,-2127]],
+ ['woodley-lakes',[-899,-2705],-.064,60,[-955,-2751]],['japanese-garden',[-595,-2590],.025,56,[-570,-2765]],
+ ['tillman',[-477,-2808],.086,66],['flyaway',[-205,-4491]],['beeps',[-146,-4137],.112,65],
  ['sherman-muffler',[380,-4148]],['fickett-towers',[857,-4127],.24],
  ['valley-presbyterian',[735,-3523],.14,64],['sepulveda-drive-in',[497,-2591],.064],
  ['fox-van-nuys',[1683,-3150],.165],['firestone',[1649,-3346]],['harts',[1662,-3054]],
  ['van-nuys-city-hall',[1632,-2784],.208,61],['law-dogs',[1652,-2690]],
  ['pollard-chevrolet',[1664,-2291]],['bills-burgers',[1056,-2237]],['iceland',[1699,-2299]],
  ['van-nuys-wash',[1652,-1549]],['sherman-oaks-hospital',[1663,-1203],.115],
- ['sherman-oaks-park',[1714,-1185]],['lamplighter',[1651,-864]],['sherman-oaks-cinema',[1659,219],.064]
+ ['sherman-oaks-park',[1804,-1074],-.045,67,[1776,-976]],['lamplighter',[1651,-864]],['sherman-oaks-cinema',[1659,219],.064]
 ];
 export const valleyStops=[
  makeStop('sherman-tunnel','Sherman Way runway tunnel',[-1144,-4139],[-657,-4141],-.07,64),
- ...views.map(([id,p,pitch,fov])=>{
+ ...views.map(([id,p,pitch,fov,look])=>{
   const {name,x,z}=valleyLandmarks.find(l=>l.id===id);
-  return makeStop(id,name,p,[x,z],pitch,fov);
+  return {...makeStop(id,name,p,look??[x,z],pitch,fov),height:parkFloor(...p)??0};
  })
 ];
 export function valleyName(site,era){
@@ -121,12 +121,14 @@ for(const o of valleyLots){
   rect(0,0,124,88,8.5);rect(0,-4,79,72,29);rect(0,-4,58,55,32.8);
  }else if(o.kind==='wash'){
   rect(-31,0,62,o.d,o.h);rect(58,0,8,o.d,4.5);
+ }else if(o.kind==='track'){
+  rect(0,-108,40,15,2.75);
  }else if(o.kind==='park'){
   rect(-12,-230,104,68,5.6);
  }else if(o.h>0)occupy(o.bounds,o.roof??o.h,o.id);
 }
+occupy([-1433.15,-2487.5,-1418.85,-2480.5],3.4,'boat-rental');
 function buildingAt(x,z,modern=false){
-
  const bucket=cells.get(key(Math.floor(x/CELL),Math.floor(z/CELL)));
  if(!bucket)return;
  let top;

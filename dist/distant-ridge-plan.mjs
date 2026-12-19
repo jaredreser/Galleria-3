@@ -22,26 +22,34 @@ function profile(samples,x){
  const u=clamp((x+1)*.5)*(samples.length-1),i=Math.min(samples.length-2,Math.floor(u));
  return samples[i]+(samples[i+1]-samples[i])*(u-i);
 }
-export const ridgeColors=[0x798a9b,0x737e79,0x707850];
+export const ridgeColors=[0x8799ac,0x778d94,0x738276];
+// Densify the visible outline without moving any surveyed control azimuth.
+export const ridgeSubdivisions=4;
 export function ridgeVertex(layer,index){
  const angle=(index%ridgeSegments)/ridgeSegments*Math.PI*2;
  const dx=Math.sin(angle),dz=Math.cos(angle),phase=layer*2.18;
  const fold=Math.sin(11*angle+phase)+.56*Math.sin(21*angle+phase)+.29*Math.cos(49*angle);
- const radius=4300-layer*800+northernSceneryExpansion(dx,dz)+45*fold;
+ // A rounded outer envelope keeps the ridges out of the street grid
+ // without stretching the outline into a right angle at the map corners.
+ const [w,northEdge,e,southEdge]=basinWorldBounds;
+ const rx=dx<0?360-w+1240:e-360+1490,rz=dz<0?385-northEdge+1200:southEdge-385+1470;
+ const radius=(Math.pow(dx/rx,4)+Math.pow(dz/rz,4))**(-.25)+(2-layer)*565+69*fold;
  const bearing=Math.sin(angle+.072*(layer-1));
- const n=(profile(north,bearing)-220)*[.38,.27,.151][layer];
- const s=(profile(layer===2?south:santaMonica,bearing)-190)*[.745,.626,.437][layer];
+ const n=(profile(north,bearing)-220)*[.177,.101,.045][layer];
+ const s=(profile(layer===2?south:santaMonica,bearing)-190)*[.63,.49,.352][layer];
  const sides=1-Math.abs(dz),t=clamp(.5-dz*1.65);
- const height=(s+(n-s)*t)*(1-sides*sides*.54)+12*fold+9*Math.cos(angle*6+phase)+8;
+ const rocks=4.4*Math.cos(angle*38+phase)+2.8*Math.sin(angle*74+phase)+1.6*Math.cos(angle*131);
+ const height=Math.max(12,(s+(n-s)*t)*(1-sides*sides*.46)+10*fold+rocks+7*Math.cos(angle*6+phase)+11);
  return {p:[360+radius*dx,385+radius*dz],height,angle,radius};
 }
 // Bring foothills forward on the spurs and back in ravines. Keeping the
 // crest and face together also anchors the lookout in both world variants.
 export function ridgeSection(layer,i){
  const {p,angle:a,height:h,radius:r}=ridgeVertex(layer,i);
- const run=(layer===2?185:550)+Math.sin(15*a+layer)*40;
+ const run=(layer===2?452:607)+Math.sin(15*a+layer)*56;
  const at=(d,f)=>[[360+(r-d)*Math.sin(a),385+(r-d)*Math.cos(a)],f];
- return [[p,h],at(run*.53,h*(.49+.14*Math.sin(25*a+layer))),at(run,-3)];
+ const spur=Math.sin(23*a+layer)+.46*Math.sin(51*a);
+ return [[p,h],at(run*.41,h*(.57+.11*spur)),at(run*.79,h*(.21+.068*spur)),at(run,-4)];
 }
 
 // San Vicente's former Nike radar/control tower has a broad, square platform

@@ -2141,11 +2141,11 @@ function openStillViews(){
   // Keep the current guide/directory usable without showing those old views.
   if(timeChoice.value==='xmas'&&!$('xmas-'+viewId+'-files')?.dataset.currentXmas){
    still.hidden=true;roofNext.hidden=true;notice.classList.remove('still-notice');
-   notice.textContent='The snow-covered Christmas scene needs WebGL. Choose another time of day for available still views, or open Directory to explore.';return;
+   notice.textContent='The snow-covered Christmas scene needs WebGL. Choose another time of day for available still views, or open Maps to explore.';return;
   }
   if(insideCastlePark(...grid([x,z]),y)){
    still.hidden=true;roofNext.hidden=true;notice.classList.remove('still-notice');
-   notice.textContent='Castle Park’s castle and miniature-golf gardens need WebGL. The Region map shows its location. Inside the castle, Arcade lineup lets you browse both decades and play Felix pinball or Thunder Blade.';return;
+   notice.textContent='Castle Park’s castle and miniature-golf gardens need WebGL. The Valley map shows its location. Inside the castle, Arcade lineup lets you browse both decades and play Felix pinball or Thunder Blade.';return;
   }
   if(viewId===towerRoofStop.id||viewId===towerLobbyStop.id||viewId===towerEntranceStop.id){still.hidden=true;notice.classList.remove('still-notice');notice.textContent='The tower elevator and bird’s-eye view need WebGL. Use the view selector to return to the Galleria or outside.';return}
   if(cartoonVehicleStops.some(p=>p.id===viewId)){
@@ -2158,22 +2158,22 @@ function openStillViews(){
   const currentSky=skyRow>=0?skyFile:null;
   if(skyFile&&!currentSky){
    still.hidden=true;roofNext.hidden=true;notice.classList.remove('still-notice');
-   notice.textContent=viewId==='modern-corner'?'The fountain plaza belongs to the 2000s. Choose that era to view it.':'This still view belongs to the earlier Galleria. Open Directory for destinations in this era.';return;
+   notice.textContent=viewId==='modern-corner'?'The fountain plaza belongs to the 2000s. Choose that era to view it.':'This still view belongs to the earlier Galleria. Open Maps for destinations in this era.';return;
   }
   if(retrowave&&!currentSky){
    still.hidden=true;roofNext.hidden=true;notice.classList.remove('still-notice');
-   notice.textContent='Retrowave needs WebGL here. Choose Ventura & Sepulveda or Across Ventura Boulevard in the Directory for current still views.';return;
+   notice.textContent='Retrowave needs WebGL here. Choose Ventura & Sepulveda or Across Ventura Boulevard in Maps for current still views.';return;
   }
   const junctionView=$(viewId+'-files')?.dataset.junction;
   const modernStill=currentSky||$(viewId+'-files')?.dataset.eraModern||$('xmas-'+viewId+'-files')?.dataset.eraModern;
-  if(in2000s()&&!junctionView&&!modernStill&&viewId!==venturaDiningStop.id&&viewId!==gelsonsMarket.interiorStop.id&&viewId!==houseOfBilliards.interiorStop.id&&viewId!==blockbusterVideo.interiorStop.id&&!streetLandmarks.some(site=>site.visitorStop.id===viewId)){still.hidden=true;notice.classList.remove('still-notice');notice.textContent='The 2000s walkthrough needs WebGL. Open Directory to explore its layout and destinations.';return}
+  if(in2000s()&&!junctionView&&!modernStill&&viewId!==venturaDiningStop.id&&viewId!==gelsonsMarket.interiorStop.id&&viewId!==houseOfBilliards.interiorStop.id&&viewId!==blockbusterVideo.interiorStop.id&&!streetLandmarks.some(site=>site.visitorStop.id===viewId)){still.hidden=true;notice.classList.remove('still-notice');notice.textContent='The 2000s walkthrough needs WebGL. Open Maps to explore its layout and destinations.';return}
   if(['time-machine','ghostbusters-car','a-team-van','airwolf','courtyard-marriott'].includes(viewId)){
    still.hidden=true;roofNext.hidden=true;notice.classList.remove('still-notice');
-   notice.textContent=viewId==='courtyard-marriott'?'The neighborhood landmarks need WebGL. Open Directory for the main starting points.':'Special vehicles wait near landmarks around the map and need WebGL. Open Exploration to see your unlocked vehicles and next reward.';return;
+   notice.textContent=viewId==='courtyard-marriott'?'The neighborhood landmarks need WebGL. Open Maps for the main starting points.':'Special vehicles wait near landmarks around the map and need WebGL. Open Exploration to see your unlocked vehicles and next reward.';return;
   }
   if(['bike-trip','robinsons-bikes'].includes(viewId)){
    still.hidden=true;roofNext.hidden=true;notice.classList.remove('still-notice');
-   notice.textContent=bikeAvailable()?'The 1990s bicycle ride needs WebGL. The controls reference explains how to ride.':'Bicycles are available only in the 1990s. Open Directory to explore this era.';return;
+   notice.textContent=bikeAvailable()?'The 1990s bicycle ride needs WebGL. The controls reference explains how to ride.':'Bicycles are available only in the 1990s. Open Maps to explore this era.';return;
   }
   if(['arcade','arcade-floor','arcade-fighters','arcade-favorites','canyon-flight'].includes(viewId)){
    still.hidden=true;roofNext.hidden=true;notice.classList.remove('still-notice');
@@ -2186,7 +2186,7 @@ function openStillViews(){
   if(changedShop||['valley-shopping','robinsons-electronics'].includes(viewId)){
    still.hidden=true;roofNext.hidden=true;notice.classList.remove('still-notice');
    const name=changedShop?suiteName(changedShop.id,finishChoice.value)||'storefront':'shop displays';
-   notice.textContent='The updated '+name+' walkthrough needs WebGL. '+(currentShop?'Use Browse shelves to explore this era’s collection.':'Open Directory to visit the shops in this era.');
+   notice.textContent='The updated '+name+' walkthrough needs WebGL. '+(currentShop?'Use Browse shelves to explore this era’s collection.':'Open Maps to visit the shops in this era.');
    return;
   }
   const next=roofHops.get(viewId);
@@ -2218,7 +2218,7 @@ function openStillViews(){
   if(!extra&&i>=0&&!sheet.src)sheet.src=root.dataset.fallbackViews;
   const available=extra?separate?.naturalWidth>0:i>=0&&sheet.naturalWidth>0;
   still.hidden=!available;notice.classList.toggle('still-notice',available);
-  notice.textContent=available?'Still view · Walking and driving require WebGL':'Walking and driving require WebGL. Open the directory to visit the shops.';
+  notice.textContent=available?'Still view · Walking and driving require WebGL':'Walking and driving require WebGL. Open Maps to visit the shops.';
   if(!available)return;
   const w=still.clientWidth,h=still.clientHeight;if(!w||!h)return;
   still.width=w;still.height=h;

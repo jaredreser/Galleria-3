@@ -3,23 +3,62 @@ const TAU=Math.PI*2;
 export const cream=0xf0e5c8,white=0xf4f3e4,asphalt=0x787976,steel=0x696d69,chrome=0xb3b7ae;
 export const glass=0x335461,ink=0x20333b,rust=0xb1472e,grass=0x8fa462;
 export function palm(k,x,z,h=12,seed=0){
- const lean=Math.sin(seed+x)*2.1;
- k.bar([x,0,z],[x+lean,h-.1,z],.38,0x826242);
- k.drum(x+lean,z,h-1.27,1.6,1.6,1.4,0x59472b,5,1.55,false);
- for(let i=0;i<9;i++){
-  const a=i*TAU/9+seed,dx=Math.cos(a),dz=Math.sin(a),len=8+Math.cos(i*4+seed)*2.2;
-  const height=i%3===1?1.82:.94,drop=i%3===1?.42:-1.1;
-  const p=(dist,w,lift)=>[x+lean+len*dx*dist+dz*w,h+lift,z+len*dz*dist-dx*w];
-  const color=[0x435c27,0x597535,0x749343,0x556e31,0x5c7437][i%5];
-  k.quad(p(0,0,0),p(.55,-2,height*.64),p(1,0,drop),p(.55,0,height),color);
-  k.quad(p(0,0,0),p(.55,0,height),p(1,0,drop),p(.55,2,height*.64),i%2?0x77883f:0x647738);
+ const lean=Math.sin(seed+x)*2.1,ax=x+lean;
+ k.bar([x,0,z],[ax,h-.1,z],.38,0x826242);
+ k.shadow(x+.5,z,10,11);k.shadow(ax+1,z-h*.34,23,20);
+ k.drum(ax,z,h-1.52,1.46,1.46,1.49,0x694a32,5,1.74,false);
+ k.trim(()=>{
+  k.drum(x,z,.01,1.32,1.32,1.2,0x82664c,6,.49,false);
+  for(let j=0;j<8;j++){
+   const a=j*2.4+seed,c=Math.cos(a),s=Math.sin(a);
+   k.quad([ax+2*c+s,h,z+2*s-c],[ax+2*c-s,h,z+2*s+c],
+    [ax+3*c,h-1.65-Math.cos(j)*.43,z+3*s],null,j%2?0x775332:0x896438);
+  }
+ });
+ // Arch the fans at different pitches. The upper, shorter crown stays
+ // upright while the skirt falls below the fibrous base of the leaves.
+ for(let i=0;i<13;i++){
+  const a=i*2.4+seed,dx=Math.cos(a),dz=Math.sin(a),len=(i>9?4.95:9.2)+Math.sin(i*9+seed)*1.39;
+  const height=i>9?2.27:i%3===1?1.67:.75,drop=i>9?1.97:i%3===1?.22:-1.31;
+  const p=(dist,w,lift)=>[ax+len*dx*dist+dz*w,h+lift,z+len*dz*dist-dx*w];
+  const color=[0x405b2c,0x587131,0x708e3e,0x566e30,0x4a6a37][i%5];
+  const l=p(.59,-1.74,height*.72),m=p(.56,0,height),r=p(.59,1.74,height*.72);
+  k.quad(p(0,0,0),l,m,r,color);
+  k.quad(l,p(1.07,0,drop),r,m,i%2?0x71833c:0x637737);
  }
 }
+const foliage=[
+ [0x465a38,0x647936,0x879544],[0x515d31,0x687834,0x8c994f],
+ [0x324d33,0x486439,0x66834b],[0x4c6335,0x647f43,0x80954d]
+];
 export function shadeTree(k,x,z,h=8,variant=0){
- const trunk=h*.44,r=h*1.46;
- k.bar([x,0,z],[x,trunk+.5,z],.47,0x70503a);
- k.drum(x,z,trunk-.65,r*.57,r*.58,h*.32,[0x53682d,0x536437,0x3c5b35,0x58723d][variant%4],6,1.82,false);
- k.drum(x,z,trunk-.65+h*.32,r*1.037,r*1.055,h*.26,[0x708641,0x7f903d,0x63804b,0x86954f][variant%4],6,.54);
+ const r=h*1.48,turn=x*.7+z+variant,leaves=foliage[Math.abs(variant)%4];
+ k.shadow(x+r*.16,z-r*.23,r*3.48,r*3.11);
+ k.bar([x,0,z],[x,h*.61,z],.39,0x695037);
+ // Offset the high and low rings to break up the regular silhouettes of
+ // street and golf-course trees. Three lobes share a compact trunk.
+ function crown(u,v,y,w,rise,a,n){
+  const low=[u,y-rise*.56,v],high=[u+w*.16,y+rise*.77,v-w*.15];
+  function rim(i){
+   const b=i*TAU/n+a,m=w*(.93+.13*Math.cos(i*7.2+a));
+   return [u+m*Math.cos(b),y+rise*.21*Math.sin(i*2.63+a),v+m*Math.sin(b)];
+  }
+  let q=rim(0);
+  for(let i=1;i<=n;i++){
+   const t=rim(i%n);
+   const middle=[u+(q[0]-u)*.69,y+rise*.55,v+(q[2]-v)*.69];
+   const next=[u+(t[0]-u)*.69,y+rise*.55,v+(t[2]-v)*.69];
+   k.quad(q,t,low,null,leaves[0]);
+   k.quad(t,q,middle,next,leaves[(i+variant)%3===0?2:1]);
+   k.quad(next,middle,high,null,leaves[2]);q=t;
+  }
+ }
+ crown(x,z,h*.74,r*.91,h*.445,turn,7);
+ for(let j=0;j<2;j++){
+  const a=turn+2.72*j,u=x+r*.61*Math.cos(a),v=z+r*.62*Math.sin(a),y=h*(.56+j*.124);
+  crown(u,v,y,r*(.606+j*.04),h*.31,a,5);
+  k.trim(()=>k.bar([x,h*.26,z],[u,y,v],.197,0x705335));
+ }
 }
 export function hedge(k,x,z,w,d,h=.76){
  k.block(x,z,.12,w,d,h,0x56713b,null,null,0x74894a);
@@ -48,7 +87,8 @@ const finishes=[0x984333,0xeaddc3,0x396887,0x6c3934,0x286461,0xb0b0a7,0xe0b64b,0
 export function parkedCar(k,x,z,index=0,tint=finishes[index%finishes.length]){
  const width=index%2?5.9:6.2,length=index%3?15.4:13.8,L=length/2,W=width/2;
  const top=index%4?1.4:1.6;
- k.slab(x,z+.3,width+.8,length+.7,0x434544,.049);
+ k.shadow(x,z+.35,width*1.4,length*1.34,true,.058);
+ k.slab(x,z+.3,width-.15,length-.26,0x464544,.049);
  k.block(x,z,.22,width,length,.57,tint);
  const lower=(i,j)=>[x+i*(W-.16),.79,z+j*(L*.56)-.6],upper=(i,j)=>[x+i*(W-.59),top,z+j*(L*.325)-.74];
  for(const i of [-1,1]){
