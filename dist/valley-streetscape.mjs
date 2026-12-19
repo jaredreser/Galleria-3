@@ -1,3 +1,4 @@
+import {buildYards} from './valley-yards.mjs';
 import {valleyLots} from './valley-places-plan.mjs';
 import {createValleyMesh} from './valley-mesh.mjs';
 import {buildBlock} from './valley-storefronts.mjs';
@@ -13,5 +14,6 @@ export function buildValley(parent,world){
  }
  buildGardens(at);
  buildStreets(at);
+ buildYards(at);
  return finish();
 }

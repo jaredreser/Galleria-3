@@ -5,6 +5,7 @@ import {SCALE,heightAt} from '../dist/plan.mjs';
 import {createDriveState,fleetHomes,advanceCar,carBody,carExitPoint,toggleVehicleFlight} from '../dist/driving.mjs';
 import {flightSolidHeight,baseFlightSolidHeight} from '../dist/delorean-flight.mjs';
 import {wildernessHeightAt} from '../dist/wilderness.mjs';
+import {regionalRiverBridges,regionalAccessRoads} from '../dist/regional-access-plan.mjs';
 import {regionalBounds,regionalRoads,pointNearRiver} from '../dist/regional-roads-plan.mjs';
 import {freewayDeck,freewayDeckHeight,westPoint,westShift,camarillo} from '../dist/freeway-plan.mjs';
 import {vanNuysAirport} from '../dist/van-nuys-airport-plan.mjs';
@@ -44,7 +45,7 @@ function straight(home,a,b,modern=false,y=0){
  roadDrives++;return car;
 }
 
-assert.equal(fleetHomes.length,48,'The existing fleet is unchanged');
+assert.equal(fleetHomes.length,58,'The existing fleet is unchanged');
 assert(vanNuysAirport.bounds[0]>=futureAirportParcel[0]&&vanNuysAirport.bounds[1]>=futureAirportParcel[1]&&
  vanNuysAirport.bounds[2]<=futureAirportParcel[2]&&vanNuysAirport.bounds[3]<=futureAirportParcel[3],
  'The existing airport now occupies the northern parcel');
@@ -52,7 +53,7 @@ const highway=regionalRoads.find(r=>r.id==='us101');
 for(const [x,z] of basinLawnPlots.flat()){
  const right=highway.points.findIndex(p=>p[0]>x),a=highway.points[Math.max(0,right-1)],b=highway.points[right]||highway.points.at(-1);
  const roadZ=right<0?b[1]:a[1]+(b[1]-a[1])*Math.max(0,Math.min(1,(x-a[0])/(b[0]-a[0]||1)));
- assert(z>roadZ+highway.halfWidth,'The relocated park lawns lie south of the real US 101 deck');
+ assert(z<roadZ-highway.halfWidth,'The basin lawns lie north of US 101');
 }
 assert(WORLD_DAMAGE_BOUNDS[0]<=regionalBounds[0]&&WORLD_DAMAGE_BOUNDS[1]<=regionalBounds[1]&&
  WORLD_DAMAGE_BOUNDS[2]>=regionalBounds[2]&&WORLD_DAMAGE_BOUNDS[3]>=regionalBounds[3],'The aligned damage mask covers the playable map');
@@ -99,7 +100,7 @@ for(const era of ['brick','photo','modern']){
   }
  }
  // The bridge is the real production exception to the existing river bank.
- const bridge=basinBridges.find(b=>b.id==='river-access-bridge');
+ const bridge=regionalRiverBridges.find(b=>b.id==='balboa-river-bridge');
  const bx=(bridge.bounds[0]+bridge.bounds[2])/2;
  assert(Array.from({length:30},(_,i)=>bridge.bounds[1]+i*(bridge.bounds[3]-bridge.bounds[1])/29).some(z=>pointNearRiver(bx,z)),'The access bridge really crosses the river');
  let h=0;
@@ -158,10 +159,11 @@ for(const era of ['brick','photo','modern']){
  run(camCar,240,{forward:true},modern);
  assert(camCar.x<freewayDeck.west+westShift(camarillo.center)-12,'The narrow Camarillo footway still blocks vehicles');
 
- const access=basinRoads.find(r=>r.id==='basin-west-access'),burbank=basinRoads.find(r=>r.id==='burbank');
+ const access=basinRoads.find(r=>r.id==='basin-west-access'),burbank=regionalAccessRoads.find(r=>r.id==='burbank');
  straight(coupe,access.points[0],access.points[1],modern);
  straight(longVehicle,[bx,bridge.bounds[3]+40],[bx,bridge.bounds[1]-20],modern);
- straight(coupe,burbank.points[0],burbank.points[1],modern);
+ // Give the rear bumper room at the west map edge.
+ straight(coupe,[burbank.points[0][0]+24,burbank.points[0][1]],burbank.points[1],modern);
  const crest=straight(longVehicle,[basinDam.westToe[0]-20,basinDam.westToe[1]],
   [L.centerX-10,L.startZ],modern);
  near(crest.y,basinDam.height,'The long vehicle climbs the earth dam');

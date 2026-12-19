@@ -16,9 +16,10 @@ const accessOutline=freeze([[539,-1043],[750,-1043],[800,-1028],[838,-1028],[838
 const driveRoute=freeze([[501,-1030],[625,-1030],[730,-1030],[780,-1070],[997,-1070],[1100,-1070],[1100,-1395]].map(freeze));
 const taxiAccessOutline=freeze([[731,-1037],[772,-1083],[976,-1083],[976,-1057],[783,-1057],[750,-1020]].map(freeze));
 const airwolfPad=freeze([825,-1015]),helipadRadius=12;
+// Set Hangar 2 back from the new retaining wall on Sherman Way.
 const hangars=freeze([
  freeze({id:'hangar-one',name:'HANGAR 1',bounds:freeze([710,-1440,792,-1368]),height:6.8,ridge:8.0}),
- freeze({id:'hangar-two',name:'HANGAR 2',bounds:freeze([710,-1285,792,-1213]),height:6.8,ridge:8.0})
+ freeze({id:'hangar-two',name:'HANGAR 2',bounds:freeze([710,-1276,792,-1204]),height:6.8,ridge:8.0})
 ]);
 const terminal=freeze({bounds:freeze([706,-1152,776,-1104]),height:3.65,canopy:freeze([715,-1104,769,-1098]),canopyBottom:2.95,canopyTop:3.17});
 const tower=freeze({base:freeze([691,-1150,710,-1131]),stemHeight:8.8,cabin:freeze([686,-1155,715,-1126]),cabinBottom:8.8,cabinTop:11.45,roof:freeze([683,-1158,718,-1123]),roofTop:11.64});
@@ -35,7 +36,7 @@ const plane=(id,p,yaw,twin=false)=>freeze({id,p:freeze(p),yaw,twin,name:twin?'Va
  fin:freeze({w:.09,n:twin?2.60:2.35,s:twin?3.80:3.25,bottom:1.78,top:twin?4.0:3.55})});
 const planes=freeze([plane('airport-light-plane',[929,-1180],-Math.PI/2),plane('airport-twin-plane',[929,-1350],-Math.PI/2,true)]);
 const lights=freeze([runway.bounds[0]-3,runway.bounds[2]+3].flatMap(x=>Array.from({length:10},(_,i)=>freeze([x,runway.north+12+i*(runway.south-runway.north-24)/9]))));
-const visitorStop=freeze({id:'van-nuys-airport',name:'Van Nuys Airport',directoryName:'Van Nuys Airport · runway and Airwolf',p:freeze([1170,-988]),target:freeze([845,-1230]),height:0,level:0,pitch:.035,fov:72,outdoor:true,regional:true,shared:true});
+const visitorStop=freeze({id:'van-nuys-airport',name:'Van Nuys Airport',directoryName:'Van Nuys Airport · airport apron',p:freeze([941,-1092]),target:freeze([815,-1228]),height:0,level:0,pitch:.056,fov:65,outdoor:true,regional:true,shared:true});
 const runwayStop=freeze({id:'airport-runway',name:'Van Nuys Airport · runway',p:freeze([1060,-989]),target:freeze([1100,-1390]),height:0,level:0,pitch:.035,fov:62,outdoor:true,regional:true,shared:true});
 export const airportLocalLayout=freeze({id:'van-nuys-airport',name:'Van Nuys Airport',bounds,collisionBounds,outline:rect(bounds),runway,runwayOutline:rect(runway.bounds),apron,apronOutline:rect(apron),taxiway,access,accessOutline,driveRoute,taxiAccessOutline,airwolfPad,helipadRadius,hangars,terminal,tower,windsock,entranceSign,planes,lights,visitorStop,runwayStop,
  discovery:freeze({p:freeze([884,-1040]),height:0,radius:130}),stops:freeze([visitorStop,runwayStop]),buildings:freeze([...hangars.map(h=>({...h,outline:rect(h.bounds)})),{id:'airport-terminal',...terminal,outline:rect(terminal.bounds)},{id:'airport-control-tower',bounds:tower.roof,outline:rect(tower.roof),height:tower.roofTop}]),buildingOutlines:freeze([...hangars.map(b=>rect(b.bounds)),rect(terminal.bounds),rect(tower.roof)]),

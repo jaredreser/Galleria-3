@@ -260,9 +260,9 @@ const campusOutline=F([[2109,-3055],[2699,-3055],[2699,-2280],[2143,-2280],[2143
  [2621,-1535],[1969,-1535],[1969,-2180],[2115,-2180],[2115,-2280],[2109,-2280]].map(point));
 
 const visitorStop=F({id:'valley-college',name:'Los Angeles Valley College',directoryName:'Los Angeles Valley College · Library and quad',
- p:point([2331,-1855]),target:point([2326,-2018]),height:0,level:0,pitch:.08603,fov:70,outdoor:true,regional:true,shared:true});
+ p:point([2302,-1879]),target:point([2326,-2018]),height:0,level:0,pitch:.084,fov:63,outdoor:true,regional:true,shared:true});
 const stadiumStop=F({id:'monarch-stadium',name:'Monarch Stadium',directoryName:'Monarch Stadium · Los Angeles Valley College',
- p:rotate(2974,-2088),target:track.center,height:2.96,level:0,pitch:-.04959,fov:76,outdoor:true,regional:true,shared:true});
+ p:rotate(2974,-2088),target:track.center,height:2.96,level:0,pitch:-.04959,fov:57,outdoor:true,regional:true,shared:true});
 const mapSurfaces=F([
  ...grounds.map(b=>F({outline:outline(b),color:'#b4c69a'})),
  ...approaches.map(b=>F({outline:outline(b),color:'#2158e95'})),

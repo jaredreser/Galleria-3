@@ -1,0 +1,160 @@
+// Exercise the actual Maps handlers, projection, map painter and travel
+// controller with small DOM adapters. No browser or network is involved.
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {createRequire} from 'node:module';
+import {resolve} from 'node:path';
+import vm from 'node:vm';
+import {createValleyGuide} from '../dist/valley-guide.mjs';
+import {getValleyDirectory,valleyDistricts} from '../dist/valley-directory.mjs';
+import {valleyProjection,paintValleyMap,valleyHit} from '../dist/valley-map.mjs';
+import {grid,heightAt} from '../dist/plan.mjs';
+import {valleyBounds} from '../dist/valley-grid.mjs';
+
+const require=createRequire(resolve(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES||'node_modules','guide.cjs'));
+let createCanvas;
+try{({createCanvas}=require('@napi-rs/canvas'))}catch{
+ // The same geometry and hit tests can run on a Node-only checkout.
+ createCanvas=()=>({getContext:()=>new Proxy({measureText:s=>({width:s.length*7})},{get:(o,k)=>o[k]??(()=>{})})});
+}
+const flowURL=new URL('./check-time-travel-flow.mjs',import.meta.url);
+const flowSource=await readFile(flowURL,'utf8'),boundary='// Exercise the actual URL/embedded-start bootstrap';
+assert.equal(flowSource.split(boundary).length,2);
+const foundation=flowSource.slice(0,flowSource.indexOf(boundary))
+ .replace(/from\s*(['"])\.\.\/dist\//g,(_,q)=>'from '+q+new URL('../dist/',import.meta.url).href)
+ .replaceAll('import.meta.url',JSON.stringify(flowURL.href));
+const {harness,controller,element,source}=await import('data:text/javascript;base64,'+Buffer.from(foundation+'\nexport {harness,controller,element,source};').toString('base64'));
+const html=await readFile(new URL('../dist/index.html',import.meta.url),'utf8');
+const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
+assert.equal(new Set(ids).size,ids.length);
+for(const [,id] of (await readFile(new URL('../dist/valley-guide.mjs',import.meta.url),'utf8')).matchAll(/\$\('([^']+)'\)/g))
+ assert(ids.includes(id),'Missing control '+id);
+assert.deepEqual([...html.matchAll(/data-floor="(-?\d+)"/g)].map(m=>Number(m[1])),[-5,0,1,2,-1,-2,-3]);
+
+// Resolve the same named plan bindings as walk.mjs, including aliases.
+// Only the selected map controllers are executed with DOM adapters.
+const plans={};
+for(const [,names,url] of source.matchAll(/^import \{([^}]+)\} from '(\.\/[^']+\.mjs)';/gm)){
+ if(!/(?:plan|road-grid|roof-walk|north-garage-stairs)\.mjs$/.test(url))continue;
+ const mod=await import(new URL(url,new URL('../dist/',import.meta.url)));
+ for(const spec of names.split(',')){
+  const [key,alias=key]=spec.trim().split(/\s+as\s+/);plans[alias]=mod[key];
+ }
+}
+const frames=new Set(),noop=()=>{};
+globalThis.requestAnimationFrame=fn=>frames.add(fn);
+function flush(){
+ const callbacks=[...frames];frames.clear();callbacks.forEach(c=>c());
+}
+const makeElement=()=>Object.assign(element(),{children:[],append(...nodes){this.children.push(...nodes)}});
+globalThis.document={createElement:makeElement};
+globalThis.window={devicePixelRatio:2,addEventListener:noop};
+const counts={destinations:0,maps:0,hits:0,cards:0,searches:0,gestures:0,floors:0,labels:0};
+const [w,n,e,s]=valleyBounds;
+const sizes=[[286,295],[344,390],[450,300],[575,546],[790,680],[966,1026]];
+const near=(a,b)=>assert(Math.abs(a-b)<1e-6,a+' vs '+b);
+for(const era of ['brick','photo','modern']){
+ const entries=getValleyDirectory(era),keys=entries.map(o=>o.key);
+ assert.equal(new Set(keys).size,57);
+ for(const [width,height] of sizes){
+  const canvas=createCanvas(width,height),g=canvas.getContext('2d');
+  for(const zoom of [1,1.45,2.75,6]){
+   const frame=paintValleyMap(g,width,height,{zoom,entries,player:[150,195],heading:.01});
+   assert(frame.marks.length,'Empty chart');counts.maps++;
+   for(const [x,z] of [[w,n],[e,s],[1660,-4150],[-1060,538]]){
+    const [a,b]=frame.local(frame.project([x,z]));near(a,x);near(b,z);
+   }
+   for(const m of frame.marks){
+    assert.equal(valleyHit(frame.marks,m.x,m.y),m.id,era+' '+width+'×'+height+' pin '+m.id);
+    if(m.box)assert.equal(valleyHit(frame.marks,(m.box[0]+m.box[2])/2,(m.box[1]+m.box[3])/2),m.id);
+    counts.hits++;
+   }
+  }
+ }
+ const {ctx,flow,get}=harness(),chart=get('valley-chart'),list=get('valley-places');
+ const backing=createCanvas(1120,1080);
+ Object.assign(chart,{clientWidth:560,clientHeight:540,getContext:()=>backing.getContext('2d'),getBoundingClientRect:()=>({left:0,top:0})});
+ for(const node of [list,get('valley-area')])Object.assign(node,{children:[],append(...items){this.children.push(...items)}});
+ Object.assign(ctx,plans,{createValleyGuide});
+ const mall=get('map'),drawing=createCanvas(340,430);
+ Object.assign(mall,{width:340,height:430,getContext:()=>drawing.getContext('2d')});
+ const stops=get('places');stops.append=function(...items){this.children.push(...items)};
+ ctx.document.createElement=makeElement;
+ const openBinding=source.match(/^\$\('directory'\)\.onclick=[^\n]+/m)?.[0];
+ assert(openBinding);
+ const selectBinding=source.match(/^root\.querySelectorAll\('\[data-floor\]'\).*b\.onclick=.*$/m)?.[0];
+ assert(selectBinding);
+ const constants=source.match(/^const (?:boulevardParcels|streetLandmarks|localMapBounds)=.*$/gm);
+ const handlers=['currentMap','mapFrame','drawPropertyMap','drawLowerMap','drawModernMap','renderMap'];
+ vm.runInContext(['let valleyGuide;',...constants,...handlers.map(name=>controller(name)),openBinding,selectBinding].join('\n'),ctx);
+ assert(flow.changeFinish(era));ctx.ready=true;
+ const open=()=>{get('directory').onclick();flush();assert(ctx.panel.open);assert.equal(ctx.mapLevel,-5);assert(!get('valley-guide').hidden);assert(get('mall-map-layout').hidden)};
+ open();
+ assert.equal(list.children.length,entries.length);
+ for(const button of ctx.floorButtons){
+  const f=+button.dataset.floor;
+  assert.equal(!!button.hidden,era==='modern'&&f===-3);
+  if(button.hidden||f===-5)continue;
+  button.onclick();flush();
+  assert.equal(ctx.mapLevel,f);assert.equal(button.getAttribute('aria-pressed'),'true');
+  assert(get('valley-guide').hidden&&!get('mall-map-layout').hidden);
+  assert.equal(stops.children.length,ctx.getDirectoryPlaces(era).length);counts.floors++;
+ }
+ ctx.floorButtons.find(o=>o.dataset.floor==='-5').onclick();flush();
+ assert.equal(ctx.mapLevel,-5);assert(!get('valley-guide').hidden);
+ const area=get('valley-area'),search=get('valley-search');
+ assert.equal(area.children.length,valleyDistricts.length);
+ for(let i=1;i<valleyDistricts.length;i++){
+  area.value=String(i);area.onchange();flush();
+  assert.equal(list.children.length,entries.filter(o=>o.region===i).length);
+  assert(list.children.length>0);counts.searches++;
+ }
+ get('valley-reset').onclick();flush();
+ for(const term of ['victory','van nuys','sepulveda','hayvenhurst','ventura','sherman way','burbank','balboa','bills']){
+  search.value=term;search.oninput();flush();
+  assert(list.children[0]?.onclick,'No result for '+term);counts.searches++;
+ }
+ search.value='nowhere on earth';search.oninput();flush();assert(!list.children[0].onclick);
+ get('valley-reset').onclick();flush();
+ assert.equal(get('valley-less').disabled,true);
+ get('valley-more').onclick();flush();assert.equal(get('valley-less').disabled,false);
+ get('valley-here').onclick();flush();
+ const pointer=(x,y,id=0)=>({clientX:x,clientY:y,button:0,pointerId:id,pointerType:'touch'});
+ chart.onpointerdown(pointer(60,80));chart.onpointermove(pointer(260,180));chart.onpointerup(pointer(260,180));
+ chart.onpointerdown(pointer(109,180));chart.onpointerdown(pointer(169,180,1));
+ chart.onpointermove(pointer(320,190,1));chart.onpointerup(pointer(320,190,1));chart.onpointerup(pointer(109,180));
+ chart.onwheel({...pointer(300,200),deltaY:80,preventDefault:noop});
+ for(const key of ['ArrowDown','ArrowLeft','+','-','Home'])chart.onkeydown({key,preventDefault:noop,stopPropagation:noop});
+ flush();assert.equal(get('valley-less').disabled,true);assert(get('valley-card').hidden);counts.gestures+=8;
+ const destination=entries.find(o=>o.key==='van-nuys-city-hall');
+ const p=pointer(...valleyProjection(560,540).project(destination.point));
+ chart.onpointerdown(p);chart.onpointerup(p);flush();
+ assert(!get('valley-card').hidden);assert.equal(get('valley-card-name').textContent,destination.name);
+ get('valley-visit').onclick();flush();assert.equal(ctx.viewId,destination.id);assert(!ctx.panel.open);counts.cards++;
+ for(const [i,o] of entries.entries()){
+  open();const row=list.children[i];
+  assert.equal(row.children[0].textContent,o.name);
+  row.onclick();flush();
+  assert.equal(ctx.viewId,o.id);assert.equal(ctx.timeTravel.era,era,'Unexpected era change '+o.id);
+  assert(!ctx.panel.open);assert.equal(ctx.location.hash,'#'+o.id);
+  const [x,z]=grid([ctx.x,ctx.z]);near(x,o.source.p[0]);near(z,o.source.p[1]);
+  assert([x,z,ctx.y,ctx.pitch,ctx.yaw].every(Number.isFinite));
+  const floor=heightAt(x,z,ctx.y,0,era==='brick',era==='modern');
+  assert(Number.isFinite(floor)&&Math.abs(floor-ctx.y)<.35,'Invalid arrival '+era+' '+o.id);
+  assert.equal(flow.linkedPlace(o.id)?.id,o.id);counts.destinations++;
+  assert(!flow.otherObstacle(x,z,ctx.y,.18),'Blocked arrival '+era+' '+o.id);
+  flow.actualUpdateLabels();
+  const label=get('location-name').textContent;
+  assert(label&& !/undefined|NaN/.test(label),'Missing location '+o.id);counts.labels++;
+  if(process.env.REVIEW_LABELS)console.log(o.id,label);
+  if(o.key!=='galleria'&&o.id!=='sherman-tunnel')assert(label===o.name||label.startsWith(o.name+' · '),era+' '+o.id+' / '+label);
+  if(o.id==='sherman-tunnel'){
+   assert.equal(ctx.currentMap(),-5);
+   assert.match(label,/Sherman Way/);
+  }
+ }
+ open();search.value='Japanese Garden';search.oninput();flush();
+ search.onkeydown({key:'Enter',preventDefault:noop});assert.equal(ctx.viewId,'japanese-garden');
+}
+assert.deepEqual(getValleyDirectory('wilderness'),[]);
+console.log('Valley Maps checks passed',counts);

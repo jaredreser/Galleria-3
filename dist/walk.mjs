@@ -1298,7 +1298,8 @@ function updateLabels(){
   for(const id of ['browse-stock','bot-message','holiday-visit','roof-next','booth-seat','pop-fries','lift-controls','tower-controls','screen-portal-hint'])setHudProperty($(id),'hidden',true);
   const arcadeHere=insideCastleArcade(towerX,towerZ,y),feature=arcadeHere?nearbyCastleArcadeFeature(towerX,towerZ,y):null;
   setHudProperty($('level'),'textContent',(in2000s()?'2000s':finishChoice.value==='brick'?'1980s':'1990s')+' · CASTLE PARK');
-  setHudProperty($('location-name'),'textContent',feature?feature.name:arcadeHere?'Castle Park · 1980s & 1990s arcade':inRect(towerX,towerZ,castlePark.lot)?'Castle Park · Parking & entrance':'Castle Park · Miniature golf gardens');
+  const parkName=finishChoice.value==='brick'?'Malibu Castle':'Sherman Oaks Castle Park';
+  setHudProperty($('location-name'),'textContent',feature?feature.name:arcadeHere?'Castle Park · 1980s & 1990s arcade':parkName+(inRect(towerX,towerZ,castlePark.lot)?' · Parking & entrance':' · Miniature golf gardens'));
   setHudProperty($('arcade-lineup'),'hidden',!arcadeHere);
   setHudProperty($('visit-action'),'hidden',!feature);
   if(feature){nearVisit=feature.stop;$('visit-action').textContent=feature.game==='pinball'?'Play Felix pinball · Space':'Play Thunder Blade · Space'}

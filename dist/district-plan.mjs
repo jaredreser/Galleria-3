@@ -178,8 +178,8 @@ export const regionalPlaces=[
  airportHouse.visitorStop,
  newcastleTowers.visitorStop,newcastleTowers.courtyardStop,
  courtyardApartments.visitorStop,courtyardApartments.courtyardStop,
- {id:'interchange-overlook',name:'101 / 405 interchange',directoryName:'101 / 405 interchange · north view',level:0,p:[449,-387],target:[-230,-650],pitch:.075,fov:70,outdoor:true,regional:true},
- {id:'los-angeles-river',name:'Los Angeles River',directoryName:'Los Angeles River · Sepulveda bridge',level:0,height:-.11,p:[530,-785],target:[260,-840],pitch:-.13,fov:70,outdoor:true,regional:true}
+ {id:'interchange-overlook',name:'101 / 405 interchange',directoryName:'101 / 405 interchange · north view',level:0,height:11.8,p:[-275,-674],target:[-401,-1160],pitch:-.086,fov:64,outdoor:true,regional:true},
+ {id:'los-angeles-river',name:'Los Angeles River',directoryName:'Los Angeles River · Sepulveda bridge',level:0,height:-.11,p:[466,-817],target:[235,-849],pitch:-.122,fov:62,outdoor:true,regional:true}
 ];
 // The 1990s ride starts on the mall side of the sealed Camarillo passage.
 const bikeStartPoint=westPoint([serviceStreet.east-5,camarillo.center+14]);
@@ -201,7 +201,7 @@ export const streetPlaces = [
  {id:'freeway-ramps',name:'Ventura Boulevard · I-405 ramps',level:0,p:westPoint([-47,517]),target:westPoint([-100,481]),pitch:.08,outdoor:true},
  {id:'west-parking-drive',name:'West drive · underground parking',level:0,p:[43,427],target:[61,382],pitch:-.12,fov:64,outdoor:true},
  rubinsView,
- {id:'ventura-view',name:'Across Ventura Boulevard',level:0,p:[344,625],target:[300,480],pitch:.16,outdoor:true},
+ {id:'ventura-view',name:'Across Ventura Boulevard',level:0,p:[540,661],target:[261,425],pitch:.105,fov:57,outdoor:true},
  {id:'robinsons-sign',name:'Robinson’s on Ventura',level:0,p:[241,616],target:[263,502],pitch:.31,outdoor:true},
  {id:'corner-sign',name:'Galleria corner sign',level:0,p:[452,527],target:[438,503],pitch:.46,outdoor:true},
  {id:'intersection',name:'Ventura & Sepulveda',level:0,p:[568,631],target:[427,470],pitch:.20,fov:66,outdoor:true},

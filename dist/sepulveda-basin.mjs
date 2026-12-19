@@ -1,7 +1,7 @@
 import * as T from './vendor/three.module.min.js';
 import {SCALE} from './plan.mjs';
 import {basinBounds,basinLawnPlots,basinLandingClearances,basinDam,basinDamSurfaceAt,basinStructures,
- basinRoads,basinBridges,basinLakes,basinCreek,basinTrails,basinTrees,basinRecreation,basinBirds,basinSigns,
+ basinRoads,basinBridges,basinLakes,balboaShoreline,basinCreek,basinTrails,basinTrees,basinRecreation,basinBirds,basinSigns,
  basinInsideRect,basinInsidePolygon,basinPathDistance,basinRoadAt} from './sepulveda-basin-plan.mjs';
 
 // All scenery is static and shares the exterior's material batches. Horizontal
@@ -57,12 +57,12 @@ export function buildSepulvedaBasin({material,box,panel,beam,cylinder,shape,quad
   }
  }
 
- // Keep all recreation lawns south of the freeway, with Hayvenhurst open.
+ // Keep the basin lawns north of the freeway.
  for(const plot of basinLawnPlots)shape(plot,[],-.17,lawn);
  shape(rect(basinRecreation.meadow),[],-.15,meadow);
  for(const lake of basinLakes.slice(1))shape(grow(lake.outline,lake.center,1.32),[],-.14,habitat);
  for(const lake of basinLakes){
-  const outer=grow(lake.outline,lake.center,lake.id==='lake-balboa'?1.055:1.045);
+  const outer=lake.id==='lake-balboa'?balboaShoreline(8).slice(0,-1):grow(lake.outline,lake.center,1.045);
   shape(outer,[],.004,lake.id==='lake-balboa'?bank:meadow);
   shape(lake.outline,lake.islands,lake.height,lake.id==='lake-balboa'?lakeWater:reserveWater);
   for(const island of lake.islands){const center=[0,1].map(k=>island.reduce((sum,p)=>sum+p[k],0)/island.length);shape(island,[],.07,bank);shape(grow(island,center,.91),[],.085,habitat)}
@@ -71,7 +71,7 @@ export function buildSepulvedaBasin({material,box,panel,beam,cylinder,shape,quad
    const x=lake.center[0]+(hash(i+17)-.5)*(lake.bounds[2]-lake.bounds[0])*.72,z=lake.center[1]+(hash(i+51)-.5)*(lake.bounds[3]-lake.bounds[1])*.68;
    if(lake.islands.some(p=>basinInsidePolygon(x,z,p)))continue;
    const length=5+hash(i+11)*12,points=Array.from({length:7},(_,j)=>[x-length/2+length*j/6,z+Math.sin(j/6*Math.PI)*.4]);
-   ribbon(points,.09,.038,ripple);
+   if(points.every(p=>basinInsidePolygon(...p,lake.outline)))ribbon(points,.09,.038,ripple);
   }
  }
  ribbon(basinCreek.points,basinCreek.halfWidth+2.2,-.01,bank);
@@ -195,26 +195,69 @@ export function buildSepulvedaBasin({material,box,panel,beam,cylinder,shape,quad
  // Concrete outlet piers and a separate high control house create the dam's
  // characteristic central works without obstructing the drivable crest.
  for(const s of basinStructures){
-  slab(s.bounds,s.height,s.height-s.base,concrete);
   if(s.id==='dam-control-house'){
+   slab(s.bounds,s.height,s.height-s.base,concrete);
    slab(s.bounds,s.height,.19,darkConcrete);
    const [w,n,e,south]=s.bounds;
    for(let x=w+7;x<e-3;x+=13)for(const z of [n-.12,south+.12])panel([x-4,z],[x+4,z],17.55,1.32,.07,dark);
    for(const x of [w+2,e-2])for(const z of [n+2,south-2])beam([x,z],baseHeight(x,z),[x,z],14,.22,darkConcrete);
    if(snowCaps)shape(rect(s.bounds),[],s.height+.012,snowCaps);
   }else if(s.id.startsWith('outlet-pier')){
-   slab([s.bounds[0]-.6,s.bounds[1]-.6,s.bounds[2]+.6,s.bounds[3]+.6],s.height,.18,darkConcrete);
+   // The upstream wall is nearly vertical. The downstream nose widens
+   // toward its foot, like the fins on the actual spillway.
+   const [w,n,e,f]=s.bounds,top=f-14,x=(w+e)/2;
+   slab([w,n,e,top],s.height,s.height,darkConcrete);
+   const point=(x,t)=>at([x,f-14*t],t*s.height);
+   for(let j=0;j<5;j++){
+    const a=j/5,b=(j+1)/5;
+    quad([point(w,a),point(e,a),point(e,b),point(w,b)],concrete);
+    quad([point(w,a),point(w,b),at([w,top],s.height*b),at([w,top],s.height*a)],darkConcrete);
+    quad([point(e,a),at([e,top],s.height*a),at([e,top],s.height*b),point(e,b)],darkConcrete);
+    if(j)beam([w,f-14*a],s.height*a,[e,f-14*a],s.height*a,.031,darkConcrete);
+   }
+   slab([w-.25,n-.25,e+.25,top+.25],s.height,.15,concrete);
+   cylinder([x,top-2.2],s.height+.43,.34,.86,darkConcrete);
+   beam([x,top-2.2],s.height+.68,[x,top-2.2],s.height+3.09,.079,metal);
+   cylinder([x,top-2.2],s.height+3.11,.119,.27,paint);
+   for(const side of [w,e]){
+    for(const y of [9.15,9.47,9.81])beam([side,-977],y,[side,top],y,.053,metal);
+    for(const z of [top,top-7])beam([side,z],8.8,[side,z],9.84,.057,metal);
+   }
+   for(const y of [9.15,9.47,9.81])beam([w,top],y,[e,top],y,.053,metal);
   }
  }
  const piers=basinStructures.filter(s=>s.id.startsWith('outlet-pier')),out=d.outlet.center;
+ const serviceDeck=d.serviceBridge,[west,north,east,south]=serviceDeck.bounds;
+ slab(serviceDeck.bounds,serviceDeck.height,.69,concrete);
+ for(const z of [north,south]){
+  for(const y of [9.15,9.47,9.81])beam([west,z],y,[east,z],y,.059,metal);
+  for(let x=west;x<=east;x+=8)beam([x,z],serviceDeck.height,[x,z],9.84,.063,metal);
+ }
  for(let i=1;i<piers.length;i++){
   const a=piers[i-1].bounds[2],b=piers[i].bounds[0];
-  panel([a,out[1]+30],[b,out[1]+30],6.7,4.1,.25,concrete);
-  panel([a+.7,out[1]+30.5],[b-.7,out[1]+30.5],2.3,4.15,.11,dark);
-  for(let x=a+2;x<b-1;x+=3)beam([x,out[1]+30.85],.32,[x,out[1]+30.85],4.15,.055,metal);
+  function soffit(t,z,top=false){
+   const x=a+(b-a)*t;
+   return at([x,z],top?serviceDeck.height-.66:serviceDeck.base+.76*Math.sin(t*Math.PI));
+  }
+  for(let j=0;j<9;j++){
+   const u=j/9,v=(j+1)/9;
+   quad([soffit(u,south),soffit(v,south),soffit(v,south,true),soffit(u,south,true)],concrete);
+   quad([soffit(v,north),soffit(u,north),soffit(u,north,true),soffit(v,north,true)],concrete);
+   quad([soffit(u,north),soffit(v,north),soffit(v,south),soffit(u,south)],darkConcrete);
+  }
+  // Fixed shadow on the apron beneath each open span, including low detail.
+  for(const [n,f,m] of [[north-2,north,darkConcrete],[north,south,dark],[south,south+3,darkConcrete]]){
+   const p=(x,z)=>at([x,z],baseHeight(x,z)+.021);
+   quad([p(a,f),p(b,f),p(b,n),p(a,n)],m);
+  }
  }
- shape(rect([out[0]-80,out[1]+34,out[0]+80,out[1]+75]),[],-.006,darkConcrete);
- ribbon([out,[out[0],out[1]+75]],basinCreek.halfWidth,.04,reserveWater);
+ slab(d.apron,.006,1.84,concrete);
+ for(let x=out[0]-93;x<out[0]+106;x+=23)panel([x,-959],[x,out[1]+89],.013,.008,.031,darkConcrete);
+ for(let z=-940;z<out[1]+88;z+=21)panel([out[0]-106,z],[out[0]+106,z],.013,.008,.031,darkConcrete);
+ // The summer trickle bends east onto the concrete channel, then
+ // descends to the same bed and low flow as the downstream river.
+ ribbon([[out[0],-960],[-619,-950],[-614,-941],[-602,-934],[-582,-931],
+  [-553,-930],[-514,-930],[-504,-930,-.9],[-492,-930,-1.81]],basinCreek.halfWidth,.04,reserveWater);
 
  // Recreation field, picnic grove and a compact lakeside shade shelter.
  const ball=basinRecreation.ballfield,bc=ball.center;

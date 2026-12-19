@@ -2,7 +2,7 @@
 // exploration journal and vehicle unlocks keep their own catalogs.
 import {places,placeForEra} from './plan.mjs';
 import {modernPlaces} from './modern-galleria-plan.mjs';
-import {valleyName,valleyLandmarks,valleyStops} from './valley-places-plan.mjs';
+import {valleyName,valleyLandmarks} from './valley-places-plan.mjs';
 import {valleyJunctions} from './valley-junctions.mjs';
 import {onSepulveda,onVentura} from './road-grid.mjs';
 
@@ -56,7 +56,7 @@ const entries=[
  ['target',1,'Sepulveda & Burbank','Target',[237,-1342]],
  ['wendys',5,'Sepulveda · west side','Wendy’s',[344,-1682]],
  ['los-angeles-river',1,'Sepulveda bridge','L.A. River',[512,-818]],
- ['interchange-overlook',1,'Sepulveda · north of the Galleria','101 / 405',[-186,-633]],
+ ['interchange-overlook',1,'101 · above the 405','101 / 405',[-275,-674]],
  ['la-reina-theatre',1,'Ventura · west of Van Nuys','La Reina'],
  ['blockbuster-video',1,'Ventura · east of Sepulveda','Blockbuster'],
  ['house-of-billiards',1,'Ventura Boulevard','Billiards'],
@@ -79,12 +79,20 @@ export function getValleyDirectory(era){
   return {id,key,name,label,address,region,featured:!!featured,point:point??(site?[site.x,site.z]:source.p),source};
  });
 }
+// A visit often places the player across the road, in front of a
+// different building. The selected stop wins only at the arrival point.
+const arrivals=new Map();
+function activeArrival(era,id){
+ if(era==='wilderness')return;
+ if(!arrivals.has(era))arrivals.set(era,new Map(getValleyDirectory(era).map(o=>[o.id,o])));
+ return arrivals.get(era).get(id);
+}
 const near=(x,z,[w,n,e,s])=>x>=w&&x<=e&&z>=n&&z<=s;
 const long=s=>s.replace(/ Bl$/,' Boulevard').replace(/ Av$/,' Avenue').replace(/ St$/,' Street');
 const short=s=>s.replace(/ (Bl|Av|St)$/,'');
 export function valleyLocation(x,z,y,era,viewId){
- const active=valleyStops.find(stop=>stop.id===viewId);
- if(active&&Math.abs(y-(active.height??0))<.44&&Math.hypot(x-active.p[0],z-active.p[1])<13)return valleyName(active,era);
+ const arrival=activeArrival(era,viewId),active=arrival?.source;
+ if(active&&arrival.key!=='galleria'&&Math.abs(y-(active.height??0))<.44&&Math.hypot(x-active.p[0],z-active.p[1])<13)return arrival.name;
  const at=valleyLandmarks.find(o=>near(x,z,o.lot));
  if(at&&y<at.h+3)return valleyName(at,era);
  if(x>=-754&&x<=-329&&z>=-2993&&z<=-2473)return 'The Japanese Garden';

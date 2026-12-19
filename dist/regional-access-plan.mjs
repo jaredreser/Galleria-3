@@ -38,6 +38,7 @@ export const regionalAccessRoads=freeze([
  road('east-valley-link','East Valley river bridge',[[501,-415],[935,-415],[1160,-345],[vanNuysX,-125]]),
  road('north-neighborhood-underpass','Recreation access',[[-1060,-415],[501,-415]]),
  road('south-neighborhood-underpass','South neighborhood',[[-1060,1100],[sepulvedaCenterX(1100),1100]]),
+ road('dam-runup','Sepulveda Dam service drive',[[-870,340],[-870,-892]],15),
  road('moorpark','Moorpark Street',[[balboaX,25],[-1060,25],[-810,25],[-800,60],[-695,60]],15),
  road('haskell','Haskell Avenue',[[-1460,-3520],[-1460,n]],14),
  road('saticoy','Saticoy Street',[[w,-4450],[-1320,-4450]],17),

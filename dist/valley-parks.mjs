@@ -17,7 +17,6 @@ function course(k,n,x,z,len,w){
  }
 }
 function golf(at){
- const k=at(0,0);
  // Balboa and Encino occupy the floodplain south of the river.
  for(const [i,[x,z,len,w]] of [
   [-1755,-1920,381,84],[-1647,-1970,258,93],[-1538,-1943,228,88],
@@ -27,9 +26,9 @@ function golf(at){
   [-1031,-2231,276,87],[-900,-2202,247,91],
   [-952,-3411,429,83],[-824,-3417,475,96],[-697,-3501,324,88],
   [-575,-3549,221,91],[-437,-3584,136,86]
- ].entries())course(k,i,x,z,len,w);
+ ].entries())course(at(x,z),i,0,0,len,w);
  for(const [x,z] of [[-1077,-2488],[-944,-2368],[-902,-2611],[-972,-2871],[-852,-3400]]){
-  k.disk(x,z,.016,25,39,0x618d80,26,.087);
+  at(x,z).disk(0,0,.016,25,39,0x618d80,26,.087);
  }
  for(const o of valleyLandmarks.filter(o=>o.kind==='club')){
   const g=at(o.x,o.z,o.face),w=o.w,d=o.d,h=o.h,v=d*.5;
@@ -57,7 +56,7 @@ function golf(at){
   }
  }
  for(let i=0;i<5;i++){
-  const x=-1451+i*59,z=-1528-i*12;
+  const k=at(-1451+i*59,-1528-i*12),x=0,z=0;
   k.bar([x,0,z],[x,12.6,z],.21,steel);
   k.block(x,z,12.6,8.2,2,1.19,chrome);
   for(let j=0;j<3;j++)k.wall(x+(j-1)*2.58,z-1.1,12.77,2.21,.67,undefined,2,0xffeccc);
@@ -131,19 +130,18 @@ export function gateGarden(k){
  for(const z of [-2916,-2882])k.block(-735,z,0,2.8,2.69,2.7,0x695030);
 }
 function lake(at){
- const k=at(0,0);
  // Tree-lined walk with flowering cherries in the later decades.
  for(let j=0;j<17;j++){
   const x=-1746+31*j,z=-2518+Math.sin(j*1.32)*7;
   if(x>-1480&&x<-1292||x>-1598&&x<-1514)continue;
-  k.period('brick',()=>shadeTree(k,x,z,7+j%3,j));
+  const k=at(x,z);
+  k.period('brick',()=>shadeTree(k,0,0,7+j%3,j));
   k.period('late',()=>{
-   k.bar([x,0,z],[x,3.36,z],.22,0x695545);
+   k.bar([0,0,0],[0,3.36,0],.22,0x695545);
    for(let n=0;n<5;n++){
-    const a=x+Math.sin(n*2.4)*7,v=z+Math.cos(n*2.4)*6,h=3.57+n%3*.67;
-    k.bar([x,2,z],[a,h,v],.14,0x665041);
-    k.drum(a,v,h-.45,4,4,.86,0xbe8d88,6,1.52,false);
-    k.drum(a,v,h+.41,6.1,6.1,1.14,n%2?0xe6bba9:0xf0caba,7,.44);
+    const a=Math.sin(n*2.4)*7,v=Math.cos(n*2.4)*6,h=3.57+n%3*.67;
+    k.bar([0,2,0],[a,h,v],.14,0x665041);
+    k.canopy(a,v,h+.46,6.8,6.4,1.56,[0xa06569,0xe6bba9,0xffdfd5],n,7);
    }
   });
  }
@@ -156,8 +154,9 @@ function lake(at){
   for(const s of [-1,1])g.bar([s*2,.37,-2],[s*2,1.59,-2],.071,chrome);
   g.block(0,-1,1.61,6.13,6,.13,paint);
  }
- k.block(-1426,-2484,.02,14.3,7,2.63,0xa07a58);
- k.hip(-1426,-2484,2.65,17,11,.75,0x506c69);
- k.label(-1426,-2480.22,1.4,13,.68,k.art.sign('BOAT RENTALS','#245d65','#ffefbf'));
+ const k=at(-1426,-2484);
+ k.block(0,0,.02,14.3,7,2.63,0xa07a58);
+ k.hip(0,0,2.65,17,11,.75,0x506c69);
+ k.label(0,3.78,1.4,13,.68,k.art.sign('BOAT RENTALS','#245d65','#ffefbf'));
 }
 export function buildParks(at){golf(at);track(at);recPark(at);lake(at)}

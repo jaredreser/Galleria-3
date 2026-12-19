@@ -159,16 +159,22 @@ export function paintValleyMap(g,width,height,{center,zoom=1,entries=[],active,p
  }
  const inside=entries.map(o=>({...o,xy:P(o.point)})).filter(({xy})=>fits(...xy,5));
  const selected=inside.find(e=>e.key===active);
- for(const {xy:[x,y],featured} of inside)if(featured||zoom>1.75)reserve(x,y,10,10);
+ const fullLabels=zoom>1.36||width>790;
+ // Reserve every visible dot before fitting a neighboring label. At the
+ // smallest scale, place the major landmarks before filling in minor pins.
+ for(const o of inside)if(o.featured||fullLabels||o===selected)reserve(...o.xy,11,11);
  function marker(o,highlight){
   const {xy:[x,y],label,featured}=o,r=highlight?7:featured?4.65:zoom>1.4?4.2:3.25;
   const color=highlight?'#a12c18':featured?brick:'#53614b';
-  if(!highlight&&!featured&&zoom<=1.36&&width<=790&&!clear(x,y,7.5,7.5))return;
+  if(!highlight&&!featured&&!fullLabels){
+   if(!clear(x,y,8,8))return;
+   reserve(x,y,8,8);
+  }
   if(highlight)dot(x,y,r+5,'#b7462644');
   dot(x,y,r+1.36,'#fffbeb');dot(x,y,r,color);
   if(featured||highlight)dot(x,y,1.46,'#fff4cf');
   const hit={id:o.key,x,y,r:r+7};marks.push(hit);
-  if(!(highlight||featured||zoom>1.36||width>790))return;
+  if(!(highlight||featured||fullLabels))return;
   const fs=highlight?font+1:featured?font:font*.92;
   g.font='bold '+fs+'px Arial';const length=g.measureText(label).width+7,h=fs+4;
   const dx=length/2+r+2,dy=h/2+r+2,dir=x>width*.62?-1:1;
@@ -184,7 +190,7 @@ export function paintValleyMap(g,width,height,{center,zoom=1,entries=[],active,p
    hit.box=[a-length/2,b-h/2,a+length/2,b+h/2];
   }
  }
- for(const o of inside)if(o!==selected)marker(o,false);
+ for(const featured of [true,false])for(const o of inside)if(o!==selected&&o.featured===featured)marker(o,false);
  if(selected)marker(selected,true);
  if(player){
   const [x,y]=P(player);g.save();g.translate(x,y);g.rotate(heading);

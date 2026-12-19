@@ -107,11 +107,32 @@ export function buildVanNuysAirport(api){
   box([x,-1103.8],1.65,3.40,1.9,.055,glass);for(const dx of [-5.5,0,5.5])box([x+dx,-1103.6],1.65,.055,1.98,.08,dark);
  }
  art([715,-1103.4],[767,-1103.4],3.30,.56,airportSign);
+ // The airside windows face the tie-downs. Repeat the name board on
+ // this elevation so the field can be identified from the runway.
+ for(let j=0;j<6;j++){
+  const z=-1147+j*7.64;
+  box([776.15,z],1.44,.064,1.87,2.13,glass);
+  box([776.27,z],1.44,.074,1.87,.058,dark);
+ }
+ box([776.3,-1128],2.49,.28,.12,14.89,blue);
+ art([776.28,-1105.5],[776.28,-1150.5],3.11,.99,airportSign);
  const t=site.tower;
  rect(t.base,t.stemHeight/2,t.stemHeight,pale);rect(t.cabin,(t.cabinBottom+t.cabinTop)/2,t.cabinTop-t.cabinBottom,glass);rect(t.roof,(t.cabinTop+t.roofTop)/2,t.roofTop-t.cabinTop,roof);
  for(const x of [t.cabin[0],(t.cabin[0]+t.cabin[2])/2,t.cabin[2]])for(const z of [t.cabin[1],t.cabin[3]])box([x,z],10.125,.065,2.65,.065,dark);
  for(const z of [t.cabin[1],(t.cabin[1]+t.cabin[3])/2,t.cabin[3]])for(const x of [t.cabin[0],t.cabin[2]])box([x,z],10.125,.065,2.65,.065,dark);
  for(const z of [t.cabin[1],t.cabin[3]])panel([t.cabin[0],z],[t.cabin[2],z],9.09,.12,.08,blue);
+ for(const x of [t.cabin[0],t.cabin[2]]){
+  panel([x,t.cabin[1]],[x,t.cabin[3]],9.09,.12,.08,blue);
+  for(let n=1;n<6;n++){
+   const z=t.cabin[1]+n*4.8;
+   box([x,z],10.24,.10,2.4,.069,dark);
+  }
+ }
+ for(const side of [-1,1]){
+  const z=-1140.5+side*9.58;
+  box([700.5,z],8.19,5.93,.74,.062,blue);
+  for(let j=0;j<3;j++)box([696+j*4.46,z],5.51,.51,3.84,.076,glass);
+ }
  if(snowCaps){floor(terminal.bounds,terminal.height+.17,snowCaps);floor(t.roof,t.roofTop+.012,snowCaps)}
  const board=site.entranceSign;
  for(const p of board.posts)cylinder(p,board.bottom/2,.085,board.bottom,metal);

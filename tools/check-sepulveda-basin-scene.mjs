@@ -3,6 +3,7 @@ import * as T from '../dist/vendor/three.module.min.js';
 import {world,SCALE,heightAt} from '../dist/plan.mjs';
 import {basinDam,basinDamSurfaceAt,basinBridges,basinStructures,basinParkSolids,
  basinHeightAt,basinSolidHeight,basinInsideRect,basinDamCeiling,basinLakes,basinTrails,futureAirportParcel} from '../dist/sepulveda-basin-plan.mjs';
+import {regionalRiverBridges,regionalAccessHeight} from '../dist/regional-access-plan.mjs';
 import {distantBuildings} from '../dist/distant-neighborhood.mjs';
 
 // Construct the real integrated scene. GPU appearance is reviewed separately;
@@ -63,7 +64,7 @@ for(const x of [-235,-190,-160,-130,-100,-60,-48])for(const z of [-225,-210,-195
 }
 assert(!basinStructures.some(s=>s.id.startsWith('east-launch')),'The former east-ramp piers and beams are removed');
 assert(basinLakes[0].outline.every(p=>p[0]<-1060),'All Lake Balboa water remains west of Hayvenhurst');
-assert(basinDam.bounds[0]>-1060,'The complete dam approach remains east of Hayvenhurst');
+assert(basinDam.crest[0]>-1060&&basinDam.bounds[0]>-1850,'The spillway and crest lie east of Hayvenhurst, and its access drive begins east of Balboa');
 let trailSamples=0;
 for(const trail of basinTrails)for(let i=1;i<trail.points.length;i++){
  const a=trail.points[i-1],b=trail.points[i],steps=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/2);
@@ -73,11 +74,13 @@ for(const trail of basinTrails)for(let i=1;i<trail.points.length;i++){
  }
 }
 
-const bridge=basinBridges.find(b=>b.id==='river-access-bridge'),bx=(bridge.bounds[0]+bridge.bounds[2])/2;
+const decks=[];
+shared.traverse(node=>{if(node.isMesh&&node.material?.name==='Street pavement asphalt')decks.push(node)});
+const bridge=regionalRiverBridges.find(b=>b.id==='balboa-river-bridge'),bx=(bridge.bounds[0]+bridge.bounds[2])/2;
 let bridgeSamples=0;
 for(let z=bridge.bounds[1]+3;z<bridge.bounds[3]-3;z+=5){
- const hit=cast([bx,z],3)[0];assert(hit&&hit.point.y>=0&&hit.point.y<.07,'River access bridge has a visible pavement gap');
- assert.equal(basinHeightAt(bx,z,0),0,'River bridge must preserve ground walking elevation');bridgeSamples++;
+ const hit=cast([bx,z],3,down,10,decks)[0];assert(hit&&hit.point.y>=0&&hit.point.y<.07,'River access bridge has a visible pavement gap');
+ assert.equal(regionalAccessHeight(bx,z,0),0,'River bridge must preserve ground walking elevation');bridgeSamples++;
 }
 for(const s of basinStructures){
  const p=[(s.bounds[0]+s.bounds[2])/2,(s.bounds[1]+s.bounds[3])/2];

@@ -1,3 +1,4 @@
+import {tunnelHeight} from './valley-grid.mjs';
 import {parkFloor,velodrome} from './valley-recreation-plan.mjs';
 // Coordinates share the original .31 m tracing grid. Heights are metres.
 // +v is the street-facing wall. Lots, facade directions, visitor views and
@@ -73,19 +74,19 @@ export const valleyLots=[...valleyLandmarks,...valleyBlocks.map((b,i)=>site('fro
 
 const views=[
  ['station-83',[-1832,-205],.073,58],['balboa-donuts',[-1850,-4107]],['birmingham-high',[-2034,-3117]],
- ['balboa-golf',[-1618,-2011],-.075,67,[-1653,-2065]],['encino-velodrome',[-2225,-2046],-.079,73,[-2152,-2127]],
+ ['balboa-golf',[-1511,-1648],.072,65,[-1592,-1734]],['encino-velodrome',[-2225,-2046],-.079,73,[-2152,-2127]],
  ['woodley-lakes',[-899,-2705],-.064,60,[-955,-2751]],['japanese-garden',[-595,-2590],.025,56,[-570,-2765]],
  ['tillman',[-477,-2808],.086,66],['flyaway',[-205,-4491]],['beeps',[-146,-4137],.112,65],
- ['sherman-muffler',[380,-4148]],['fickett-towers',[857,-4127],.24],
- ['valley-presbyterian',[735,-3523],.14,64],['sepulveda-drive-in',[497,-2591],.064],
+ ['sherman-muffler',[380,-4148]],['fickett-towers',[826,-4118],.258,63],
+ ['valley-presbyterian',[819,-3516],.129,62],['sepulveda-drive-in',[497,-2591],.064],
  ['fox-van-nuys',[1683,-3150],.165],['firestone',[1649,-3346]],['harts',[1662,-3054]],
  ['van-nuys-city-hall',[1632,-2784],.208,61],['law-dogs',[1652,-2690]],
- ['pollard-chevrolet',[1664,-2291]],['bills-burgers',[1056,-2237]],['iceland',[1699,-2299]],
- ['van-nuys-wash',[1652,-1549]],['sherman-oaks-hospital',[1663,-1203],.115],
+ ['pollard-chevrolet',[1664,-2291]],['bills-burgers',[1056,-2237]],['iceland',[1694,-2513],.08,60,[1810,-2404]],
+ ['van-nuys-wash',[1652,-1549]],['sherman-oaks-hospital',[1652,-1138],.15,66],
  ['sherman-oaks-park',[1804,-1074],-.045,67,[1776,-976]],['lamplighter',[1651,-864]],['sherman-oaks-cinema',[1659,219],.064]
 ];
 export const valleyStops=[
- makeStop('sherman-tunnel','Sherman Way runway tunnel',[-1144,-4139],[-657,-4141],-.07,64),
+ {...makeStop('sherman-tunnel','Sherman Way runway tunnel',[-1015,-4139],[-657,-4141],-.022,61),height:tunnelHeight(-1015)},
  ...views.map(([id,p,pitch,fov,look])=>{
   const {name,x,z}=valleyLandmarks.find(l=>l.id===id);
   return {...makeStop(id,name,p,look??[x,z],pitch,fov),height:parkFloor(...p)??0};

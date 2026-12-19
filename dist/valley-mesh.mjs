@@ -24,11 +24,18 @@ class VertexBatch{
   this.points=allocate(Float32Array,n*3,this.points);
   this.colors=allocate(Uint8Array,n*3,this.colors);
   this.uv=allocate(Uint16Array,n*2,this.uv);
-  this.index=allocate(Uint16Array,n*1.5,this.index);
+  if(!this.index)this.index=new Uint16Array(n*1.5);
+ }
+ room(vertices,indices){
+  if(this.count+vertices>this.capacity)this.reserve(Math.max(this.capacity*2,this.count+vertices));
+  if(this.used+indices>this.index.length){
+   const next=new Uint16Array(Math.max(this.index.length*2,this.used+indices));
+   next.set(this.index);this.index=next;
+  }
  }
  face(four){
   const i=this.count;
-  if(i+4>this.capacity)this.reserve(this.capacity*2);
+  this.room(4,6);
   const a=this.index,j=this.used;
   a[j]=i;a[j+1]=i+1;a[j+2]=i+2;
   if(four){a[j+3]=i;a[j+4]=i+2;a[j+5]=i+3}
@@ -88,6 +95,34 @@ export function createValleyMesh(parent,world){
    vertex(a,rgb,uv[0],uv[1]);vertex(d,rgb,uv[2],uv[1]);vertex(e,rgb,uv[2],uv[3]);
    if(f)vertex(f,rgb,uv[0],uv[3]);
    if(snow)b.snow.push(i,f?4:3,rgb);
+  }
+  // The crowns share vertices and normals around each irregular ring.
+  // Branch tips shade the underside and sunlit leaves lighten the top.
+  function canopy(x,z,y,rx,rz,height,colors,seed,n=7,wide=true){
+   const N=wide?3:2,base=b.count,uv=art.blank;
+   b.room(n*N+2,n*N*6);
+   const add=(point,tint)=>vertex(point,paint(tint),uv[0],uv[1]);
+   const tri=(i,j,k)=>{
+    b.index[b.used++]=i;b.index[b.used++]=j;b.index[b.used++]=k;
+   };
+   add([x,y-height*.61,z],colors[0]);
+   for(let j=0;j<N;j++){
+    const f=j/(N-1),w=j===0?.77:j===N-1?.69:1;
+    for(let i=0;i<n;i++){
+     const a=i*TAU/n+seed+.19*j,r=w*(1+.113*Math.cos(i*9.4+j+seed));
+     const lift=.75*f-.31+.135*Math.sin(i*9.11+seed+j);
+     add([x+rx*(r*Math.cos(a)+.09*f),y+height*lift,z+rz*(r*Math.sin(a)-.06*f)],
+      colors[j===0?0:j===N-1&&Math.cos(i+seed)>.1?2:1]);
+    }
+   }
+   const top=b.count;
+   add([x+.16*rx,y+.73*height,z-.15*rz],colors[2]);
+   for(let i=0;i<n;i++){
+    let a=base+1+i,d=base+1+(i+1)%n;
+    tri(base,a,d);
+    for(let j=1;j<N;j++){tri(a,a+n,d+n);tri(a,d+n,d);a+=n;d+=n}
+    tri(a,top,d);
+   }
   }
   function shadow(x,z,w,d,rect=false,y=.058){
    const l=x-w/2,r=x+w/2,n=z-d/2,f=z+d/2;
@@ -152,7 +187,7 @@ export function createValleyMesh(parent,world){
    function pt(p,i,j){return [p[0]+r*(i*u+j*v*y/len)/M,p[1]+r*j*flat/len,p[2]+r*(i*v-j*u*y/len)/M]}
    for(const [i,j] of [[1,1],[1,-1],[-1,-1],[-1,1]])quad(pt(a,i,j),pt(a,j,-i),pt(d,j,-i),pt(d,i,j),color);
   }
-  return {art,trim,period,quad,slab,shadow,wall,label,block,disk,drum,hip,bar};
+  return {art,trim,period,quad,canopy,slab,shadow,wall,label,block,disk,drum,hip,bar};
  }
  function finish(){
   const {map,tileCount,restore}=art.finish();

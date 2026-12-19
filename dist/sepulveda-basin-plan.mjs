@@ -1,6 +1,6 @@
 import {valleyBounds} from './valley-grid.mjs';
 import {collisionParts} from './vehicle-scenery-policy.mjs';
-import {roundStreetPath,onStreetSurface} from './street-geometry.mjs';
+import {roundStreetPath,onStreetSurface,offsetStreetPath,streetRingArea} from './street-geometry.mjs';
 // Lake Balboa, Woodley, the wildlife reserve and the dam in the basin
 // north of the 101. The river separates the picnic grounds and golf courses.
 const freeze=Object.freeze,M=.31,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -12,7 +12,7 @@ export const basinLandingClearances=freeze([
  rect([-960,-2050,-790,-1250]),rect([-550,-1170,72,-1040])
 ]);
 export const basinLandingClearance=basinLandingClearances[0];
-const physicsBounds=basinBounds;
+const physicsBounds=rect([...basinBounds.slice(0,3),-891]);
 export const basinInsideRect=(x,z,b,margin=0)=>x>=b[0]-margin&&x<=b[2]+margin&&z>=b[1]-margin&&z<=b[3]+margin;
 export function basinInsidePolygon(x,z,poly){
  let hit=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){
@@ -61,8 +61,15 @@ export const basinBridges=freeze([
 const loop=(lake,scale)=>freeze(lake.outline.map(([x,z])=>point([lake.center[0]+(x-lake.center[0])*scale,lake.center[1]+(z-lake.center[1])*scale])).concat([point([lake.center[0]+(lake.outline[0][0]-lake.center[0])*scale,lake.center[1]+(lake.outline[0][1]-lake.center[1])*scale])]));
 const wet=([x,z])=>point([x+90,-2230+(z+2210)*.72]);
 const bal=([x,z])=>point([x-255,z-360]);
+// Offsetting each edge keeps the path out of the water on the two deep
+// reentrant coves, where radial scaling from the lake centre cuts across.
+export function balboaShoreline(distance){
+ const ring=basinLakes[0].outline;
+ return offsetStreetPath([ring.at(-1),...ring,ring[0],ring[1]],
+  -distance*Math.sign(streetRingArea(ring))).slice(1,-1);
+}
 export const basinTrails=freeze([
- freeze({id:'balboa-promenade',name:'Lake Balboa promenade',width:9,points:loop(basinLakes[0],1.10),paved:true}),
+ freeze({id:'balboa-promenade',name:'Lake Balboa promenade',width:9,points:freeze(balboaShoreline(13).map(point)),paved:true}),
  freeze({id:'wildlife-trail',name:'Wildlife Lake trail',width:6,points:loop(basinLakes[1],1.17),paved:false}),
  freeze({id:'reserve-entrance-path',name:'Reserve path',width:7,points:freeze([[-700,-2100],[-687,-2130],[-685,-2149.36],[-702,-2149.36]].map(point))}),
  freeze({id:'south-reserve-loop',name:'South Reserve trail',width:6,points:freeze([[-700,-2010],[-630,-2015],[-555,-1990],[-550,-1935],[-630,-1910],[-700,-1940],[-700,-2010]].map(point))}),
@@ -78,17 +85,21 @@ const northApproach=freeze({centerX:northLaunch.centerX,direction:-1,startZ:-920
 // The east stunt uses paint on the existing level crest. No extra ramp,
 // cantilever, piers or raised collision surface extends toward the freeway.
 const eastLaunch=freeze({id:'east',axis:'x',direction:1,centerZ:-1110,halfWidth:13.5,startX:-645,lipX:-555,startHeight:14,height:14,
- boost:freeze({forwardSpeed:44,verticalSpeed:7})});
+ // At 44 m/s the trailer needs ~2.12 s to clear the relocated 405.
+ boost:freeze({forwardSpeed:44,verticalSpeed:9})});
 export const basinDam=freeze({
  name:'Sepulveda Dam',bounds:rect([-1240,-1260,-435,-960]),crest:rect([-950,-1124,-555,-1096]),height:14,
  westToe:point([-1240,-1110,0]),westCrest:point([-950,-1110,14]),
  crestPoints:freeze([[-1240,-1110,0],[-950,-1110,14],[-555,-1110,14]].map(point)),
  launch:northLaunch,eastLaunch,launches:freeze([northLaunch,eastLaunch]),northApproach,
+ apron:rect([-726,-960,-514,-891]),
  outlet:freeze({center:point([-620,-980]),width:140,depth:70}),
+ serviceBridge:freeze({bounds:rect([-692,-990,-551,-977]),base:7.3,height:8.8}),
  controlHouse:freeze({bounds:rect([-714,-1160,-656,-1130]),base:14,height:20.5})
 });
 export const basinStructures=freeze([
  freeze({id:'dam-control-house',...basinDam.controlHouse}),
+ freeze({id:'dam-service-bridge',...basinDam.serviceBridge}),
  ...Array.from({length:6},(_,i)=>freeze({id:'outlet-pier-'+i,bounds:rect([-692+i*27,-1020,-686+i*27,-948]),base:0,height:8.8}))
 ]);
 export const basinRecreation=freeze({
@@ -118,11 +129,11 @@ for(const x of [basinRecreation.birdLookout.bounds[0]+.6,basinRecreation.birdLoo
 export const basinParkSolids=freeze(parkSolids);
 const physicalSolids=freeze([...basinStructures,...basinParkSolids]);
 export const basinPlaces=freeze([
- freeze({id:'sepulveda-dam',name:'Sepulveda Dam',label:'Sepulveda Dam',kind:'basin',point:point([-1305,-1020]),spawn:point([-580,-848]),look:point([-645,-1041]),area:'Sepulveda Basin',description:'Climb the western approach, then take the north jump or follow the east-facing boost arrows to leap over the 405.'}),
+ freeze({id:'sepulveda-dam',name:'Sepulveda Dam',label:'Sepulveda Dam',kind:'basin',point:point([-1305,-1020]),spawn:point([-529,-901]),look:point([-646,-987]),area:'Sepulveda Basin',description:'Climb the western approach, then take the north jump or follow the east-facing boost arrows to leap over the 405.'}),
  freeze({id:'lake-balboa',name:'Lake Balboa',label:'Lake Balboa',kind:'basin',point:point([-1460,-2475]),spawn:point([-1440,-2493]),look:point([-1402,-2548]),area:'Sepulveda Basin',description:'Waterfront promenade, picnic lawns and recreation grounds east of Balboa Boulevard.'}),
  freeze({id:'wildlife-lake',name:'Wildlife Lake & Reserve',label:'Wildlife Lake & Reserve',kind:'basin',point:point([-628.5,-2176]),spawn:point([-628.5,-2176]),look:point([-560,-2230]),height:.12,area:'Sepulveda Basin',description:'A quieter lake with a nesting island, reeds, birds and nature trails.'})
 ]);
-export const basinStops=freeze(basinPlaces.map(p=>freeze({id:p.id,name:p.name,p:p.spawn,target:p.look,height:p.height??0,level:0,pitch:p.id==='sepulveda-dam'?.085:p.id==='wildlife-lake'?.014:-.057,fov:p.id==='sepulveda-dam'?68:p.id==='wildlife-lake'?66:72,outdoor:true,regional:true,shared:true})));
+export const basinStops=freeze(basinPlaces.map(p=>freeze({id:p.id,name:p.name,p:p.spawn,target:p.look,height:p.height??0,level:0,pitch:p.id==='sepulveda-dam'?.091:p.id==='wildlife-lake'?.014:-.057,fov:p.id==='sepulveda-dam'?63:p.id==='wildlife-lake'?66:72,outdoor:true,regional:true,shared:true})));
 export function basinWaterAt(x,z){
  if(!basinInsideRect(x,z,physicsBounds))return null;
  for(const lake of basinLakes)if(basinInsideRect(x,z,lake.bounds)&&basinInsidePolygon(x,z,lake.outline)&&!lake.islands.some(p=>basinInsidePolygon(x,z,p)))return lake;
@@ -142,6 +153,7 @@ export function basinDamSurfaceAt(x,z,{ignoreLaunch=false}={}){
  return d.height*longitudinal*cross;
 }
 export function basinDamCeiling(x,z){
+ if(basinInsideRect(x,z,basinDam.serviceBridge.bounds))return basinDam.serviceBridge.base;
  const L=basinDamLaunchAt(x,z);return L?.openUnderside?basinDamSurfaceAt(x,z)-L.thickness:Infinity;
 }
 export function basinDamRaisedHeight(x,z,previous,options={}){
@@ -152,6 +164,7 @@ export function basinDamRaisedHeight(x,z,previous,options={}){
 }
 function bridgeAt(x,z){return basinBridges.find(b=>basinInsideRect(x,z,b.bounds))?.height}
 function deckAt(x,z){
+ if(basinInsideRect(x,z,basinDam.apron))return 0;
  for(const d of [basinRecreation.boatDock,basinRecreation.birdLookout])if(basinInsideRect(x,z,d.bounds))return d.height;
  for(const p of basinTrails)if(p.height!==undefined&&basinPathDistance(x,z,p.points)<p.width/2)return p.height;
  return undefined;
@@ -203,11 +216,13 @@ export function basinHeightAt(x,z,previous,{vehicle=false,bodyHeight=1.64,ignore
  const L=basinDamLaunchAt(x,z);
  if(L?.openUnderside&&previous+bodyHeight<basinDamCeiling(x,z)-.05)dam=basinDamSurfaceAt(x,z,{ignoreLaunch:true});
  const bridge=bridgeAt(x,z),deck=deckAt(x,z),step=vehicle?.56:.46;
+ const service=basinDam.serviceBridge;
+ if(basinInsideRect(x,z,service.bounds)&&Math.abs(previous-service.height)<=step)return service.height;
  for(const height of [deck,bridge,dam])if(height!==undefined){if(Math.abs(height-previous)<=step)return height;if(height>previous+step)return null}
  if(!vehicle&&basinWaterAt(x,z)&&!basinRoadAt(x,z))return null;return undefined;
 }
 export function basinLocationAt(x,z){
- if(basinInsideRect(x,z,basinDam.bounds,20))return 'Sepulveda Dam';
+ if(basinInsideRect(x,z,basinDam.bounds,20)||basinInsideRect(x,z,basinDam.apron))return 'Sepulveda Dam';
  if(basinInsideRect(x,z,[-1730,-2930,-1270,-2185]))return 'Lake Balboa / Beilenson Park';
  if(basinInsideRect(x,z,[-730,-2430,-400,-2075]))return 'Wildlife Lake / Sepulveda Basin Wildlife Reserve';
  if(basinInsideRect(x,z,[-710,-2025,-540,-1900]))return 'Sepulveda Basin South Reserve';

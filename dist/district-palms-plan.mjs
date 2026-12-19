@@ -159,7 +159,8 @@ for(const {p,zone,gelsons} of candidates){
 // Keep deterministic styles and spacing. Reserve actual lots instead of
 // special-casing palm numbers, which change when a road moves.
 const reservedLots=[...valleyLots.map(b=>b.lot),...scatteredHouses.map(h=>h.bounds)];
-function vergeClear({p}){
+function vergeClear({p,crown}){
+ if(p[1]<350&&p[1]>-1250&&Math.abs(p[0]+870)<26+crown/.31)return false;
  return !reservedLots.some(b=>basinInsideRect(...p,b,4))&&!losEncinosReservedAt(...p,3)&&
   !apartmentReservedAt(...p,6)&&!southernHouseReservedAt(...p,6)&&!ranchReservedAt(...p,6)&&
   !endHouseReservedAt(...p,6)&&!twentyVideoReservedAt(...p,6);

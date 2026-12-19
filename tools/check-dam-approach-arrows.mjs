@@ -50,9 +50,10 @@ let vertices=0,triangles=0,maxPaintOffset=0,supportRays=0,clearanceRays=0;
 const arrowVertices=northApproach.arrows.map(()=>[]);
 for(const mesh of arrows){
  const positions=mesh.geometry.attributes.position,normals=mesh.geometry.attributes.normal;
- assert.equal(mesh.geometry.index,null,'Integrated world batches use expanded vertices');
- triangles+=positions.count/3;
- for(let i=0;i<positions.count;i++){
+ const index=mesh.geometry.index;
+ triangles+=(index?.count??positions.count)/3;
+ for(let j=0;j<(index?.count??positions.count);j++){
+  const i=index?index.getX(j):j;
   vertex.fromBufferAttribute(positions,i).applyMatrix4(mesh.matrixWorld);
   normal.fromBufferAttribute(normals,i).transformDirection(mesh.matrixWorld);
   const p=grid([vertex.x,vertex.z]);

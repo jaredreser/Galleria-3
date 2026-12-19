@@ -541,7 +541,7 @@ export function buildExterior({historic=draw=>draw(),modernOnly=()=>{},originalH
  buildNewcastleTowers(boulevardKit);
  buildCourtyardApartments(boulevardKit);
  buildVanNuysAirport(boulevardKit);
- buildShermanUnderpass({box,at,quad,beam,sign,asphalt,curb,buff,paint,gold,iron,metal,glow});
+ buildShermanUnderpass({material,box,at,quad,beam,sign,asphalt,curb,buff,paint,gold,iron,metal,glow});
  const basinDetails=buildSepulvedaBasin(boulevardKit);
  buildStCyril(boulevardKit);
  buildMcgeesStorage(boulevardKit);

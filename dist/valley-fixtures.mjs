@@ -31,32 +31,15 @@ const foliage=[
  [0x465a38,0x647936,0x879544],[0x515d31,0x687834,0x8c994f],
  [0x324d33,0x486439,0x66834b],[0x4c6335,0x647f43,0x80954d]
 ];
-export function shadeTree(k,x,z,h=8,variant=0){
- const r=h*1.48,turn=x*.7+z+variant,leaves=foliage[Math.abs(variant)%4];
+export function shadeTree(k,x,z,h=8,variant=0,bloom=false){
+ const r=h*1.48,turn=x*.7+z+variant;
+ const leaves=bloom?[0x484960,0x796da4,0xbca3d5]:foliage[Math.floor(Math.abs(variant))%4];
  k.shadow(x+r*.16,z-r*.23,r*3.48,r*3.11);
- k.bar([x,0,z],[x,h*.61,z],.39,0x695037);
- // Offset the high and low rings to break up the regular silhouettes of
- // street and golf-course trees. Three lobes share a compact trunk.
- function crown(u,v,y,w,rise,a,n){
-  const low=[u,y-rise*.56,v],high=[u+w*.16,y+rise*.77,v-w*.15];
-  function rim(i){
-   const b=i*TAU/n+a,m=w*(.93+.13*Math.cos(i*7.2+a));
-   return [u+m*Math.cos(b),y+rise*.21*Math.sin(i*2.63+a),v+m*Math.sin(b)];
-  }
-  let q=rim(0);
-  for(let i=1;i<=n;i++){
-   const t=rim(i%n);
-   const middle=[u+(q[0]-u)*.69,y+rise*.55,v+(q[2]-v)*.69];
-   const next=[u+(t[0]-u)*.69,y+rise*.55,v+(t[2]-v)*.69];
-   k.quad(q,t,low,null,leaves[0]);
-   k.quad(t,q,middle,next,leaves[(i+variant)%3===0?2:1]);
-   k.quad(next,middle,high,null,leaves[2]);q=t;
-  }
- }
- crown(x,z,h*.74,r*.91,h*.445,turn,7);
+ k.bar([x,0,z],[x+Math.cos(turn),h*.61,z],.39,0x695037);
+ k.canopy(x,z,h*.74,r*.96,r*.88,h*.46,leaves,turn,8);
  for(let j=0;j<2;j++){
   const a=turn+2.72*j,u=x+r*.61*Math.cos(a),v=z+r*.62*Math.sin(a),y=h*(.56+j*.124);
-  crown(u,v,y,r*(.606+j*.04),h*.31,a,5);
+  k.canopy(u,v,y,r*.7,r*.67,h*.32,leaves,a,6,false);
   k.trim(()=>k.bar([x,h*.26,z],[u,y,v],.197,0x705335));
  }
 }

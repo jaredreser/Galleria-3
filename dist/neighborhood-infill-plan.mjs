@@ -22,8 +22,8 @@ seeds[0].category='restaurant';
 // Keep the north jump's straight acceleration corridor open. Laurel Court
 // and Oaks Cottage move beside the retained western homes; their old lots
 // remain seed reservations so this cannot reshuffle the district's palms.
-[[-760,25],[-855,25],[-760,130],[-855,130]].forEach((p,i)=>seeds.push({p,
- ...(i%2?{plantingP:[-650,p[1]]}:{}),yaw:i<2?Math.PI:0,
+[[-760,25],[-916,89],[-760,130],[-813,130]].forEach((p,i)=>seeds.push({p,
+ ...(i%2?{plantingP:[-650,i===1?25:130]}:{}),yaw:i<2?Math.PI:0,
  style:i%2?'spanish-office':'walkup',sector:'West of the freeway'}));
 // The former park-side shops retain their stable identities. Their retail
 // replacements below now meet Ventura after the park moves west of 16501.

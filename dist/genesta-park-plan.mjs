@@ -57,7 +57,7 @@ for(const [i,[u,v]] of courtLocal.lights.entries()){
 for(const du of [-1.95,1.95])solid('sign-post',[sign.u+du-.06,sign.v-.06,sign.u+du+.06,sign.v+.06],0,2.02);
 solid('park-sign',[sign.u-sign.width/2,sign.v-.055,sign.u+sign.width/2,sign.v+.055],sign.bottom,sign.top);
 const visitorStop={id:'genesta-park',name:'Genesta Park',directoryName:'Genesta Park · Ventura Boulevard',
- p:genestaParkPoint(15.8,2.2),target:genestaParkPoint(-5.5,25),level:0,height:0,outdoor:true,regional:true,shared:true,pitch:.055,fov:72};
+ p:genestaParkPoint(10,4),target:genestaParkPoint(-5,25),level:0,height:0,outdoor:true,regional:true,shared:true,pitch:.052,fov:62};
 export const genestaPark=Object.freeze({id:visitorStop.id,name:visitorStop.name,anchor,point:genestaParkPoint,lot,lotOutline,lotLocal,
  court,courtOutline:project(court.bounds),courtApronOutline:project(court.apron),paths,tables,benches,trees,oakLobes,sign,solids,visitorStop,
  discoveryPoint:genestaParkPoint(-13,28),walkRoute:[genestaParkPoint(-13,-3),genestaParkPoint(-13,33.8),genestaParkPoint(-2.5,33.8),genestaParkPoint(8,33.8),genestaParkPoint(...courtCenter)],

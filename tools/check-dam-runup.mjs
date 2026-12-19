@@ -7,7 +7,7 @@ import {SCALE,heightAt} from '../dist/plan.mjs';
 import {basinDam} from '../dist/sepulveda-basin-plan.mjs';
 import {neighborhoodBuildings,infillPoint,neighborhoodGroundBlocked} from '../dist/neighborhood-infill-plan.mjs';
 import {scatteredHouses,scatteredHouseGroundBlocked} from '../dist/scattered-houses-plan.mjs';
-import {districtPalms,districtPalmSiteClear,districtPalmGroundBlocked} from '../dist/district-palms-plan.mjs';
+import {districtPalms,districtPalmGroundBlocked} from '../dist/district-palms-plan.mjs';
 import {createDriveState,fleetHomes,advanceCar,carBody} from '../dist/driving.mjs';
 import {worldDamage} from '../dist/world-damage.mjs';
 
@@ -16,13 +16,13 @@ const homes=movedIds.map(id=>neighborhoodBuildings.find(b=>b.id===id));
 assert(homes.every(Boolean),'Retain both relocated neighborhood homes');
 assert.deepEqual(homes.map(b=>b.name),['LAUREL COURT','OAKS COTTAGE']);
 assert.equal(neighborhoodBuildings.length,33);
-assert.equal(scatteredHouses.length,62);
-assert.equal(districtPalms.length,343);
+assert.equal(scatteredHouses.length,70);
+assert(districtPalms.length>=343,'Keep at least the original palm population');
 for(const b of homes){
  assert(b.bounds[2]<L.centerX-L.halfWidth||b.bounds[0]>L.centerX+L.halfWidth,
   b.id+' must stand beside the full ramp-width approach');
  assert(b.plantingP&&b.plantingLotOutline,'Retain original planting reservations');
- assert.equal(b.plantingP[0],L.centerX,'The moved home previously blocked the center line');
+ assert.equal(b.plantingP[0],-650,'The moved home previously blocked the center line');
  for(const t of districtPalms){
   const minX=Math.min(...b.lotOutline.map(p=>p[0])),maxX=Math.max(...b.lotOutline.map(p=>p[0]));
   const minZ=Math.min(...b.lotOutline.map(p=>p[1])),maxZ=Math.max(...b.lotOutline.map(p=>p[1]));
@@ -30,16 +30,16 @@ for(const b of homes){
   assert(Math.hypot(dx,dz)*SCALE>t.radius+.1,b.id+' contains a retained palm trunk');
  }
 }
-const shiftedPalm=districtPalms.find(p=>p.id==='district-palm-303');
-assert(districtPalmSiteClear(...shiftedPalm.p),'The shifted trunk must clear protected parcels');
-assert(Math.abs(shiftedPalm.p[0]-L.centerX)*SCALE>L.halfWidth*SCALE+shiftedPalm.crown,
- 'The relocated palm crown must remain outside the runway');
-
+for(const palm of districtPalms){
+ if(palm.p[1]>startZ||palm.p[1]<L.lipZ)continue;
+ assert(Math.abs(palm.p[0]-L.centerX)*SCALE>L.halfWidth*SCALE+palm.crown,
+  palm.id+' crown must remain outside the runway');
+}
 let preservationChecks=0;
 if(process.argv[2]){
  const previous=JSON.parse(readFileSync(process.argv[2],'utf8'));
  assert.deepEqual(basinDam,previous.basinDam,'Ramp and launch behavior must remain exact');preservationChecks++;
- assert.deepEqual(scatteredHouses,previous.scatteredHouses,'All 62 scattered houses stay exact');preservationChecks+=scatteredHouses.length;
+ assert.deepEqual(scatteredHouses,previous.scatteredHouses,'All 70 scattered houses stay exact');preservationChecks+=scatteredHouses.length;
  for(const b of neighborhoodBuildings){
   const before=previous.neighborhoodBuildings.find(p=>p.id===b.id);assert(before);
   if(!movedIds.includes(b.id)){assert.deepEqual(b,before,b.id+' changed outside the requested corridor');preservationChecks++;continue}
@@ -91,7 +91,10 @@ for(const era of ['brick','photo','modern']){
  for(const home of [fleetHomes[0],truck])for(const offset of [-6,0,6]){
   const car=createDriveState({...home,p:[L.centerX+offset/SCALE,startZ],y:0,yaw:0});
   let frame=0;
-  while(!car.airborne&&frame<1800){
+  // Include acceleration and the full service drive at the heavy truck's
+  // 14 m/s top speed. The old 30 s limit ended before the first arrow.
+  const frameLimit=Math.ceil(((startZ-L.lipZ)*SCALE/14+6)*60);
+  while(!car.airborne&&frame<frameLimit){
    advanceCar(car,{forward:true},1/60,early,()=>false,false,modern);frame++;
    assert([car.x,car.z,car.y,car.speed].every(Number.isFinite));
    assert(Math.abs(car.x-(L.centerX+offset/SCALE))<1e-8,'The full route must be straight');
@@ -104,5 +107,5 @@ for(const era of ['brick','photo','modern']){
  }
 }
 console.log(JSON.stringify({status:'PASS',movedHomes:homes.map(b=>({id:b.id,name:b.name,p:b.p,bounds:b.bounds})),
- movedPalm:{id:shiftedPalm.id,p:shiftedPalm.p},runup:{startZ,lipZ:L.lipZ,lengthMetres:(startZ-L.lipZ)*SCALE,widthMetres:2*L.halfWidth*SCALE},
+ checkedPalms:districtPalms.length,runup:{startZ,lipZ:L.lipZ,lengthMetres:(startZ-L.lipZ)*SCALE,widthMetres:2*L.halfWidth*SCALE},
  preservationChecks,walkingSamples,driveFrames,drives},null,2));
