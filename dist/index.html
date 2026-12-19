@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#174b3d"><title>Sherman Oaks Galleria | Walkthrough</title><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./progress.css"><link rel="stylesheet" href="./vehicle-unlocks.css"><link rel="stylesheet" href="./graphics.css"><link rel="stylesheet" href="./mobile-controls.css"><link rel="stylesheet" href="./graphics-recovery.css"></head><body>
+<main id="galleria-window" data-start="elevator-court" data-fallback-views="./shop-views/court-and-shops.webp">
+ <header class="mast">
+  <h1 class="identity"><button id="galleria-logo" type="button" aria-label="Sherman Oaks Galleria"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33.5 33.5" fill="currentColor" class="mark" aria-hidden="true" focusable="false">
+  <path d="M.3 7.35C.3 5.47 1.22 3.69 2.8 2.28V13H13.95C12.39 14.97 10.27 15.93 8.35 15.93H2.8V28.37L17.48 13.69V7.12C17.48 5.23 18.58 3.47 20.4 2.1V13H31.03C29.63 14.93 27.7 15.93 25.58 15.93H19.28L5.02 30.19H17.48V24.28C17.48 22.39 18.58 20.63 20.4 19.26V30.19H31.03C29.64 32.08 27.71 33.11 25.58 33.11H.3Z"/>
+  <path d="M4.51 1.55Q5.23.26 7.41.16V8.83H15.85Q15.64 10.87 14.02 11.76H4.51Z M8.76.12H11.58V4.18H15.84V7.04H8.76Z M13.12.12H15.84V2.85H13.12Z"/>
+  <path d="M21.71 1.47Q22.45.14 24.61.08V8.48H33.14Q32.95 10.55 31.33 11.32H21.71Z M26.18.03H28.95V4.14H33.14V7.01H26.18Z M30.45.03H33.14V2.8H30.45Z"/>
+  <path d="M21.71 18.79Q22.45 17.42 24.61 17.3V25.78H33.14Q32.95 27.93 31.33 28.69H21.71Z M26.18 17.13H28.95V21.54H33.14V24.4H26.18Z M30.45 17.13H33.14V19.95H30.45Z"/>
+</svg><span><span class="locality">SHERMAN OAKS</span><span class="wordmark">Galleria</span></span></button></h1>
+  <div class="era-switch" role="group" aria-label="Historical era">
+   <button type="button" data-finish="wilderness" aria-pressed="false" hidden><span>1880s</span><small>Landscape</small></button>
+   <button type="button" data-finish="brick" aria-pressed="true"><span>1980s</span><small>Original</small></button>
+   <button type="button" data-finish="photo" aria-pressed="false"><span>1990s</span><small>Renovated</small></button>
+   <button type="button" data-finish="modern" aria-pressed="false"><span>2000s</span><small>Open air</small></button>
+  </div>
+  <nav aria-label="Explorer tools"><select id="street-switch" aria-label="Viewpoint" title="Choose a starting viewpoint"><option value="atrium">Atrium</option><option value="outside">Outside</option><option value="roof">Bird’s-eye view</option></select><select id="time-choice" aria-label="Time of day" title="Lighting, Christmas snow, and Retrowave"><option value="day">Day</option><option value="night">Night</option><option value="cloudy">Cloudy</option><option value="sunset">Sunset</option><option value="xmas">Xmas</option><option value="retrowave">Retrowave</option></select><button id="directory" aria-label="Open floor directory"><span class="map-glyph" aria-hidden="true">▥</span><span>Directory</span></button><button type="button" id="graphics" aria-haspopup="dialog" aria-controls="panel" title="Graphics settings">Graphics</button><button class="round" id="help" aria-label="Help and controls" aria-haspopup="dialog" title="Visitor guide and controls">?</button></nav>
+ </header>
+ <section class="view" aria-label="Three-dimensional mall walkthrough">
+  <canvas id="walk" tabindex="0" aria-label="Interactive mall. Move with W A S D or arrow keys and drag to look. Tap forward or backward twice or three times, holding the last press, to move faster. Hold right mouse with left or right arrow to strafe. Press Space to interact."></canvas>
+  <canvas id="store-still" hidden aria-hidden="true"></canvas>
+  <div id="loading" role="status">Opening the Galleria…</div>
+  <aside id="graphics-recovery" aria-label="3D view recovery" hidden>
+   <p id="graphics-recovery-message" role="status" aria-live="polite"></p>
+   <p id="graphics-recovery-detail"></p>
+   <div class="graphics-recovery-actions"><button type="button" id="graphics-recovery-settings">Graphics settings</button><button type="button" id="graphics-recovery-still" hidden>Use still views</button></div>
+  </aside>
+  <aside id="time-travel-notice" role="status" aria-live="polite" hidden><div><p id="time-travel-message"></p><p id="time-travel-detail"></p></div><button type="button" id="time-travel-dismiss" aria-label="Dismiss time travel message">×</button></aside>
+  <p id="screen-portal-hint" hidden>There’s something unusual about this screen.</p>
+  <button type="button" id="hayvenhurst-mailbox-action" aria-keyshortcuts="Space" aria-live="polite" aria-atomic="true" hidden><strong>Hayvenhurst mailbox</strong><span class="mailbox-keyboard">Press <kbd>Space</kbd> to reveal the three homes.</span><span class="mailbox-touch">Tap here to reveal the three homes.</span></button>
+  <div id="lift-controls" hidden><span id="lift-status" role="status">Glass elevator</span><button id="lift-action">Call elevator</button><div id="lift-levels" aria-label="Elevator destination" hidden><button value="0">Level 1</button><button value="1">Level 2</button><button value="2">Level 3</button></div></div>
+  <div id="tower-controls" hidden><span id="tower-status" role="status">Valley Executive · Express elevator</span><button type="button" id="tower-action" aria-keyshortcuts="Space">Express to roof · Space</button></div>
+  <div id="gym-rope-controls" hidden><span id="gym-rope-status">Northwest climbing ropes</span><button type="button" id="gym-rope-action" aria-keyshortcuts="Space">Climb rope · Space</button><span id="gym-rope-hint">W / ↑ climb · S / ↓ descend</span></div>
+  <div id="bike-controls" hidden><span id="bike-status"></span><button type="button" id="bike-action" aria-keyshortcuts="Space">Ride red bike · Space</button><button type="button" id="bike-park" hidden>Leave bike</button></div>
+  <div id="car-controls" hidden><span id="car-status"></span><button type="button" id="car-action" aria-keyshortcuts="Space">Drive coupe · Space</button><div id="flight-controls" hidden aria-label="Flight controls"><button type="button" id="flight-toggle" aria-keyshortcuts="F" aria-pressed="false">Hover · F</button><button type="button" id="flight-rise" data-flight="rise" aria-keyshortcuts="R PageUp" aria-label="Hold to rise. Tap twice or three times and hold to rise faster." hidden>Rise · R</button><button type="button" id="flight-lower" data-flight="descend" aria-keyshortcuts="C PageDown" aria-label="Hold to descend. Tap twice or three times and hold to descend faster." hidden>Lower · C</button><span id="flight-status" role="status"></span></div><div id="vehicle-power-controls" hidden aria-label="Special vehicle ability"><button type="button" id="vehicle-power-action" aria-keyshortcuts="F">Special ability · F</button><span id="vehicle-power-status" role="status"></span></div><button type="button" id="car-song-next" hidden>Next song <span id="car-song-index" aria-hidden="true">Northridge · 1/4</span></button><span id="car-song-status" role="status" aria-live="polite" aria-atomic="true" hidden></span></div>
+  <div class="compass" id="compass" role="img" aria-label="Facing north, 0 degrees clockwise from north"><span class="compass-caption" aria-hidden="true">Facing</span><b id="compass-direction" aria-hidden="true">N</b><span id="compass-bearing" aria-hidden="true">000°</span></div>
+  <div class="location"><div class="level-line"><b></b><span id="level">LEVEL 1</span></div><h2 id="location-name">Central atrium</h2><button id="browse-stock" aria-keyshortcuts="Space" hidden>Browse shelves</button><button type="button" id="arcade-lineup" aria-controls="arcade-content" hidden>Arcade lineup</button><button id="visit-action" aria-keyshortcuts="Space" hidden></button><button type="button" id="tribute-action" aria-haspopup="dialog" aria-controls="panel" hidden></button><span id="bot-message" role="status" hidden>“Have a nice day!”</span><button type="button" id="holiday-visit" hidden>Visit Christmas court</button><button type="button" id="roof-next" hidden></button><button id="booth-seat" aria-keyshortcuts="Space" hidden>Sit at window · Space</button><button id="pop-fries" aria-keyshortcuts="F" hidden>Pop the fries · F</button></div>
+  <p id="touch-look-hint">Hold arrows to move. Drag the scene to look.</p>
+  <div class="touchpad" aria-label="Movement controls"><button data-move="forward" aria-label="Move forward" title="Hold to move. Tap twice or three times and hold for 2× or 3× speed.">▲</button><button data-move="left" aria-label="Step left">◀</button><button data-move="back" aria-label="Move back" title="Hold to move. Tap twice or three times and hold for 2× or 3× speed.">▼</button><button data-move="right" aria-label="Step right">▶</button><button data-move="brake" aria-label="Brake" aria-keyshortcuts="B" title="Brake in either direction · B" hidden>Brake</button></div>
+ </section>
+ <footer>
+  <div class="walk-status"><i></i><span id="walk-pace" aria-live="polite">On foot</span></div>
+  <button type="button" id="progress-meter" aria-haspopup="dialog" aria-controls="progress-content">Explored 0%</button>
+  <div class="hint"><span id="drive-hint" hidden></span><span class="desktop-hint"><span class="movement-keys"><kbd>WASD</kbd><kbd aria-label="Arrow keys">↑ ← ↓ →</kbd></span><span>Move</span><span class="tap-speed-hint" title="Quickly tap Up or W, release, then press and hold for twice the speed."><kbd aria-label="Tap Up, release, then hold Up for twice the speed">↑ + ↑ = 2×</kbd><small>tap, then hold</small></span><span class="look-hint">Drag to look</span><span class="interact-hint"><kbd>Space</kbd> Interact</span></span><span class="mobile-hint">Pad to move · Drag to look</span></div>
+  <audio id="soundtrack" preload="none" data-tracks="./music/galleria-1.mp3 ./music/galleria-reseda.mp3 ./music/saxophone-sunshine.mp3 ./music/neon-sunset-drive.mp3"></audio>
+  <div class="foot-actions"><button class="footbutton" id="sound-switch" aria-pressed="true" title="Mute music and arcade sounds">Sound on</button><button class="footbutton" id="film-view" aria-keyshortcuts="H" title="Hide controls for recording. Press H, Esc, or tap to restore.">Hide controls</button><button class="footbutton" id="reset">Reset view</button><button type="button" class="footbutton" id="repair-scenery" title="Repair Optimus damage in this era" hidden>Repair scenery</button></div>
+ </footer>
+ <dialog id="panel" aria-labelledby="panel-title"><div class="panel-head"><div><p class="eyebrow" id="panel-kicker"></p><h2 id="panel-title">Floor directory</h2></div><div class="panel-actions"><button type="button" id="panel-back" aria-label="Back to visitor guide" hidden>Back</button><button type="button" class="round" id="close" aria-label="Close panel">×</button></div></div>
+  <section id="directory-content"><div class="level-tabs" aria-label="Choose directory level"><button data-floor="0">Level 1</button><button data-floor="1">Level 2</button><button data-floor="2">Level 3</button><button data-floor="-1">Lower Plaza</button><button data-floor="-2">Outside</button><button data-floor="-5">Region</button><button data-floor="-3">Roof</button></div><div class="map-layout" id="mall-map-layout"><canvas id="map" width="340" height="435" aria-label="Floor plan with viewpoint markers"></canvas><div class="place-list"><h3>11 places to start</h3><p class="directory-note">Choose a destination. Explore from there to find the rest.</p><div id="places"></div></div></div></section>
+  <section id="tribute-content" hidden aria-label="Local history"><p id="tribute-story"></p><a id="tribute-source" target="_blank" rel="noopener noreferrer"></a><div id="tribute-extra-sources"></div></section>
+  <section id="progress-content" hidden aria-label="Exploration progress"></section>
+  <section id="graphics-content" hidden aria-label="Graphics settings">
+   <p class="graphics-intro">Choose the setting that feels best on your device. iPhone and iPad start in Performance with lighter textures. You can change this at any time.</p>
+   <fieldset class="graphics-presets"><legend>Rendering quality</legend>
+    <label class="graphics-option"><input type="radio" name="graphics-mode" id="graphics-original" value="original" aria-describedby="graphics-original-detail" checked><span class="graphics-option-copy"><span class="graphics-option-title"><strong>Original</strong><small>Desktop default</small></span><span class="graphics-option-detail" id="graphics-original-detail">Full screen detail with the current shadows and lighting.</span></span></label>
+    <label class="graphics-option"><input type="radio" name="graphics-mode" id="graphics-balanced" value="balanced" aria-describedby="graphics-balanced-detail"><span class="graphics-option-copy"><span class="graphics-option-title"><strong>Balanced</strong></span><span class="graphics-option-detail" id="graphics-balanced-detail">Keeps shadows and reduces extra rendering resolution on high-density screens.</span></span></label>
+    <label class="graphics-option"><input type="radio" name="graphics-mode" id="graphics-performance" value="performance" aria-describedby="graphics-performance-detail"><span class="graphics-option-copy"><span class="graphics-option-title"><strong>Performance</strong></span><span class="graphics-option-detail" id="graphics-performance-detail">Uses standard screen resolution, turns off cast shadows and keeps arcade screens still. Try this if movement feels slow.</span></span></label>
+   </fieldset>
+   <p class="graphics-note">Every setting keeps all buildings, signs, textures, places and activities.</p>
+   <p class="graphics-note">Arcade screens animate only while you are inside an arcade in Original and Balanced.</p>
+   <p class="graphics-note" id="graphics-availability" hidden>These settings apply to the 3D view. This browser is showing still images, which are not changed by this setting.</p>
+   <p class="graphics-note" id="graphics-status" role="status" aria-live="polite" aria-atomic="true"></p>
+  </section>
+  <section id="arcade-content" hidden aria-label="Arcade lineup and playable activities"></section>
+  <section id="stock-content" hidden>
+   <p id="stock-period" class="stock-period"></p>
+   <div class="stock-view"><div class="stock-art"><canvas id="stock-art" width="480" height="560" role="img"></canvas></div>
+    <div class="stock-info"><label for="stock-select">On the shelves</label><select id="stock-select"></select><h3 id="stock-name"></h3><p id="stock-detail"></p>
+     <div class="stock-nav"><button id="stock-prev" aria-label="Previous item">‹</button><span id="stock-count" aria-live="polite"></span><button id="stock-next" aria-label="Next item">›</button></div>
+    </div>
+   </div>
+  <div id="trade-counter" hidden>
+    <h3>Used-game trade counter</h3>
+    <p>Try a 1990s game trade-in. In this example, a new copy of Mortal Kombat Trilogy costs $49 and each used disc earns $7 in store credit. These prices are imagined.</p>
+    <label for="trade-count">Bring in <strong id="trade-quantity">1 used game</strong></label>
+    <input type="range" id="trade-count" min="0" max="10" step="1" value="1">
+    <p id="trade-receipt" role="status"></p>
+   </div>
+  </section>
+  <section id="keepsake-content" hidden>
+   <canvas id="tape-art" width="720" height="440" role="img" aria-label="Cassette, side A"></canvas>
+   <p id="tape-inscription" aria-live="polite"></p>
+   <div class="visit-actions"><button type="button" id="flip-tape">Turn tape over</button></div>
+  </section>
+  <section id="history-content" hidden aria-label="History of the Sherman Oaks Galleria"></section>
+  <section id="canyon-content" hidden>
+   <canvas id="canyon-screen" width="420" height="242" tabindex="0" aria-label="Thunder Blade flight display" aria-describedby="canyon-rules"></canvas>
+   <p id="canyon-rules">Fly through eight gold rings in 24 seconds. Steer with A and D, the arrow keys, or the buttons below.</p>
+   <div class="visit-actions canyon-controls"><button id="canyon-left" type="button">Steer left</button><button id="canyon-start" type="button">Start flight</button><button id="canyon-right" type="button">Steer right</button></div>
+   <p id="canyon-score" role="status" aria-live="polite"></p>
+   <p class="canyon-note">Fly an original eight-gate course inspired by a classic arcade helicopter cabinet.</p>
+  </section>
+  <section id="pinball-content" hidden aria-label="Felix the Cat pinball">
+   <div class="pinball-layout">
+    <canvas id="pinball-screen" width="420" height="720" tabindex="0" aria-label="Felix the Cat pinball playfield" aria-describedby="pinball-rules pinball-score"></canvas>
+    <div class="pinball-instructions">
+     <p id="pinball-score" aria-label="Score, ball number, and best score"></p>
+     <p id="pinball-message" role="status" aria-live="polite"></p>
+     <div class="pinball-controls">
+      <button id="pinball-left" type="button" aria-label="Hold left flipper" aria-keyshortcuts="A ArrowLeft">Left flipper · A</button>
+      <button id="pinball-right" type="button" aria-label="Hold right flipper" aria-keyshortcuts="D ArrowRight">Right flipper · D</button>
+      <button id="pinball-launch" type="button" aria-keyshortcuts="Space">Launch ball · Space</button>
+     </div>
+     <p id="pinball-rules"><strong>Three balls. Keep them in play!</strong> Launch with Space, then use A / D or Left / Right for the flippers. Hold to raise a flipper and release to lower it. On touchscreens, hold the buttons above.</p>
+     <p>Light all five <strong>FELIX</strong> targets to build your bonus multiplier. Bumpers and slingshots score when the ball hits them.</p>
+     <p class="pinball-note">An original Felix the Cat themed table made for this walkthrough. Find it in the 1980s Time-Out arcade and at Castle Park in all three mall eras.</p>
+    </div>
+   </div>
+  </section>
+  <section id="photo-content" hidden>
+   <figure class="view-pair"><img id="model-photo" alt=""><img id="archive-photo" alt="" hidden><figcaption id="photo-state">Reconstruction</figcaption></figure>
+   <div class="visit-actions"><button id="photo-hold" type="button">Hold for photograph</button><button id="photo-toggle" type="button" aria-pressed="false">Keep photograph open</button></div>
+   <p id="photo-note"></p><a class="visit-source" href="https://www.observedimpulse.com/2025/05/lets-digitally-recreate-original.html" target="_blank" rel="noopener">Galleria photograph and reconstruction notes</a>
+  </section>
+  <section id="cinema-content" hidden>
+   <div class="cinema-program">
+    <canvas id="program-poster" width="360" height="432" role="img"></canvas>
+    <div><p id="program-note"></p><div class="program-choices"><label>Choose a feature<select id="program-film"></select></label></div>
+     <p id="program-film-note" aria-live="polite"></p><h3 id="showtimes-label"></h3><div id="showtimes" class="visit-actions"></div>
+    </div>
+   </div>
+   <article id="ticket" hidden aria-live="polite"><div><small>PACIFIC THEATRES · SHERMAN OAKS</small><strong id="ticket-film"></strong><span id="ticket-date"></span></div><div><small>ADMIT ONE</small><b id="ticket-time"></b><small>SOUVENIR</small></div></article><button id="save-ticket" hidden type="button">Save ticket as image</button>
+  </section>
+  <div hidden>
+   <i id="photo-north-stairs-files" data-model="./photo-views/north-stairs-model.webp" data-archive="./photo-views/north-stairs.webp"></i>
+   <i id="photo-elevator-court-files" data-model="./photo-views/elevator-court-model.webp" data-archive="./photo-views/elevator-court.webp"></i>
+   <img id="projected-title" alt="" src="./photo-views/galleria-title.webp">
+   <i id="la-reina-theatre-files" data-eras="all-developed" data-era-modern="true" data-model="./photo-views/la-reina-theatre.webp"></i>
+   <i id="ventura-76-files" data-eras="all-developed" data-model="./photo-views/ventura-76.webp"></i>
+   <i id="casa-de-cadillac-files" data-eras="all-developed" data-model="./photo-views/casa-de-cadillac.webp"></i>
+   <i id="mcgees-storage-files" data-eras="all-developed" data-model="./photo-views/mcgees-storage.webp"></i>
+   <i id="house-of-billiards-files" data-eras="all-developed" data-model="./photo-views/house-of-billiards.webp"></i>
+   <i id="blockbuster-video-files" data-eras="all-developed" data-model="./photo-views/blockbuster-video.webp"></i>
+   <i id="inside-blockbuster-video-files" data-model="./photo-views/inside-blockbuster-video.webp"></i>
+   <i id="inside-house-of-billiards-files" data-model="./photo-views/inside-house-of-billiards.webp"></i>
+   <i id="mulberry-pizza-files" data-eras="all-developed" data-model="./photo-views/mulberry-pizza.webp"></i>
+   <i id="modern-pf-changs-files" data-era-modern="true" data-model="./photo-views/modern-pf-changs.webp"></i>
+   <i id="modern-northern-court-files" data-era-modern="true" data-model="./photo-views/modern-northern-court.webp"></i>
+   <i id="xmas-modern-pf-changs-files" data-era-modern="true" data-current-xmas="true" data-model="./photo-views/xmas-modern-pf-changs.webp"></i>
+   <i id="xmas-modern-christmas-court-files" data-era-modern="true" data-current-xmas="true" data-model="./photo-views/xmas-modern-christmas-court.webp"></i>
+   <i id="st-cyril-files" data-eras="all-developed" data-model="./photo-views/st-cyril.webp"></i>
+   <i id="ventura-restaurants-files" data-eras="all-developed" data-model="./photo-views/ventura-restaurants.webp"></i>
+   <i id="encino-mcdonalds-files" data-eras="all-developed" data-model="./photo-views/encino-mcdonalds.webp"></i>
+   <i id="encino-ihop-files" data-eras="all-developed" data-model="./photo-views/encino-ihop.webp"></i>
+   <i id="hayvenhurst-corners-files" data-eras="all-developed" data-model="./photo-views/hayvenhurst-corners.webp"></i>
+   <i id="gelsons-market-interior-files" data-model="./photo-views/gelsons-market-interior.webp"></i>
+   <i id="gelsons-market-files" data-eras="all-developed" data-model="./photo-views/gelsons-market.webp" data-locked-model="./photo-views/gelsons-market-mailbox-locked.webp"></i>
+   <i id="encino-car-wash-files" data-eras="all-developed" data-model="./photo-views/encino-car-wash.webp" data-locked-model="./photo-views/encino-car-wash-mailbox-locked.webp"></i>
+   <i id="mobil-station-files" data-eras="all-developed" data-model="./photo-views/mobil-station.webp"></i>
+   <i id="commando-phone-files" data-paired="true" data-model="./photo-views/commando-phone.webp"></i>
+   <i id="tunnel-prop-case-files" data-paired="true" data-model="./photo-views/tunnel-prop-case.webp"></i>
+   <i id="damones-tickets-files" data-paired="true" data-model="./photo-views/damones-tickets.webp"></i>
+   <i id="perrys-shift-files" data-paired="true" data-model="./photo-views/perrys-shift.webp"></i>
+   <i id="spicolis-vans-files" data-paired="true" data-model="./photo-views/spicolis-vans.webp"></i>
+   <i id="valley-shopping-files" data-paired="true" data-model="./photo-views/valley-shopping.webp"></i>
+   <i id="plimsouls-single-files" data-paired="true" data-model="./photo-views/plimsouls-single.webp"></i>
+   <i id="julies-prom-dress-files" data-paired="true" data-model="./photo-views/julies-prom-dress.webp"></i>
+   <i id="phantom-window-files" data-paired="true" data-model="./photo-views/phantom-window.webp"></i>
+   <i id="phantom-grille-files" data-paired="true" data-model="./photo-views/phantom-grille.webp"></i>
+   <i id="innerspace-pod-files" data-paired="true" data-model="./photo-views/innerspace-pod.webp"></i>
+   <i id="protective-ice-files" data-paired="true" data-model="./photo-views/protective-ice.webp"></i>
+   <i id="time-machine-files" data-paired="true" data-model="./photo-views/time-machine.webp"></i>
+   <i id="missing-reflection-files" data-paired="true" data-model="./photo-views/missing-reflection.webp"></i>
+   <i id="tempest-lobby-files" data-paired="true" data-model="./photo-views/tempest-lobby.webp"></i>
+   <i id="public-phones-files" data-paired="true" data-model="./photo-views/public-phones.webp"></i>
+   <i id="chopping-mall-bot-files" data-times="era" data-model="./photo-views/chopping-mall-bot.webp"></i>
+   <i id="roof-skylight-files" data-times="era" data-model="./photo-views/roof-skylight.webp"></i>
+   <i id="roof-service-landing-files" data-model="./photo-views/roof-service-landing.webp"></i>
+   <i id="mall-roof-access-files" data-model="./photo-views/mall-roof-access.webp"></i>
+   <i id="galleria-history-files" data-paired="true" data-model="./photo-views/galleria-history.webp"></i>
+   <i id="canyon-flight-files" data-model="./photo-views/canyon-flight.webp"></i>
+   <i id="cinema-screen-files" data-model="./photo-views/cinema-screen.webp"></i>
+   <i id="escalator-landing-files" data-paired="true" data-model="./photo-views/escalator-landing.webp"></i>
+   <i id="slavicks-plaza-files" data-paired="true" data-model="./photo-views/slavicks-plaza.webp"></i>
+   <i id="glass-lift-files" data-paired="true" data-model="./photo-views/glass-lift.webp"></i>
+   <i id="ritz-camera-files" data-paired="true" data-model="./photo-views/ritz-camera.webp"></i>
+   <i id="court-overlook-files" data-paired="true" data-model="./photo-views/court-overlook.webp"></i>
+   <i id="robinsons-electronics-files" data-model="./photo-views/robinsons-electronics.webp"></i>
+   <i id="north-coupe-files" data-paired="true" data-model="./photo-views/north-coupe.webp"></i>
+   <i id="window-booth-files" data-paired="true" data-model="./photo-views/window-booth.webp"></i>
+   <i id="motor-inn-777-files" data-paired="true" data-model="./photo-views/motor-inn-777.webp"></i>
+   <i id="bike-trip-files" data-model="./photo-views/bike-trip.webp"></i>
+   <i id="drive-files" data-paired="true" data-model="./photo-views/drive.webp"></i>
+   <i id="camarillo-tunnel-files" data-paired="true" data-model="./photo-views/camarillo-tunnel.webp"></i>
+   <i id="freeway-ramps-files" data-paired="true" data-model="./photo-views/freeway-ramps.webp"></i>
+   <i id="west-parking-drive-files" data-paired="true" data-model="./photo-views/west-parking-drive.webp"></i>
+   <i id="xmas-christmas-court-files" data-paired="true" data-model="./photo-views/xmas-christmas-court.webp"></i>
+   <i id="xmas-elevator-court-files" data-paired="true" data-model="./photo-views/xmas-elevator-court.webp"></i>
+   <i id="xmas-atrium-files" data-paired="true" data-model="./photo-views/xmas-atrium.webp"></i>
+   <i id="xmas-court-overlook-files" data-paired="true" data-model="./photo-views/xmas-court-overlook.webp"></i>
+   <i id="xmas-north-stairs-files" data-paired="true" data-model="./photo-views/xmas-north-stairs.webp"></i>
+   <i id="xmas-commando-phone-files" data-paired="true" data-model="./photo-views/xmas-commando-phone.webp"></i>
+   <i id="xmas-roof-skylight-files" data-paired="true" data-model="./photo-views/xmas-roof-skylight.webp"></i>
+   <i id="weather-files" data-model="./photo-views/weather-atrium-street.webp"></i>
+   <i id="sky-intersection-files" data-sky-eras="brick photo modern" data-model="./photo-views/sky-intersection.webp"></i>
+   <i id="sky-ventura-view-files" data-sky-eras="brick photo modern" data-model="./photo-views/sky-ventura-view.webp"></i>
+   <i id="sky-elevator-court-files" data-sky-eras="brick photo" data-model="./photo-views/sky-elevator-court.webp"></i>
+   <i id="sky-modern-corner-files" data-sky-eras="modern" data-model="./photo-views/sky-modern-corner.webp"></i>
+   <i id="retro-intersection-files" data-retro-eras="brick photo modern" data-model="./photo-views/retrowave-intersection.webp"></i>
+   <i id="retro-ventura-view-files" data-retro-eras="brick photo modern" data-model="./photo-views/retrowave-ventura-view.webp"></i>
+   <i id="retro-elevator-court-files" data-retro-eras="brick photo" data-model="./photo-views/retrowave-elevator-court.webp"></i>
+   <i id="retro-modern-corner-files" data-retro-eras="modern" data-model="./photo-views/retrowave-modern-corner.webp"></i>
+   <i id="retro-retrowave-horizon-files" data-retro-eras="brick photo modern" data-model="./photo-views/retrowave-retrowave-horizon.webp"></i>
+  <i id="rubins-red-hot-files" data-paired="true" data-model="./photo-views/rubins-red-hot.webp"></i>
+  <i id="north-garage-stairs-files" data-paired="true" data-model="./photo-views/north-garage-stairs.webp"></i>
+  <i id="north-garage-landing-files" data-paired="true" data-model="./photo-views/north-garage-landing.webp"></i>
+  <i id="street-sunset-files" data-model="./photo-views/street-sunset.webp"></i>
+   <i id="north-parking-files" data-standalone="true" data-paired="true" data-model="./photo-views/north-parking.webp"></i>
+   <i id="may-north-entrance-files" data-standalone="true" data-paired="true" data-model="./photo-views/may-north-entrance.webp"></i>
+   <i id="plaza-files" data-model="./photo-views/plaza-landmarks.webp"></i>
+   <i id="intersection-files" data-junction="true" data-eras="all-developed" data-model="./photo-views/intersection.webp"></i>
+   <i id="valley-center-files" data-junction="true" data-eras="all-developed" data-model="./photo-views/valley-center.webp"></i>
+   <i id="valley-office-plaza-files" data-junction="true" data-eras="all-developed" data-model="./photo-views/valley-office-plaza.webp"></i>
+   <i id="van-nuys-airport-files" data-eras="all-developed" data-era-modern="true" data-model="./photo-views/van-nuys-airport.webp"></i>
+   <i id="sepulveda-dam-files" data-eras="all-developed" data-era-modern="true" data-model="./photo-views/sepulveda-dam.webp"></i>
+   <i id="lake-balboa-files" data-eras="all-developed" data-era-modern="true" data-model="./photo-views/lake-balboa.webp"></i>
+   <i id="wildlife-lake-files" data-eras="all-developed" data-era-modern="true" data-model="./photo-views/wildlife-lake.webp"></i>
+   <i id="genesta-park-files" data-eras="all-developed" data-era-modern="true" data-model="./photo-views/genesta-park.webp"></i>
+   <i id="los-encinos-files" data-eras="all-developed" data-era-modern="true" data-model="./photo-views/los-encinos.webp"></i>
+   <i id="target-files" data-eras="all-developed" data-era-modern="true" data-model="./photo-views/target.webp"></i>
+   <i id="wendys-files" data-eras="all-developed" data-era-modern="true" data-model="./photo-views/wendys.webp"></i>
+   <i id="costco-files" data-eras="all-developed" data-era-modern="true" data-model="./photo-views/costco.webp"></i>
+   <i id="cvs-files" data-eras="all-developed" data-era-modern="true" data-model="./photo-views/cvs.webp"></i>
+   <i id="fedex-files" data-era-modern="true" data-model="./photo-views/fedex.webp"></i>
+   <i id="marshalls-files" data-eras="all-developed" data-era-modern="true" data-model="./photo-views/marshalls.webp"></i>
+   <i id="valley-college-files" data-era-modern="true" data-model="./photo-views/valley-college.webp"></i>
+   <i id="gymnastics-building-files" data-eras="all-developed" data-era-modern="true" data-model="./photo-views/gymnastics-building.webp"></i>
+   <i id="gymnastics-interior-files" data-era-modern="true" data-model="./photo-views/gymnastics-interior.webp"></i>
+   <i id="gymnastics-ropes-files" data-era-modern="true" data-model="./photo-views/gymnastics-ropes.webp"></i>
+   <i id="sepulveda-apartments-files" data-eras="all-developed" data-era-modern="true" data-model="./photo-views/sepulveda-apartments.webp"></i>
+   <i id="hayvenhurst-house-files" data-eras="all-developed" data-era-modern="true" data-model="./photo-views/hayvenhurst-house.webp"></i>
+   <i id="hayvenhurst-ranch-files" data-eras="all-developed" data-era-modern="true" data-model="./photo-views/hayvenhurst-ranch.webp"></i>
+   <i id="hayvenhurst-end-house-files" data-eras="all-developed" data-era-modern="true" data-model="./photo-views/hayvenhurst-end-house.webp"></i>
+   <i id="twenty-video-files" data-eras="all-developed" data-era-modern="true" data-model="./photo-views/twenty-video.webp"></i>
+   <i id="eastern-house-files" data-eras="all-developed" data-era-modern="true" data-model="./photo-views/eastern-house.webp"></i>
+   <i id="airport-house-files" data-eras="all-developed" data-era-modern="true" data-model="./photo-views/airport-house.webp"></i>
+   <i id="newcastle-towers-files" data-eras="all-developed" data-era-modern="true" data-model="./photo-views/newcastle-towers.webp"></i>
+   <i id="newcastle-courtyard-files" data-era-modern="true" data-model="./photo-views/newcastle-courtyard.webp"></i>
+   <i id="courtyard-apartments-files" data-eras="all-developed" data-era-modern="true" data-model="./photo-views/courtyard-apartments.webp"></i>
+   <i id="courtyard-apartments-court-files" data-era-modern="true" data-model="./photo-views/courtyard-apartments-court.webp"></i>
+   <i id="monarch-stadium-files" data-eras="all-developed" data-era-modern="true" data-model="./photo-views/monarch-stadium.webp"></i>
+   <i id="fashion-square-files" data-eras="all-developed" data-era-modern="true" data-model="./photo-views/fashion-square.webp"></i>
+   <i id="fashion-square-court-files" data-eras="all-developed" data-era-modern="true" data-model="./photo-views/fashion-square-court.webp"></i>
+   <i id="basin-connector-bridge-files" data-eras="all-developed" data-era-modern="true" data-model="./photo-views/basin-connector-bridge.webp"></i>
+   <i id="castle-river-bridge-files" data-eras="all-developed" data-era-modern="true" data-model="./photo-views/castle-river-bridge.webp"></i>
+   <i id="east-valley-river-bridge-files" data-eras="all-developed" data-era-modern="true" data-model="./photo-views/east-valley-river-bridge.webp"></i>
+   <i id="airport-runway-files" data-eras="all-developed" data-era-modern="true" data-model="./photo-views/airport-runway.webp"></i>
+   <i id="airwolf-files" data-eras="all-developed" data-era-modern="true" data-model="./photo-views/airwolf.webp"></i>
+   <i id="ventura-bank-files" data-eras="all-developed" data-era-modern="true" data-model="./photo-views/ventura-bank.webp" data-locked-model="./photo-views/ventura-bank-mailbox-locked.webp"></i>
+   <i id="ventura-bank-interior-files" data-eras="all-developed" data-era-modern="true" data-model="./photo-views/ventura-bank-interior.webp"></i>
+   <i id="executive-parking-files" data-eras="all-developed" data-era-modern="true" data-model="./photo-views/executive-parking.webp"></i>
+   <i id="executive-parking-roof-files" data-eras="all-developed" data-era-modern="true" data-model="./photo-views/executive-parking-roof.webp"></i>
+   <i id="neighborhood-street-files" data-eras="all-developed" data-era-modern="true" data-model="./photo-views/neighborhood-street.webp"></i>
+   <i id="imperial-tower-files" data-eras="all-developed" data-era-modern="true" data-model="./photo-views/imperial-tower.webp"></i>
+   <i id="imperial-rooftop-files" data-eras="all-developed" data-era-modern="true" data-model="./photo-views/imperial-rooftop.webp"></i>
+   <i id="imperial-rooftop-glove-files" data-eras="all-developed" data-era-modern="true" data-model="./photo-views/imperial-rooftop-glove.webp" data-locked-model="./photo-views/imperial-rooftop-glove-mailbox-locked.webp"></i>
+   <i id="animation-studio-files" data-eras="all-developed" data-era-modern="true" data-model="./photo-views/animation-studio.webp"></i>
+   <i id="valley-executive-tower-files" data-junction="true" data-eras="all-developed" data-model="./photo-views/valley-executive-tower.webp"></i>
+   <i id="modern-corner-files" data-junction="true" data-model="./photo-views/modern-corner.webp"></i>
+   <i id="food-files" data-paired="true" data-model="./photo-views/food.webp"></i>
+   <i id="food-court-signs-files" data-paired="true" data-model="./photo-views/food-court-signs.webp"></i>
+   <i id="food-court-seating-files" data-paired="true" data-model="./photo-views/food-court-seating.webp"></i>
+   <i id="perrys-pizza-files" data-paired="true" data-model="./photo-views/perrys-pizza.webp"></i>
+   <i id="orange-julius-files" data-paired="true" data-model="./photo-views/orange-julius.webp"></i>
+   <i id="atrium-files" data-standalone="true" data-paired="true" data-model="./photo-views/atrium-eras.webp"></i>
+   <i id="theatre-files" data-paired="true" data-model="./photo-views/theatre-eras.webp"></i>
+  </div>
+  <section id="controls-content" hidden aria-label="Complete controls reference">
+   <fieldset id="touch-look-settings"><legend>Touch looking</legend><label for="touch-look-mode">Swipe direction</label><select id="touch-look-mode" aria-describedby="touch-look-detail touch-look-status"><option value="camera">Camera look</option><option value="drag">Drag scene</option></select><p id="touch-look-detail">Camera look turns your view in the direction of your swipe. Drag scene moves the scenery with your finger. This changes both touch axes.</p><p id="touch-look-status" role="status" aria-live="polite"></p></fieldset>
+  </section>
+  <section id="help-content" hidden>
+   <p class="guide-intro">Explore the Sherman Oaks Galleria across four time periods. Walk through the mall, browse the shops, drive the neighborhood, and look for movie references and hidden surprises.</p>
+   <div class="guide-start">
+    <div><h3>Start exploring</h3><p><strong>W A S D</strong> to move. <strong>Drag</strong> to look. <strong>Space</strong> to use the action shown nearby.</p><p>For more speed, quickly tap <strong>W / Up</strong> or <strong>S / Down</strong> twice or three times and hold the last press: <strong>2×</strong> or <strong>3×</strong> speed.</p><p>On a phone or tablet, use the direction pad with the same tap-and-hold speeds, and tap the action buttons.</p></div>
+    <button type="button" id="open-controls" aria-controls="controls-content">Controls</button>
+   </div>
+   <details class="guide-extra" id="tribute-guide"><summary>Valley tributes <span id="tribute-count"></span></summary>
+    <p>Follow a clue in one of its listed eras. Look closely at what you find, then tap the history button or press Space on foot. In a vehicle, press I. Select any name here to read its story again.</p>
+    <ul id="tribute-list"></ul>
+   </details>
+   <h3>Choose your era</h3>
+   <label class="finish-choice">Historical era <select id="finish-choice"><option value="wilderness" hidden disabled>1880s · Landscape</option><option value="brick" selected>1980s Original · Rust carpet and white rails</option><option value="photo">1990s Renovated · Polished white tile</option><option value="modern">2000s Open air · Rebuilt Galleria</option></select></label>
+   <p>New visits begin in the <strong>1980s</strong>, with rust carpet, a brick court and white rails. The <strong>1990s</strong> introduce polished tile, later shops, and a different arcade lineup. The <strong>2000s</strong> open onto the rebuilt center’s fountain plaza and glass-covered promenades.</p>
+   <p>The first five era changes are free. Choosing a different Day, Night, Cloudy, Sunset, Xmas, or Retrowave setting gives you five fresh changes, even after reaching the limit. Finding and entering the DeLorean unlocks unlimited travel and the <strong>1880s</strong> oak landscape. Selecting 2000s always returns you to the clear corner at Ventura and Sepulveda.</p>
+   <p>In the <strong>1880s</strong>, arrive beside the trail with the DeLorean close by and the general store facing you ahead. Follow the dirt path to its porch, explore the scattered cabins, rounded tule dwellings and teepees, or follow the seasonal creek toward the Los Angeles River. The car can drive and fly here too. <strong>Return to trail</strong> brings both you and the DeLorean back to the clearing.</p>
+   <h3>Find your way</h3>
+   <p><strong>Directory</strong> offers eleven main destinations. Use them as starting points, then follow the stairs, escalators, streets, and passages. Choose <strong>Bird’s-eye view</strong> for an overview, or <strong>Reset view</strong> to return to a starting area.</p>
+   <p>Your exploration progress is saved in this browser, including when you refresh the page. To start over, select the <strong>Explored %</strong> button, scroll to the bottom of the Exploration journal, and choose <strong>Reset game</strong>. Confirm <strong>Start new game</strong> to clear your progress, vehicle rewards, arcade records, and scenery damage and begin again in the 1980s with sound on. Graphics and touch-control settings are kept. Music begins when you click, tap, or press a key.</p>
+   <p>Approach shops and objects to reveal their actions. Browse records, toys, comics, and games from each decade, try an activity, or read the mall’s history. Movie props and special vehicles reward a closer look around the buildings.</p>
+   <p>Time-Out has a playable <strong>Felix the Cat pinball table in the 1980s</strong>. In the <strong>1990s</strong>, that same spot holds <strong>Thunder Blade</strong>. Approach the machine and press Space, or use the Arcade lineup to find it.</p>
+   <p><strong>Malibu Castle in the 1980s, Sherman Oaks Castle Park in the later eras:</strong> the park sits west of Sepulveda, between the 101 and the Los Angeles River. Head north past the 777 Motor Inn and the freeway, then turn into its parking lot, or choose Castle Park in Directory. Walk through the castle’s arcade and out to the miniature-golf gardens.</p>
+   <p>Castle Park brings together <strong>38 upright games from the 1980s and 1990s</strong>, plus playable Felix pinball and Thunder Blade, in every mall era. Its 18 compact golf holes are scenery to explore, with a windmill, dragon castle, barn, lighthouse, candy house, and haunted house.</p>
+   <p>Continue north across the river to <strong>LAFD Fire Station 88</strong>, on the west side of Sepulveda. Truck 88 is available from the start on the station's front apron. Its red ladder truck has a playful viewpoint about 80 feet up. Walk beside the cab and press Space to drive, then drag the scene to look around from the ladder top. Stop before pressing Space to return to the ground.</p>
+   <p>Just north of the fire station, find <strong>Target</strong>, followed by <strong>Wendy’s</strong>. A large <strong>Costco Wholesale</strong> stands across Sepulveda from Wendy’s. Along the north side of western Ventura, look for <strong>CVS</strong>, <strong>FedEx</strong> and the larger <strong>Marshalls</strong>. Continue west past Encino Executive Plaza to <strong>Genesta Park</strong>. These six stores have exterior signs and closed storefronts; explore their sidewalks and parking areas.</p>
+   <p><strong>Los Encinos State Historic Park</strong> lies north of Ventura between IHOP and 7-Eleven. Follow the small trail to its long white adobe, spring-fed pond, shaded lawn, and Garnier building. Approach either park sign and press <strong>Space</strong> on foot, or tap the history button, to read about Siutcanga and Rancho Encino. The historic grounds are present in all four eras; in the 1880s, follow the connecting path north from the Ventura trail.</p>
+   <p>Across Sepulveda from the fire station, follow the entrance road east to <strong>Los Angeles Valley College</strong>. Explore the library frontage, shaded walkways and campus quad, then cross the open East Valley road to <strong>Monarch Stadium</strong> and its running track. Drive up the bleachers and launch off their open edges for a stadium jump. The campus sits north of the Los Angeles River and extends east of the airport’s former location.</p>
+   <p>Just south of that entrance road, the <strong>Sepulveda apartments</strong> face the fire station across the boulevard. Look for the tan two-story facade, central entrance gable, hedge-lined walkway and tall palms.</p>
+   <p>Follow <strong>Hayvenhurst south to its turnaround</strong> to find the tan split-level house on the east side of the street. Its garage-front upper story, stone entrance steps and tall palms face the road, with a curved pool tucked into the garden behind.</p>
+   <p>Between <strong>Fashion Square and Valley College</strong>, a yellow two-story house faces west from the far eastern edge of the green neighborhood. Look for its green door and shutters, curved balcony railing, open carport and broad front shade trees, with a pool in the rear garden.</p>
+   <p><strong>Newcastle Towers</strong> stands directly west of Genesta Park, with its back against the western edge of the neighborhood and its entrance facing east across a broad lawn toward the park's north-south basketball court. Walk through its central entrance to explore the pool courtyard and leafy garden beneath the surrounding apartment galleries.</p>
+   <p><strong>Sherman Oaks Fashion Square</strong> sits behind the street-front buildings on Ventura's north side, south of the 101 and east of the 405. Turn north from Ventura just west of Casa de Cadillac, or approach from the East Valley road. Explore the parking courts and walk through the main entrance to the skylit concourse and fountain.</p>
+   <p><strong>Lake Balboa and the Sepulveda Dam recreation area</strong> sit south of the 101, above the Hayvenhurst and Gelson’s neighborhood. Lake Balboa is west of Hayvenhurst, with the dam and Wildlife Lake to the east. Drive up the dam’s western approach, then take the north jump or follow the yellow chevrons east for an automatic boost over the 405.</p>
+   <p><strong>Van Nuys Airport</strong> is west of Costco, at about the same north–south position, and still north of the recreation area and the 101. Follow Hayvenhurst north, continue under the 101, and follow the access road over the western river bridge to the airport entrance. Explore its runway, hangars, control tower, helipad and two parked planes. <strong>AIRWOLF</strong> unlocks at 65% explored and waits on the airport helipad.</p>
+   <p>In all three developed eras, visit the imagined Warner Bros. animation studio inside the Imperial Bank tower. Reach its south-side entrance from Sepulveda, along the passage between the tower and the offices. In the 2000s, walk into Tower Records from the fountain plaza to browse its music-store interior. Look for Frank Zappa’s <em>Hot Rats</em> and Tom Petty and the Heartbreakers’ <em>Damn the Torpedoes</em> on vinyl at Tower Records, Sam Goody in both the 1980s and 1990s, and Licorice Pizza in the 1980s. The enlarged Sam Goody is on Level 3, beside Orange Julius at the north edge of the food court.</p>
+   <p>East along Ventura, find <strong>Mulberry Street Pizza</strong>, with striped awnings and sidewalk tables. Nearby <strong>House of Billiards</strong> sits west of La Reina Theatre. Its open entrance leads to green pool tables, red carpet, and a lounge. Also on Ventura, step into <strong>Blockbuster Video</strong> beneath its blue-and-yellow ticket sign to browse the VHS aisles.</p>
+   <h3>Take a drive</h3>
+   <p><strong>Find the vehicle collection:</strong> the first special vehicle unlocks at <strong>10% explored</strong>, followed by another every <strong>5%</strong>, with all sixteen rewards available by <strong>85%</strong>. White letters announce each vehicle's name, year and a nearby landmark. Follow the clue and drive around to find vehicles parked throughout the neighborhood. The DeLorean, Truck 88, Angelyne’s Corvette and Montana Realty van are available from the start. The DeLorean waits across Ventura from the Galleria entrance steps, and Truck 88 waits at Fire Station 88. The Ferrari, H.I.S.S. tank, Benny and Thundertank are the final four rewards.</p>
+   <p>Scattered ranch houses, bungalows and Spanish-style homes dot the open land. Explore the wide grassy gaps between them, with larger fields and recreation grounds left open for off-road driving.</p>
+   <p>Vehicles can pass through trees, streetlights, poles, telephone booths, mailboxes, fences and waterways. Buildings and other vehicles remain solid during normal driving. Roads, ramps, garages and existing special vehicle powers still work.</p>
+   <p>Walk up to a parked car and press <strong>Space</strong>. Use <strong>W / Up</strong> to accelerate and <strong>A / D</strong> or <strong>Left / Right</strong> to steer. While driving forward, <strong>S / Down</strong> brakes and holds the car stopped; release it, then press again to reverse. <strong>B</strong> or the Brake button stops the car in either direction. Double-tap or triple-tap a forward or reverse key and hold the last press for <strong>2×</strong> or <strong>3×</strong> speed. Stop and press Space to get out. Bicycles use the same tap speeds and appear in the 1990s.</p>
+   <p><strong>The Flintstones family car and the Jetsons flying car</strong> wait side by side on the <strong>very top deck of the parking structure north of the Galleria</strong>. Follow the garage ramps to the roof and look along its northern row. Both are ready to use when you find them, in the 1980s, 1990s, and 2000s. Drive the Flintstones car with the usual keys. The Jetsons car can also hover and fly, up to <strong>230 feet</strong>.</p>
+   <p><strong>Airwolf, the DeLorean, and the Jetsons car</strong> share flight controls. While piloting any of them, press <strong>F</strong> to hover, use <strong>R / C</strong> or <strong>Page Up / Page Down</strong> to rise or descend, and fly with the usual driving keys. Double-tap or triple-tap the height control and hold the last press to rise or descend at <strong>2×</strong> or <strong>3×</strong> speed. The Rise and Lower buttons work the same way. Press <strong>F</strong> again over open ground, a road, or the parking roof to land.</p>
+   <p><strong>Airwolf</strong> carries momentum through smooth banked turns and glides when you release the accelerator. Hold <strong>B</strong> or <strong>Brake</strong> to settle into a hover. Its flight ceiling is <strong>230 feet</strong>; the Imperial rooftop helipad remains reachable, while the taller Executive Tower must be flown around. <strong>Angelyne’s pink Corvette</strong> drifts automatically through faster turns. Ease off, countersteer, or brake to regain grip.</p>
+   <details class="guide-extra"><summary>Special vehicle abilities</summary>
+    <p><strong>Ecto-1</strong> automatically passes through everything and stays flat at ground level. Drive back into clear space before getting out. <strong>Optimus Prime</strong> automatically smashes through scenery and leaves openings you can return to and drive or walk through.</p>
+    <p><strong>F</strong> activates the power of the vehicle you are driving: switch the <strong>Ferrari</strong> into racing mode, give <strong>KITT</strong> a Turbo Boost jump, or have the <strong>A-Team van</strong> build a ramp ahead. A matching on-screen button works with touch or mouse. Stop the van in a clear, flat area first. Other cars can use its ramp. Build again elsewhere to move it after everyone has left it.</p>
+    <p>Optimus’s openings remain in their own era and are saved on this browser when storage is available. When this era has damage, choose <strong>Repair scenery</strong> beside <strong>Reset view</strong> to fix it. The A-Team ramp stays for the current visit and is shared by the three mall eras. See <strong>Controls</strong> for details.</p>
+   </details>
+   <p>At the southern end of <strong>Hayvenhurst</strong>, find the mailbox beside the street apron. Walk up and press <strong>Space</strong>, or select <strong>Open mailbox</strong>, to reveal the three hidden homes. The reveal is saved with your exploration progress when browser storage is available.</p>
+   <h3>Explore and try things</h3>
+   <p>Select <strong>Explored</strong> to open the <strong>Exploration journal</strong>. Its regional checklists cover the Galleria, neighborhoods, shops, college, parks, airport, and rooftops. Browse shop collections, read local history, greet the security bot, ride the elevators, and climb the gym ropes. Movie props, hidden finds, vehicles, and time travel also count. Each goal is earned once, with no playtime requirement. When browser storage is available, discoveries are saved on this device so you can continue another time.</p>
+   <details class="guide-extra"><summary>Atmosphere and helpful options</summary>
+    <p>Use the lighting menu for daylight, night, clouds, or sunset. <strong>Xmas</strong> adds a playful layer of snow and holiday decorations. <strong>Retrowave</strong> adds a neon ground grid, jagged purple mountains, and a geometric sky. Look north along Sepulveda for its huge striped setting sun. The four tracks, Northridge, Reseda, Tarzana, and Van Nuys, begin with your first interaction and loop as you explore. Use the Sound button to mute music and arcade sounds.</p>
+    <p>In the <strong>2000s</strong>, the Christmas tree stands in the northern Galleria courtyard near the parking connection. Choose <strong>Xmas</strong>, then <strong>Visit Christmas court</strong>, to find its ornaments, gifts, and silver sleigh. P.F. Chang’s curved sign and white horse are beside the court at the north end of the eastern retail building.</p>
+    <p>If you want a fresh set of parked vehicles, this button restores their starting positions and moves you outside. In the 1880s, it returns you and the DeLorean to the trail. Your completion progress stays intact.</p>
+    <button type="button" class="footbutton" id="find-car">Reset parked cars</button>
+    <p>To repair Optimus’s openings in the current era, use <strong>Restore damaged scenery</strong>. This moves you to a safe outdoor viewpoint and returns any cars caught inside the repaired scenery to their starting places. Your exploration progress and damage in other eras stay intact.</p>
+    <button type="button" class="footbutton" id="restore-scenery">Restore damaged scenery</button>
+   </details>
+   <h3>About the reconstruction</h3>
+   <p>Floor plans, photographs, and recollections guide this playable interpretation. Each mall era combines details from across its decade, with imaginative additions for exploration.</p>
+   <p>The 1880s creek, cabins, tule dwellings, teepees, and general store form an imagined landscape, not a documented settlement at this site. The rounded homes draw on regional Indigenous dwellings with willow frames and layered tule thatch. Learn more from the <a href="https://www.tataviam-nsn.us/coaynga/" target="_blank" rel="noopener noreferrer">Fernandeño Tataviam Band’s traditional dwelling reconstruction</a> and the <a href="https://www.sbnature.org/collections-research/anthropology/chumash-life/daily-life" target="_blank" rel="noopener noreferrer">Santa Barbara Museum of Natural History’s account of Chumash homes</a>.</p>
+   <p class="guide-source"><a href="https://www.observedimpulse.com/2025/05/lets-digitally-recreate-original.html" target="_blank" rel="noopener">Jared’s essay on rebuilding the Sherman Oaks Galleria</a></p>
+   <footer class="guide-credits">
+    <h3>Credits &amp; links</h3>
+    <p>Created by <strong>Jared Reser</strong> and <strong>GPT 6.2 Astra</strong>.</p>
+    <nav aria-label="Jared Reser’s websites">
+     <ul class="creator-links">
+      <li><a href="https://jared-research.com/" target="_blank" rel="noopener">Jared’s research</a></li>
+      <li><a href="https://www.observedimpulse.com/" target="_blank" rel="noopener">Observed Impulse</a></li>
+      <li><a href="https://aithought.com/" target="_blank" rel="noopener">AI Thought</a></li>
+      <li><a href="https://iteratedinsights.com/" target="_blank" rel="noopener">Iterated Insights</a></li>
+     </ul>
+    </nav>
+   </footer>
+  </section>
+ </dialog>
+</main><script type="module" src="./walk.mjs"></script></body></html>
