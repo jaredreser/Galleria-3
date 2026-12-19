@@ -3,13 +3,14 @@
 // Keep the distributed guide independent of any particular deployment.
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
-import {existsSync,writeFileSync} from 'node:fs';
+import {existsSync,readFileSync,writeFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {paintValleyMap} from '../dist/valley-map.mjs';
 import {paintGalleriaHeritageMark} from '../dist/galleria-branding.mjs';
 import {getValleyDirectory,valleyDistricts} from '../dist/valley-directory.mjs';
+import {valleyStillPath} from '../dist/valley-stills.mjs';
 const require=createRequire(resolve(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES||'node_modules','guide.cjs'));
-const {PDFDocument,createCanvas,GlobalFonts}=require('@napi-rs/canvas');
+const {PDFDocument,createCanvas,GlobalFonts,loadImage}=require('@napi-rs/canvas');
 for(const [family,base] of [['Arial','LiberationSans'],['Georgia','LiberationSerif']]){
  for(const style of ['Regular','Bold','Italic','BoldItalic']){
   const path='/usr/share/fonts/truetype/liberation/'+base+'-'+style+'.ttf';
@@ -27,6 +28,34 @@ const width=1700,height=1100,ink='#143f36',paper='#fff9e9',gold='#ffd171';
 const entries=getValleyDirectory('brick');
 const palette=[ink,'#a63823','#66446a','#177046','#165a74','#96510b','#354a8a'];
 const groups=[[1,2,6],[5,3,4]];
+// The tour runs clockwise. Its numbered pictures refer to the printed map,
+// so they remain useful when a paper copy is folded to the reverse side.
+const sorted=groups.flat().flatMap(region=>entries.filter(e=>e.region===region));
+const tour=[
+ ['galleria','Start at Ventura and Sepulveda. Head west.'],
+ ['los-encinos','Turn north on Balboa for the adobe and pond.'],
+ ['encino-velodrome','Look west of Balboa for the banked oval.'],
+ ['lake-balboa','Find the boat dock just south of Victory.'],
+ ['japanese-garden','Follow Victory east to Woodley and the pond.'],
+ ['sherman-tunnel','Take Hayvenhurst north, then turn east.'],
+ ['beeps','Look for the pink diner near Woodley.'],
+ ['fox-van-nuys','Turn south on Van Nuys toward Victory.'],
+ ['van-nuys-city-hall','Look east for the tower near Sylvan.'],
+ ['pollard-chevrolet','Cruise past the dealerships near Oxnard.'],
+ ['van-nuys-wash','Pass the blue arches on the way to Burbank.'],
+ ['casa-de-cadillac','Finish on Ventura just east of Van Nuys.']
+];
+async function loadTour(){
+ assert.equal(new Set(tour.map(([key])=>key)).size,12);
+ return Promise.all(tour.map(async([key,direction])=>{
+  const number=sorted.findIndex(o=>o.key===key)+1;
+  assert(number,'Unlisted tour stop '+key);
+  const place=sorted[number-1],path=valleyStillPath(place.id,'brick','day');
+  const image=await loadImage(readFileSync(new URL('../dist/'+path,import.meta.url)));
+  assert.equal(image.width/image.height,5/3);
+  return {place,direction,image,number};
+ }));
+}
 const names={
  'ventura-restaurants':'Ventura · IHOP & McDonald’s',
  'gymnastics-building':'Gymnastics Building',
@@ -79,7 +108,7 @@ function horizon(g){
  palm(153,39,61,-7);palm(115,53,46,5);palm(224,54,43,4);
  g.restore();
 }
-function draw(g,pdf){
+function draw(g,pdf,pictures){
  const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
  const line=(x,y,X,Y,size,c)=>{
   g.strokeStyle=c;g.lineWidth=size;g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);g.stroke();
@@ -104,10 +133,27 @@ function draw(g,pdf){
  label('S H E R M A N   O A K S',117,31,'bold 17px Arial',gold);
  label('GALLERIA 3',115,65,'bold 39px Arial',paper);
  line(372,19,372,85,1,'#81a890');
- label('San Fernando Valley',406,52,'italic bold 66px Georgia',paper,'left',740);
- label('1980s   /   STREET GUIDE',1666,35,'bold 26px Arial',gold,'right');
- label(entries.length+' STOPS    •    LOS ANGELES, CA',1666,70,'bold 18px Arial',paper,'right');
+ label(pictures?'Around the Valley':'San Fernando Valley',406,52,'italic bold 66px Georgia',paper,'left',740);
+ label(pictures?'1980s   /   ROAD TRIP':'1980s   /   STREET GUIDE',1666,35,'bold 26px Arial',gold,'right');
+ label((pictures?pictures.length:entries.length)+' STOPS    •    LOS ANGELES, CA',1666,70,'bold 18px Arial',paper,'right');
  horizon(g);
+ if(pictures){
+  for(const [index,{place,number,image,direction}] of pictures.entries()){
+   const x=30+415*(index%4),y=135+300*Math.floor(index/4),w=395,h=226;
+   const c=palette[place.region];
+   const ch=image.width*h/w;
+   g.drawImage(image,0,(image.height-ch)/2,image.width,ch,x,y,w,h);
+   rect(x,y+h,w,3,c);
+   badge(x+12,y+h+21,number,c);
+   label(names[place.key]??place.name,x+33,y+h+21,'bold 21px Arial',ink,'left',w-33);
+   label(direction,x,y+h+45,'17.5px Arial',ink,'left',w);
+   link(x,y,w,h+56,place.id);
+  }
+  line(30,1036,1670,1036,1.4,'#b7ac8a');
+  label(origin?'Select a picture to visit. Numbers match the street guide.':'Read left to right. Numbers match the street guide.',30,1059,'bold 17px Arial',ink);
+  label('Galleria 3 scenes  •  Approximate daylight',1670,1059,'italic 17px Georgia',ink,'right');
+  return;
+ }
  const mx=26,my=133,mw=810,mh=942;
  g.save();g.translate(mx,my);
  const frame=paintValleyMap(g,mw,mh,{});
@@ -159,7 +205,7 @@ function draw(g,pdf){
   }
   assert.ok(y<1046,'Directory runs into footer');
  }
- assert.equal(pins.length,entries.length);
+ assert.deepEqual(pins.map(p=>p.id),sorted.map(p=>p.id));
  assert.equal(new Set(pins.map(p=>p.id)).size,pins.length);
  for(const {u,v,a,b,c,leader} of pins)if(leader){
   line(u,v,a,b,4,paper);line(u,v,a,b,1.85,c);
@@ -173,9 +219,13 @@ function draw(g,pdf){
  label(origin?'Select a name or number to visit in the 1980s.':'Find these stops in Maps → Valley.',862,1059,'bold 17px Arial',ink);
  label('Condensed game map  •  Distances vary',1667,1059,'italic 17px Georgia',ink,'right');
 }
-const pdf=new PDFDocument({title:'Galleria 3  •  San Fernando Valley street guide',creator:'Galleria 3',subject:'1980s map and visitor directory'});
-const g=pdf.beginPage(1224,792);
-g.scale(.72,.72);draw(g,true);pdf.endPage();
+const pdf=new PDFDocument({title:'Galleria 3  •  San Fernando Valley street guide',creator:'Galleria 3',
+ subject:'1980s map, visitor directory and road trip',encodingQuality:88,compressionLevel:9});
+const pictures=await loadTour();
+for(const reverse of [false,true]){
+ const g=pdf.beginPage(1224,792);
+ g.scale(.72,.72);draw(g,true,reverse&&pictures);pdf.endPage();
+}
 writeFileSync(prefix+'.pdf',pdf.close());
 if(!origin){
  const canvas=createCanvas(width,height);

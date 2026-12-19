@@ -21,7 +21,7 @@ Use **W A S D** or the arrow keys to walk. Drag the scene to look around. Stand 
 
 ### Take a map along
 
-The [printable 1980s street guide](docs/valley-guide.pdf) shows every public stop, grouped by neighborhood. Print it on 11 × 17 inch paper or choose **Fit** for letter size. Open Maps in the game and search for a name from the guide. Some signs and stores change when you switch decades.
+The [printable 1980s street guide](docs/valley-guide.pdf) shows every public stop, grouped by neighborhood. The reverse side takes you from the Galleria to Casa de Cadillac in 12 street views. Each number matches a pin on the map. Print on 11 × 17 inch paper or choose **Fit** for letter size. Open Maps in the game and search for a name from the guide. Some signs and stores change when you switch decades.
 
 [![Map of the San Fernando Valley with 57 numbered stops](docs/valley-guide.png)](docs/valley-guide.pdf)
 
