@@ -1,6 +1,7 @@
 // Only used on a change of era. Positions use the common plan grid, while
 // floor heights, search radii and clearance distances below are in metres.
 import {RISE,SCALE,inside,retailRooms,retailRoomActive,inCabin} from './plan.mjs';
+import {fashionSquare,fashionSquareEscalator,fashionSquareContains} from './fashion-square-plan.mjs';
 import {modernStairs,modernFloorHeights,modernSiteBounds,modernBuildings} from './modern-galleria-plan.mjs';
 import {modernStairSurface} from './modern-circulation.mjs';
 import {freewayDeck,freewayDeckHeight,westShift,freewayRamps,localRampSection} from './freeway-plan.mjs';
@@ -59,6 +60,11 @@ function nearestSpace(x,z,probe,range=Infinity){
 function levels(x,z,y,era,walking){
  if(era==='wilderness')return y===0?[0]:[y,0];
  const candidates=new Set([y,0]);
+ if(walking&&era!=='brick'&&fashionSquareContains(x,z)){
+  if(fashionSquare.decks.some(s=>s.phase==='enclosed'&&bounds(x,z,s.bounds)))candidates.add(fashionSquare.upper);
+  const escalator=fashionSquareEscalator(x,z);
+  if(escalator&&!escalator.rail)candidates.add(escalator.height);
+ }
  if(walking&&bounds(x,z,modernSiteBounds)){
   if(era==='modern'){
    for(const h of modernFloorHeights)candidates.add(h);

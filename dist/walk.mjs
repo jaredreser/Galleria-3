@@ -1185,7 +1185,7 @@ function streetLocation(gx,gz){
  if(insideGymnasticsBuilding(gx,gz,y))return 'Gymnastics building';
  for(const site of retailLandmarks)if(inside(gx,gz,site.lotOutline))return site.visitorStop?.eraOverrides?placeForEra(site.visitorStop,timeTravel.era).name:site.name;
  if(valleyCollegeContains(gx,gz))return valleyCollegeAthleticsContains(gx,gz)?'Los Angeles Valley College · Monarch Stadium':valleyCollege.name;
- if(fashionSquareContains(gx,gz))return fashionSquareInside(gx,gz,y)?'Sherman Oaks Fashion Square · Center court':fashionSquare.name;
+ if(fashionSquareContains(gx,gz))return fashionSquareInside(gx,gz,y,finishChoice.value==='brick')?fashionSquare.location(gx,gz,y,finishChoice.value==='brick',in2000s()):fashionSquare.name;
  if(Math.abs(y)<.46){
   if(genestaParkContains(gx,gz))return genestaPark.name;
   const access=regionalAccessRoadAt(gx,gz);if(access)return access.name;
@@ -1369,13 +1369,13 @@ function updateLabels(){
   updateCarPrompt(towerX,towerZ);bikePrompt(towerX,towerZ);return;
  }
  const inBranch=insideVanNuysMarket(towerX,towerZ,y);
- const inMarket=inBranch||gelsonsInside(towerX,towerZ,y),inBilliards=insideHouseOfBilliards(towerX,towerZ,y),inBlockbuster=insideBlockbusterVideo(towerX,towerZ,y),inBank=montanaBankInside(towerX,towerZ,y),inExecutiveParking=inside(towerX,towerZ,executiveParking.outline)&&y>=-.34&&y<=executiveParking.roof+.34,inFashion=fashionSquareInside(towerX,towerZ,y),inGym=insideGymnasticsBuilding(towerX,towerZ,y);
+ const inMarket=inBranch||gelsonsInside(towerX,towerZ,y),inBilliards=insideHouseOfBilliards(towerX,towerZ,y),inBlockbuster=insideBlockbusterVideo(towerX,towerZ,y),inBank=montanaBankInside(towerX,towerZ,y),inExecutiveParking=inside(towerX,towerZ,executiveParking.outline)&&y>=-.34&&y<=executiveParking.roof+.34,inFashion=fashionSquareInside(towerX,towerZ,y,finishChoice.value==='brick'),inGym=insideGymnasticsBuilding(towerX,towerZ,y);
  if(inMarket||inBilliards||inBlockbuster||inBank||inExecutiveParking||inFashion||inGym||(Math.abs(y)<.34&&insideAnimationStudio(towerX,towerZ))){
   currentShop=null;nearVisit=null;bikeAction='';botGreeted=false;
   for(const id of ['browse-stock','arcade-lineup','visit-action','bot-message','holiday-visit','roof-next','booth-seat','pop-fries','lift-controls','bike-controls','screen-portal-hint'])setHudProperty($(id),'hidden',true);
   const era=in2000s()?'2000s':finishChoice.value==='brick'?'1980s':'1990s';
   setHudProperty($('level'),'textContent',era+(inMarket?' · SALES FLOOR':inBilliards?' · POOL HALL':inBlockbuster?' · VIDEO STORE':inBank?' · BANK LOBBY':inExecutiveParking?' · PARKING GARAGE':inFashion?' · FASHION SQUARE':inGym?' · GYMNASIUM':' · ANIMATION STUDIO'));
-  setHudProperty($('location-name'),'textContent',inBranch?vanNuysMarket.name:inMarket?gelsonsMarket.visitorStop.name:inBilliards?'House of Billiards · Green tables & lounge':inBlockbuster?'Blockbuster Video · VHS shelves':inBank?'Valley Bank · Lobby':inExecutiveParking?streetLocation(towerX,towerZ):inFashion?'Sherman Oaks Fashion Square · Center court':inGym?(gymRope.active()?'Gymnastics building · Northwest ropes':'Gymnastics building · Training floor'):'Imperial Bank · Warner Bros. animation studio');
+  setHudProperty($('location-name'),'textContent',inBranch?vanNuysMarket.name:inMarket?gelsonsMarket.visitorStop.name:inBilliards?'House of Billiards · Green tables & lounge':inBlockbuster?'Blockbuster Video · VHS shelves':inBank?'Valley Bank · Lobby':inExecutiveParking?streetLocation(towerX,towerZ):inFashion?fashionSquare.location(towerX,towerZ,y,finishChoice.value==='brick',in2000s()):inGym?(gymRope.active()?'Gymnastics building · Northwest ropes':'Gymnastics building · Training floor'):'Imperial Bank · Warner Bros. animation studio');
   updateCarPrompt(towerX,towerZ);return;
  }
  if(in2000s()){
@@ -2014,7 +2014,7 @@ function positionCarCamera(car){
  // Use a driver's-eye view under low ceilings. A tail camera would pass through the deck above.
  const underground=car.y<-.22&&(inCut(car.x,car.z)||onParkingDrive(car.x,car.z)||inRect(car.x,car.z,lowerParking));
  const historicCeiling=losEncinosCeiling(car.x,car.z,car.y);
- const passageCeiling=inWilderness()?historicCeiling:Math.min(historicCeiling,tunnelCeiling(car.x,car.z,car.y),freewayPassageCeiling(car.x,car.z),basinDamCeiling(car.x,car.z),northRetailCeiling(car.x,car.z,car.y,{vehicle:true}),twentyVideoCeiling(car.x,car.z,car.y,{vehicle:true}),airportHouseCeiling(car.x,car.z,car.y,{vehicle:true}),collettHouseCeiling(car.x,car.z,car.y,{vehicle:true}),ranchCeiling(car.x,car.z,car.y,{vehicle:true}),endHouseCeiling(car.x,car.z,car.y,{vehicle:true}),valleyCollegeCeiling(car.x,car.z,car.y,{vehicle:true}),fashionSquareCeiling(car.x,car.z,car.y,{vehicle:true}));
+ const passageCeiling=inWilderness()?historicCeiling:Math.min(historicCeiling,tunnelCeiling(car.x,car.z,car.y),freewayPassageCeiling(car.x,car.z),basinDamCeiling(car.x,car.z),northRetailCeiling(car.x,car.z,car.y,{vehicle:true}),twentyVideoCeiling(car.x,car.z,car.y,{vehicle:true}),airportHouseCeiling(car.x,car.z,car.y,{vehicle:true}),collettHouseCeiling(car.x,car.z,car.y,{vehicle:true}),ranchCeiling(car.x,car.z,car.y,{vehicle:true}),endHouseCeiling(car.x,car.z,car.y,{vehicle:true}),valleyCollegeCeiling(car.x,car.z,car.y,{vehicle:true}),fashionSquareCeiling(car.x,car.z,car.y,{vehicle:true,open:worldDamage.activeEra==='brick'}));
  const underpass=Number.isFinite(passageCeiling)&&car.y+body.height<passageCeiling;
  const covered=underpass||(!inWilderness()&&((garage&&car.y<northRoofLaunch.roof-.18)||underground));
  if(covered){

@@ -3,6 +3,7 @@
 // Timing is reported, never a pass/fail threshold on a shared runner.
 import assert from 'node:assert/strict';
 import {performance} from 'node:perf_hooks';
+import {marketplaceTop} from '../dist/encino-marketplace-plan.mjs';
 import {neighborhoodBuildings,infillLocal,infillPoint,neighborhoodSolidHeight} from '../dist/neighborhood-infill-plan.mjs';
 import {districtPalms,districtPalmGroundBlocked,districtPalmSolidHeight} from '../dist/district-palms-plan.mjs';
 import {hayvenhurstEstate,hayvenhurstSolidHeight} from '../dist/hayvenhurst-estate-plan.mjs';
@@ -24,11 +25,15 @@ function oldNeighborhoodHeight(x,z,modern=false){
  let top;
  for(const b of neighborhoodBuildings){
   const [u,v]=infillLocal(b,x,z),w=b.width/2,d=b.depth/2;
+  if(b.brand==='cvs'){
+   // Unbounded reference scan exercises the new directory and palm
+   // projections outside the footprint as well as the tiled roof.
+   const y=marketplaceTop(u,v,false);
+   if(y!==undefined)top=Math.max(top??0,y);
+   continue;
+  }
   if(Math.abs(u)<=w+.25&&Math.abs(v)<=d+.25){
-   const shop=b.brand==='cvs'&&!modern;
-   const height=shop&&Math.abs(u)<=2.04&&v>=-9.58&&v<=-8.32?10.64:
-    shop&&Math.abs(u)<=5.09&&v<=-4.2?8.65:
-    b.style==='spanish-office'?b.height+1.3*(1-Math.min(1,Math.abs(u)/w)):
+   const height=b.style==='spanish-office'?b.height+1.3*(1-Math.min(1,Math.abs(u)/w)):
     b.style==='midcentury'?b.height+.20+.85*Math.min(1,Math.abs(u)/w):b.roofHeight;
    top=Math.max(top??0,height+.05);
   }
@@ -86,13 +91,13 @@ for(const b of neighborhoodBuildings){
  const us=[0,...[-w-.25,-w+.41,-w+.45,w-.45,w-.41,w+.25].flatMap(edge)];
  const vs=[0,...[-d-.93,-d-.84,-d-.76,-d-.25,-d,d+.25].flatMap(edge)];
  if(b.brand==='cvs'){
-  us.push(...[-5.09,-2.04,2.04,5.09].flatMap(edge));
-  vs.push(...[-9.58,-8.32,-4.2].flatMap(edge));
+  us.push(...[-10,-8.33,-6.4,3.8,6.25,9,12.38,13.15,15.9].flatMap(edge));
+  vs.push(...[-15.66,-13.85,-9,-6.25,-1.1,1.95,5,7.2].flatMap(edge));
  }
  for(const u of us)for(const v of vs){
   const [x,z]=infillPoint(b,u,v);
   compare(neighborhoodSolidHeight,oldNeighborhoodHeight,x,z,b.id+' rotated wall/awning/balcony');counts.neighborhood++;
-  if(b.brand==='cvs')assert.equal(neighborhoodSolidHeight(x,z,{modern:true}),oldNeighborhoodHeight(x,z,true),'CVS stays flat');
+  if(b.brand==='cvs')assert.equal(neighborhoodSolidHeight(x,z,{modern:true}),oldNeighborhoodHeight(x,z,true),'CVS retains the original tiled roof and projecting sign');
  }
 }
 

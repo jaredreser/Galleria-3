@@ -40,12 +40,13 @@ assert.equal(built.retailStores,3);assert.equal(canvases.length,1,'The conversio
 assert.equal(new Set(scene.children.map(m=>m.material.map).filter(Boolean)).size,1);
 assert(!scene.children.some(m=>m.isLight),'Retail facades need no additional GPU lights');
 const meshes=scene.children.filter(m=>m.material!==snowCaps),signs=meshes.filter(m=>m.material.name==='Neighborhood exact retail wordmarks');
-assert.equal(signs.length,3,'Each converted store needs its real wordmark');
+assert.equal(signs.length,10,'Two neighboring stores, three named frontages, two coffee signs and three curb panels');
 const ray=new T.Raycaster();let signRays=0,wallRays=0,roofRays=0,arrivalChecks=0,frontageWalkingSamples=0,frontageFloorRays=0,frontageDrives=0;
 for(const b of neighborhoodRetailStores){
  assert.equal(b.floors,1);assert.equal(b.style,'retail-store');assert.equal(b.visitorStop.outdoor,true);assert.equal(b.visitorStop.shared,true);
  assert(!b.visitorStop.interior&&!b.interiorStop,'These stores must remain exterior scenery');
- const front=-b.depth/2,signY=b.height-.35-b.signHeight/2,center=at(infillPoint(b,0,front-.135),signY);
+ const market=b.brand==='cvs',front=market?-9:-b.depth/2;
+ const center=market?at(infillPoint(b,-1.12,-9.142),4.61):at(infillPoint(b,0,front-.135),b.height-.35-b.signHeight/2);
  const sign=signs.find(m=>m.position.distanceTo(center)<.01);assert(sign,'Missing translated sign for '+b.name);
  assert(sign.material.isMeshBasicMaterial&&!sign.material.toneMapped,'Brand colors must remain unlit and free of scene tone mapping');
  sign.geometry.computeBoundingBox();const size=sign.geometry.boundingBox.getSize(new T.Vector3()),uv=sign.geometry.attributes.uv;
@@ -55,6 +56,27 @@ for(const b of neighborhoodRetailStores){
  const normal=new T.Vector3(0,0,1).transformDirection(sign.matrixWorld);
  ray.set(center.clone().addScaledVector(normal,3),normal.clone().negate());ray.near=0;ray.far=3.01;
  assert.equal(ray.intersectObjects(meshes,false)[0]?.object,sign,'The wordmark is inward-facing or hidden on '+b.name);signRays++;
+ if(market){
+  for(const [u,v,y] of [[9.142,1.51,4.61],[-10.139,1.95,6.941],[-8.645,-4.36,5.771]]){
+   const face=at(infillPoint(b,u,v),y),sign=signs.find(o=>o.position.distanceTo(face)<.01);
+   assert(sign,'Missing Hayvenhurst, parking-lot or coffee sign');
+   const n=new T.Vector3(0,0,1).transformDirection(sign.matrixWorld);
+   ray.set(face.clone().addScaledVector(n,3),n.clone().negate());ray.near=0;ray.far=3.03;
+   assert.equal(ray.intersectObjects(meshes,false)[0]?.object,sign,'Side lettering is masked');signRays++;
+  }
+  assert(!neighborhoodGroundBlocked(...infillPoint(b,-9.28,1.95)),'Walk under the east arch');
+  assert(neighborhoodGroundBlocked(...infillPoint(b,-8.34,1.95)),'Stop at the glass doors');
+  assert(neighborhoodGroundBlocked(...infillPoint(b,-9.72,4.52)),'Portico side piers are solid');
+  assert(neighborhoodGroundBlocked(...infillPoint(b,13.15,-13.85)),'Curb monument is present');
+  assert(!neighborhoodGroundBlocked(...infillPoint(b,13.15,-13.85),0,1.64,true),'The curb sign respects vehicle scenery policy');
+  for(const [u,v,min,max] of [[6.25,-6.25,9.3,9.62],[-8.06,1.95,10.41,10.61],[-9.92,4.45,8.25,8.75],[0,0,6.0,6.64],[7.57,8.52,7.49,7.8]]){
+   const p=infillPoint(b,u,v);
+   ray.set(at(p,13),down);ray.near=0;ray.far=14;
+   const hit=ray.intersectObjects(meshes,false)[0],h=neighborhoodSolidHeight(...p,{modern:true});
+   assert(hit&&hit.point.y>=min&&hit.point.y<max&&hit.point.y<=h+.012&&h<=max,'Roof profile '+[u,v]+' '+hit?.point.y+' '+h);
+   assert.equal(neighborhoodSolidHeight(...p),h,'The original roof remains through the pharmacy conversion');roofRays++;
+  }
+ }
  const outside=at(infillPoint(b,0,front-2),1.64),inside=at(infillPoint(b,0,front+.8),1.64),direction=inside.clone().sub(outside);
  ray.set(outside,direction.clone().normalize());ray.near=0;ray.far=direction.length();
  const wall=ray.intersectObjects(meshes,false)[0];assert(wall&&!wall.object.material.transparent,'Decorative doors need an opaque closed facade');wallRays++;

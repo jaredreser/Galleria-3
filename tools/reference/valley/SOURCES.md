@@ -7,6 +7,8 @@ Reference data for the compact game world. Centers, offsets and local aliases ar
 - [AWS Open Data Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) supplies the [N34W119 tile](https://s3.amazonaws.com/elevation-tiles-prod/skadi/N34/N34W119.hgt.gz) used to sample approximate elevations. Compare the profile of the south foothills with the distant northern ridge. The former is nearer and higher to the west. The latter is distant and climbs to the east.
 - [The Japanese Garden](https://en.wikipedia.org/wiki/The_Japanese_Garden) at roughly −1345,−3315 in the local meter convention sits east of Woodley, just south of Victory at the edge of the Tillman reclamation works. [Sepulveda Dam](https://en.wikipedia.org/wiki/Sepulveda_Dam) outlet area around −644,−1473 cuts the river southeast toward the interchange. [Van Nuys Boulevard](https://en.wikipedia.org/wiki/Van_Nuys_Boulevard) passes auto dealerships heading north to City Hall.
 
+[Fashion Square and Encino Marketplace](fashion-square.md) covers the mall layouts and the storefront at Ventura and Hayvenhurst.
+
 ## Files
 
 - `valley.json` contains NAD83 [longitude,latitude] lines simplified at ~12–20 m scale. It uses one representative centerline on divided roads. The watercourse follows sampled midpoints of the Census water polygons. Crossing coordinates are plan intersections before simplification. Some streets pass above or below others.

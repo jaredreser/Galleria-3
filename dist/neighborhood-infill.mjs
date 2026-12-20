@@ -1,7 +1,7 @@
 import * as T from './vendor/three.module.min.js';
 import {neighborhoodBuildings,infillPoint} from './neighborhood-infill-plan.mjs';
 import {drawRetailBrand,retailBrandSpecs} from './retail-branding.mjs';
-import {drawBookseller,buildBookseller} from './encino-books.mjs';
+import {drawBookseller,buildMarketplace} from './encino-books.mjs';
 import {addApartmentLettering} from './apartment-lettering.mjs';
 
 export function buildNeighborhoodInfill({material,box,panel,beam,shape,quad,add,at,canvasMap,snowCaps,historic=()=>{},modernOnly=draw=>draw()}){
@@ -16,7 +16,7 @@ export function buildNeighborhoodInfill({material,box,panel,beam,shape,quad,add,
  const joint=mat('paving joints',0xaaa595),roll=mat('roller door steel',0xaab2af,{roughness:.6,metalness:.13});
  const lamp=mat('porch lamps',0xffedbe,{emissive:0xffcc86,emissiveIntensity:.36});
  const retailWall=mat('retail pale plaster',0xe3e2db,{roughness:.91}),retailStone=mat('retail stone base',0xbeb9aa,{roughness:.95});
- const retailAccents=Object.fromEntries(['cvs','fedex','marshalls'].map(id=>[id,mat('retail '+id+' trim',retailBrandSpecs[id].primary,{roughness:.74})]));
+ const retailAccents=Object.fromEntries(['fedex','marshalls'].map(id=>[id,mat('retail '+id+' trim',retailBrandSpecs[id].primary,{roughness:.74})]));
  // Fit four short signs into the first three cells of the last row.
  // The Madison uses physical letters, leaving the fourth cell for Encino.
  const cell=i=>i<28?[(i%4)*512,Math.floor(i/4)*64,512,64]:[(i-28)*384,448,384,64];
@@ -24,6 +24,7 @@ export function buildNeighborhoodInfill({material,box,panel,beam,shape,quad,add,
   neighborhoodBuildings.forEach((b,i)=>{
    if(b.residential)return;
    const [x,y,w]=cell(i);
+   if(b.brand==='cvs')return; // The Ventura wordmarks share this cell below.
    if(b.brand){
     g.fillStyle='#ffffff';g.fillRect(x,y,512,64);
     drawRetailBrand(g,b.brand,x+2,y+2,508,60);return;
@@ -39,8 +40,8 @@ export function buildNeighborhoodInfill({material,box,panel,beam,shape,quad,add,
  atlas.name='Compact neighborhood storefront names';
  const ink=mat('storefront sign atlas',0xffffff,{map:atlas,roughness:.7,emissive:0xffffff,emissiveIntensity:.08});
  const brandInk=new T.MeshBasicMaterial({color:0xffffff,map:atlas,toneMapped:false,alphaTest:.32});brandInk.name='Neighborhood exact retail wordmarks';
- function art(b,u,v,y,width,height,region,west=false){
-  const edge=offset=>at(west?infillPoint(b,u,v+offset):infillPoint(b,u+offset,v),y);
+ function art(b,u,v,y,width,height,region,tangent=[1,0]){
+  const edge=offset=>at(infillPoint(b,u+tangent[0]*offset,v+tangent[1]*offset),y);
   const a=edge(width/2),c=edge(-width/2),g=new T.PlaneGeometry(width,height),uv=g.attributes.uv;
   const [left,top,w,h]=region??cell(b.index);
   for(let i=0;i<uv.count;i++)uv.setXY(i,(left+2+uv.getX(i)*(w-4))/2048,1-(top+2+(1-uv.getY(i))*(h-4))/512);
@@ -56,7 +57,7 @@ export function buildNeighborhoodInfill({material,box,panel,beam,shape,quad,add,
   for(let u=left-0.5;u<right+.5;u+=2.4)edge([u,front-(b.frontageDepth??3.6)+.1],[u,front],.009,.008,.018,joint);
   if(b.brand){
    const retail=()=>{
-    const trim=retailAccents[b.brand],doorWidth=b.brand==='marshalls'?3.2:b.brand==='cvs'?2.8:2.2;
+    const trim=retailAccents[b.brand],doorWidth=b.brand==='marshalls'?3.2:2.2;
     // Closed retail shells: glass, automatic-door seams and service doors are
     // opaque surface details. No opening or enterable room is introduced.
     block(0,0,h/2,w,h,d,retailWall);block(0,0,.18,w+.08,.36,d+.08,retailStone);
@@ -84,9 +85,8 @@ export function buildNeighborhoodInfill({material,box,panel,beam,shape,quad,add,
     if(snowCaps)surface([[left,front],[right,front],[right,back],[left,back]],h+.115,snowCaps);
    };
    if(b.brand==='cvs'){
-    modernOnly(retail);
-    historic(()=>buildBookseller({block,point,art:(...args)=>art(b,...args),beam,at,quad,mat,front,
-     plaster:retailWall,stone:retailStone,frame,ivory,lamp,tile,tileEdge,roof,snowCaps}));
+    buildMarketplace({box,point,yaw:b.yaw,art:(...args)=>art(b,...args),at,quad,shape,add,mat,
+     plaster:retailWall,stone:retailStone,frame,ivory,lamp,tile,tileEdge,brick,roof,snowCaps,historic,modernOnly});
    }else retail();
    continue;
   }

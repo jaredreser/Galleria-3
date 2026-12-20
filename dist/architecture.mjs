@@ -41,6 +41,7 @@ import {buildCanyonCabinet} from './canyon-cabinet.mjs';
 import {buildFelixPinballCabinet} from './felix-pinball-cabinet.mjs';
 import {buildTimeOutRoom} from './time-out-room.mjs';
 import {buildExterior} from './exterior.mjs';
+import {buildFashionSquare} from './fashion-square.mjs';
 import {robinsonsStairs} from './robinsons-stairs-plan.mjs';
 import {buildGlassLift} from './glass-lift.mjs';
 import {buildRobinsonsSales} from './robinsons-sales.mjs';
@@ -73,7 +74,7 @@ export function buildMall(worldScene) {
  let redevelopment=null,snowEnabled=false,christmasEnabled=false,finishPhoto=true,modernEnabled=false;
  const snowGlazingMeshes=[],snowCapMeshes=[];
  function setModern(enabled){
-  modernEnabled=!!enabled;
+  modernEnabled=!!enabled;updateSquare();
   exteriorDetails?.setEra(modernEnabled?'modern':finishPhoto?'photo':'brick');
   valley.setEra(modernEnabled?'modern':finishPhoto?'photo':'brick');
   tributes.setEra(modernEnabled?'modern':finishPhoto?'photo':'brick');
@@ -1052,9 +1053,31 @@ export function buildMall(worldScene) {
  const freewayGroup=cacheStaticTransform(new T.Group()),openRoad=cacheStaticTransform(new T.Group()),closedRoad=cacheStaticTransform(new T.Group());
  freewayGroup.name='West freeway';freewayGroup.add(openRoad,closedRoad);surroundings.add(freewayGroup);
  const modernExteriorBatches=new Map(),exteriorBatches=new Map(),roadBatches=new Map(),openBatches=new Map(),closedBatches=new Map(),hayvenhurstBatches=new Map(),mailboxBatches=new Map();
+ // Keep Fashion Square independent of freeway and downtown visibility.
+ // Its material batches have local bounds and follow the same era switch.
+ const squareGroups={},squareBatches={};
+ function buildSquare(kit){
+  const group=cacheStaticTransform(new T.Group());
+  group.name='Sherman Oaks Fashion Square';surroundings.add(group);
+  const squareKit={...kit};
+  for(const phase of ['base','historic','modernOnly','original','renovated','renovatedHistoric']){
+   const branch=cacheStaticTransform(new T.Group());branch.name='Fashion Square '+phase;
+   group.add(branch);squareGroups[phase]=branch;
+   const batch=squareBatches[phase]=new Map();
+   squareKit[phase]=fn=>variant(batch,fn);
+  }
+  squareKit.base(()=>buildFashionSquare(squareKit));
+ }
+ function updateSquare(){
+  squareGroups.historic.visible=!modernEnabled;
+  squareGroups.modernOnly.visible=modernEnabled;
+  squareGroups.original.visible=!finishPhoto&&!modernEnabled;
+  squareGroups.renovated.visible=finishPhoto||modernEnabled;
+  squareGroups.renovatedHistoric.visible=finishPhoto&&!modernEnabled;
+ }
  const billboards=buildBillboards(scene,world,{sharedParent:surroundings});
  let exteriorDetails;
- variant(exteriorBatches,()=>{exteriorDetails=buildExterior({historic:draw=>variant(shared,draw),modernOnly:draw=>variant(modernExteriorBatches,draw),originalHistoric:draw=>variant(original,draw),renovatedHistoric:draw=>variant(renovated,draw),freewayScenery:draw=>variant(roadBatches,draw),original:draw=>variant(openBatches,draw),renovated:draw=>variant(closedBatches,draw),revealHouses:draw=>variant(hayvenhurstBatches,draw),protectedMailbox:draw=>variant(mailboxBatches,draw),treeParents:{historic:scene,shared:surroundings,hayvenhurst:hayvenhurstGroup},buildCastleArcade,material,box,panel,beam,cylinder,shape,sign,add,at,quad,cream,trim,wood,black,glow,tiles,snowCaps})});
+ variant(exteriorBatches,()=>{exteriorDetails=buildExterior({buildSquare,historic:draw=>variant(shared,draw),modernOnly:draw=>variant(modernExteriorBatches,draw),originalHistoric:draw=>variant(original,draw),renovatedHistoric:draw=>variant(renovated,draw),freewayScenery:draw=>variant(roadBatches,draw),original:draw=>variant(openBatches,draw),renovated:draw=>variant(closedBatches,draw),revealHouses:draw=>variant(hayvenhurstBatches,draw),protectedMailbox:draw=>variant(mailboxBatches,draw),treeParents:{historic:scene,shared:surroundings,hayvenhurst:hayvenhurstGroup},buildCastleArcade,material,box,panel,beam,cylinder,shape,sign,add,at,quad,cream,trim,wood,black,glow,tiles,snowCaps})});
  let scatteredHouseStats;
  variant(exteriorBatches,()=>{scatteredHouseStats=buildScatteredHouses({material,box,panel,beam,shape,quad,at,snowCaps})});
  const parkingRail=(a,b,y,by=y)=>{
@@ -1127,6 +1150,13 @@ export function buildMall(worldScene) {
  filmKit.finishBuild(emit,{shared:scene,brick:earlyGroup,photo:photoGroup});
  emit(shared,scene);emit(original,earlyGroup);emit(renovated,photoGroup);
  emit(exteriorBatches,surroundings);emit(modernExteriorBatches,modernExterior);
+ for(const [phase,batch] of Object.entries(squareBatches)){
+  const fixed=new Map();
+  for(const [m,b] of batch)if(m===snowCaps||m.userData.worldDamageSupportSurface){
+   fixed.set(m,b);batch.delete(m);
+  }
+  emit(fixed,squareGroups[phase]);emit(filmKit.combinePaints(batch),squareGroups[phase]);batch.clear();
+ }
  const updateGroceries=addVanNuysGroceries(surroundings,at);
  emit(hayvenhurstBatches,hayvenhurstGroup);
  emit(mailboxBatches,mailboxGroup);
@@ -1155,7 +1185,7 @@ export function buildMall(worldScene) {
   exteriorDetails?.setBasinSnow?.(snowEnabled);
  }
  function setFinish(photo){
-  finishPhoto=!!photo;
+  finishPhoto=!!photo;updateSquare();
   billboards.setFinish(finishPhoto);
   exteriorDetails?.setEra(modernEnabled?'modern':finishPhoto?'photo':'brick');
   valley.setEra(modernEnabled?'modern':finishPhoto?'photo':'brick');

@@ -6,7 +6,6 @@ import {createHash} from 'node:crypto';
 import {resolve,dirname} from 'node:path';
 import * as T from '../dist/vendor/three.module.min.js';
 import {SCALE,RISE,heightAt,world,grid} from '../dist/plan.mjs';
-import {hiddenVehicleHomes} from '../dist/hidden-vehicles-plan.mjs';
 import {createOptimusPrime} from '../dist/optimus-prime.mjs';
 import {createDriveState,advanceCar,carBody,carContains,carExitPoint,canEnterCar,fleetHomes,vehicleGroundHeight} from '../dist/driving.mjs';
 import {filmObstacle} from '../dist/movie-locations.mjs';
@@ -17,6 +16,7 @@ import {parkingDrive,parkingDriveFloor,lowerParking,onParkingDrive} from '../dis
 import {flightSolidHeight,vehicleSolidHeight} from '../dist/delorean-flight.mjs';
 import {explorationCatalog} from '../dist/exploration-catalog.mjs';
 import {abilityFor} from '../dist/vehicle-powers.mjs';
+import {tunnelCeiling,inCut} from '../dist/valley-grid.mjs';
 import {worldDamage} from '../dist/world-damage.mjs';
 import {inspectVehicleModel} from './check-vehicle-badges.mjs';
 import {groundCameraSolidHeight,cameraStreetFixture} from '../dist/car-camera-clearance.mjs';
@@ -39,7 +39,8 @@ import {cameraNear,cameraFar} from '../dist/render-depth.mjs';
 
 if(process.argv.length>3)throw new Error('Usage: node tools/check-optimus-prime.mjs [OUTPUT_RECEIPT]');
 
-const home=hiddenVehicleHomes.find(h=>h.id==='optimus-prime');
+// Test the actual curb-adjusted spawn used by the vehicle and camera.
+const home=fleetHomes.find(h=>h.id==='optimus-prime');
 assert(home,'Optimus Prime must have one fleet home');
 assert.equal(fleetHomes.filter(h=>h.id===home.id).length,1);
 const body=home.body,dt=1/60;
@@ -115,7 +116,8 @@ for(const era of ['brick','photo','modern']){
  }
  // Leave the parking apron, make two turns, and join Ventura using actual
  // throttle, brake, and steering inputs rather than resetting the truck pose.
- const turnDrive=createDriveState(home);let nearest=0;
+ // This steering exercise still starts on its own Ventura apron.
+ const turnDrive=createDriveState({...home,p:turnWaypoints[0],yaw:Math.PI/2,y:0});let nearest=0;
  for(let frame=0;frame<5000&&nearest<turnPath.length-3;frame++){
   const distance=j=>Math.hypot(turnPath[j][0]-turnDrive.x,turnPath[j][1]-turnDrive.z);
   while(nearest+1<turnPath.length&&distance(nearest+1)<=distance(nearest))nearest++;
@@ -156,13 +158,13 @@ const cameraSource=source.slice(cameraStart,source.indexOf('\nfunction lightingA
 const flightSource=source.match(/function isFlying\(car\)\{[^\n]+\}/)?.[0];
 const floorStart=source.indexOf('function walkHeight('),floorSource=source.slice(floorStart,source.indexOf('\nfunction onTowerRoof(',floorStart));
 assert(cameraStart>=0&&flightSource&&floorStart>=0,'Use the actual production camera, flight predicate and walking floor function');
-const cameraRun=new Function('s','const {carBody,inRect,northGarageBounds,northRoofLaunch,inWilderness,in2000s,parkingDrive,lowerParking,onParkingDrive,grid,flightSolidHeight,vehicleGroundHeight,vehicleSolidHeight,groundCameraSolidHeight,cameraStreetFixture,worldDamage,freewayPassageCeiling,basinDamCeiling,northRetailCeiling,valleyCollegeCeiling,fashionSquareCeiling,losEncinosCeiling,twentyVideoCeiling,airportHouseCeiling,collettHouseCeiling,barrysCarBlocked,ranchCeiling,endHouseCeiling,isHayvenhurstRevealed,modernHolidayObstacle,wildernessHeightAt,heightAt,timeTravel,timeChoice,liftY,camera,gaze,x,y,z,yaw}=s;'+flightSource+floorSource+cameraSource+';positionCarCamera(s.car)');
+const cameraRun=new Function('s','const {carBody,inRect,northGarageBounds,northRoofLaunch,inWilderness,in2000s,parkingDrive,lowerParking,onParkingDrive,grid,flightSolidHeight,vehicleGroundHeight,vehicleSolidHeight,groundCameraSolidHeight,cameraStreetFixture,worldDamage,tunnelCeiling,inCut,freewayPassageCeiling,basinDamCeiling,northRetailCeiling,valleyCollegeCeiling,fashionSquareCeiling,losEncinosCeiling,twentyVideoCeiling,airportHouseCeiling,collettHouseCeiling,barrysCarBlocked,ranchCeiling,endHouseCeiling,isHayvenhurstRevealed,modernHolidayObstacle,wildernessHeightAt,heightAt,timeTravel,timeChoice,liftY,camera,gaze,x,y,z,yaw}=s;'+flightSource+floorSource+cameraSource+';positionCarCamera(s.car)');
 const fractions=[],cameraPoses=[];
 for(const aspect of [4/3,16/9]){
  const car=createDriveState(home),[x,z]=world(home.p),y=car.y,yaw=car.yaw;
  const camera=new T.PerspectiveCamera(69,aspect,cameraNear,cameraFar),gaze=new T.Vector3();camera.rotation.order='YXZ';
  cameraRun({car,carBody,inRect,northGarageBounds,northRoofLaunch,inWilderness:()=>false,in2000s:()=>false,parkingDrive,lowerParking,onParkingDrive,grid,flightSolidHeight,
-  vehicleGroundHeight,vehicleSolidHeight,groundCameraSolidHeight,cameraStreetFixture,worldDamage,freewayPassageCeiling,basinDamCeiling,northRetailCeiling,valleyCollegeCeiling,fashionSquareCeiling,losEncinosCeiling,twentyVideoCeiling,airportHouseCeiling,collettHouseCeiling,barrysCarBlocked,ranchCeiling,endHouseCeiling,isHayvenhurstRevealed,modernHolidayObstacle,wildernessHeightAt,heightAt,timeTravel:{era:'brick'},timeChoice:{value:'day'},liftY:0,camera,gaze,x,y,z,yaw});
+  vehicleGroundHeight,vehicleSolidHeight,groundCameraSolidHeight,cameraStreetFixture,worldDamage,tunnelCeiling,inCut,freewayPassageCeiling,basinDamCeiling,northRetailCeiling,valleyCollegeCeiling,fashionSquareCeiling,losEncinosCeiling,twentyVideoCeiling,airportHouseCeiling,collettHouseCeiling,barrysCarBlocked,ranchCeiling,endHouseCeiling,isHayvenhurstRevealed,modernHolidayObstacle,wildernessHeightAt,heightAt,timeTravel:{era:'brick'},timeChoice:{value:'day'},liftY:0,camera,gaze,x,y,z,yaw});
  model.position.set(x,y,z);model.rotation.set(car.pitch,-yaw,0,'YXZ');model.updateMatrixWorld(true);camera.updateMatrixWorld(true);
  const projected=new T.Vector3();let visible=0,total=0;
  for(const mesh of meshes){

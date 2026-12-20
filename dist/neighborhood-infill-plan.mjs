@@ -1,3 +1,4 @@
+import {marketplaceBlocked,marketplaceTop,shopOutline} from './encino-marketplace-plan.mjs';
 import {onVentura,sepulvedaCenterX,venturaCenterZ,venturaYaw} from './road-grid.mjs';
 
 // Compact infill for the reconstruction's intentionally compressed neighborhood.
@@ -52,7 +53,7 @@ const limits=poly=>[Math.min(...poly.map(p=>p[0])),Math.min(...poly.map(p=>p[1])
 const venturaStore=(x,depth,walk=6.6)=>({p:[x,venturaCenterZ(x)-40-(depth/2+walk)*Math.hypot(1,.06)/scale],
  frontage:'ventura',sector:'Ventura Boulevard',frontageDepth:walk});
 const retailConversions={
- 25:{retailId:'cvs',brand:'cvs',...venturaStore(-975,20),width:20,depth:20,height:6.1,signHeight:1.85,viewDistance:9,fov:78},
+ 25:{retailId:'cvs',brand:'cvs',...venturaStore(-975,20),width:20,depth:20,height:6.1,signHeight:.955,viewDistance:11.63,fov:63},
  26:{retailId:'fedex',brand:'fedex',...venturaStore(-898,14),width:13,depth:14,height:4.8,signHeight:1.2,viewDistance:9,fov:68},
  27:{retailId:'marshalls',brand:'marshalls',...venturaStore(-825,17.5,5),width:26,depth:17.5,height:6.4,signHeight:2.3,viewDistance:10,fov:84}
 };
@@ -63,7 +64,7 @@ export const neighborhoodBuildings=Object.freeze(seeds.map((seed,i)=>{
  const height=retail?.height??seed.height??(floors===2?6.65+(i%2)*.35:style==='workshop'?4.3:3.65+(i%3)*.18);
  const b={...seed,...retail,style,id:seed.id??'infill-'+(i+1),name:seed.name??names[i],floors,width,depth,height,palette:seed.palette??i%6,index:i};
  b.roofHeight=height+(style==='spanish-office'?1.3:style==='midcentury'?1.05:style==='deco-office'?.62:.40);
- b.outline=ring(b,-width/2,-depth/2,width/2,depth/2);b.bounds=limits(b.outline);
+ b.outline=b.brand==='cvs'?shopOutline.map(p=>infillPoint(b,...p)):ring(b,-width/2,-depth/2,width/2,depth/2);b.bounds=limits(b.outline);
  b.lotOutline=ring(b,-width/2-.8,-depth/2-(b.frontageDepth??3.6),width/2+.8,depth/2+.8);
  if(b.plantingP)b.plantingLotOutline=ring({...b,p:b.plantingP},-width/2-.8,-depth/2-(b.frontageDepth??3.6),width/2+.8,depth/2+.8);
  b.awning=['brick-shop','deco-office','walkup','midcentury'].includes(style);
@@ -74,10 +75,10 @@ export const neighborhoodBuildings=Object.freeze(seeds.map((seed,i)=>{
    b.frontageWalkRoute=Object.freeze([infillPoint(b,0,-depth/2-b.frontageDepth-5.8),infillPoint(b,0,-depth/2-.65)]);
    b.frontageDriveRoute=Object.freeze([infillPoint(b,0,-depth/2-b.frontageDepth-5.8),infillPoint(b,0,-depth/2-4.8)]);
   }
-  const arrival=Object.freeze(infillPoint(b,0,-depth/2-b.viewDistance));
+  const arrival=Object.freeze(infillPoint(b,b.brand==='cvs'?2.7:0,-depth/2-b.viewDistance));
   // One bookmark, sidewalk, arrival and discovery across the tenant change.
-  const books={name:'Barnes & Noble',directoryName:'Barnes & Noble · '+b.sector,pitch:.28};
-  const retailName={name:b.name,directoryName:b.name+' · '+b.sector,pitch:.14};
+  const books={name:'Barnes & Noble',directoryName:'Barnes & Noble · '+b.sector,pitch:.218};
+  const retailName={name:b.name,directoryName:b.name+' · '+b.sector,pitch:b.brand==='cvs'?.218:.14};
   b.visitorStop=Object.freeze({id:b.retailId,...retailName,
    ...(b.brand==='cvs'?{eraOverrides:{brick:books,photo:books,modern:retailName}}:{}),
    p:arrival,target:Object.freeze(infillPoint(b,0,-depth/2)),
@@ -95,25 +96,20 @@ export const neighborhoodRetailStops=Object.freeze(neighborhoodRetailStores.map(
 export const neighborhoodStop=Object.freeze({id:'neighborhood-street',name:'Sepulveda neighborhood storefronts',
  directoryName:'Sepulveda · neighborhood storefronts',p:[531,148],target:[593,112],height:-.11,level:0,pitch:.09,fov:66,outdoor:true,regional:true,shared:true});
 
-// Include the padded walls, projecting awnings and walkup balconies before
-// rejecting distant flight probes. Their largest local corner extension is
-// sqrt(.25² + .93²) metres, so 1.1 m also covers every building rotation.
+// The corner directory and palms sit beyond the Encino store itself.
+// Other parcels need only 1.1 metres for padded walls, awnings and balconies.
 const flightBounds=neighborhoodBuildings.map(b=>{
- const m=1.1/scale,[w,n,e,s]=b.bounds;return [w-m,n-m,e+m,s+m];
+ const m=(b.brand==='cvs'?7:1.1)/scale,[w,n,e,s]=b.bounds;return [w-m,n-m,e+m,s+m];
 });
 
-// In the two mall eras the central tiled entrance and open bell gable
-// rise above the flat roof. Keep their clearance local to the front bay.
-function storeHeight(b,u,v,modern){
- if(b.brand!=='cvs'||modern)return b.roofHeight;
- if(Math.abs(u)<=2.04&&v>=-9.58&&v<=-8.32)return 10.64;
- if(Math.abs(u)<=5.09&&v<=-4.2)return 8.65;
- return b.roofHeight;
-}
 export function neighborhoodGroundBlocked(x,z,h=0,bodyHeight=1.64,vehicle=false,modern=false){
  for(const b of neighborhoodBuildings){
   const [u,v]=infillLocal(b,x,z),w=b.width/2,d=b.depth/2;
-  if(Math.abs(u)<=w+.25&&Math.abs(v)<=d+.25&&h<storeHeight(b,u,v,modern)+.05&&h+bodyHeight>-.05)return true;
+  if(b.brand==='cvs'){
+   if(marketplaceBlocked(u,v,h,bodyHeight,vehicle))return true;
+   continue;
+  }
+  if(Math.abs(u)<=w+.25&&Math.abs(v)<=d+.25&&h<b.roofHeight+.05&&h+bodyHeight>-.05)return true;
   if(b.awning&&Math.abs(u)<w-.45&&v< -d&&v> -d-.93&&h<2.99&&h+bodyHeight>2.60)return true;
   if(b.style==='walkup'&&Math.abs(u)<w-.41&&v< -d&&v> -d-.84){
    if(h<4.01&&h+bodyHeight>3.83)return true;
@@ -129,9 +125,14 @@ export function neighborhoodSolidHeight(x,z,{vehicle=false,modern=false}={}){
   if(x<bounds[0]||x>bounds[2]||z<bounds[1]||z>bounds[3])continue;
   const b=neighborhoodBuildings[i];
   const [u,v]=infillLocal(b,x,z),w=b.width/2,d=b.depth/2;
+  if(b.brand==='cvs'){
+   const high=marketplaceTop(u,v,vehicle);
+   if(high!==undefined)top=Math.max(top??0,high);
+   continue;
+  }
   if(Math.abs(u)<=w+.25&&Math.abs(v)<=d+.25){
    const height=b.style==='spanish-office'?b.height+1.3*(1-Math.min(1,Math.abs(u)/w)):
-    b.style==='midcentury'?b.height+.20+.85*Math.min(1,Math.abs(u)/w):storeHeight(b,u,v,modern);
+    b.style==='midcentury'?b.height+.20+.85*Math.min(1,Math.abs(u)/w):b.roofHeight;
    top=Math.max(top??0,height+.05);
   }
   if(b.awning&&Math.abs(u)<w-.45&&v< -d&&v> -d-.93)top=Math.max(top??0,2.99);

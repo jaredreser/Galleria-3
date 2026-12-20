@@ -156,7 +156,7 @@ export function baseFlightSolidHeight(x,z,modern=false,wilderness=false,ignoreSt
  lift(northRetailFlightHeight(x,z,{vehicle}));
  lift(twentyVideoFlightHeight(x,z,{vehicle}));
  lift(valleyCollegeFlightHeight(x,z,{ignoreTrees:ignoreStreetFixtures,vehicle}));
- lift(fashionSquareFlightHeight(x,z,{ignoreTrees:ignoreStreetFixtures,ignoreStreetFixtures,vehicle}));
+ lift(fashionSquareFlightHeight(x,z,{ignoreTrees:ignoreStreetFixtures,ignoreStreetFixtures,vehicle,open:!modern&&worldDamage.activeEra==='brick'}));
  lift(apartmentFlightHeight(x,z,{vehicle}));
  if(isHayvenhurstRevealed())lift(southernHouseFlightHeight(x,z,{vehicle}));
  lift(ranchFlightHeight(x,z,{ignoreTrees:ignoreStreetFixtures,vehicle}));
@@ -370,7 +370,7 @@ function landingSurface(car,blocked,modern,body,groundAt,wilderness=false){
  const retail=wilderness?undefined:northRetailRoofHeight(car.x,car.z);
  const video=wilderness?undefined:twentyVideoRoofHeight(car.x,car.z,{vehicle:true});
  const college=wilderness?undefined:valleyCollegeRoofHeight(car.x,car.z);
- const fashion=wilderness?undefined:fashionSquareRoofHeight(car.x,car.z);
+ const fashion=wilderness?undefined:fashionSquareRoofHeight(car.x,car.z,!modern&&worldDamage.activeEra==='brick');
  const residence=wilderness?undefined:scatteredHouseRoofHeight(car.x,car.z);
  const apartments=wilderness?undefined:apartmentRoofHeight(car.x,car.z);
  const southernHouse=wilderness||!isHayvenhurstRevealed()?undefined:southernHouseRoofHeight(car.x,car.z);

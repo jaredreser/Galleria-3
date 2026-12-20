@@ -60,12 +60,19 @@ Run `node tools/check-valley-loop.mjs --explore` for the ten-minute pacing check
 
 From Burbank, the west side runs north past Continental Coin & Jewelry, Target, LA Fitness, Wendy’s and Jack in the Box. Target and Wendy’s parking positions follow the stalls in `north-retail-plan.mjs`. The 20 / 20 Video building faces west from the northeast corner of Victory, with its clapperboard beside the door. The guide keeps Target at number 19 and 20 / 20 Video at 60. The Hayvenhurst street tree row avoids the dam embankment and its approaches. `check-valley-additions.mjs` checks the street mesh against the road surface.
 
+## Fashion Square and Encino Marketplace
+
+[Plans, period references and photo credits](tools/reference/valley/fashion-square.md) cover both properties. The Valley map, two Fashion Square stops, Ferrari parking, `cvs` discovery key and saved journal goals keep their existing roles.
+
+- `fashion-square-plan.mjs` keeps the outer parking and road grid. `squarePoint` and `squareLocal` convert between that grid and metres measured east and south of the central crossing. The ’80s have 16 storefronts and two open cross walks. The enclosed eras have 40 fronts including six food counters, a gallery 4.8 m above grade, two escalator banks and a covered connection to the south parking deck. Keep slopes, deck openings and rails in the shared plan so walking, vehicle and flight queries agree.
+- `fashion-square.mjs` and `fashion-square-galleries.mjs` build the three versions. The mall has its own visibility groups in `architecture.mjs`. `fashion-square-art.mjs` shares a 2048 × 1751 canvas across the signs, window stock and floor. `era-arrival.mjs` considers both levels and the exact slope underfoot when the destination has an upper gallery.
+- `encino-marketplace-plan.mjs` describes the rotunda, portico, trees, monument and local roof heights at 16461 Ventura. `encino-books.mjs` reuses two strips of the neighborhood atlas and the Galleria’s coffee emblem. The shared street entrance bookmark is `cvs` in all three developed periods. The address shows Barnes & Noble in the 1980s and 1990s and CVS in the 2000s.
+
 ## Balboa, Ventura and new signage
 
 - `balboa-stops-plan.mjs` supplies the arcade banks, counter, comic bins, shelves, spinner and the playable cabinet positions. `balboa-stops.mjs` and `balboa-art.mjs` build both stores. Family Fun Arcade occupies the last west-side lot on Balboa. Heart’s moved 80 tracing units south, including its viewpoint. The map boundary stays fixed.
 - Comic Kid faces west on the east side of Balboa, just north of Victory. Remove its shell, fixtures, pavement, solids, sign, directory row, map outline and still together in the 2000s. Its bookmark resolves to the street in that era.
 - `balboa-rush.mjs` mounts an original 24-second game only when a visitor uses a RUSH machine. Leaving the game cancels its frame and listeners. The other arcades, journal and vehicle progression retain their existing IDs.
-- `encino-books.mjs` draws Barnes & Noble in the two enclosed-mall eras. Keep the shared sidewalk and discovery point in `neighborhood-infill-plan.mjs`. The original `cvs` key identifies the address, which changes tenant without changing arrival. The higher tiled roof and belfry have local flight bounds.
 - `iceland.mjs` gives the rink a west-facing reconstruction of two photographed signs, a north entrance and a separate pole sign. `valley-civic.mjs` carries the hospital name across the entrance canopy. [Reference images and placement decisions](tools/reference/valley/icons.md#balboa-and-the-new-signs)
 
 ## Layout
@@ -85,7 +92,7 @@ From Burbank, the west side runs north past Continental Coin & Jewelry, Target, 
 
 The entry page requests the main scene modules early. The small sunset drawing in `valley-horizon.svg` appears while the scene loads. The first render hides it and the still-view controller removes the title styling. The scene uses the original animation loop. Distant palms switch to simplified meshes and enclosed shop details drop out of exterior views when walls are intact.
 
-The 1980s geometry check reports about 116.6 MiB of unique geometry buffers. The street geometry accounts for 11.45 MiB. Its signs and windows still share one 2048 × 2048 texture, with narrower panels packed across rows. The carousel reuses this sheet. The compact texture check estimates 145.3 MiB for its separate mobile workload. These figures exclude some browser and driver costs.
+The 1980s geometry check reports about 120.1 MiB of unique geometry buffers. The street geometry accounts for 11.45 MiB. Its signs and windows still share one 2048 × 2048 texture, with narrower panels packed across rows. The carousel reuses this sheet. The compact texture check estimates 145.2 MiB for its separate mobile workload. These figures exclude some browser and driver costs.
 
 When a desktop browser offers idle callbacks and Three.js supports early texture upload, `drive-textures.mjs` prepares the existing sign and campus textures one sheet at a time. A pending job yields to movement, input or a busy frame. Performance mode, compact graphics, coarse pointers and devices reporting under 4 GB of memory use normal on-demand uploads. No extra scene is rendered. Check actual navigation on the target device for frame timing.
 
@@ -93,7 +100,7 @@ When a desktop browser offers idle callbacks and Three.js supports early texture
 
 Run `node tools/print-valley-guide.mjs` from the repository root to regenerate the 1980s PDF and PNG included in the README. It requires the same Canvas library and Liberation fonts as the native renderer. The script uses the in-game road projection and directory. Review close pins on Ventura when locations change. Pages two and three show Balboa, Sherman Way and Van Nuys. Page four follows Sepulveda from 20 / 20 Video at number 60 to Ventura. The original loop is on page five, followed by two pages of landmarks and the 1990s history page. Can-Am replaces the old corner store at 104 and the Pink Cadillac Building is 130. Jack in the Box takes the vacated 106. LA Fitness, Balboa Tennis Court and 14724 Ventura are numbers 127–129. Append new entries when adding a stop to `valley-directory.mjs` so the printed numbers stay in sync with the recorded tour. The route takes a little over five minutes at the pace used in `check-valley-loop.mjs`. Running that check with `--trace /tmp/valley-drive.json` writes the 1980s vehicle poses to a new file for offline review. Supply an absolute output prefix outside the checkout followed by an HTTPS site origin to generate a personal PDF with visit links on all eight pages. Two underlined captions lead to the 2000s versions of the martial arts school and bookstore address. Keep private addresses out of the distributed files.
 
-The guide uses 218 small files across 389 daylight views. The street guide stills come from the [native review workflow](tools/native-review/README.md). Only a visitor without WebGL who selects a stop requests the corresponding WebP. The street guide does not add the entire set to scene memory. The public stills use starter vehicles and the neighborhood before the mailbox opens. After the mailbox unlock, the wider views at Gelson’s and Encino Car Wash use the revealed photo sheets. Render and check both states separately when changing the surroundings.
+The guide uses 226 small files across 389 daylight views. The street guide stills come from the [native review workflow](tools/native-review/README.md). Only a visitor without WebGL who selects a stop requests the corresponding WebP. The street guide does not add the entire set to scene memory. The public stills use starter vehicles and the neighborhood before the mailbox opens. After the mailbox unlock, the wider views at Gelson’s and Encino Car Wash use the revealed photo sheets. Render and check both states separately when changing the surroundings.
 
 ## Checks
 
@@ -109,7 +116,8 @@ Run the relevant Node scripts from the repository root. The game is buildless. T
 | Driver and pedestrian access to new sites, era geometry, Beeps letters, foliage and animated carousel | `node tools/check-valley-additions.mjs` |
 | Sightlines from both lanes, store doors, fixtures and time-travel recovery | `node tools/check-valley-shops.mjs` |
 | Playable cabinet and controls | `node tools/check-balboa-rush.mjs`, `node tools/check-time-travel-flow.mjs` |
-| Ventura storefronts, era-specific roof shapes and flight clearance | `node tools/check-neighborhood-retail.mjs`, `node tools/check-neighborhood-infill.mjs`, `node tools/check-flight-plan-queries.mjs` |
+| Fashion Square galleries, through routes, mall parking, sightlines and time travel | `node tools/check-fashion-square.mjs`, `node tools/check-era-arrival.mjs` |
+| Ventura storefronts, local roof shapes and flight clearance | `node tools/check-neighborhood-retail.mjs`, `node tools/check-neighborhood-infill.mjs`, `node tools/check-flight-plan-queries.mjs` |
 | Corner placements, signs, walking access and full-size vehicles under seven gas station canopies | `node tools/check-valley-corners.mjs` |
 | Parking, getting out, re-entry and reversing at 23 storefronts, including the two beside the runway tunnel | `node tools/check-open-ground.mjs` |
 | House fronts, driveway directions, walls, roofs and side yards | `node tools/check-scattered-houses.mjs` |

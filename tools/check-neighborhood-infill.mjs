@@ -127,7 +127,7 @@ for(const era of ['brick','photo','modern']){
  select(era);const meshes=infillMeshes();expect(meshes.length>0,'Infill meshes missing in '+era);
  const signature=[];
  for(const b of neighborhoodBuildings){
-  const w=b.width/2,d=b.depth/2,front=infillPoint(b,0,-d-2),inside=infillPoint(b,0,-d+.6);
+  const w=b.width/2,d=b.depth/2,front=infillPoint(b,0,-d-2),inside=infillPoint(b,0,b.brand==='cvs'?-8.55:-d+.6);
   expect(heightAt(...b.p,0,0,era==='brick',era==='modern')===null,era+' can walk inside closed '+b.id);
   const direction=to3(inside,1.64).sub(to3(front,1.64)),distance=direction.length();
   ray.set(to3(front,1.64),direction.normalize());ray.near=0;ray.far=distance;
@@ -184,7 +184,7 @@ expect(JSON.stringify(eraSignatures[0])===JSON.stringify(eraSignatures[1]),'Infi
 const store=neighborhoodBuildings.find(b=>b.brand==='cvs');
 const signature=(i,main)=>JSON.stringify(eraSignatures[i].filter(([id])=>(id===store.id)===main));
 expect(signature(1,false)===signature(2,false),'Only the Ventura bookseller changes in the 2000s');
-expect(signature(1,true)!==signature(2,true),'The taller Barnes & Noble entrance is missing');
+expect(signature(1,true)!==signature(2,true),'The bookseller and pharmacy need different street displays');
 for(const b of neighborhoodBuildings)expect(baseFlightSolidHeight(...b.p,false,true)===wildernessSolidHeight(...b.p),b.id+' leaves a phantom solid in wilderness');
 for(const home of fleetHomes){
  const car=createDriveState(home);

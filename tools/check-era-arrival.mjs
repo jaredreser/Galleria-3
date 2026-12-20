@@ -2,6 +2,7 @@
 // vehicle geometry, including points a normal directory visit never reaches.
 import assert from 'node:assert/strict';
 import {SCALE,RISE,heightAt,inside,places,placeForEra,inCabin} from '../dist/plan.mjs';
+import {fashionSquare as square,squarePoint} from '../dist/fashion-square-plan.mjs';
 import {worldDamage} from '../dist/world-damage.mjs';
 import {vehicleRamp} from '../dist/vehicle-ramp-plan.mjs';
 import {createDriveState,fleetHomes,vehicleArrivalSupport,advanceCar} from '../dist/driving.mjs';
@@ -70,6 +71,21 @@ for(const era of ['brick','photo','modern','wilderness']){
   }
   return r;
  }
+ // Enclosing the walk adds an entire floor. The same point should work
+ // in both enclosed periods, then fall to grade when that floor is gone.
+ for(const [u,v,h] of [[0,7,square.upper],[10,0,square.upper],[0,19,square.upper],
+  [-8.5,39,square.upper],[29.5,1,square.upper/2],[-41.5,-1,square.upper/2]]){
+  const p=squarePoint(u,v),r=walk(p,h);
+  assert.equal(delta(p,r),0,'Fashion Square changed horizontal position at '+[era,u,v]);
+  assert(Math.abs(r.y-(era==='brick'||past?0:h))<1e-6,'Wrong era floor at '+[era,u,v]);
+ }
+ // The west crosswalk became a shop. Allow a short safe step out of the
+ // new display wall, while keeping the open-air and wilderness coordinates.
+ const crosswalk=squarePoint(-26.5,12);
+ const exit=walk(crosswalk);
+ assert.equal(exit.x,crosswalk[0]);
+ if(era==='brick'||past)assert.equal(exit.z,crosswalk[1]);
+ else assert(exit.z<crosswalk[1]&&delta(crosswalk,exit)<2.8,'Return to the main concourse past the 1.02 m case');
  for(const p of [[568.125,631.75],[900,1200],[523,749],[1345,-173],[233,565],[-404,-550],[88,890]]){
   const g=height(...p,0);assert(Number.isFinite(g));
   assert.deepEqual(walk(p,g),{x:p[0],z:p[1],y:g});

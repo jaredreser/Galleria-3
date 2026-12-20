@@ -19,6 +19,8 @@ Explore a compact, playable San Fernando Valley around the Sherman Oaks Galleria
 | ![Iceland’s mint letters and four painted skaters on the blue west wall](dist/valley-views/iceland.webp) | ![The hospital entrance and new sign in front of both round buildings](dist/valley-views/valley-presbyterian.webp) |
 | **Comic Kid** | **Family Fun Arcade** |
 | ![The yellow Comic Kid sign facing west on Balboa](dist/valley-views/comic-kid.webp) | ![The Family Fun Arcade lightbox above the open doors](dist/valley-views/family-fun-arcade.webp) |
+| **Fashion Square in the ’80s** | **The enclosed mall in the ’90s** |
+| ![The open-air walk and I. Magnin](dist/valley-views/fashion-square.webp) | ![The south entrance and glass bridge](dist/valley-views/fashion-square-photo.webp) |
 | **Ventura at Hayvenhurst in the ’80s and ’90s** | **The same address in the 2000s** |
 | ![Barnes and Noble Booksellers in Encino](dist/valley-views/cvs.webp) | ![CVS on the same lot](dist/valley-views/cvs-modern.webp) |
 | **Johnny Rockets at Balboa and Ventura** | **Burbank at Balboa** |
@@ -71,9 +73,17 @@ You keep your heading and position where the building or ground permits. A missi
 - Choose **Return to trail** or press **M** in the 1880s to visit the clearing. Go east past the general store to the wagon and working wind pump. Go west toward the sheep pasture and the adobe at **Rancho Los Encinos**.
 - Visit the south shore of **Lake Balboa** and switch to the 1880s to see a seasonal wash. At Los Encinos, the small spring-fed pond dates to 1874. See [the historical sources and scenery notes](tools/reference/valley/landscape.md).
 
+### Walk Fashion Square
+
+Choose **Fashion Square** in Maps or open `#fashion-square` to start in the south lot. Walk between the bollards and go straight to the fountain. The entrance to the left in the ’80s is a second way through the open-air mall. Try `#fashion-square-court` to compare the same spot before and after the roof went up.
+
+In the ’90s, turn left for The Broadway or right for Bullock’s. Walk onto the steps by either department store to reach the upper gallery. Follow the food court signs back toward the middle. The glass bridge leaves from the far right of the food court as you walk south. In the 2000s, look for Bloomingdale’s and Macy’s under the same skylights. The public walk ends at each shop window.
+
+[Compare the historic plans and photographs](tools/reference/valley/fashion-square.md).
+
 ### North on Balboa
 
-Start at **Barnes & Noble** on Ventura near Hayvenhurst. The `#cvs` and `#barnes-noble` links both take you to the same sidewalk. Switch to the 2000s to see CVS in its place.
+Start at **Barnes & Noble** on Ventura near Hayvenhurst. The `#cvs` and `#barnes-noble` links both take you to the same sidewalk. Follow the arches around the coffee terrace to the parking lot. Look up at the scripts on each side of the main arch. Switch to the 2000s to see the red CVS pharmacy lettering on that same tower.
 
 Head west to the clock at **Johnny Rockets**. A few doors past Balboa, look left for **The Printing House**. From the `#david-park` bookmark you can switch between David Park’s school and Tony Yoo’s without losing sight of the print shop. On Tony Yoo’s window, look for the black and gold kicking figure. Continue west to the barricade. The **Pink Cadillac Building** faces **Corbin Bowl** across Ventura. You can see both from the shoulders of the road.
 

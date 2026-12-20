@@ -43,10 +43,13 @@ function line(g,x,y,xx,yy,color,width=1){g.beginPath();g.moveTo(x,y);g.lineTo(xx
 function panel(g,w,color){g.fillStyle=color;g.fillRect(0,0,w,100)}
 function fitted(g,w,maxWidth,draw){const width=Math.min(w-18,maxWidth);g.save();g.translate((w-width)/2,0);draw(width);g.restore()}
 
+export function drawStarbucksBadge(g,x,y,size){
+ trace(g,starbucks1992,x,y,size,size,c=>c==='#397657'?'#006241':c);
+}
 function starbucks(g,w){
  panel(g,w,'#006241');
  const badge=86,word=Math.min(w-badge-34,510),total=badge+18+word,x=(w-total)/2;
- trace(g,starbucks1992,x,7,badge,badge,c=>c==='#397657'?'#006241':c);
+ drawStarbucksBadge(g,x,7,badge);
  text(g,'STARBUCKS',x+badge+18+word/2,39,word,38,{color:'#fff'});
  text(g,'C O F F E E',x+badge+18+word/2,76,word*.79,16,{color:'#fff',weight:'normal'});
 }

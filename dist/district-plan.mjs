@@ -261,7 +261,7 @@ export function districtHeight(x,z,previous,rise,openTunnel=false,modern=false){
  if(video!==undefined)return video;
  const college=valleyCollegeHeight(x,z,previous);
  if(college!==undefined)return college;
- const fashion=fashionSquareHeight(x,z,previous);
+ const fashion=fashionSquareHeight(x,z,previous,{open:openTunnel&&!modern});
  if(fashion!==undefined)return fashion;
  const apartments=apartmentHeight(x,z,previous);
  if(apartments!==undefined)return apartments;

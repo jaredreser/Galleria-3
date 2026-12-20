@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import * as T from '../dist/vendor/three.module.min.js';
-import {fashionSquare as site,fashionSquarePoint as A,fashionSquareZ as Z,fashionSquareStops,fashionSquareFerrariParking,fashionSquareHeight,fashionSquareInside,fashionSquareContains,fashionSquareReservedAt,fashionSquareGroundBlocked,fashionSquareRoofHeight,fashionSquareFlightHeight,fashionSquareCeiling,fashionSquareCameraFixture} from '../dist/fashion-square-plan.mjs';
+import {fashionSquare as site,squarePoint as pt,fasciaOffset,fashionSquarePoint as A,fashionSquareZ as Z,fashionSquareStops,fashionSquareFerrariParking,fashionSquareHeight,fashionSquareInside,fashionSquareContains,fashionSquareReservedAt,fashionSquareGroundBlocked,fashionSquareRoofHeight,fashionSquareFlightHeight,fashionSquareCeiling,fashionSquareCameraFixture} from '../dist/fashion-square-plan.mjs';
 import {valleyLandmarks} from '../dist/valley-places-plan.mjs';
 import {backgroundBuildings} from '../dist/district-scenery.mjs';
 import {buildFashionSquare} from '../dist/fashion-square.mjs';
@@ -24,17 +24,21 @@ assert.deepEqual(site.bounds,[1360,-1215,1990,-460],'The inland mall clears the 
 assert.deepEqual(site.northEntry,[1830,-1265],'Rear drive to Burbank');
 assert.deepEqual(site.southEntry,[1765,-402],'South visitor parking beside the 101');
 assert.deepEqual(site.drives.map(d=>d.width),[28,36,36],'Lane widths stay full-size');
-assert.equal(site.fountain.radius,5.2,'The fountain stays round and full-size');
-assert.equal(site.storefronts.length,20,'The occupied retail fronts belong to the shared plan');
-assert.equal(site.storefronts.filter(s=>s.court).length,10,'Ten display fronts face the fountain court');
-assert.deepEqual(new Set(site.storefronts.filter(s=>s.court).map(s=>s.category)),new Set(site.shopCategories),'Every court frontage has a distinct useful display category');
-assert(!site.paths.some(p=>p.id==='concourse-west'||p.id==='concourse-east'),'No path still directs visitors into a former blind arm');
-for(const p of [[1520,40],[1610,40],[1830,40],[1920,40]].map(A)){
- assert(fashionSquareGroundBlocked(...p),'The old blind hallway is occupied by its retail wing');
- assert(!fashionSquareInside(...p),'The old blind hallway is no longer public circulation');
+assert.equal(site.fountain.radius,2.42,'The wishing fountain leaves space for the atrium paths');
+assert.equal(site.storefronts.length,40);
+assert.equal(site.storefronts.filter(s=>s.along).length,6);
+assert.equal(site.storefronts.filter(s=>s.level).length,22);
+for(const era of ['brick','photo','modern']){
+ const list=site.storefronts.filter(s=>era!=='brick'||s.volume.phase!=='enclosed').map(s=>s.names[era]);
+ assert.equal(new Set(list).size,era==='brick'?16:40,'Each shop has its own sign in '+era);
 }
-for(const side of [-230,284].map(Z)){
- const posts=site.bollards.filter(b=>b.p[1]===side);assert.equal(posts.length,8,'A narrower entrance uses fewer full-size posts');
+assert.equal(site.voids.length,3);
+assert.equal(site.escalators.length,2);
+for(const v of site.voids)assert(v[2]-v[0]>2*(v[3]-v[1]));
+assert(site.hall[2]-site.hall[0]>4*(site.hall[3]-site.hall[1]),'Main concourse links west and east anchors');
+assert(site.dining[1]===site.hall[3]&&site.dining[3]===site.bridge[1]&&site.bridge[3]===site.garage[1]);
+for(const side of [pt(0,-24)[1],pt(0,36)[1]]){
+ const posts=site.bollards.filter(b=>b.p[1]===side);assert.equal(posts.length,8);
  near((posts[1].p[0]-posts[0].p[0])*SCALE,1.86,'Original bollard spacing stays accessible',1e-9);
 }
 assert.equal(fashionSquareFerrariParking.apron[2]-fashionSquareFerrariParking.apron[0],36,'The Ferrari parking pocket is not narrowed');
@@ -82,61 +86,83 @@ function panel(a,b,y,h,d,m){const dx=(b[0]-a[0])*SCALE,dz=(b[1]-a[1])*SCALE;box(
 function shape(poly,holes,y,m){const points=p=>p.map(([x,z])=>new T.Vector2(x*SCALE,-z*SCALE)),s=new T.Shape(points(poly));s.holes=holes.map(p=>new T.Path(points(p)));const g=new T.ShapeGeometry(s);g.rotateX(-Math.PI/2);add(g,m,new T.Vector3(0,y,0));g.dispose()}
 function canvasMap(w,h,paint){const g=new Proxy({font:'',measureText:t=>({width:t.length*48}),fillText:t=>texts.push(t)},{get:(obj,k)=>k in obj?obj[k]:()=>{},set:(obj,k,v)=>(obj[k]=v,true)});paint(g,w,h);const map=new T.CanvasTexture({width:w,height:h});maps.push(map);return map}
 function variant(group,fn){const old=active;active=group;fn();active=old}
-const stats=buildFashionSquare({material,box,panel,beam,cylinder,shape,add,at,canvasMap,snowCaps:snow,historic:fn=>variant(historic,fn),modernOnly:fn=>variant(modern,fn)});
+const open=new T.Group(),enclosed=new T.Group(),nineties=new T.Group();scene.add(open,enclosed,nineties);
+const select=era=>{
+ historic.visible=era!=='modern';modern.visible=!historic.visible;open.visible=era==='brick';
+ enclosed.visible=!open.visible;nineties.visible=era==='photo';worldDamage.setEra(era);
+};
+function quad(points,m){
+ const g=new T.BufferGeometry();
+ g.setAttribute('position',new T.Float32BufferAttribute((points.length===3?[0,1,2]:[0,1,2,0,2,3]).flatMap(i=>points[i].toArray()),3));
+ g.computeVertexNormals();add(g,m);g.dispose();
+}
+const stats=buildFashionSquare({material,box,panel,beam,cylinder,shape,quad,add,at,canvasMap,snowCaps:snow,
+ historic:fn=>variant(historic,fn),modernOnly:fn=>variant(modern,fn),original:fn=>variant(open,fn),renovated:fn=>variant(enclosed,fn),
+ renovatedHistoric:fn=>variant(nineties,fn)});
+select('photo');
 scene.updateMatrixWorld(true);const ray=new T.Raycaster(),down=new T.Vector3(0,-1,0);
 const visible=o=>{for(let p=o;p;p=p.parent)if(!p.visible)return false;return true};
 function cast(p,y,direction,max){ray.set(at(p,y),direction);ray.near=.0001;ray.far=max;return ray.intersectObject(scene,true).filter(h=>visible(h.object))}
 let geometryRays=0,walkingSamples=0,drives=0,closedStops=0,canopyStops=0,bollardsChecked=0,landings=0,snowRays=0,retainedStorageStops=0;
-for(const s of [...site.solids,...site.roundSolids]){
- const p=s.p||center(s.bounds),top=fashionSquareFlightHeight(...p),hit=cast(p,top+2,down,top+3)[0];
- assert(hit,'Missing actual solid '+s.id);near(hit.point.y,top,'Shared and rendered top '+s.id,.065);geometryRays++;
-}
-for(const p of [[1720,160],[1720,-140],[1720,0],[1670,0],[1770,90],[1720,270],[2085,268],[2050,263]].map(A)){
- const expected=fashionSquareCeiling(...p,0),hit=cast(p,1.64,up,16)[0];assert(hit,'Missing real overhead surface');near(hit.point.y,expected,'Exact roof/canopy underside');geometryRays++;
-}
-for(const p of [[2047,274],[2123,274]].map(A)){
- assert.equal(fashionSquareCeiling(...p,0),Infinity,'The curved canopy does not occupy its old rectangle corners');
- near(fashionSquareHeight(...p,0,{vehicle:true,bodyHeight:3.95}),0,'A tall truck fits beside the curved canopy');
- assert(!cast(p,1.64,up,6).length,'There is no invisible canopy at an open corner');geometryRays++;
-}
-for(const p of [[1660,-10],[1670,0],[1720,0],[1770,90],[1780,100]].map(A)){
- const top=fashionSquareRoofHeight(...p),hit=cast(p,top+1,down,2)[0];near(hit.point.y,top,'Gabled skylight surface uses the true slope');geometryRays++;
-}
-// Exact-era face groups and UV crop ratios protect legibility without stretching
-// atlas words to each signboard's different physical aspect ratio.
 for(const era of ['brick','photo','modern']){
- historic.visible=era!=='modern';modern.visible=era==='modern';
- for(const sign of site.signs.filter(s=>s.art!=='fashion-square')){
-  const p=sign.p.map((v,i)=>v+sign.normal[i]/SCALE),dir=new T.Vector3(-sign.normal[0],0,-sign.normal[1]);
-  const hit=cast(p,sign.bottom+sign.height/2,dir,2)[0];assert(hit?.object.material===undefined||hit.object.material.name==='Fashion Square opaque legible signs');
-  assert(hit&&hit.object.parent===(era==='modern'?modern:historic),'Only the correct era anchor lettering faces the viewer');geometryRays++;
+ select(era);
+ const early=era==='brick';
+ const enabled=s=>(s.phase!=='historic'||era!=='modern')&&s.phase!==(early?'enclosed':'open');
+ for(const s of [...site.solids,...site.roundSolids].filter(enabled)){
+  const p=s.p||center(s.bounds),top=fashionSquareFlightHeight(...p,{open:early}),hit=cast(p,top+2,down,top+3)[0];
+  assert(hit,'Missing actual solid '+s.id);
+  near(hit.point.y,top,'Shared and rendered top '+era+' '+s.id,.09);geometryRays++;
  }
+ for(const sign of site.signs.filter(enabled)){
+  const p=sign.p.map((v,i)=>v+sign.normal[i]*1.5/SCALE),dir=new T.Vector3(-sign.normal[0],0,-sign.normal[1]);
+  const h=sign.bottom+sign.height*(era==='photo'&&sign.art==='fashion-square'?.31:.5);
+  const hit=cast(p,h,dir,2)[0];
+  assert(hit?.object.material.name==='Fashion Square shop lettering','Hidden or missing '+era+' '+sign.id);
+  const branch=sign.art==='fashion-square'?early?open:era==='photo'?nineties:modern:era==='modern'?modern:historic;
+  assert.equal(hit.object.parent,branch,'Only the correct era lettering faces the viewer');geometryRays++;
+  if(sign.curved){
+   for(const x of [-4.71,-2.11,2.11,4.71]){
+    const sample=[p[0]+x/SCALE,p[1]],face=cast(sample,h,dir,3)[0];
+    assert.equal(face?.object.material.name,'Fashion Square shop lettering','Sign follows the rounded south wall');
+    near(hit.distance-face.distance,fasciaOffset(x),'Letters stay just clear of the cladding',.012);
+    geometryRays++;
+   }
+  }
+ }
+ for(const shop of site.storefronts.filter(s=>enabled(s.volume))){
+  const n=shop.normal,dir=new T.Vector3(-n[0],0,-n[1]),y=shop.level*site.upper;
+  const face=(a,b=0)=>shop.p.map((v,i)=>v+(n[i]*(shop.depth+a)+(i?-n[0]:n[1])*b)/SCALE);
+  if(!shop.along){
+   const window=cast(face(.28,shop.width*.29),y+2.01,dir,.51)[0];
+   assert.equal(window?.object.material.name,'Fashion Square display window glazing','A glazed merchandise case faces the walk '+shop.id);
+   near(window.distance,.286,'Glazing follows the actual case projection',.012);geometryRays++;
+  }
+  assert(fashionSquareGroundBlocked(...face(-.03),y,1.64,.1,false,early),'Visible case stops walking: '+shop.id);
+  const sign=cast(face(1.31),y+3.86,dir,1.56)[0];
+  assert.equal(sign?.object.material.name,'Fashion Square shop lettering','Each storefront has a visible name '+shop.id);geometryRays++;
+ }
+ const overhead=early?[[-66,24],[70,23],[-36,52]]:[[3,16],[2,-16],[10,3],[-14,-6.4],[-66,24],[70,23],[-36,52]];
+ for(const [x,z] of overhead){
+  const p=pt(x,z),expected=fashionSquareCeiling(...p,0,{open:early}),hit=cast(p,1.64,up,16)[0];
+  assert(hit,'Missing real overhead '+[x,z]);near(hit.point.y,expected,'Exact roof/canopy underside '+[x,z]);geometryRays++;
+ }
+ assert.equal(fashionSquareCeiling(...pt(-9,1),0,{open:early})===Infinity,early,'Only the original court is open to the sky');
 }
-historic.visible=true;modern.visible=false;
-scene.traverse(o=>{if(!o.isMesh||o.material.name!=='Fashion Square opaque legible signs')return;
- const uv=o.geometry.attributes.uv,us=[],vs=[];for(let i=0;i<uv.count;i++){us.push(uv.getX(i));vs.push(uv.getY(i))}
- const aspect=(Math.max(...us)-Math.min(...us))*maps[0].image.width/((Math.max(...vs)-Math.min(...vs))*maps[0].image.height);
- near(aspect,o.geometry.parameters.width/o.geometry.parameters.height,'Sign glyphs retain physical aspect',.0003);
+select('photo');
+scene.traverse(o=>{if(!o.isMesh||o.material.name!=='Fashion Square shop lettering')return;
+ const uv=o.geometry.attributes.uv;
+ for(let i=0;i<uv.count;i++)assert(uv.getX(i)>0&&uv.getX(i)<1&&uv.getY(i)>0&&uv.getY(i)<1,'Lettering stays within its atlas');
  assert(o.material.isMeshBasicMaterial&&!o.material.toneMapped&&!o.material.transparent,'Sign materials remain legible');
 });
 assert(texts.includes('The Broadway')&&texts.includes('Bullock’s')&&texts.includes('bloomingdale’s')&&texts.includes('macy’s'));
-for(const shop of site.storefronts){
- const n=shop.normal,front=shop.p.map((v,i)=>v+n[i]*(shop.depth+.25)/SCALE),dir=new T.Vector3(-n[0],0,-n[1]);
- const window=cast(front,1.3,dir,.6)[0];
- assert(window&&window.object.material.name==='Fashion Square display window glazing','An actual glazed merchandise case faces the public space: '+shop.id);
- near(window.distance,.25,'Glazing follows the real case projection',.015);geometryRays++;
- assert(fashionSquareGroundBlocked(...shop.p.map((v,i)=>v+n[i]*(shop.depth-.03)/SCALE)), 'Visible case stops walking: '+shop.id);
- const signEye=shop.p.map((v,i)=>v+n[i]*1.4/SCALE),sign=cast(signEye,4.57,dir,1.6)[0];
- assert(sign&&sign.object.material===letteringMaterial(),'Every occupied front has its visible category sign: '+shop.id);geometryRays++;
-}
-function letteringMaterial(){let result;scene.traverse(o=>{if(o.isMesh&&o.material.name==='Fashion Square opaque legible signs')result=o.material});return result}
+assert(texts.includes('I. MAGNIN & CO.')&&texts.includes('Desmond’s')&&texts.includes('FOOD COURT'));
 for(const light of site.lights){
  assert(fashionSquareCameraFixture(...light.p));assert(fashionSquareGroundBlocked(...light.p));
  assert(fashionSquareFlightHeight(...light.p)>7);
  near(fashionSquareFlightHeight(...light.p,{ignoreStreetFixtures:true}),0,'Camera-only lamp exception');
  assert.equal(fashionSquareCeiling(...light.p,0,{ignoreStreetFixtures:true}),Infinity);
 }
-for(const p of [[1720,270],[1520,40],[1720,160],[1670,0],[1720,0],[1770,90],[1350,-60],[2085,268]].map(A)){
+for(const p of [[0,33.7],[-40,14],[35,-15],[-64,-5],[70,23],[71,1]].map(p=>pt(...p))){
  snowGroup.visible=true;const top=fashionSquareRoofHeight(...p),hit=cast(p,top+1,down,2)[0];assert(hit?.object.material===snow);near(hit.point.y,top+.015,'Snow follows the actual roof',.002);snowRays++;
 }snowGroup.visible=false;
 assert(!cast(site.ferrariParking.p,1.6,down,2).length,'The existing Ferrari apron owns its exact parking surface hole');
@@ -196,13 +222,46 @@ for(const era of ['brick','photo','modern']){
   }
  }
  for(const stop of fashionSquareStops)near(heightAt(...stop.p,0,0,era==='brick',modern),0,'Bookmark is on real open support');
- for(const p of [[1520,40],[1610,40],[1830,40],[1920,40]].map(A))assert.equal(heightAt(...p,0,0,era==='brick',modern),null,'All developed eras fill the former blind arms with visible retail wings');
+ // Walk up one escalator bank and down the other, through both lanes
+ // each way. Assert the height throughout so a flat floor cannot pass.
+ select(era);
+ const route=(path,start=0)=>{
+  let y=start;
+  for(let i=1;i<path.length;i++){
+   const [x,z,h]=path[i-1],[a,b,t]=path[i];
+   const n=Math.ceil(Math.hypot(a-x,b-z)/.158);
+   for(let j=0;j<=n;j++){
+    const f=j/n,p=pt(x+(a-x)*f,z+(b-z)*f),next=heightAt(...p,y,0,era==='brick',modern);
+    near(next,h+(t-h)*f,'Height along '+era+' walk '+p,.02);walkingSamples++;y=next;
+    if(!(j%36)){
+     const hit=cast(p,y+1.64,down,1.85)[0];
+     assert(hit,'Walkable surface renders on '+era+' route at '+p);
+     near(hit.point.y,y,'Landings and treads track support',.164);geometryRays++;
+    }
+   }
+  }
+ };
+ if(era==='brick'){
+  route([[-26.5,-26,0],[-26.5,30,0]]);
+  assert.equal(heightAt(...pt(0,7),site.upper,0,true,false),null,'No 1980s upstairs');
+ }else{
+  const h=site.upper;
+  assert.equal(heightAt(...pt(-26.5,16),0,0,false,modern),null,'The second lane becomes shops');
+  for(const z of [-1,1]){
+   const way=[[-34,z,0],[-36,z,0],[-47,z,h],[-48.6,z,h],[-48.6,-7,h],[-20,-7,h],[-20,7,h],[0,7,h],
+    [0,30,h],[-8.5,30,h],[-8.5,48,h],[-8.5,30,h],[0,30,h],[0,7,h],[36.6,7,h],[36.6,z,h],[35,z,h],[24,z,0],[23,z,0]];
+   route(way);route([...way].reverse());
+  }
+  for(const [x,z] of [[-29,4.9],[-23,0],[0,-4.9],[13,0],[28,4.9],[8,1.3],[-41,0],[28,2]])
+   assert.equal(heightAt(...pt(x,z),h,0,false,modern),null,'No crossing a gallery railing '+[x,z]);
+  for(const b of site.voids)assert.equal(heightAt(...center(b),h,0,false,modern),null,'No floor over an opening');
+ }
  for(const p of [mcgeesStorage.point(0,15),center(valleyLandmarks.find(o=>o.id==='la-frite').bounds)])
   assert.equal(heightAt(...p,0,0,era==='brick',modern),null,'The real Ventura storefronts have solid walls');
  for(const p of [[1035,365.5],[875,385],[1140,450]])near(heightAt(...p,0,0,era==='brick',modern),0,'Vacated mall grass and frontage gaps remain open');
  assert(fashionSquareInside(...site.courtStop.p));assert(!fashionSquareInside(...site.visitorStop.p));
- assert.equal(heightAt(...A([1350,-60]),0,0,era==='brick',modern),null,'West anchor remains closed');
- assert.equal(heightAt(...A([2085,-60]),0,0,era==='brick',modern),null,'East anchor remains closed');
+ assert.equal(heightAt(...pt(-67,-1),0,0,era==='brick',modern),null,'West anchor remains closed');
+ assert.equal(heightAt(...pt(72,0),0,0,era==='brick',modern),null,'East anchor remains closed');
  assert.equal(heightAt(...site.fountain.p,0,0,era==='brick',modern),null,'The fountain blocks walking through its basin');
  assert.equal(heightAt(...storageRearWall,0,0,era==='brick',modern),null,'Production walking respects the retained rear wall');
  near(heightAt(...openMallPavement,0,0,era==='brick',modern),0,'The nearby mall parking remains open');
@@ -221,17 +280,17 @@ for(const era of ['brick','photo','modern']){
   near(fashionSquareHeight(...p,0,{vehicle:true}),0,'Vehicles ignore non-structural posts');
   bollardsChecked++;
  }
- const approach=createDriveState({...coupe,p:A([1720,330]),y:0,yaw:0});
- for(let i=0;i<300&&approach.z>Z(269);i++)advanceCar(approach,{forward:true},1/60,era==='brick',clear,false,modern);
- assert(approach.z<=Z(269)&&approach.speed>0,'The row allows a moving vehicle to pass');
- for(const [home,p,edge,kind] of [[coupe,A([2085,320]),260,'wall'],[truck,A([2085,320]),276,'canopy']]){
+ const approach=createDriveState({...coupe,p:pt(0,47),y:0,yaw:0});
+ for(let i=0;i<300&&approach.z>pt(0,32.2)[1];i++)advanceCar(approach,{forward:true},1/60,era==='brick',clear,false,modern);
+ assert(approach.z<=pt(0,32.2)[1]&&approach.speed>0,'The row allows a moving vehicle to pass');
+ for(const [home,p,edge,kind] of [[coupe,pt(71,43),21,'wall'],[truck,pt(71,43),24.8,'canopy']]){
   const car=createDriveState({...home,p,y:0,yaw:0});let stationary=0;
   for(let i=0;i<720&&stationary<45;i++){advanceCar(car,{forward:true},1/60,era==='brick',clear,false,modern);stationary=i>45&&car.speed===0?stationary+1:0}
   assert.equal(car.speed,0,'Real '+kind+' stops the vehicle');const nose=car.z-carBody(car).halfLength/SCALE;
-  assert(nose>Z(edge)-1&&nose<Z(edge)+2.2,'The car stops at the visible '+kind+': '+nose);
+  assert(nose>pt(0,edge)[1]-1&&nose<pt(0,edge)[1]+2.2,'The car stops at the visible '+kind+': '+nose);
   if(kind==='wall')closedStops++;else canopyStops++;
  }
- for(const [p,h] of [[A([1350,-60]),15.2],[A([2085,-60]),15.6]])for(const home of fleetHomes.filter(h=>h.canFly||h.profile==='DeLorean')){
+ for(const [p,h] of [[pt(-67,-1),15.2],[pt(66,4),18.45]])for(const home of fleetHomes.filter(h=>h.canFly||h.profile==='DeLorean')){
   const car=createDriveState({...home,p,y:h+6,yaw:0});Object.assign(car,{flightMode:'hover',flightBlend:1,hoverTarget:car.y});
   const requested=toggleVehicleFlight(car,clear,modern);assert(requested.ok&&requested.mode==='landing');
   for(let i=0;i<900&&car.flightMode!=='drive';i++)advanceCar(car,{},1/60,era==='brick',clear,false,modern);

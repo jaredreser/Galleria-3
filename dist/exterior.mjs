@@ -83,7 +83,7 @@ import {buildNorthArrival} from './north-parking.mjs';
 import {paintAnchorStoreSign} from './anchor-store-signs.mjs';
 import {boulevard,anchorBounds,anchorWalls,plazaBounds,plazaLink,plazaStairs,plazaNorthStairs,districtBuildings,rectOutline,streetTrees,historicStreetTree} from './district-plan.mjs';
 
-export function buildExterior({historic=draw=>draw(),modernOnly=()=>{},originalHistoric=draw=>draw(),renovatedHistoric=draw=>draw(),revealHouses=draw=>draw(),protectedMailbox=draw=>draw(),freewayScenery,original,renovated,material,box,panel,beam,cylinder,shape,sign,add,at,quad,cream,trim,wood,black,glow,tiles,snowCaps,treeParents,buildCastleArcade}){
+export function buildExterior({buildSquare=buildFashionSquare,historic=draw=>draw(),modernOnly=()=>{},originalHistoric=draw=>draw(),renovatedHistoric=draw=>draw(),revealHouses=draw=>draw(),protectedMailbox=draw=>draw(),freewayScenery,original,renovated,material,box,panel,beam,cylinder,shape,sign,add,at,quad,cream,trim,wood,black,glow,tiles,snowCaps,treeParents,buildCastleArcade}){
  const roadFinish=createRoadEraFinish(material);material=roadFinish.material;
  const white=material('enamel cladding',0xebe4d4), buff=material('precast limestone',0xcebda6);
  const curb=material('sidewalk concrete',0xd5c8b1),joint=material('pavement seams',0xa79d89);
@@ -604,7 +604,7 @@ export function buildExterior({historic=draw=>draw(),modernOnly=()=>{},originalH
  buildNorthRetail(boulevardKit);
  buildTwentyVideo(boulevardKit);
  buildValleyCollege(boulevardKit);
- buildFashionSquare(boulevardKit);
+ buildSquare(boulevardKit);
  buildSepulvedaApartments(boulevardKit);
  buildHayvenhurstRanch(boulevardKit);
  buildHayvenhurstEndHouse(boulevardKit);
