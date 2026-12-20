@@ -1,12 +1,10 @@
-// One shared switch keeps the secret houses, their physical surfaces and the
+// One shared switch keeps the east house, its physical surfaces and the
 // exploration journal in agreement. The controller restores this from the
 // existing discovery save before constructing the world.
 import {hayvenhurstHouse} from './hayvenhurst-house-plan.mjs';
-import {hayvenhurstRanch} from './hayvenhurst-ranch-plan.mjs';
-import {hayvenhurstEndHouse} from './hayvenhurst-end-house-plan.mjs';
 const F=Object.freeze,M=.31;
 export const hayvenhurstRevealId='open-hayvenhurst-mailbox';
-export const hayvenhurstHouseIds=F(['hayvenhurst-house','hayvenhurst-ranch','hayvenhurst-end-house']);
+export const hayvenhurstHouseIds=F([hayvenhurstHouse.id]);
 let revealed=false;
 export const isHayvenhurstRevealed=()=>revealed;
 export function setHayvenhurstRevealed(value){
@@ -19,7 +17,7 @@ const part=(id,w,d,bottom,top,dx=0,dz=0)=>F({id,bounds:F([
 export const hayvenhurstMailbox=F({
  id:'hayvenhurst-mailbox',name:'Hayvenhurst mailbox',p,groundHeight:0,radiusMetres:2.8,
  // The front faces north along the street. The player approaches from the
- // asphalt west of this curb, safely outside all three revealed parcels.
+ // asphalt west of this curb, safely outside the east lot.
  facing:'north',approach:F([-1033,1349]),
  parts:F([
   part('post',.16,.16,0,1.05),
@@ -38,11 +36,10 @@ export function hayvenhurstMailboxSolidHeight(x,z){
  for(const part of hayvenhurstMailbox.parts)if(atPart(x,z,part))h=Math.max(h??-Infinity,part.top);
  return h;
 }
-// Empty secret parcels cannot acquire future smash holes before they exist.
+// The empty parcel must not acquire damage before the house exists.
 // Keep the required mailbox intact after reveal as well. A margin lets the
 // destruction grid protect every cell that overlaps one of these footprints.
-const secretBounds=F([hayvenhurstHouse,hayvenhurstRanch,hayvenhurstEndHouse]
- .flatMap(site=>[site.bounds,site.driveway.bounds,site.approach.bounds]));
+const secretBounds=F([hayvenhurstHouse.bounds,hayvenhurstHouse.driveway.bounds,hayvenhurstHouse.approach.bounds]);
 export const hayvenhurstMailboxProtectedAt=(x,z,margin=0)=>hayvenhurstMailbox.parts.some(part=>atPart(x,z,part,margin));
 export function hayvenhurstUncutAt(x,z,margin=0){
  if(hayvenhurstMailboxProtectedAt(x,z,margin))return true;

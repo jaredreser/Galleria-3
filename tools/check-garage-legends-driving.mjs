@@ -1,21 +1,27 @@
-// Exercise real P1 pickup, parking, bumper clearance and keyboard driving.
+// Exercise the eight reward vehicles in their original P1 stalls. The
+// deployed parking spots and their drive-outs are in check-vehicle-curb.
 import assert from 'node:assert/strict';
 import {writeFile,mkdir} from 'node:fs/promises';
 import {dirname,resolve} from 'node:path';
 import {SCALE,RISE,heightAt} from '../dist/plan.mjs';
 import {garageLegendHomes} from '../dist/garage-legends-plan.mjs';
-import {createDriveState,advanceCar,carBody,carContains,carExitPoint,canEnterCar,nearestParkedCar,fleetHomes} from '../dist/driving.mjs';
+import {createDriveState,advanceCar,carBody,carContains,carExitPoint,canEnterCar,nearestParkedCar,fleetHomes as liveHomes} from '../dist/driving.mjs';
 import {filmObstacle} from '../dist/movie-locations.mjs';
 import {modernSiteObstacle} from '../dist/modern-galleria-plan.mjs';
 import {lowerParking,lowerColumns} from '../dist/lower-plaza-plan.mjs';
 import {explorationCatalog,vehicleProgressId} from '../dist/exploration-catalog.mjs';
+import {vehicleCurbHome} from '../dist/vehicle-curb-plan.mjs';
 import {handlingFor} from '../dist/vehicle-powers.mjs';
 import {sepulvedaParking} from '../dist/sepulveda-parking-plan.mjs';
 
 const dt=1/30,eras=['brick','photo','modern'];
 assert.equal(garageLegendHomes.length,8);
 assert.equal(new Set(garageLegendHomes.map(h=>h.id)).size,8);
-assert.deepEqual(fleetHomes.slice(-8),garageLegendHomes,'Append the new cars without shifting established slots');
+assert.deepEqual(liveHomes.slice(48,56),garageLegendHomes.map(vehicleCurbHome),'Keep every reward in its original save slot');
+// Two rooftop vehicles now follow these eight. Restore just the test
+// stalls so the P1 wall, door and ramp checks still use the whole fleet.
+const fleetHomes=liveHomes.map(h=>garageLegendHomes.find(r=>r.id===h.id)??h);
+assert.deepEqual(fleetHomes.slice(48,56),garageLegendHomes);
 assert.equal(fleetHomes[47].id,'airwolf','Existing fleet indices and saved progress must remain stable');
 const at=(car,along,side)=>[car.x+(Math.sin(car.yaw)*along+Math.cos(car.yaw)*side)/SCALE,
  car.z+(-Math.cos(car.yaw)*along+Math.sin(car.yaw)*side)/SCALE];

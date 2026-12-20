@@ -111,6 +111,10 @@ for(const era of ['brick','photo','modern']){
    for(let i=0;i<(index?.count??position.count);i+=3){
     for(let j=0;j<3;j++)[tri.a,tri.b,tri.c][j].fromBufferAttribute(position,index?index.getX(i+j):i+j).applyMatrix4(mesh.matrixWorld);
     if(Math.max(tri.a.y,tri.b.y,tri.c.y)<=.04)continue;
+    // Flat alpha shadows lie up to 6 cm above the ground to avoid
+    // z-fighting. They are paint beneath the posts, with no solid body.
+    if(mesh.material?.name==='Valley ground shade'&&mesh.material.transparent&&
+     tri.a.y<=.06&&tri.a.y===tri.b.y&&tri.a.y===tri.c.y)continue;
     clearanceTriangles++;
     assert(!envelope.intersectsTriangle(tri),site.id+' envelope intersects '+(mesh.material?.name||mesh.name));
    }

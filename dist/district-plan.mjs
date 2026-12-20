@@ -268,11 +268,11 @@ export function districtHeight(x,z,previous,rise,openTunnel=false,modern=false){
  if(isHayvenhurstRevealed()){
   const southernHouse=southernHouseHeight(x,z,previous);
   if(southernHouse!==undefined)return southernHouse;
-  const ranch=ranchHeight(x,z,previous);
-  if(ranch!==undefined)return ranch;
-  const endHouse=endHouseHeight(x,z,previous);
-  if(endHouse!==undefined)return endHouse;
  }
+ const ranch=ranchHeight(x,z,previous);
+ if(ranch!==undefined)return ranch;
+ const endHouse=endHouseHeight(x,z,previous);
+ if(endHouse!==undefined)return endHouse;
  const easternHome=easternHouseHeight(x,z,previous);
  if(easternHome!==undefined)return easternHome;
  const airportHome=airportHouseHeight(x,z,previous);

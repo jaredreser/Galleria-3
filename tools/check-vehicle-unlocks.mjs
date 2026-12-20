@@ -16,20 +16,20 @@ const expected=[
  'simpsons-sedan','inspectormobile','kaneda-bike','batmobile-1989','optimus-prime',
  'airwolf','ferris-ferrari','cobra-hiss','benny-cab','thundertank'
 ];
-assert.deepEqual(ids,expected,'The final four requested vehicles must remain in order at 70/75/80/85 percent');
+assert.deepEqual(ids,expected,'The final four requested vehicles must remain in order at 39/42/45/48 percent');
 assert(Object.isFrozen(vehicleUnlockSteps)&&vehicleUnlockSteps.every(Object.isFrozen));
 assert.equal(new Set(ids).size,16);
 for(let i=0;i<16;i++){
- const step=vehicleUnlockSteps[i],percent=10+i*5;
+ const step=vehicleUnlockSteps[i],percent=3*(i+1);
  assert.equal(step.percent,percent);assert.equal(vehicleUnlockThreshold(step.id),percent);
  assert(isRewardVehicle(step.id));
  assert.equal(vehicleUnlocksAtPercent(percent-1e-7).length,i,'A threshold must not round up early');
- assert.equal(vehicleUnlocksAtPercent(percent).length,i+1,'Every exact 5 percent step is inclusive');
+ assert.equal(vehicleUnlocksAtPercent(percent).length,i+1,'Every exact 3 percent step is inclusive');
  assert.equal(vehicleUnlocksAtPercent(percent+1e-7).length,i+1);
  assert.equal(fleetHomes.filter((home,index)=>vehicleProgressId(home,index)===step.id).length,1,'Every reward maps to one stable fleet identity');
 }
-for(const value of [-1,0,5,9,9.999,NaN,Infinity,-Infinity,'85',null])assert.deepEqual(vehicleUnlocksAtPercent(value),[]);
-assert.equal(vehicleUnlocksAtPercent(80).length,15);assert.equal(vehicleUnlocksAtPercent(85).length,16);assert.equal(vehicleUnlocksAtPercent(100).length,16);
+for(const value of [-1,0,1,2,2.999,NaN,Infinity,-Infinity,'85',null])assert.deepEqual(vehicleUnlocksAtPercent(value),[]);
+assert.equal(vehicleUnlocksAtPercent(47).length,15);assert.equal(vehicleUnlocksAtPercent(48).length,16);assert.equal(vehicleUnlocksAtPercent(100).length,16);
 for(const id of ['delorean','lafd-truck-88','angelyne-corvette','montana-realty-van','car-0']){
  assert.equal(isRewardVehicle(id),false);assert.equal(vehicleUnlockThreshold(id),0);
 }
@@ -42,33 +42,32 @@ const catalog={areas:['visit'],interactions:['action'],props:['prop'],eggs:['egg
  cars:[...ids,'delorean'],specials:[...ids,'delorean'],eras:['brick'],portals:['screen']};
 const create=(options={})=>createExplorationProgress({catalog,storage:null,...options});
 // Earn the first reward through the real scoring curve, checking every
-// displayed value from 0 through 9 before crossing exactly 10 percent.
+// displayed value from 0 through 2 before crossing exactly 3 percent.
 const earlyCatalog={...catalog,areas:Array.from({length:100},(_,i)=>'early-'+i)};
 const earlyStore=memory(null),early=create({catalog:earlyCatalog,storage:earlyStore}),earlyPercents=new Set([0]);
 assert.deepEqual(early.takeVehicleUnlocks(),[]);
-for(let i=0;i<16;i++){
+for(let i=0;i<5;i++){
  early.discover('areas','early-'+i);earlyPercents.add(early.snapshot().percent);
- assert(early.snapshot().percent<10);assert.deepEqual(early.snapshot().unlockedVehicles,[]);
- assert.deepEqual(early.takeVehicleUnlocks(),[],'Fresh progress below 10 percent cannot queue an unlock notice');
+ assert(early.snapshot().percent<3);assert.deepEqual(early.snapshot().unlockedVehicles,[]);
+ assert.deepEqual(early.takeVehicleUnlocks(),[],'Fresh progress below 3 percent cannot queue an unlock notice');
 }
-assert.deepEqual([...earlyPercents],Array.from({length:10},(_,i)=>i));
-assert.equal(early.snapshot().percent,9);
-const beforeTen=create({catalog:earlyCatalog,storage:earlyStore});
-assert.equal(beforeTen.snapshot().percent,9);assert.deepEqual(beforeTen.takeVehicleUnlocks(),[]);
-beforeTen.discover('areas','early-16');assert.equal(beforeTen.snapshot().percent,10);
-assert.deepEqual(beforeTen.takeVehicleUnlocks(),[vehicleUnlockSteps[0]],'The first reward is Ecto-1 at exactly 10 percent');
-const afterTen=create({catalog:earlyCatalog,storage:earlyStore});
-assert.deepEqual(afterTen.snapshot().unlockedVehicles,['ecto-1']);assert.deepEqual(afterTen.takeVehicleUnlocks(),[]);
+assert.deepEqual([...earlyPercents],Array.from({length:3},(_,i)=>i));
+assert.equal(early.snapshot().percent,2);
+const beforeThree=create({catalog:earlyCatalog,storage:earlyStore});
+assert.equal(beforeThree.snapshot().percent,2);assert.deepEqual(beforeThree.takeVehicleUnlocks(),[]);
+beforeThree.discover('areas','early-5');assert.equal(beforeThree.snapshot().percent,3);
+assert.deepEqual(beforeThree.takeVehicleUnlocks(),[vehicleUnlockSteps[0]],'The first reward is Ecto-1 at exactly 3 percent');
+const afterThree=create({catalog:earlyCatalog,storage:earlyStore});
+assert.deepEqual(afterThree.snapshot().unlockedVehicles,['ecto-1']);assert.deepEqual(afterThree.takeVehicleUnlocks(),[]);
 
 const fresh=create();assert.equal(fresh.snapshot().percent,0);assert.deepEqual(fresh.takeVehicleUnlocks(),[]);
 assert(ids.every(id=>!fresh.isVehicleUnlocked(id)));assert(fresh.isVehicleUnlocked('delorean'));
 assert(fresh.discover('areas','visit'));
 assert.equal(fresh.snapshot().rawPercent,40);assert.equal(fresh.snapshot().percent,53);
-assert.equal(fresh.snapshot().totalFound,1,'Unlocking nine vehicles must not manufacture discoveries');
-assert.deepEqual(fresh.takeVehicleUnlocks(),vehicleUnlockSteps.slice(0,9),'Crossed milestones catch up in order');
+assert.equal(fresh.snapshot().totalFound,1,'Unlocking sixteen vehicles must not manufacture discoveries');
+assert.deepEqual(fresh.takeVehicleUnlocks(),vehicleUnlockSteps,'Crossed milestones catch up in order');
 assert.deepEqual(fresh.takeVehicleUnlocks(),[],'Each announcement is consumed once');
-assert(ids.slice(0,9).every(id=>fresh.isVehicleUnlocked(id)));
-assert(ids.slice(9).every(id=>!fresh.isVehicleUnlocked(id)));
+assert(ids.every(id=>fresh.isVehicleUnlocked(id)));
 const stable=fresh.snapshot();
 for(let i=0;i<500;i++){
  assert.equal(fresh.discover('areas','visit'),false);fresh.flush();
@@ -76,15 +75,15 @@ for(let i=0;i<500;i++){
 }
 fresh.discover('interactions','action');
 assert.equal(fresh.snapshot().rawPercent,60);assert.equal(fresh.snapshot().percent,74);
-assert.deepEqual(fresh.takeVehicleUnlocks(),vehicleUnlockSteps.slice(9,13));
-assert(!fresh.isVehicleUnlocked('benny-cab')&&!fresh.isVehicleUnlocked('thundertank'));
+assert.deepEqual(fresh.takeVehicleUnlocks(),[]);
+assert.equal(fresh.snapshot().totalFound,2);
 fresh.discover('props','prop');
-assert.equal(fresh.snapshot().percent,83);assert(ids.slice(0,15).every(id=>fresh.isVehicleUnlocked(id)));
-assert(!fresh.isVehicleUnlocked('thundertank'),'The final reward waits for 85 percent');
-assert.deepEqual(fresh.takeVehicleUnlocks(),vehicleUnlockSteps.slice(13,15));
+assert.equal(fresh.snapshot().percent,83);
+assert.deepEqual(fresh.snapshot().unlockedVehicles,ids);
+assert.deepEqual(fresh.takeVehicleUnlocks(),[]);
 assert.equal(fresh.snapshot().totalFound,3,'Only the three actual discoveries count');
 fresh.discover('eggs','egg');assert.equal(fresh.snapshot().percent,91);
-assert.deepEqual(fresh.takeVehicleUnlocks(),vehicleUnlockSteps.slice(15));
+assert.deepEqual(fresh.takeVehicleUnlocks(),[]);
 assert(ids.every(id=>fresh.isVehicleUnlocked(id)));
 assert(fresh.snapshot().percent<100,'Unlocking the full fleet is not exploration completion');
 const detached=fresh.snapshot();detached.unlockedVehicles.length=0;
@@ -92,7 +91,7 @@ assert.equal(fresh.snapshot().unlockedVehicles.length,16,'Snapshots cannot revok
 
 // Preserve all old discoveries without treating unrestricted old drives as
 // permission to skip the new final rewards.
-const oldDiscovery={cars:[...ids],specialDriven:[...ids],eggs:['egg']};
+const oldDiscovery={cars:[...ids],specialDriven:[...ids],eggs:[]};
 const old=memory(JSON.stringify({version:1,discovered:oldDiscovery}));
 const migrated=create({storage:old}),migratedSnapshot=migrated.snapshot();
 for(const [group,values] of Object.entries(oldDiscovery))assert.deepEqual(migratedSnapshot.discovered[group],values);
@@ -108,17 +107,17 @@ assert.deepEqual(resumed.snapshot(),migratedSnapshot);assert.deepEqual(resumed.t
 // once, and the same records make it available after a reload.
 const catchupStore=memory(JSON.stringify({version:1,discovered:{areas:['visit'],interactions:['action']}}));
 const catchup=create({storage:catchupStore});
-assert.equal(catchup.snapshot().percent,74);assert.equal(catchup.takeVehicleUnlocks().length,13);
-const reload=create({storage:catchupStore});assert.equal(reload.snapshot().unlockedVehicles.length,13);assert.deepEqual(reload.takeVehicleUnlocks(),[]);
+assert.equal(catchup.snapshot().percent,74);assert.equal(catchup.takeVehicleUnlocks().length,16);
+const reload=create({storage:catchupStore});assert.equal(reload.snapshot().unlockedVehicles.length,16);assert.deepEqual(reload.takeVehicleUnlocks(),[]);
 const grown=create({storage:catchupStore,catalog:{...catalog,areas:Array.from({length:50},(_,i)=>i?'new-'+i:'visit'),interactions:Array.from({length:50},(_,i)=>i?'action-'+i:'action')}});
 assert(grown.snapshot().percent<5,'Catalog growth deliberately lowers this fixture score');
-assert.equal(grown.snapshot().unlockedVehicles.length,13,'Earned schema2 vehicles remain available when the catalog grows');
+assert.equal(grown.snapshot().unlockedVehicles.length,16,'Earned schema2 vehicles remain available when the catalog grows');
 assert.deepEqual(grown.takeVehicleUnlocks(),[]);
 // Moving milestones must not revoke or replay rewards earned in an older
 // schema-2 save, even when every current threshold exceeds its saved score.
 const earnedStore=memory(JSON.stringify({version:2,discovered:{areas:['early-0']},unlockedVehicles:ids}));
 const earned=create({catalog:earlyCatalog,storage:earnedStore}),earnedSnapshot=earned.snapshot();
-assert(earnedSnapshot.percent<10);assert.deepEqual(earnedSnapshot.discovered.areas,['early-0']);
+assert(earnedSnapshot.percent<3);assert.deepEqual(earnedSnapshot.discovered.areas,['early-0']);
 assert.deepEqual(earnedSnapshot.unlockedVehicles,ids);assert(ids.every(id=>earned.isVehicleUnlocked(id)));
 assert.deepEqual(earned.takeVehicleUnlocks(),[],'Previously earned vehicles must not replay after a milestone change');
 const earnedReload=create({catalog:earlyCatalog,storage:earnedStore});
@@ -129,9 +128,9 @@ assert.deepEqual(JSON.parse(unsafe.value).unlockedVehicles,['ecto-1']);
 const futureRaw=JSON.stringify({version:3,discovered:{areas:['visit']},unlockedVehicles:[...ids]}),futureStore=memory(futureRaw);
 const future=create({storage:futureStore});future.discover('areas','visit');future.flush();
 assert.equal(futureStore.writes,0);assert.equal(futureStore.value,futureRaw);
-assert(future.snapshot().sessionOnly);assert.equal(future.takeVehicleUnlocks().length,9);
+assert(future.snapshot().sessionOnly);assert.equal(future.takeVehicleUnlocks().length,16);
 const failed=create({storage:{getItem(){return null},setItem(){throw Error('quota')}}});
-failed.discover('areas','visit');assert(failed.snapshot().sessionOnly);assert.equal(failed.takeVehicleUnlocks().length,9);
+failed.discover('areas','visit');assert(failed.snapshot().sessionOnly);assert.equal(failed.takeVehicleUnlocks().length,16);
 assert(failed.isVehicleUnlocked('ecto-1'),'Storage failure must retain live earned rewards');
 const beforeReset=catchup.resetRevision;catchup.reset();
 assert.equal(catchup.resetRevision,beforeReset+1);assert.equal(catchup.snapshot().percent,0);
@@ -145,7 +144,7 @@ for(const group of ['areas','interactions','props','eggs','eras','portals']){
  for(const {id} of explorationCatalog[group])if(id!=='car-music')independent.discover(group,id);
 }
 const independentSnapshot=independent.snapshot();
-assert(independentSnapshot.percent>=85,'Ordinary exploration must reach every vehicle milestone');
+assert(independentSnapshot.percent>=48,'Ordinary exploration must reach every vehicle milestone');
 assert.deepEqual(independentSnapshot.unlockedVehicles,ids,'All sixteen rewards are reachable without reward-vehicle credit');
 for(const group of ['cars','specialFound','specialDriven'])assert.deepEqual(independentSnapshot.discovered[group],[]);
 assert.equal(independent.takeVehicleUnlocks().length,16);assert.deepEqual(independent.takeVehicleUnlocks(),[]);
@@ -182,8 +181,8 @@ for(const file of ['dist/vehicle-unlocks.mjs','dist/exploration-progress.mjs','d
 const receipt={version:1,status:'PASS',sourceFiles,steps:vehicleUnlockSteps,thresholdBoundaryChecks:48,
  generosity:{zero:0,raw40:53,raw60:74,raw70:83,raw80:91},schemaMigration:'1 to 2, same key, strict milestone eligibility',
  nonVehicleReachability:{percent:independentSnapshot.percent,rawPercent:independentSnapshot.rawPercent,rewards:independentSnapshot.unlockedVehicles.length,carDiscoveries:0,specialFound:0,specialDriven:0,carMusic:false},
- scenarios:['no unlocks at 0 through 9 percent','first reward at exactly 10 percent','ordered catch-up','one-shot announcements','no unlock discovery credit','quiet reload','earned rewards survive catalog growth','prior schema2 earned rewards survive new thresholds without replay',
+ scenarios:['no unlocks at 0 through 2 percent','first reward at exactly 3 percent','ordered catch-up','one-shot announcements','no unlock discovery credit','quiet reload','earned rewards survive catalog growth','prior schema2 earned rewards survive new thresholds without replay',
  'sanitized saves','future-version protection','storage failure','full reset','all milestones reachable without vehicle credit','locked observer proximity/driving','wilderness hiding','reset driving distance']};
 if(process.argv[2]){const output=path.resolve(process.argv[2]);await mkdir(path.dirname(output),{recursive:true});await writeFile(output,JSON.stringify(receipt,null,2)+'\n')}
 console.log(JSON.stringify(receipt));
-console.log('Vehicle unlocks passed: sixteen milestones from 10 through 85 percent, no fresh rewards below 10, generous discovery score, strict legacy migration, preserved prior earned rewards, one-shot catch-up, zero passive credit, and locked/reset observer gates.');
+console.log('Vehicle unlocks passed: sixteen milestones from 3 through 48 percent, no fresh rewards below 3, generous discovery score, strict legacy migration, preserved prior earned rewards, one-shot catch-up, zero passive credit, and locked/reset observer gates.');

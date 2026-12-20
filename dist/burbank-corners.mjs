@@ -37,11 +37,16 @@ function yucca(k,x,v,s){
   k.quad([x-.38,.08,v],[x+.43,.08,v],[x+Math.cos(a)*d,.28+s*(.45+.22*Math.sin(i*1.9)),v+Math.sin(a)*d],null,i%2?0x78946d:0x99a274);
  }
 }
-function basinBoard(k){
+function basinBoard(ground,{boardScale:s}){
+ // Scale the monument and all its lettering as one. Transit furniture
+ // and landscaping remain human-sized.
+ const k={art:ground.art,trim:ground.trim,
+  block:(x,z,y,w,d,h,...c)=>ground.block(x*s,z*s,y*s,w*s,d*s,h*s,...c),
+  label:(x,z,y,w,h,...c)=>ground.label(x*s,z*s,y*s,w*s,h*s,...c)};
  const cream=0xf1e2c3,green=0x567957,v=6,x=-5.3;
  // Concrete posts stand proud of the open frame, through the crossbeam.
- k.disk(1,2,.038,26,12.7,0x958363,23,.047);
- k.shadow(-2,6,42,8,true,.062);
+ ground.disk(1,2,.038,28,13.7,0x958363,23,.047);
+ ground.shadow(-2*s,6*s,42*s,8*s,true,.062);
  for(const a of [-11.18,.58]){
   k.block(a,v,.05,1.12,1.47,10.03,cream);
   k.block(a,v,10.05,1.24,1.62,.076,0xded3b9);
@@ -76,7 +81,12 @@ function basinBoard(k){
  k.block(-4.7,v+1.15,2.38,12.3,1.46,.019,0x857663);
  k.trim(()=>{
   for(const a of [-11,.52,13.82])for(const y of [2.23,2.61])k.block(a,v+1.907,y,.126,.11,.043,ink);
-  for(const [u,z,s] of [[-9,9,2.3],[-2,9,1.17],[3,6,1.68],[12,4,1.55],[-17,4,1.33]])yucca(k,u,z,s);
+ });
+ landscape(ground);
+}
+function landscape(k){
+ k.trim(()=>{
+  for(const [u,z,s] of [[-9,12,2.3],[-2,9,1.17],[3,6,1.68],[12,4,1.55],[-17,4,1.33]])yucca(k,u,z,s);
   for(const [u,z] of [[16,8],[19,7],[-20,2],[6,0]])k.drum(u,z,.09,1.77,1.39,.63,0xb8b19d,7,.59);
   // The small steel transit bench sits clear of the lettering.
   for(const a of [-23,-16.4]){

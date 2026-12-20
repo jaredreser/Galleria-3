@@ -29,6 +29,8 @@ function setup(){
  e.HTMLSelectElement=e.HTMLInputElement=e.HTMLTextAreaElement=FormField;
  e.window.addEventListener=(name,fn)=>events.set(name,fn);
  e.activateNearbyTribute=()=>actionCalls.push('tribute');
+ e.tributeReader={near:()=>null};
+ vm.runInContext(controller('storyUsesInfoKey'),e);
  for(const id of ['tribute-action','tower-controls','booth-seat'])h.get(id).hidden=true;
  vm.runInContext(rootKeys+'\n'+keyup+'\n'+controller('bindHoldButton')+'\nfunction motionFrame(dt){'+motion+'}',e);
  const key=(code,detail={})=>{

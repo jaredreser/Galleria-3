@@ -1,5 +1,6 @@
 // Ventura at Balboa. The corner clock, cleaner's pylon, paired storefronts
 // and the ribbed brick office are based on the photographs in the source notes.
+import {drawTaekwondoSeal} from './taekwondo-seal.mjs';
 import {signFace,type,oval,path} from './valley-signs.mjs';
 import {print,line,clock,disc} from './corner-kit.mjs';
 import {ink,white,chrome,door,palm,hedge} from './valley-fixtures.mjs';
@@ -167,7 +168,15 @@ function studio(k,{d,h,w}){
  });
  for(const [x,len] of [[-17.3,15.4],[10.71,13.56],[21.3,7.4]]){
   k.block(x,v-1.6,0,len,3.2,3.15,milk);
-  k.label(x,v+.14,.38,len-2,2.61,rounded(x===10.71));
+  const pane=mark=>k.label(x,v+.14,.38,len-2,2.61,rounded(mark));
+  if(x!==10.71)pane(false);
+  else{
+   k.period('early',()=>pane(true));
+   k.period('modern',()=>{
+    pane(false);
+    signFace(k,'tony-yoo-seal',176,3,drawTaekwondoSeal)(x,v+.22,.53,7.42,2.30);
+   });
+  }
  }
  door(k,-2.86,v-2.88,10.6,2.5);
  k.label(-2.8,v-2.37,2.65,6.67,.43,line(k,'16940',null,'#302616',69));
@@ -182,7 +191,8 @@ function studio(k,{d,h,w}){
  for(const [era,name] of [['early','DAVID PARK'],['modern','TONY YOO']])k.period(era,()=>{
   const art=print(k,'dojo-'+era,239,g=>{
    g.fillStyle='#076d71';g.fillRect(-4,-4,256,64);
-   kick(g,25,28,.91);kick(g,223,28,.91);
+   if(era==='early'){kick(g,25,28,.91);kick(g,223,28,.91)}
+   else for(const u of [11,215]){g.save();g.translate(u,5);drawTaekwondoSeal(g,22,46);g.restore()}
    type(g,name,124,17,32,141,paper);
    type(g,'TAE KWON DO   •   KARATE',124,43,17,146,paper);
   });

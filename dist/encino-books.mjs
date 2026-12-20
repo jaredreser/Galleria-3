@@ -119,6 +119,10 @@ export function buildBookseller({block,point,art,beam,at,quad,mat,front,plaster,
    block(s*10.08,v,.91,.17,.125,2.22,stone);
   }
  }
+ // Glazed green signboard over the west windows, facing Hayvenhurst.
+ block(10.055,-.3,4.59,.17,3.11,13.9,stone);
+ block(10.16,-.3,4.59,.13,2.88,13.66,bronze);
+ art(10.24,-.3,4.59,12.18,2.66,title,true);
  art(0,front-.055,6.58,8.72,2.04,title);
  art(3.51,front-.05,5.19,2.08,.85,cafe);
  art(-3.5,front-.05,5.19,2.29,.81,music);

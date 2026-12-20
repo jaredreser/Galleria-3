@@ -45,15 +45,15 @@ const rewardIds=vehicleUnlockSteps.map(step=>step.id),early=createExplorationPro
  cars:[...rewardIds,'delorean'],specials:[...rewardIds,'delorean'],eras:['brick'],portals:['screen']
 }});
 assert.equal(ui.enqueue(early.takeVehicleUnlocks()),0);assert.equal(ui.advance(60),false);
-for(let i=0;i<16;i++){
- early.discover('areas','early-'+i);assert(early.snapshot().percent<10);
+for(let i=0;i<5;i++){
+ early.discover('areas','early-'+i);assert(early.snapshot().percent<3);
  assert.equal(ui.enqueue(early.takeVehicleUnlocks()),0);assert.equal(ui.advance(60),false);assert(notice.hidden);
  assert.equal(title.textContent,'');assert.equal(cue.textContent,'');assert.equal(live.textContent,'');
 }
-assert.equal(early.snapshot().percent,9);
-early.discover('areas','early-16');assert.equal(early.snapshot().percent,10);
+assert.equal(early.snapshot().percent,2);
+early.discover('areas','early-5');assert.equal(early.snapshot().percent,3);
 assert.equal(ui.enqueue(early.takeVehicleUnlocks()),1);assert(ui.advance(0));assert.equal(notice.dataset.vehicleId,'ecto-1');
-assert.equal(notice.dataset.unlockPercent,'10');ui.clear();
+assert.equal(notice.dataset.unlockPercent,'3');ui.clear();
 const hints=vehicleUnlockSteps.map(({id})=>vehicleLocationHint(id));
 assert(hints.every(hint=>typeof hint==='string'&&hint.startsWith('Look ')&&hint.length>20));
 assert.equal(new Set(hints).size,16,'Each reward must name its own location clue');

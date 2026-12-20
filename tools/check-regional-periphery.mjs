@@ -14,7 +14,9 @@ assert(truckHome?.body?.halfLength>6&&truckHome.body.height>3.5,'Exercise a genu
 // Keep the truck geometry and handling, with its destruction power disabled.
 const homes=[fleetHomes[0],{...truckHome,id:'periphery-truck',profile:'periphery-truck',power:null}];
 const edges=[
- {name:'west',p:[west+80,-2200],yaw:-Math.PI/2,distance:c=>c.x-west,axis:'x'},
+ // The former open approach south of Victory now crosses Can-Am's lot.
+ // Exercise the actual Ventura barricade in both directions of steering.
+ {name:'west',p:[west+60,430],yaw:-Math.PI/2,distance:c=>c.x-west,axis:'x'},
  {name:'east',p:[east-80,-2650],yaw:Math.PI/2,distance:c=>east-c.x,axis:'x'},
  {name:'north',p:[0,north+80],yaw:0,distance:c=>c.z-north,axis:'z'},
  {name:'south',p:[-1200,south-80],yaw:Math.PI,distance:c=>south-c.z,axis:'z'}

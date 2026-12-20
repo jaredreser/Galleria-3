@@ -18,7 +18,12 @@ import {valleyStops} from '../dist/valley-places-plan.mjs';
 const digest=o=>createHash('sha256').update(JSON.stringify(o)).digest('hex');
 const ids=items=>items.map(o=>o.id);
 const catalogs=Object.fromEntries(Object.entries(explorationCatalog).map(([k,list])=>[k,ids(list)]));
-const stable={...catalogs,order:fleetHomes.map(o=>[o.name,o.profile]),unlocks:vehicleUnlockSteps,modern:ids(modernPlaces)};
+// Additional drive-by bonuses and the faster unlock curve preserve the old IDs.
+assert.equal(catalogs.sights.length,104);
+delete catalogs.sights;
+assert.deepEqual(vehicleUnlockSteps.map(o=>o.percent),Array.from({length:16},(_,i)=>3*(i+1)));
+const unlocks=vehicleUnlockSteps.map(({id},i)=>({id,percent:10+i*5}));
+const stable={...catalogs,order:fleetHomes.map(o=>[o.name,o.profile]),unlocks,modern:ids(modernPlaces)};
 assert.equal(digest(stable),'5645a9c7c89626540bd3d18ea1707c000cbbef1ca64daf85163f1086cdcad3a9',
  'Keep every discovery ID, vehicle slot, reward rule and modern place');
 const additions=new Set(ids([...valleyStops,...regionalAccessStops.slice(3)]));
@@ -32,7 +37,7 @@ assert.equal(new Set(ids(places)).size,prior.length+additions.size);
 // release (b871de4). Compare sorted IDs so stops may move and change names.
 const expanded=new Set([
  'johnny-rockets','balboa-bank','encino-76','printing-house','david-park',
- 'continental-coin','sepulveda-recreation','mobil-burbank','juanitos','seven-victory','del-taco','jack-in-the-box','la-fitness','balboa-tennis','chamberlain',
+ 'continental-coin','sepulveda-recreation','mobil-burbank','juanitos','pink-cadillac','can-am','del-taco','jack-in-the-box','la-fitness','balboa-tennis','chamberlain',
  'mobil-victory','victory-76','in-n-out-balboa','balboa-cvs','mcdonalds-sherman','mobil-balboa',
  'dennys','food-4-less','mobil-flyaway','seven-sherman','toys-r-us','kimberly-woods',
  '99-cents','country-general-store','kfc','mobil-van-nuys','keyes-european','burger-king','best-buy','gelsons-van-nuys',

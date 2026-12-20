@@ -5,6 +5,7 @@ import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import vm from 'node:vm';
+import {valleyStory} from '../dist/valley-stories.mjs';
 import {valleyStillPath} from '../dist/valley-stills.mjs';
 import {createValleyGuide} from '../dist/valley-guide.mjs';
 import {getValleyDirectory,valleyDistricts} from '../dist/valley-directory.mjs';
@@ -66,7 +67,7 @@ const sizes=[[286,295],[344,390],[450,300],[575,546],[790,680],[966,1026]];
 const near=(a,b)=>assert(Math.abs(a-b)<1e-6,a+' vs '+b);
 for(const era of ['brick','photo','modern']){
  const entries=getValleyDirectory(era),keys=entries.map(o=>o.key);
- assert.equal(new Set(keys).size,era==='modern'?128:129);
+ assert.equal(new Set(keys).size,era==='modern'?129:130);
  assert.equal(keys.includes('comic-kid'),era!=='modern');
  assert.equal(entries.find(o=>o.key==='cvs').name,era==='modern'?'CVS':'Barnes & Noble');
  for(const [width,height] of sizes)for(let i=1;i<valleyDistricts.length;i++){
@@ -134,6 +135,9 @@ for(const era of ['brick','photo','modern']){
   assert(list.children.length>0);counts.searches++;
  }
  get('valley-reset').onclick();flush();
+ search.value='history';search.oninput();flush();
+ assert.equal(list.children.length,12,'The story route finds all twelve cards');
+ counts.searches++;
  for(const term of ['victory','van nuys','sepulveda','hayvenhurst','ventura','sherman way','burbank','balboa','bills']){
   search.value=term;search.oninput();flush();
   assert(list.children[0]?.onclick,'No result for '+term);counts.searches++;
@@ -148,7 +152,7 @@ for(const era of ['brick','photo','modern']){
   ['Johnnie Rockets','johnny-rockets'],['printing shop','printing-house'],['16940 Ventura','david-park'],
   ['martial arts','david-park'],[era==='modern'?'Tony Yoo':'David Park','david-park'],
   ['LA fitness','la-fitness'],['Jack in the Box','jack-in-the-box'],['14724 Ventura','chamberlain'],['tennis','balboa-tennis'],
-  ['711','seven-sherman'],['Seven Eleven','seven-victory'],['2020 Video','twenty-video'],
+  ['711','seven-sherman'],['Seven Eleven','seven-sherman'],['Death Row','can-am'],['Fleetwood Square','pink-cadillac'],['2020 Video','twenty-video'],
   ['Mobil Hayvenhurst','mobil-victory'],['Balboa CVS','balboa-cvs'],['Juanitos','juanitos'],
   ['Sepulveda Dam Recreation Center','sepulveda-recreation'],['Continental Coin','continental-coin'],
   ['99 cent store','99-cents'],['KFC','kfc'],['Mercedes dealership','keyes-european'],
@@ -218,6 +222,8 @@ for(const era of ['brick','photo','modern']){
  // Exercise the production fallback with the same controller, including an
  // intentionally delayed response to a request for the previous location.
  const still=get('store-still'),notice=get('loading'),requests=[],painted=[];
+ let story;
+ ctx.tributeReader.updatePrompt=(card,inCar)=>{story=card;assert.equal(inCar,false)};
  still.classList.add=key=>still.classList.toggle(key,true);
  notice.classList.remove=key=>notice.classList.toggle(key,false);
  Object.assign(still,{clientWidth:390,clientHeight:510,getContext:()=>({
@@ -225,7 +231,7 @@ for(const era of ['brick','photo','modern']){
    assert(xy.every(Number.isFinite));painted.push(image.url);
   }
  })});
- Object.assign(ctx,{cinemaSlideshow:null,window:globalThis.window,valleyStillPath,
+ Object.assign(ctx,{cinemaSlideshow:null,window:globalThis.window,valleyStillPath,valleyStory,
   Image:class{
    set src(url){this.url=url;requests.push(this)}
    complete(){this.naturalWidth=1120;this.naturalHeight=672;this.onload()}
@@ -243,6 +249,7 @@ for(const era of ['brick','photo','modern']){
   assert.equal(requests.at(-1).url,url);assert(still.hidden);
   requests.at(-1).complete();assert(!still.hidden&&still.classList.contains('rendered-light'));
   assert.equal(painted.at(-1),url);
+  assert.equal(story??null,valleyStory(entry.id)??null);
   assert.match(notice.textContent,/Daytime still/);counts.stills++;
   if(entry.key!=='galleria')assert.equal(valleyStillPath(entry.id,era,'night'),url);
  }

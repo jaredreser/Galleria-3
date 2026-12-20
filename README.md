@@ -1,6 +1,6 @@
 # Galleria 3
 
-Explore a compact, playable San Fernando Valley around the Sherman Oaks Galleria. Walk through the original mall in the 1980s or 1990s, switch to the open-air 2000s, or unlock a trip back to the 1880s. The ’80s and ’90s have 129 public stops. The 2000s have 128 on the same streets. The 1880s landscape keeps its own trails.
+Explore a compact, playable San Fernando Valley around the Sherman Oaks Galleria. Walk through the original mall in the 1980s or 1990s, switch to the open-air 2000s, or unlock a trip back to the 1880s. The ’80s and ’90s have 130 public stops. The 2000s have 129 on the same streets. The 1880s landscape keeps its own trails.
 
 | Ventura & Sepulveda | Sherman Way east of the runway |
 | --- | --- |
@@ -34,11 +34,25 @@ Explore a compact, playable San Fernando Valley around the Sherman Oaks Galleria
 | **Sepulveda at Victory** | **The doubles court at Balboa and Burbank** |
 | ![The tilted Jack in the Box sign just south of Victory](dist/valley-views/jack-in-the-box.webp) | ![Blue and green court with net and floodlights](dist/valley-views/balboa-tennis.webp) |
 
+| **Victory west of Balboa** | **Northwest corner of Balboa and Victory** |
+| --- | --- |
+| ![Clay-tile awnings along Can-Am Recording Studios](dist/valley-views/can-am.webp) | ![The blue and gold entrance at Birmingham High School](dist/valley-views/birmingham-high.webp) |
+| **North side of Ventura, looking past Road Closed** | **South side of Ventura** |
+| ![Twin pairs of headlights on the Pink Cadillac Building](dist/valley-views/pink-cadillac.webp) | ![The roof sign at Corbin Bowl](dist/valley-views/corbin-bowl.webp) |
+
 ## Start exploring
 
 Choose **Maps**, then select a place from the list or tap a pin and choose **Visit**. Search by street or landmark, narrow the list to a neighborhood, or use **Find me** to center the map on your position. Drag to pan and pinch, scroll, or use the zoom buttons. **Full map** restores the overview. The blue arrow shows which direction you face. The other tabs open the Galleria floor plans.
 
 Use **W A S D** or the arrow keys to walk. Drag the scene to look around. Stand beside an unlocked car and press **Space** or **Drive**. Use **W** to accelerate, **A** and **D** to steer, and **B** to brake. Stop before getting out. **M** opens the current map. Open **?** for touch controls, flight, the bicycle, films and the exploration journal.
+
+### Stories and vehicle rewards
+
+Search Maps for **history** to find twelve short reads. Stand near **Can-Am Recording Studios** on Victory and press **Space** to read about Tupac, Snoop Doggy Dogg and Tha Dogg Pound. Use **I** in a vehicle or tap **Read about**. Try **Sound City Studios** on Sepulveda next.
+
+Walk or drive past the 104 bonus landmarks in the **Explored** journal. Your first visit to each address adds credit across all eras. The first reward unlocks at **3%**, then another every three percentage points. Airwolf unlocks at **36%** and the last of the 16 rewards at **48%**. Complete the 267 regular goals for 100%. Earlier saves keep their discoveries and vehicles.
+
+At the southern end of **Hayvenhurst**, the ranch on the west and the house straight ahead are there when you arrive. Walk to the mailbox and press **Space** or tap **Open mailbox** to reveal the house on the east.
 
 ### Compare a place across time
 
@@ -55,9 +69,9 @@ You keep your heading and position where the building or ground permits. A missi
 
 Start at **Barnes & Noble** on Ventura near Hayvenhurst. The `#cvs` and `#barnes-noble` links both take you to the same sidewalk. Switch to the 2000s to see CVS in its place.
 
-Head west to the clock at **Johnny Rockets**. A few doors past Balboa, look left for **The Printing House**. From the `#david-park` bookmark you can switch between David Park’s school and Tony Yoo’s without losing sight of the print shop. The bowling pin farther west marks **Corbin Bowl**.
+Head west to the clock at **Johnny Rockets**. A few doors past Balboa, look left for **The Printing House**. From the `#david-park` bookmark you can switch between David Park’s school and Tony Yoo’s without losing sight of the print shop. On Tony Yoo’s window, look for the black and gold kicking figure. Continue west to the barricade. The **Pink Cadillac Building** faces **Corbin Bowl** across Ventura. You can see both from the shoulders of the road.
 
-Turn north on Balboa. At Burbank look for the **tennis court** on your left and the green **Sepulveda Dam Recreation Area** sign on your right. At Victory the 7-Eleven is opposite the shopping center. Pass **Juanito’s Taqueria** to find **Comic Kid** on the right in the 1980s and 1990s. Walk between the display windows to find the back issues and the spinner rack. Continue north past Heart’s Coffee Shop to **Family Fun Arcade** at the end of the road on your left.
+Turn north on Balboa. At Burbank look for the **tennis court** on your left and the green **Sepulveda Dam Recreation Area** sign on your right. At Victory, **Birmingham High School** is on the northwest corner. Turn west along its frontage to see **Can-Am** on the left. Pass **Juanito’s Taqueria** to find **Comic Kid** on the right in the 1980s and 1990s. Walk between the display windows to find the back issues and the spinner rack. Continue north past Heart’s Coffee Shop to **Family Fun Arcade** at the end of the road on your left.
 
 Inside, walk up to an orange **RUSH** display and press **Space** or tap **Play Balboa Rush**. Move one lane at a time with A and D, the arrow keys, or the Left and Right buttons. Collect 10 tokens in 24 seconds. Each cone costs one token. You can pause or replay without changing your exploration journal.
 
@@ -102,9 +116,9 @@ Allow about five minutes to cover 2.3 miles at 28 mph, slowing down at turns. Th
 
 ### Take a map along
 
-The [printable 1980s street guide](docs/valley-guide.pdf) shows every public stop, grouped by neighborhood. Pages two and three cover 32 stops from Balboa to Van Nuys. Page four follows Sepulveda south from Victory and turns east on Ventura. Page five follows the loop in 12 street views. The last two pages show 22 more landmarks up close. Each number matches a pin on the map. Print on 11 × 17 inch paper or choose **Fit** for letter size. Open Maps in the game and search for a name from the guide. Some signs and stores change when you switch decades.
+The [printable 1980s street guide](docs/valley-guide.pdf) shows every public stop, grouped by neighborhood. Pages two and three cover 32 stops from Balboa to Van Nuys. Page four follows Sepulveda south from Victory and turns east on Ventura. Page five follows the loop in 12 street views. Pages six and seven show 22 more landmarks up close. Page eight pairs all 12 local histories with 1990s street views. Each number matches a pin on the map. Print on 11 × 17 inch paper or choose **Fit** for letter size. Open Maps in the game and search for a name from the guide. Some signs and stores change when you switch decades.
 
-[![Map of the San Fernando Valley with 129 numbered stops](docs/valley-guide.png)](docs/valley-guide.pdf)
+[![Map of the San Fernando Valley with 130 numbered stops](docs/valley-guide.png)](docs/valley-guide.pdf)
 
 ## Geography
 

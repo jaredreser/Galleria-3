@@ -1,0 +1,62 @@
+import {forEachNearbySight} from './valley-discoveries.mjs';
+
+// Street histories are public. The separate tribute guide still requires
+// looking closely at the actual props, and keeps its own discovery list.
+const stories=new Map();
+function add(id,title,connection,body,...links){
+ const sources=links.map(([label,url])=>({label,url}));
+ stories.set(id,{id,title,connection,body,sources,source:sources[0],landmark:true});
+}
+add('can-am','Can-Am Recording Studios','Tarzana · Death Row Records',
+ 'Behind those clay-tile awnings was one of the busiest rooms in West Coast hip-hop. Before Tupac Shakur’s death in September 1996, Tupac, Snoop Doggy Dogg and Tha Dogg Pound (Daz Dillinger and Kurupt) recorded much of their music at Can-Am in Tarzana.\n\nIn October 1995, Tupac and Snoop recorded “2 of Amerikaz Most Wanted” here. It appeared on Tupac’s double album All Eyez on Me. The studio also turns up in the credits for Tha Dogg Pound’s Dogg Food and Snoop’s Tha Doggfather. On this condensed map, look for the studio near the west end of Victory.',
+ ['The Tupac and Snoop session','https://en.wikipedia.org/wiki/2_of_Amerikaz_Most_Wanted'],
+ ['All Eyez on Me','https://en.wikipedia.org/wiki/All_Eyez_on_Me'],
+ ['Dogg Food','https://en.wikipedia.org/wiki/Dogg_Food'],
+ ['Tha Doggfather','https://en.wikipedia.org/wiki/Tha_Doggfather']);
+add('birmingham-high','Birmingham High School','Victory at Balboa · 1953',
+ 'How did a Valley high school get the name Birmingham? During World War II, this land held Birmingham General Hospital, an Army hospital that opened in 1943. Veterans received care here after the war. The hospital closed in 1950, and the high school opened in 1953. The name stayed on campus.\n\nFrom the corner, follow the lawn west along Victory to the entrance. Look for the blue and gold crest on the gate.',
+ ['Birmingham school history','https://en.wikipedia.org/wiki/Birmingham_Community_Charter_High_School'],
+ ['Photograph of the Victory entrance','https://commons.wikimedia.org/wiki/File:Birmingham_High_School_Victory_Blvd_entrance.jpg']);
+add('pink-cadillac','Pink Cadillac Building','Fleetwood Square · 19611 Ventura',
+ 'Count the four round headlights on the second floor. The dark windows between them make a grille, and the pink corners rise into fins. The little gold crest above the grille is the hood ornament.\n\nArchitect Lee Oakes designed this Tarzana shopping strip in 1986 to look like a pink Cadillac from the 1970s. Even the name Fleetwood Square nods to a Cadillac model. Across Ventura, the rooftop sign at Corbin Bowl makes a good landmark for finding it.',
+ ['Fleetwood Square photographs and history','https://www.roadsideamerica.com/tip/2457']);
+add('corbin-bowl','Corbin Bowl','Tarzana · 19616 Ventura',
+ 'Look above the lane entrance. First comes the tilted blue panel with a ball and a bowling pin. Below it, four separate circles spell out BOWL. The city’s SurveyLA team dated this rooftop sign to 1958.\n\nThe sign was already up for nearly three decades when a pink Cadillac appeared on the other side of Ventura. You can see both buildings from the road closure at the western edge of the map.',
+ ['SurveyLA · Corbin Bowl sign, page 40','https://planning.lacity.gov/odocument/ec00f76d-9f9c-424f-b6d8-17cfdde67786/Encino-Tarzana_Individual_Resources.pdf#page=40'],
+ ['Corbin Bowl','https://www.corbinbowl.net/']);
+add('sepulveda-recreation','Sepulveda Dam Recreation Area','Balboa at Burbank · the basin',
+ 'Two agencies share this sign. The City of Los Angeles runs recreation programs here. The U.S. Army Corps of Engineers manages the dam and the flood-control basin. When winter storms swell the Los Angeles River, some of the same open land that makes room for sports can temporarily hold floodwater.\n\nFollow the arrow along Burbank to the Balboa and Encino golf courses. The two courses share a clubhouse.',
+ ['Balboa Golf Course · City of Los Angeles','https://golf.lacity.gov/course_balboa/'],
+ ['Army Corps maps of the basin','https://www.sepulvedabasinwildlife.org/pdf/Final%20Sepulveda%20Maps%2043.pdf']);
+add('sound-city','Sound City Studios','Van Nuys · 15464 Cabrito Road',
+ 'A truck passage cuts through this unassuming industrial building. Inside, musicians came to Sound City for the sound of a band playing together, especially the drums. Listen to the opening of Nirvana’s “Smells Like Teen Spirit” and you can hear why.\n\nNirvana recorded much of Nevermind here with producer Butch Vig in 1991. For another chapter of Valley recording history, take Victory west to Can-Am Studios.',
+ ['Sound City recording history','https://en.wikipedia.org/wiki/Sound_City_Studios'],
+ ['SurveyLA · Cabrito Road, page 5','https://planning.lacity.gov/odocument/6e6481c1-aec7-48d1-956f-ba42960bc829/Reseda_West_Van_Nuys_Individual_Resources.pdf#page=5']);
+add('great-wall','The Great Wall of Los Angeles','Valley Glen · Tujunga Wash',
+ 'Along the concrete wall of a flood channel, artist Judith F. Baca and a team that included more than 400 young people painted half a mile of California history. The original sequence starts in prehistoric times and carries the story through the 1950s.\n\nLook east across the wash from the college side. The six scenes here condense that long walk into a short stretch you can follow on foot.',
+ ['SPARC · The Great Wall of Los Angeles','https://sparcinla.org/programs/the-great-wall-of-los-angeles/']);
+add('beeps','Beeps','Sherman Way at Woodley · 1960',
+ 'There’s a reason you can pick out the name from a moving car. Each letter gets a bright panel of its own, high above the low roof. The pink fascia and turquoise sign make the corner just as easy to spot on the way back.\n\nBeeps has served the Valley here since 1960. Look at the city survey photograph and see if you can spot the difference in the way the last letter hangs.',
+ ['SurveyLA · Beeps, page 62','https://planning.lacity.gov/odocument/8fa0da16-5b84-4419-8850-dcf9883215c7/Van_Nuys-North_Sherman_Oaks_Individual_Resources.pdf#page=62']);
+add('sherman-tunnel','Sherman Way runway tunnel','Van Nuys Airport · 1959',
+ 'Sherman Way once stood in the way of a longer runway. In 1959 the city finished the underpass, sending traffic beneath the airport and making room for the main runway to reach 8,001 feet.\n\nDrive east through the dip. At the bottom, the pavement overhead belongs to airplanes. Back in daylight, look north for the FlyAway terminal.',
+ ['Van Nuys Airport history','https://en.wikipedia.org/wiki/Van_Nuys_Airport']);
+add('flyaway','Van Nuys FlyAway','Woodley Avenue · 1975',
+ 'The bus outside this airport takes passengers to another airport. The original Van Nuys FlyAway began carrying travelers to LAX in 1975. Passengers could leave their cars here and skip the drive over the Sepulveda Pass.\n\nThe terminal grew from a small station to a much larger facility with a parking structure in 2004.',
+ ['FlyAway · Van Nuys route','https://en.wikipedia.org/wiki/FlyAway_(bus)']);
+add('van-nuys-assembly','Van Nuys Assembly','Van Nuys Boulevard · General Motors',
+ 'Look for the long factory windows and the raised sections of roof that let daylight onto the assembly floor. General Motors built cars here until the plant closed in 1992.\n\nTry changing decades without moving. The shopping center that opened on the property in 1999 kept a piece of the old factory in its name, The Plant. In the 2000s you’ll see a movie theater where the assembly building stood.',
+ ['Van Nuys Assembly','https://en.wikipedia.org/wiki/Van_Nuys_Assembly'],
+ ['Photographs of the Valley','https://waterandpower.org/museum/Early_Views_of_the_San_Fernando_Valley_Page_4.html']);
+add('van-nuys-city-hall','Van Nuys City Hall','Sylvan Street · 1932–33',
+ 'The building locals call Van Nuys City Hall is a branch of Los Angeles city government. Built in 1932 and 1933, the Van Nuys Municipal Building gave residents a place to take care of city business in the Valley.\n\nFind the arched doorway and follow the pale ribs up the eight-story tower. The dark vertical windows make it easy to distinguish from the broad courthouse nearby.',
+ ['Pacific Coast Architecture Database · Municipal Building','https://pcad.lib.washington.edu/building/4425/']);
+
+export const valleyStory=id=>stories.get(id);
+export function nearbyValleyStory(x,z,height,era){
+ let nearest=null,best=Infinity;
+ forEachNearbySight(x,z,height,era,(id,d2)=>{
+  if(d2<best&&stories.has(id)){best=d2;nearest=stories.get(id)}
+ });
+ return nearest;
+}

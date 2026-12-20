@@ -13,7 +13,7 @@ This is a condensed driving route. It combines memories from several years. The 
 
 ## North through the basin
 
-The supplied Balboa photo sets the proportions of **101 · Sepulveda Dam Recreation Area**. The monument on the northeast corner of Burbank has a ribbed panel, offset cream posts, four lines of shaded lettering, a Corps of Engineers panel, and a low beam pointing to the Balboa and Encino courses. Compare the [2013 photograph](https://www.flickr.com/photos/clotee_allochuku/8629369227/). The in-game direction arrow sits on its own beam above the small landscaped mound. A bench stands in front.
+The supplied Balboa photo sets the proportions of **101 · Sepulveda Dam Recreation Area**. The monument on the northeast corner of Burbank is 30% larger than the first model. It has a ribbed panel, offset cream posts, four lines of shaded lettering, a Corps of Engineers panel, and a low beam pointing to the Balboa and Encino courses. Compare the [2013 photograph](https://www.flickr.com/photos/clotee_allochuku/8629369227/). The in-game direction arrow sits on its own beam above the small landscaped mound. A bench stands in front.
 
 **128 · Balboa Tennis Court** occupies the northwest corner. The net crosses a marked doubles court, with open approaches on the long sides and a bench outside each sideline. **102 · Mobil** occupies the southeast parcel and leaves the dam approach open.
 
@@ -21,7 +21,7 @@ Farther east at Burbank and Sepulveda, look northwest for **100 · Continental C
 
 | Junction | Northwest | Northeast | Southeast | Southwest |
 | --- | --- | --- | --- | --- |
-| Balboa at Victory | 104 · 7-Eleven | 103 · Juanito’s, then 93 · Comic Kid | Basin edge | Basin edge |
+| Balboa at Victory | 33 · Birmingham High | 103 · Juanito’s, then 93 · Comic Kid | Basin edge | 104 · Can-Am Studios, near the west end of Victory |
 | Hayvenhurst at Victory | 107 · Mobil | 108 · 76 | Basin | Basin |
 | Balboa at Sherman Way | 112 · Mobil | 109 · In-N-Out | 110 · CVS | 111 · McDonald’s |
 | Hayvenhurst at Sherman Way | Airport approach | 113 · Denny’s | 32 · Balboa Donuts | 114 · Food 4 Less |

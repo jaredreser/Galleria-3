@@ -55,6 +55,8 @@ export function dinerSolids(o,rect){
  }
  if(o.kind==='del')for(const s of [-1,1])rect(s*18,o.d/2+1,1.34,2.5,2.74);
 }
+export const studioEntrances=[-62,-20,22,64];
+export const studioParking=[[-49,1,0xb6baba],[31,4,0x186552],[71,3,0x7c3b34]];
 // The former burger pad is an open parking aisle beside the pharmacy.
 export const pharmacyStalls=[[1,0x476477],[4,0xe8dfc8],[6,0xb56e44]];
 export const gymParking=[[25,1,0x4d6873],[45,2,0xaca9a1],[-25,3,0xb8a661],[-55,4,0x6c3538]];
@@ -70,6 +72,13 @@ export function cornerSolids(o,rect){
  const car=(x,z,i=1)=>rect(x,z,i%2?5.9:6.2,i%3?15.4:13.8,i%4?1.4:1.6);
  if(diners[kind])return dinerSolids(o,rect);
  if(kind==='union'||kind==='mobil')return stationSolids(o,rect);
+ if(kind==='can-am'){
+  rect(0,0,w,d,h);
+  for(const x of studioEntrances)over(x,v+4,21,8,2.72,6.27);
+  for(const [x,i] of studioParking)car(x,v+17,i);
+  for(const x of [-70,-54])rect(x,v+7,.87,.87,1.05);
+  return;
+ }
  if(kind==='tennis'){
   rect(0,0,2*tennisCourt.net+1,.75,1.14);
   for(const s of [-1,1]){
@@ -93,11 +102,13 @@ export function cornerSolids(o,rect){
   return;
  }
  if(kind==='basin-board'){
-  for(const u of [-11.18,.58])rect(u,6,1.12,1.47,10.12);
-  for(const u of [-16.1,-14.76])rect(u,2,.76,1.25,8.4);
-  over(-15.43,4.27,2.09,6,2.18,2.9);
-  over(-5.3,5.93,10.94,1.26,2.74,10.01);
-  over(0,7.13,35,1.47,1.92,2.85);
+  const s=o.boardScale;
+  const panel=(u,v,w,d,b,t)=>over(u*s,v*s,w*s,d*s,b*s,t*s);
+  for(const u of [-11.18,.58])panel(u,6,1.12,1.47,0,10.126);
+  for(const u of [-16.1,-14.76])panel(u,2,.76,1.25,0,8.4);
+  panel(-15.43,4.27,2.09,6,2.18,2.9);
+  panel(-5.3,5.93,10.94,1.26,2.74,10.01);
+  panel(0,7.13,35,1.47,1.92,2.854);
   rect(-19.7,11.94,8.77,1.84,1.03);
   return;
  }

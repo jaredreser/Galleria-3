@@ -45,7 +45,7 @@ const at=(p,y)=>{const [x,z]=world(p);return new T.Vector3(x,y,z);};
 const near=(a,b,label,tol=.025)=>assert(Number.isFinite(a)&&Math.abs(a-b)<=tol,label+': '+a+' versus '+b);
 const center=b=>[(b[0]+b[2])/2,(b[1]+b[3])/2];
 const sites=[hayvenhurstHouse,hayvenhurstRanch,hayvenhurstEndHouse];
-assert.deepEqual(sites.map(s=>s.id),hayvenhurstHouseIds);
+assert.deepEqual([hayvenhurstHouse.id],hayvenhurstHouseIds);
 let houseMeshes=0,houseVertices=0;
 const resourceSet=new Set(),authoredNames=new Set();
 scene.traverse(node=>{
@@ -54,11 +54,11 @@ scene.traverse(node=>{
  if(!node.isMesh)return;
  const materials=Array.isArray(node.material)?node.material:[node.material];
  for(const material of materials)if(/^Hayvenhurst (?:house |ranch |end house )/.test(material.name)){
-  assert(beneath(node,houses),'House geometry leaked outside the reveal group: '+material.name);authoredNames.add(material.name);
+  assert.equal(beneath(node,houses),material.name.startsWith('Hayvenhurst house '),material.name);authoredNames.add(material.name);
  }
  if(beneath(node,houses)){houseMeshes++;houseVertices+=node.geometry.attributes.position.count*(node.count??1);assert(!visible(node));}
 });
-assert(houseMeshes>30&&houseVertices>20000,'Complete authored houses and gardens are built once');
+assert(houseMeshes>=21&&houseVertices>20000,'The east house and garden are built once');
 assert([...authoredNames].some(n=>n.startsWith('Hayvenhurst house ')));
 assert([...authoredNames].some(n=>n.startsWith('Hayvenhurst ranch ')));
 assert([...authoredNames].some(n=>n.startsWith('Hayvenhurst end house ')));
@@ -78,20 +78,21 @@ for(const era of ['brick','photo','modern']){
   model.setHayvenhurstRevealed(revealed);assert.equal(isHayvenhurstRevealed(),revealed);assert.equal(houses.visible,revealed);
   assert(visible(mailbox),'Mailbox remains visible in every developed era and reveal state');
   for(const site of sites){
+   const present=revealed||site!==hayvenhurstHouse;
    for(const wall of site.walls){
     const p=center(wall.bounds),walk=heightAt(...p,0,0,open,modern),flight=baseFlightSolidHeight(...p,modern),camera=groundCameraSolidHeight(...p,modern);
-    if(revealed){assert.equal(walk,null,site.id+' solid walls restore');assert(flight>2);near(camera,flight,'Roof clearance restores');}
+    if(present){assert.equal(walk,null,site.id+' solid walls restore');assert(flight>2);near(camera,flight,'Roof clearance restores');}
     else{near(walk,0,site.id+' hidden walls leave open ground');near(flight,0,'Hidden roof leaves open air');near(camera,0,'Hidden house cannot retract chase camera');}
     walkingProbes++;roofProbes++;
    }
    for(const step of [...(site.stairs||[]),...(site.gardens||[])]){
-    const p=center(step.bounds),h=heightAt(...p,revealed?step.top:0,0,open,modern);
-    near(h,revealed?step.top:0,'Raised authored grounds follow reveal state');walkingProbes++;
+    const p=center(step.bounds),h=heightAt(...p,present?step.top:0,0,open,modern);
+    near(h,present?step.top:0,'Raised authored grounds follow reveal state');walkingProbes++;
    }
    for(const tree of site.trees||[]){
-    const h=heightAt(...tree.p,revealed?(tree.base??0):0,0,open,modern);
-    if(revealed)assert.equal(h,null);else near(h,0,'Hidden tree leaves no trunk');
-    assert.equal(cameraStreetFixture(...tree.p),revealed,'Tree camera exemption follows visible stem');stemProbes++;
+    const h=heightAt(...tree.p,present?(tree.base??0):0,0,open,modern);
+    if(present)assert.equal(h,null);else near(h,0,'Hidden tree leaves no trunk');
+    assert.equal(cameraStreetFixture(...tree.p),present,'Tree camera exemption follows visible stem');stemProbes++;
    }
   }
   for(const palm of districtPalms){
@@ -110,10 +111,10 @@ for(const era of ['brick','photo','modern']){
   ]){
    const car=createDriveState({p,y:heightAt(...p,0,0,open,modern)??0,yaw,profile:'coupe'});
    for(let frame=0;frame<240;frame++){advanceCar(car,{forward:true},1/60,open,()=>false,false,modern);driveFrames++;}
-   assert(revealed?(car[axis]-bound)*sign<0:(car[axis]-bound)*sign>0,'Actual car obeys '+(revealed?'revealed':'hidden')+' house at '+p+': '+car[axis]);
+   assert((revealed||p[0]!==-1018)?(car[axis]-bound)*sign<0:(car[axis]-bound)*sign>0,'Actual car obeys '+(revealed?'revealed':'hidden')+' house at '+p+': '+car[axis]);
    carTrips++;
   }
-  const p=[-1065,1414],h=revealed?endHouseRoofHeight(...p):0,home=fleetHomes.find(h=>h.profile==='DeLorean');
+  const p=[-1065,1414],h=endHouseRoofHeight(...p),home=fleetHomes.find(h=>h.profile==='DeLorean');
   const car=createDriveState({...home,p,y:10,yaw:Math.PI});Object.assign(car,{flightMode:'hover',flightBlend:1,hoverTarget:10});
   assert(toggleVehicleFlight(car,()=>false,modern).ok,'Landing request accepted');
   for(let frame=0;frame<1000&&car.flightMode!=='drive';frame++){advanceCar(car,{},1/60,open,()=>false,false,modern);driveFrames++;}
@@ -140,11 +141,11 @@ const houseResources=new Set();houses.traverse(node=>{if(node.geometry)houseReso
 assert([...houseResources].every(r=>resourceSet.has(r)),'Reveal toggles do not recreate house resources');
 
 worldDamage.setEra('brick');worldDamage.restoreCurrentEra();worldDamage.bindScene(scene);
-const body={halfLength:2,halfWidth:1,height:2},from={x:-1062,z:1410,y:0,yaw:0},to={...from,z:1420};
+const body={halfLength:2,halfWidth:1,height:2},from={x:-970,z:1305,y:0,yaw:0},to={...from,z:1315};
 assert.equal(worldDamage.carveSegment(from,to,body),false,'Driving through absent houses cannot pre-damage them');
 assert.equal(worldDamage.stats.activeCells,0);
 model.setHayvenhurstRevealed(true);assert(worldDamage.carveSegment(from,to,body),'Revealed houses retain normal destruction');
-assert(worldDamage.clears(-1062,1415,0,1.64));
+assert(worldDamage.clears(-970,1310,0,1.64));
 const mailFrom={x:-1030,z:1349,y:0,yaw:Math.PI/2};worldDamage.carveSegment(mailFrom,{...mailFrom,x:-1020},body);
 assert(!worldDamage.clears(...hayvenhurstMailbox.p,0,1.64),'The required mailbox stays solid after nearby smashing');
 mailbox.traverse(node=>{if(node.isMesh)assert(!node.material.customProgramCacheKey().includes('galleria-world-damage'),'The required mailbox is not clipped by destruction shaders');});

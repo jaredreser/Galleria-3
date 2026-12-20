@@ -606,11 +606,9 @@ export function buildExterior({historic=draw=>draw(),modernOnly=()=>{},originalH
  buildValleyCollege(boulevardKit);
  buildFashionSquare(boulevardKit);
  buildSepulvedaApartments(boulevardKit);
- revealHouses(()=>{
-  buildHayvenhurstHouse(boulevardKit);
-  buildHayvenhurstRanch(boulevardKit);
-  buildHayvenhurstEndHouse(boulevardKit);
- });
+ buildHayvenhurstRanch(boulevardKit);
+ buildHayvenhurstEndHouse(boulevardKit);
+ revealHouses(()=>buildHayvenhurstHouse(boulevardKit));
  protectedMailbox(()=>buildHayvenhurstMailbox(boulevardKit));
  buildEasternHouse(boulevardKit);
  buildAirportHouse(boulevardKit);

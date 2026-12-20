@@ -11,6 +11,8 @@ import {explorationCatalog} from '../dist/exploration-catalog.mjs';
 import {boothSeat,boothApproach,atWindowBooth} from '../dist/window-booth.mjs';
 import {gymRopePlan} from '../dist/gymnastics-plan.mjs';
 import {valleyTributes} from '../dist/valley-tributes.mjs';
+import {nearbyValleyStory,valleyStory} from '../dist/valley-stories.mjs';
+import {getValleyDirectory} from '../dist/valley-directory.mjs';
 import {nearbyLosEncinosStory} from '../dist/los-encinos-reader.mjs';
 import {graphicsProfile} from '../dist/graphics-settings.mjs';
 
@@ -38,7 +40,8 @@ const single=(h,id)=>assert.deepEqual(interactions(h),[id]);
 function setup({ready=true,era='photo'}={}){
  const h=harness(),e=h.ctx;
  e.ready=ready;e.document.hidden=false;setEra(h,era);
- Object.assign(e,{boothSeat,atWindowBooth,createCarMixtape,createTributeReader,explorationCatalog,valleyTributes,nearbyLosEncinosStory,
+ Object.assign(e,{boothSeat,atWindowBooth,createCarMixtape,createTributeReader,explorationCatalog,valleyTributes,nearbyLosEncinosStory,nearbyValleyStory,
+  bikeAction:null,nearbyLockedCar:()=>null,carNearby:-1,
   glassLiftDistance:0,nextTributeSample:0,lastTributeView:'',
   prevTime:0,lastArcadeFrame:-1,pendingDamageShadow:false,nextDamageShadow:0,cinemaSlideshow:null,
   first:false,pointer:null,strafeMouse:false,gaze:new e.T.Vector3()});
@@ -58,7 +61,7 @@ function setup({ready=true,era='photo'}={}){
  // Observer, persistence and scoring have their own focused checks. Frame
  // tests here retain the real visibility guard and action-motion branches.
  e.updateProgress=()=>{};
- const additions=['recordInteraction','nearbyBrowseShop','atHistoryWall','changeBoothSeat','activateNearbyTribute','updateTributePrompt','tick'];
+ const additions=['recordInteraction','nearbyBrowseShop','atHistoryWall','changeBoothSeat','storyUsesInfoKey','activateNearbyTribute','updateTributePrompt','tick'];
  vm.runInContext(additions.map(name=>controller(name)).join('\n'),e,{filename:'exploration-action-controllers.mjs'});
  const tributeBinding=source.match(/^const tributeReader=createTributeReader\([\s\S]+?^\}\);/m)?.[0];
  assert(tributeBinding,'The actual tribute reading callback must exist');
@@ -145,6 +148,26 @@ for(const scenario of ['remote','stale-wall','wrong-height','modern','wilderness
   assert.throws(()=>h.flow.openPanel('history'),/History render rejected/);
  }else h.flow.openPanel('history');
  none(h,'History '+scenario+' cannot award a reading');pass('History rejects '+scenario+' credit');
+}
+
+// Look up a stop through the real street directory. The story can be read
+// at arrival and never substitutes for discovering a hidden tribute.
+for(const era of ['brick','photo','modern']){
+ const h=setup({era}),e=h.ctx;
+ h.get('tribute-extra-sources').ownerDocument=e.document;
+ const studio=getValleyDirectory(era).find(o=>o.key==='can-am');
+ assert(h.flow.go(studio.source,false));h.labels();
+ e.updateTributePrompt(1000);
+ assert.match(h.get('tribute-action').textContent,/Can-Am.*Space/);
+ e.carNearby=1;assert(e.storyUsesInfoKey(),'Space can still board a nearby car');
+ e.carNearby=-1;e.bikeAction='mount';assert(e.storyUsesInfoKey(),'Space can still mount a nearby bike');
+ e.bikeAction='';assert(!e.storyUsesInfoKey());e.activateNearbyTribute();
+ assert(e.panel.open&&!h.get('tribute-content').hidden);
+ assert.equal(h.get('tribute-story').textContent,valleyStory('can-am').body);
+ single(h,'read-valley-story');
+ assert(e.progress.has('sights','can-am'));
+ assert(!e.progress.snapshot().discovered.eggs.some(id=>id.startsWith('tribute-')));
+ e.panel.close();stable(h,()=>e.activateNearbyTribute(),'Rereading a landmark');
 }
 
 // Read uses the actual tribute reader's post-render callback. Refreshing

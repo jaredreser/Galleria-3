@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
+import {valleyStory} from '../dist/valley-stories.mjs';
 import {places,placeForEra,retailRooms,suiteName,world,grid} from '../dist/plan.mjs';
 import {modernPlaces} from '../dist/modern-galleria-plan.mjs';
 import {retrowaveHorizon} from '../dist/district-plan.mjs';
@@ -83,7 +84,8 @@ function flushImages(){
   image.onload?.();
  }
 }
-const e={console,eraAnchor:null,Image:ImageAdapter,ResizeObserver:class{observe(){}},$,
+let streetStory=null;
+const e={console,valleyStory,tributeReader:{updatePrompt(t){streetStory=t}},eraAnchor:null,Image:ImageAdapter,ResizeObserver:class{observe(){}},$,
  window:{devicePixelRatio:3},timeTravel:{era:'photo'},valleyStillPath,cartoonVehicleStops,cinemaSlideshow:null,
  ready:true,usingStillViews:false,graphicsViewport:null,graphicsLifecycle:null,graphicsSettings:{refresh(state){assert.equal(state.available,false)}},
  root:{dataset:{fallbackViews:'./photo-views/fallback.webp'}},canvas:{},redrawStill:null,
@@ -126,6 +128,7 @@ function checkValley(draw,era,id,mode='day'){
  const path=valleyStillPath(id,era,mode);
  assert.match(path,new RegExp('^\\./valley-views/'+key+'(?:-modern|-photo)?\\.webp$'));
  assert.equal(draw?.src,path,id+' uses the new Valley frame');
+ assert.equal(streetStory,valleyStory(id),id+' offers its own public history');
  assert(!still.hidden&&still.classList.contains('rendered-light'));
  assert.match(notice.textContent,/Daytime still/,'Disclose the daytime-only view even in other lighting modes');
  assert.equal(draw.values.length,4);

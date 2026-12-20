@@ -8,8 +8,8 @@ import {createBikeTrip} from '../dist/bike-trip.mjs';
 import {world} from '../dist/plan.mjs';
 
 const source=await readFile(new URL('../dist/walk.mjs',import.meta.url),'utf8');
-const start=source.indexOf('function useBike(id){'),end=source.indexOf('const cars=fleetHomes.map(createDriveState);',start);
-assert(start>=0&&end>start);const buttons=source.slice(start,end);
+const buttons=source.match(/^function useBike\(id\)\{[\s\S]+?^\$\('bike-park'\)\.onclick=[\s\S]+?^\};/m)?.[0];
+assert(buttons,'Missing bicycle action or parking handler');
 const helper=name=>{const match=source.match(new RegExp('^function '+name+'\\(\\)\\{[\\s\\S]+?^\\}','m'));assert(match);return match[0]};
 const checks=[];
 function harness({ready=false,usingStillViews=false,mode='riding'}={}){

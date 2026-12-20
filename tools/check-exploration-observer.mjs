@@ -60,7 +60,7 @@ const stateAt=(source,era='photo',extra={})=>{
 const byId=new Map([...places,...modernPlaces].map(place=>[place.id,place]));
 const props=movieStops.filter(p=>p.id!=='time-machine');
 assert.deepEqual(Object.fromEntries(Object.entries(explorationCatalog).map(([k,v])=>[k,v.length])),
- {areas:70,interactions:23,props:16,cars:fleetHomes.length,
+ {areas:70,sights:104,interactions:23,props:16,cars:fleetHomes.length,
   specials:fleetHomes.filter(home=>home.id||home.profile==='DeLorean').length,
   eggs:51,eras:4,portals:1});
 for(const [group,items] of Object.entries(explorationCatalog)){
@@ -191,7 +191,13 @@ for(const era of ['brick','photo','modern']){
 // for the journal's actual mailbox interaction requirement.
 for(const era of ['brick','photo','modern'])for(const house of [hayvenhurstHouse,hayvenhurstRanch,hayvenhurstEndHouse]){
  const {progress,observer}=fresh(),visit=stateAt(house.discovery,era);
- observer.sample(visit);assert(!progress.has('areas',house.id),'Hidden '+house.id+' cannot be discovered in '+era);
+ observer.sample(visit);
+ if(house!==hayvenhurstHouse){
+  assert(progress.has('areas',house.id),house.id+' is open before mailbox use in '+era);
+  assert.equal(progress.snapshot().counts.interactions.found,0);
+  continue;
+ }
+ assert(!progress.has('areas',house.id),'Hidden '+house.id+' cannot be discovered in '+era);
  setHayvenhurstRevealed(true);observer.sample(visit);
  assert(!progress.has('areas',house.id),'Renderer state alone cannot discover '+house.id);
  assert.equal(progress.snapshot().counts.interactions.found,0,'Passive visits never open the mailbox');

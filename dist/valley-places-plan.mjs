@@ -45,7 +45,7 @@ export const valleyLandmarks=[
  site('dwp-130','DWP Station 130','utility',-1324,-118,'W',68,70,6.7,28),
  site('balboa-golf','Balboa & Encino Golf Courses','club',-1220,-1558,'S',110,65,4.7,65,{roof:6.41}),
  site('encino-velodrome','Encino Velodrome','track',velodrome.x,velodrome.z,'S',335,207,0,0),
- site('birmingham-high','Birmingham High School','school',-1660,-2490,'S',294,104,7.6,102,{pad:4}),
+ site('birmingham-high','Birmingham High School','school',-1610,-2431,'S',294,104,7.6,102,{pad:4}),
  site('alta-dena','Alta Dena Market','market',-1271,-2436,'E',91,52,4.8,20,{pad:3}),
  site('balboa-donuts','Balboa Donuts','donuts',-1127,-2621,'W',64,52,4,19),
  site('balboa-service','Balboa Service','service',-1320,-3016,'W',89,51,4.6,39),
@@ -130,7 +130,10 @@ export const valleyLandmarks=[
  site('circus-liquor','Circus Liquor','circus',1620,-1351,'N',145,84,4.4,51),
  site('van-nuys-library','Van Nuys Branch Library','branch',618,-2092,'N',131,88,7.38,58,{pad:4}),
  // Ventura runs uphill on the map. Set back the larger courtyards.
- site('corbin-bowl','Corbin Bowl','bowl',-1753,568,'N',102,96,6.28,32),
+ // Both facades are scenery on the continuation of Ventura beyond the
+ // barricades. Their directory cameras remain on the public boulevard.
+ site('corbin-bowl','Corbin Bowl','bowl',-1885,549,'N',102,96,6.28,26,{scenic:true}),
+ site('pink-cadillac','Pink Cadillac Building','cadillac-front',-1885,344,'S',110,64,10.45,14,{scenic:true}),
  site('encino-place','Encino Place','carousel',-722,380,'S',104,78,10.4,31,{pad:4}),
  site('valley-inn','The Valley Inn','inn',-222,645,'N',104,64,4.1,22),
  site('baxter-northup','Baxter Northup Music Co.','music',1282,723,'N',56,98,6.62,9,{pad:4}),
@@ -156,10 +159,11 @@ const [cw,cn,ce,cs]=valleyRect(chevron,...chevronPlan.canopy);
 const insideChevron=(x,z)=>x>=cw&&x<=ce&&z>=cn&&z<=cs;
 const insideWash=(x,z)=>x>=washW&&x<=washE&&z>=washN&&z<=washS;
 // Residential and commercial frontages. Addresses for these are illustrative.
-export const valleyLots=[...valleyLandmarks,...valleyBlocks.map((b,i)=>site('frontage-'+i,'',...b))];
+export const westScenery=valleyLandmarks.filter(o=>o.scenic);
+export const valleyLots=[...valleyLandmarks.filter(o=>!o.scenic),...valleyBlocks.map((b,i)=>site('frontage-'+i,'',...b))];
 
 const views=[
- ['station-83',[-1402,-205],.073,58],['balboa-donuts',[-1212,-2655],.09,54,[-1151,-2621]],['birmingham-high',[-1678,-2250],.071,55,[-1660,-2438]],
+ ['station-83',[-1402,-205],.073,58],['balboa-donuts',[-1212,-2655],.09,54,[-1151,-2621]],['birmingham-high',[-1552,-2225],.089,48,[-1600,-2341]],
  ['balboa-golf',[-1141,-1464],.072,65,[-1222,-1550]],['encino-velodrome',[-1768,-2028],-.079,73,[-1695,-2109]],
  ['woodley-lakes',[-786,-1969],-.064,60,[-843,-2011]],['japanese-garden',[-595,-1870],.025,56,[-570,-2045]],
  ['tillman',[-469,-2058],.086,66],['flyaway',[-205,-2939],.071,55,[-305,-2975]],['beeps',[-164,-2687],.121,65],
@@ -192,7 +196,8 @@ const views=[
  ['great-wall',[1987,-1827],.016,78,[2017,-1815]],
  ['circus-liquor',[1525,-1501],.105,57,[1617,-1419]],
  ['van-nuys-library',[673,-2249],.082,56,[618,-2133]],
- ['corbin-bowl',[-1701,429],.16,57,[-1753,526]],
+ ['corbin-bowl',[-1807,380],.132,38,[-1882,511]],
+ ['pink-cadillac',[-1807,478],.116,40,[-1885,375]],
  ['encino-place',[-753,496],.103,53,[-725,419]],
  ['valley-inn',[-234,515],.097,58,[-221,612]],
  ['baxter-northup',[1240,600],.095,43,[1282,677]],
@@ -270,6 +275,7 @@ for(const o of valleyLots){
    for(let j=0;j<5;j++)rect(s*(23+j*27),z+10,4.4,6,4.68);
   }
   rect(0,z+.45,56,30,4.99,false,4.13);
+  rect(104,z+o.apron-5,33,4,3);
   rect(26,z+53,37,8,4.44);
   rect(-29,z+47,32,18,3.66);
  }else if(o.kind==='mirror'){

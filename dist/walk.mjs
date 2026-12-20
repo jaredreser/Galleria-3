@@ -50,6 +50,7 @@ import {northRetailSites,northRetailStops,northRetailCeiling} from './north-reta
 import {twentyVideo,twentyVideoCeiling} from './twenty-video-plan.mjs';
 import {losEncinosPark,losEncinosParkContains,losEncinosGroundBlocked,losEncinosCeiling} from './los-encinos-plan.mjs';
 import {createLosEncinosPark} from './los-encinos.mjs';
+import {nearbyValleyStory,valleyStory} from './valley-stories.mjs';
 import {nearbyLosEncinosStory} from './los-encinos-reader.mjs';
 import {hayvenhurstRanch,ranchCeiling} from './hayvenhurst-ranch-plan.mjs';
 import {hayvenhurstEndHouse,endHouseCeiling} from './hayvenhurst-end-house-plan.mjs';
@@ -142,13 +143,23 @@ const progressUI=createProgressUI({button:$('progress-meter'),content:$('progres
 progressUI.render(progress.snapshot());
 const tributeReader=createTributeReader($,progress,openPanel,tribute=>{
  if(tribute.id==='los-encinos-history')recordInteraction('read-los-encinos');
- else if(progress.has('eggs',tribute.discovery))recordInteraction('read-valley-story');
+ else if(tribute.landmark){
+  recordDiscovery('sights',tribute.id);
+  recordInteraction('read-valley-story');
+ }else if(progress.has('eggs',tribute.discovery))recordInteraction('read-valley-story');
 });
 $('tribute-action').onclick=activateNearbyTribute;
 $('hayvenhurst-mailbox-action').onclick=openHayvenhurstMailbox;
 let nextTributeSample=0;
+function storyUsesInfoKey(t=tributeReader.near()){
+ // Keep Space for exiting or boarding a vehicle when a story overlaps it.
+ return driving>=0||bike.active()||!!(t?.landmark&&
+  (carNearby>=0||bikeAction||nearbyLockedCar(...grid([x,z]))));
+}
 function activateNearbyTribute(){
- if(!ready||document.hidden||panel.open)return;
+ if(document.hidden||panel.open)return;
+ if(usingStillViews){tributeReader.openNearby();return}
+ if(!ready)return;
  // A directory jump or an era change can precede the next proximity sample.
  nextTributeSample=0;updateTributePrompt(performance.now());
  if(tributeReader.near())tributeReader.openNearby();
@@ -158,9 +169,11 @@ function updateTributePrompt(time){
  nextTributeSample=time+230;
  // Occlusion caches the ray independently from orientation and checks moving
  // scenery too, so a stationary view still notices a passing car or lift.
- const t=nearbyLosEncinosStory(...grid([x,z]),y)||model.tributes.find(camera,timeTravel.era,{x,y,z},scene,driving>=0?motors?.vehicleAt(driving):null);
+ const [gx,gz]=grid([x,z]);
+ const t=nearbyLosEncinosStory(gx,gz,y)||model.tributes.find(camera,timeTravel.era,{x,y,z},scene,driving>=0?motors?.vehicleAt(driving):null)||
+  nearbyValleyStory(gx,gz,y,timeTravel.era);
  if(t?.discovery)recordDiscovery('eggs',t.discovery);
- tributeReader.updatePrompt(t,driving>=0||bike.active());
+ tributeReader.updatePrompt(t,storyUsesInfoKey(t));
 }
 let nextProgressSample=0,nextProgressPaint=0;
 function recordDiscovery(group,id){
@@ -186,7 +199,7 @@ function openHayvenhurstMailbox(){
  if(!atHayvenhurstMailbox()||!recordInteraction(hayvenhurstRevealId))return false;
  setHayvenhurstRevealed(true);model.setHayvenhurstRevealed(true);
  releaseMovement();dirty=true;renderer.shadowMap.needsUpdate=true;
- travelNotice('The Hayvenhurst homes are revealed.','Explore the three houses around the end of the street.');
+ travelNotice('The east house is revealed.','Look across the mailbox for the split-level home and its tall palms.');
  updateLabels();redrawStill?.();canvas.focus({preventScroll:true});return true;
 }
 function updateProgress(time){
@@ -1822,7 +1835,7 @@ root.addEventListener('keydown',e=>{if(panel.open||e.ctrlKey||e.metaKey||e.altKe
  if(movementKeys.includes(e.code)||((driving>=0||bike.active())&&e.code==='KeyB')){e.preventDefault();pressMovementKey(e.code,e.repeat)}
  if(interact&&gymRopeAvailable(...grid([x,z]))){useGymRope();return}
  if(interact&&atHayvenhurstMailbox()){openHayvenhurstMailbox();return}
- if(!e.repeat&&!$('tribute-action').hidden&&(e.code==='KeyI'||interact&&driving<0&&!bike.active())){
+ if(!e.repeat&&!$('tribute-action').hidden&&(e.code==='KeyI'||interact&&!storyUsesInfoKey())){
   e.preventDefault();activateNearbyTribute();return;
  }
  if(interact&&!$('tower-controls').hidden){useTowerLift();return}
@@ -1964,7 +1977,7 @@ function positionCarCamera(car){
  // Use a driver's-eye view under low ceilings. A tail camera would pass through the deck above.
  const underground=car.y<-.22&&(inCut(car.x,car.z)||onParkingDrive(car.x,car.z)||inRect(car.x,car.z,lowerParking));
  const historicCeiling=losEncinosCeiling(car.x,car.z,car.y);
- const passageCeiling=inWilderness()?historicCeiling:Math.min(historicCeiling,tunnelCeiling(car.x,car.z,car.y),freewayPassageCeiling(car.x,car.z),basinDamCeiling(car.x,car.z),northRetailCeiling(car.x,car.z,car.y,{vehicle:true}),twentyVideoCeiling(car.x,car.z,car.y,{vehicle:true}),airportHouseCeiling(car.x,car.z,car.y,{vehicle:true}),collettHouseCeiling(car.x,car.z,car.y,{vehicle:true}),isHayvenhurstRevealed()?ranchCeiling(car.x,car.z,car.y,{vehicle:true}):Infinity,isHayvenhurstRevealed()?endHouseCeiling(car.x,car.z,car.y,{vehicle:true}):Infinity,valleyCollegeCeiling(car.x,car.z,car.y,{vehicle:true}),fashionSquareCeiling(car.x,car.z,car.y,{vehicle:true}));
+ const passageCeiling=inWilderness()?historicCeiling:Math.min(historicCeiling,tunnelCeiling(car.x,car.z,car.y),freewayPassageCeiling(car.x,car.z),basinDamCeiling(car.x,car.z),northRetailCeiling(car.x,car.z,car.y,{vehicle:true}),twentyVideoCeiling(car.x,car.z,car.y,{vehicle:true}),airportHouseCeiling(car.x,car.z,car.y,{vehicle:true}),collettHouseCeiling(car.x,car.z,car.y,{vehicle:true}),ranchCeiling(car.x,car.z,car.y,{vehicle:true}),endHouseCeiling(car.x,car.z,car.y,{vehicle:true}),valleyCollegeCeiling(car.x,car.z,car.y,{vehicle:true}),fashionSquareCeiling(car.x,car.z,car.y,{vehicle:true}));
  const underpass=Number.isFinite(passageCeiling)&&car.y+body.height<passageCeiling;
  const covered=underpass||(!inWilderness()&&((garage&&car.y<northRoofLaunch.roof-.18)||underground));
  if(covered){
@@ -2145,6 +2158,7 @@ const initialFinish=settings.get('finish')||root.dataset.initialFinish||'1980s';
 changeFinish(['1990s','photo'].includes(initialFinish)?'photo':['2000s','modern'].includes(initialFinish)?'modern':'brick');
 function linkedPlace(id){
  if(id==='barnes-noble')id='cvs';
+ if(id==='seven-victory')id='birmingham-high';
  if(id==='mcdonalds-victory')id='mcdonalds-sherman';
  const cartoon=cartoonVehicleStops.find(p=>p.id===id);if(cartoon)return cartoon;
  if(id===hayvenhurstMailboxStop.id)return hayvenhurstMailboxStop;
@@ -2230,6 +2244,7 @@ function openStillViews(){
   // neighborhood hidden. Use the matching revealed sheet after unlocking.
   const revealedStreet=isHayvenhurstRevealed()&&$(viewId+'-files')?.dataset.lockedModel;
   const valleyPath=revealedStreet?undefined:valleyStillPath(viewId,timeTravel.era,timeChoice.value);
+  tributeReader.updatePrompt(valleyPath?valleyStory(viewId):null,false);
   if(!valleyPath)valleyFrame=null;
   if(inWilderness()){
    still.hidden=true;roofNext.hidden=true;notice.classList.remove('still-notice');
@@ -2237,7 +2252,7 @@ function openStillViews(){
   }
   if(viewId===hayvenhurstMailboxStop.id||!isHayvenhurstRevealed()&&hayvenhurstHouseIds.includes(viewId)){
    still.hidden=true;roofNext.hidden=true;notice.classList.remove('still-notice');
-   notice.textContent='The Hayvenhurst mailbox needs the 3D view. Walk to the end of Hayvenhurst and press Space at the mailbox to reveal the three homes.';return;
+   notice.textContent='The Hayvenhurst mailbox needs the 3D view. Walk to the end of Hayvenhurst and press Space at the mailbox to reveal the home on the east side.';return;
   }
   if(valleyPath){drawValleyFrame(valleyPath);return}
   // Old Christmas stills predate the opaque snow roof and white landscape.

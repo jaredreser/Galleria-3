@@ -39,6 +39,7 @@ import {northRetailStops} from './north-retail-plan.mjs';
 import {neighborhoodRetailStops} from './neighborhood-infill-plan.mjs';
 import {valleyCollegeStops} from './valley-college-plan.mjs';
 import {fashionSquareStops,fashionSquareInside} from './fashion-square-plan.mjs';
+import {makeValleyDiscoveries,forEachNearbySight} from './valley-discoveries.mjs';
 import {valleyTributes} from './valley-tributes.mjs';
 import {liberaceHouse} from './liberace-house-plan.mjs';
 import {hayvenhurstEstate,insideHayvenhurstGallery} from './hayvenhurst-estate-plan.mjs';
@@ -149,11 +150,12 @@ const shopInteractions=retailRooms.map(room=>{
 export const explorationCatalog=Object.freeze({
  areas:entries(areas.map(({id,label,eras})=>Object.freeze({id,label,region:areaRegions.get(id),eras:entries([...eras]),
   ...(hayvenhurstHouseIds.includes(id)?{requires:hayvenhurstRevealId,hint:'Open the mailbox at the southern end of Hayvenhurst to reveal this home.'}:{})}))),
+ sights:entries(makeValleyDiscoveries(areas)),
  interactions:entries([
   ...shopInteractions,
   interaction('browse-electronics','Browse Robinson’s electronics','At the electronics counter, choose Browse shelves.',classic,'shops'),
   interaction('read-galleria-history','Read the Galleria history','Find the history wall and open its story.',classic),
-  interaction('read-valley-story','Read a Valley story','Find a tribute display and choose Read about its subject.',[...developed,'wilderness']),
+  interaction('read-valley-story','Read a Valley story','Walk to a landmark such as Can-Am Studios or a tribute display and choose Read about.',[...developed,'wilderness']),
   interaction('read-los-encinos','Read the Los Encinos history','Follow the trail north from Ventura and read either park sign.',[...developed,'wilderness']),
   interaction('greet-protector','Greet Protector 101','Approach the robot at Incredible Machine and choose Greet the bot.',classic),
   interaction('window-seat','Sit at the window booth','Find the McDonald’s window booth and choose Sit at window.',classic),
@@ -161,7 +163,7 @@ export const explorationCatalog=Object.freeze({
   interaction('ride-office-lift','Ride the office tower elevator','Take the Valley Executive express elevator between the lobby and roof.',developed),
   interaction('climb-gym-rope','Climb a gymnastics rope','Mount either northwest rope and climb at least one metre.',developed),
   interaction('car-music','Change the car’s music','Find the rooftop mixtape, then choose Next song while driving.',[...developed,'wilderness']),
-  interaction(hayvenhurstRevealId,'Open the Hayvenhurst mailbox','Walk to the mailbox at the southern end of Hayvenhurst and press Space to reveal the three homes.',developed)
+  interaction(hayvenhurstRevealId,'Open the Hayvenhurst mailbox','Walk to the mailbox at the southern end of Hayvenhurst and press Space to reveal the house on the east side.',developed)
  ]),
  props:entries(props.map(({id,name})=>entry(id,name))),
  cars:entries(fleetHomes.map((home,index)=>entry(vehicleProgressId(home,index),home.name))),
@@ -220,6 +222,9 @@ export function createExplorationObserver(progress){
   if(!state||!eras.has(state.era)||![state.gx,state.gz,state.height].every(Number.isFinite))return false;
   let changed=false;
   const record=(group,id)=>{if(progress.discover(group,id))changed=true};
+  forEachNearbySight(state.gx,state.gz,state.height,state.era,id=>{
+   if(!progress.has('sights',id))record('sights',id);
+  });
   for(const zone of areas){
    if(progress.has('areas',zone.id)||!zone.eras.includes(state.era))continue;
    if(hayvenhurstHouseIds.includes(zone.id)&&!progress.has('interactions',hayvenhurstRevealId))continue;

@@ -34,7 +34,7 @@ const byEra=new Map([
  ["valley-presbyterian","",""],
  ["sepulveda-drive-in","photo","modern"],
  ["fox-van-nuys","photo","photo"],
- ["firestone","","modern"],
+ ["firestone","photo","modern"],
  ["harts","photo","photo"],
  ["law-dogs","",""],
  ["bills-burgers","",""],
@@ -99,12 +99,12 @@ const byEra=new Map([
  ["printing-house","","modern"],
  ["david-park","","modern"],
  ["encino-76","","modern"],
- ["balboa-bank","",""],
+ ["balboa-bank","","modern"],
  ["continental-coin","",""],
- ["sepulveda-recreation","",""],
+ ["sepulveda-recreation","photo","photo"],
  ["mobil-burbank","","modern"],
  ["juanitos","photo","modern"],
- ["seven-victory","",""],
+ ["can-am","",""],
  ["del-taco","",""],
  ["jack-in-the-box","",""],
  ["mobil-victory","","modern"],
@@ -129,7 +129,8 @@ const byEra=new Map([
  ["gelsons-van-nuys","",""],
  ["la-fitness","photo","photo"],
  ["balboa-tennis","",""],
- ["chamberlain","photo","modern"]
+ ["chamberlain","photo","modern"],
+ ["pink-cadillac","",""]
 ].map(([key,photo,modern])=>[key,{brick:'',photo,modern}]));
 export function valleyStillPath(id,era,light){
  if(era!=='brick'&&era!=='photo'&&era!=='modern')return;

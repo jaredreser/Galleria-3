@@ -60,7 +60,7 @@ for(const era of ['brick','photo','modern']){
   const {progress,observer}=fresh();
   if(site===hayvenhurstRanch){
    observer.sample({era,gx:discovery.p[0],gz:discovery.p[1],height:discovery.height,yaw:0});
-   assert(!progress.has('areas',site.id),'The ranch stays hidden until the mailbox opens');
+   assert(progress.has('areas',site.id),'The ranch is visible before opening the mailbox');
    progress.discover('interactions',hayvenhurstRevealId);
   }
   observer.sample({era,gx:discovery.p[0],gz:discovery.p[1],height:discovery.height,yaw:0});

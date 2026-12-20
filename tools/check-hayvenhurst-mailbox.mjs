@@ -92,7 +92,7 @@ for(const oldVisits of [false,true]){
  const h=setup({storage});assertLocked(h);
  assert.deepEqual(h.ctx.progress.snapshot().discovered.areas,oldVisits?hayvenhurstHouseIds:[]);
  assert.equal(h.ctx.progress.has('eggs','roof-mixtape'),oldVisits);
- assert.equal(h.ctx.progress.snapshot().totalGoals,216);
+ assert.equal(h.ctx.progress.snapshot().totalGoals,267);
  pass((oldVisits?'Older house visits and cassette':'Fresh journal')+' remain locked without fabricated mailbox credit');
 }
 
@@ -105,7 +105,7 @@ for(const era of eras)for(const input of ['Space','button']){
  assertRevealed(h);assert.equal(e.keys.size,0);assert.equal(e.held.size,0);assert.equal(e.buttonHolds.size,0);
  assert.equal(e.renderer.shadowMap.needsUpdate,true);assert.equal(e.dirty,true);
  assert.equal(h.get('hayvenhurst-mailbox-action').hidden,true);
- assert.equal(h.get('time-travel-notice').hidden,false);assert.match(h.get('time-travel-message').textContent,/homes are revealed/i);
+ assert.equal(h.get('time-travel-notice').hidden,false);assert.match(h.get('time-travel-message').textContent,/east house is revealed/i);
  assert.equal(h.calls.progressPaints,paints+1);assert.equal(h.calls.stillRedraws,redraws+1);
  assert.deepEqual(h.calls.houseVisibility,[false,true]);
  const before=e.progress.snapshot(),count=h.calls.progressPaints;
@@ -204,10 +204,11 @@ for(const era of eras){
  });
  for(const state of visits)observer.sample(state);
  for(const id of hayvenhurstHouseIds)assert.equal(e.progress.has('areas',id),false);
+ for(const {id} of [hayvenhurstRanch,hayvenhurstEndHouse])assert(e.progress.has('areas',id));
  assertLocked(h);h.approach();h.key();assertRevealed(h);
  for(const state of visits)observer.sample(state);
  for(const id of hayvenhurstHouseIds)assert.equal(e.progress.has('areas',id),true,id+' becomes discoverable after opening the mailbox');
- pass('Invisible home viewpoints grant no visits; actual mailbox use enables all three discoveries');
+ pass('Only the east house requires the mailbox');
 }
 
 // Use the full production property-map renderer with actual imported plans.
@@ -227,9 +228,10 @@ for(const era of eras){
   const outlines=hayvenhurstHouseIds.map(id=>e.districtBuildings.find(b=>b.id===id).outline);
   const capture=()=>{const shapes=[];e.drawPropertyMap(outline=>shapes.push(outline));return shapes};
   const hidden=capture();for(const shape of outlines)assert(!hidden.includes(shape));
+  for(const {id} of [hayvenhurstRanch,hayvenhurstEndHouse])assert(hidden.includes(e.districtBuildings.find(b=>b.id===id).outline));
   h.approach();h.key();const shown=capture();for(const shape of outlines)assert(shown.includes(shape));
-  assert.equal(shown.length,hidden.length+3,'Exactly the three secret building footprints are added');
-  pass(era+' actual property map hides all three footprints until the mailbox opens');
+  assert.equal(shown.length,hidden.length+1,'Only the secret east building is added');
+  pass(era+' actual property map hides the east footprint until the mailbox opens');
  }
 }
 
@@ -237,8 +239,8 @@ const html=await readFile(new URL('../dist/index.html',import.meta.url),'utf8');
 assert.match(html,/<button[^>]*id="hayvenhurst-mailbox-action"[^>]*aria-keyshortcuts="Space"/);
 assert.equal((html.match(/id="hayvenhurst-mailbox-action"/g)||[]).length,1);
 const mailboxButton=html.match(/<button[^>]*id="hayvenhurst-mailbox-action"[^>]*>[\s\S]*?<\/button>/)?.[0];
-assert.match(mailboxButton,/Press <kbd>Space<\/kbd> to reveal the three homes\./);
-assert.match(mailboxButton,/Tap here to reveal the three homes\./);
+assert.match(mailboxButton,/Press <kbd>Space<\/kbd> to reveal the east house\./);
+assert.match(mailboxButton,/Tap here to reveal the east house\./);
 assert.match(mailboxButton,/aria-live="polite"/);
 pass('The prominent mailbox control describes the result and advertises keyboard and touch actions');
 const files=['walk.mjs','index.html','style.css','hayvenhurst-reveal.mjs','exploration-catalog.mjs','exploration-progress.mjs','progress-ui.mjs'];

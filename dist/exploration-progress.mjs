@@ -3,7 +3,7 @@
 import {vehicleUnlockSteps,isRewardVehicle,vehicleUnlocksAtPercent} from './vehicle-unlocks.mjs';
 const version=2;
 const groupCatalog=Object.freeze({
- areas:'areas',interactions:'interactions',props:'props',eggs:'eggs',cars:'cars',
+ areas:'areas',sights:'sights',interactions:'interactions',props:'props',eggs:'eggs',cars:'cars',
  specialFound:'specials',specialDriven:'specials',eras:'eras',portals:'portals'
 });
 const groups=Object.keys(groupCatalog);
@@ -95,7 +95,10 @@ export function createExplorationProgress({catalog={},storage=defaultStorage(),
   // Early discoveries earn up to 50% more visible progress. The benefit
   // tapers smoothly, while every real goal is still required for 100%.
   const generous=100*(1-Math.pow(1-Math.min(100,Math.max(0,score))/100,1.5));
-  return {percent:complete?100:Math.min(99,Math.floor(generous+1e-9)),rawPercent:score,
+  // A new Valley sight fills 1.5% of the remaining meter. Keep old saves
+  // intact and 100% attainable with the same core goals as before.
+  const boosted=100-(100-generous)*Math.pow(.985,found.sights.size);
+  return {percent:complete?100:Math.min(99,Math.floor(boosted+1e-9)),rawPercent:score,
    totalFound:categories.reduce((sum,category)=>sum+category.found,0),
    totalGoals:categories.reduce((sum,category)=>sum+category.total,0),
    categories,counts};

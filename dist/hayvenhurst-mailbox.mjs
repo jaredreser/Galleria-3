@@ -1,7 +1,7 @@
 import * as T from './vendor/three.module.min.js';
 import {hayvenhurstMailbox as site} from './hayvenhurst-reveal.mjs';
 
-// A curbside rural mailbox remains visible while its three houses are hidden.
+// A curbside rural mailbox remains visible before and after the east house appears.
 // All dimensions are local metres; this joins the existing exterior batches.
 export function buildHayvenhurstMailbox({material,box,add,at,canvasMap}){
  const p=(dx=0,dz=0)=>[site.p[0]+dx/.31,site.p[1]+dz/.31];

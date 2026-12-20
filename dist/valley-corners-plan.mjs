@@ -17,11 +17,11 @@ add('david-park','David Park Tae Kwon Do','dojo',-1665,532,'N',50,44,5.44,9,2,'1
 add('encino-76','Encino Union 76','union',-1506,548,'N',76,76,5.35,9,2,'Balboa & Ventura · southwest corner','Union 76',[-1450,431,.09,57,[-1502,531]]);
 add('balboa-bank','Encino Center offices','bank-brick',-1348,354,'S',67,76,15.24,13,2,'Balboa & Ventura · northeast corner','Encino Center',[-1426,471,.185,55,[-1354,377]]);
 add('continental-coin','Continental Coin & Jewelry Co.','continental',381,-1571,'S',126,66,8.56,22,5,'Sepulveda & Burbank · northwest corner','Continental Coin',[440,-1448,.121,58,[382,-1542]]);
-add('sepulveda-recreation','Sepulveda Dam Recreation Area','basin-board',-1351,-1480,'W',54,26,10.08,5,3,'Burbank & Balboa · northeast corner','Recreation sign',[-1420,-1459,.142,39,[-1357,-1480]],{yaw:-1.01,pad:1});
+add('sepulveda-recreation','Sepulveda Dam Recreation Area','basin-board',-1351,-1486,'W',56,26,10.08*1.3,5,3,'Burbank & Balboa · northeast corner','Recreation sign',[-1422,-1458,.193,45,[-1359,-1486]],{yaw:-1.01,pad:1,boardScale:1.3});
 add('mobil-burbank','Mobil · Balboa and Burbank','mobil',-1364,-1327,'N',41,83,5.35,10,3,'Burbank & Balboa · southeast corner','Mobil',[-1397,-1447,.087,48,[-1364,-1349]]);
 // Juanito’s and Comic Kid share the west-facing row at Victory.
 add('juanitos','Juanito’s Taqueria','plaza-tacos',-1336,-2308,'W',52,48,6.55,25,4,'Balboa & Victory · northeast shopping center','Juanito’s',[-1434,-2272,.082,51,[-1359,-2308]],{pad:0});
-add('seven-victory','7-Eleven · Victory','seven',-1501,-2311,'S',78,46,4.74,11,4,'Balboa & Victory · northwest corner','7-Eleven',[-1417,-2234,.074,52,[-1497,-2292]]);
+add('can-am','Can-Am Recording Studios','can-am',-1715,-2159,'N',168,26,6.44,34,4,'Victory · south side west of Balboa','Can-Am Studios',[-1672,-2248,.062,47,[-1718,-2172]],{pad:4});
 add('del-taco','Del Taco','del',-1484,-2522,'E',66,43,5.18,11,4,'Balboa · west side north of Victory','Del Taco',[-1405,-2482,.087,55,[-1467,-2523]]);
 add('jack-in-the-box','Jack in the Box','jack',396,-2146,'E',78,64,6.68,26,5,'Sepulveda & Victory · southwest corner','Jack in the Box',[488,-2222,.115,54,[424,-2151]]);
 add('mobil-victory','Mobil · Hayvenhurst and Victory','mobil',-1261,-2315,'S',65,65,5.35,8,4,'Hayvenhurst & Victory · northwest corner','Mobil',[-1237,-2229,.101,54,[-1261,-2304]]);

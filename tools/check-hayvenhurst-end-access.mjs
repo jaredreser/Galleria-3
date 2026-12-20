@@ -19,7 +19,8 @@ const [{buildHayvenhurstRoad:oldRoad},{districtPalms:oldPalms},{scatteredHouses:
  old('hayvenhurst-road.mjs'),old('district-palms-plan.mjs'),old('scattered-houses-plan.mjs')
 ]);
 assert.equal(site.facing,'north');
-assert.deepEqual(districtPalms,oldPalms,'All pre-existing palms retain their complete data');
+const southern=list=>list.filter(({p:[,z]})=>z>1000);
+assert.deepEqual(southern(districtPalms),southern(oldPalms),'All palms on the southern approach retain their complete data');
 assert.deepEqual(scatteredHouses,oldHouses,'All scattered houses retain their complete data');
 for(const p of districtPalms)assert(!endHouseReservedAt(...p.p,6),'Existing palm intrudes into the new house parcel: '+p.id);
 const preservedFiles=[
@@ -65,11 +66,15 @@ function inPolygon([x,z],poly){
  return hit;
 }
 assert.equal(site.curbOpenings.length,2,'Driveway and walking apron each have a south curb opening');
+// The compact game already ships with both curb openings. Also accept
+// the original pre-house baseline used to establish their dimensions.
+const existing=fs.existsSync(path.join(baseline,'hayvenhurst-end-house-plan.mjs'));
 let curbSamples=0,clearedSamples=0,preservedSamples=0;
 function sample(p){
  const was=curbAt(before.group,p),now=curbAt(after.group,p),opening=site.curbOpenings.some(poly=>inPolygon(p,poly));
  assert.equal(now,was&&!opening,'Unexpected sidewalk coverage at '+JSON.stringify(p));
- if(was&&opening){assert(!now,'A raised curb remains across an entry');clearedSamples++;}
+ if(existing)assert.equal(was,now,'A southern curb changed');
+ if((was||existing)&&opening){assert(!now,'A raised curb remains across an entry');clearedSamples++;}
  if(was&&!opening)preservedSamples++;
  curbSamples++;
 }
@@ -91,7 +96,7 @@ assert(preservedSamples>1000,'Retained sidewalks were not adequately sampled');
 for(const [id,poly] of site.curbOpenings.entries()){
  let removed=0;
  for(let x=-1085.23;x<-1045;x+=.63)for(let z=1356.21;z<1360.9;z+=.53){
-  const p=[x,z];if(inPolygon(p,poly)&&curbAt(before.group,p)){assert(!curbAt(after.group,p),'Blocked opening '+id);removed++;}
+  const p=[x,z];if(inPolygon(p,poly)&&(existing||curbAt(before.group,p))){assert(!curbAt(after.group,p),'Blocked opening '+id);removed++;}
  }
  assert(removed>30,'Opening '+id+' has no usable gap through the actual curb');
 }

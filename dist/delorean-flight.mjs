@@ -158,11 +158,9 @@ export function baseFlightSolidHeight(x,z,modern=false,wilderness=false,ignoreSt
  lift(valleyCollegeFlightHeight(x,z,{ignoreTrees:ignoreStreetFixtures,vehicle}));
  lift(fashionSquareFlightHeight(x,z,{ignoreTrees:ignoreStreetFixtures,ignoreStreetFixtures,vehicle}));
  lift(apartmentFlightHeight(x,z,{vehicle}));
- if(isHayvenhurstRevealed()){
-  lift(southernHouseFlightHeight(x,z,{vehicle}));
-  lift(ranchFlightHeight(x,z,{ignoreTrees:ignoreStreetFixtures,vehicle}));
-  lift(endHouseFlightHeight(x,z,{ignoreTrees:ignoreStreetFixtures,vehicle}));
- }
+ if(isHayvenhurstRevealed())lift(southernHouseFlightHeight(x,z,{vehicle}));
+ lift(ranchFlightHeight(x,z,{ignoreTrees:ignoreStreetFixtures,vehicle}));
+ lift(endHouseFlightHeight(x,z,{ignoreTrees:ignoreStreetFixtures,vehicle}));
  if(!vehicle)lift(hayvenhurstMailboxSolidHeight(x,z));
  lift(easternHouseFlightHeight(x,z,{ignoreTrees:ignoreStreetFixtures,vehicle}));
  lift(airportHouseFlightHeight(x,z,{ignoreTrees:ignoreStreetFixtures,vehicle}));
@@ -376,10 +374,10 @@ function landingSurface(car,blocked,modern,body,groundAt,wilderness=false){
  const residence=wilderness?undefined:scatteredHouseRoofHeight(car.x,car.z);
  const apartments=wilderness?undefined:apartmentRoofHeight(car.x,car.z);
  const southernHouse=wilderness||!isHayvenhurstRevealed()?undefined:southernHouseRoofHeight(car.x,car.z);
- const ranch=wilderness||!isHayvenhurstRevealed()?undefined:ranchRoofHeight(car.x,car.z);
+ const ranch=wilderness?undefined:ranchRoofHeight(car.x,car.z);
  // The new house's graded driveway and raised entry are landing surfaces too.
  // The full-footprint checks below still reject walls, stems and uneven edges.
- const endHouse=wilderness||!isHayvenhurstRevealed()?undefined:endHouseFlightHeight(car.x,car.z,{ignoreTrees:true});
+ const endHouse=wilderness?undefined:endHouseFlightHeight(car.x,car.z,{ignoreTrees:true});
  const easternHome=wilderness?undefined:easternHouseRoofHeight(car.x,car.z);
  const airportHome=wilderness?undefined:airportHouseRoofHeight(car.x,car.z);
  const collettHome=wilderness?undefined:collettHouseRoofHeight(car.x,car.z);

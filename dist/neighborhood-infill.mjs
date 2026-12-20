@@ -39,8 +39,9 @@ export function buildNeighborhoodInfill({material,box,panel,beam,shape,quad,add,
  atlas.name='Compact neighborhood storefront names';
  const ink=mat('storefront sign atlas',0xffffff,{map:atlas,roughness:.7,emissive:0xffffff,emissiveIntensity:.08});
  const brandInk=new T.MeshBasicMaterial({color:0xffffff,map:atlas,toneMapped:false,alphaTest:.32});brandInk.name='Neighborhood exact retail wordmarks';
- function art(b,u,v,y,width,height,region){
-  const a=at(infillPoint(b,u+width/2,v),y),c=at(infillPoint(b,u-width/2,v),y),g=new T.PlaneGeometry(width,height),uv=g.attributes.uv;
+ function art(b,u,v,y,width,height,region,west=false){
+  const edge=offset=>at(west?infillPoint(b,u,v+offset):infillPoint(b,u+offset,v),y);
+  const a=edge(width/2),c=edge(-width/2),g=new T.PlaneGeometry(width,height),uv=g.attributes.uv;
   const [left,top,w,h]=region??cell(b.index);
   for(let i=0;i<uv.count;i++)uv.setXY(i,(left+2+uv.getX(i)*(w-4))/2048,1-(top+2+(1-uv.getY(i))*(h-4))/512);
   add(g,b.brand?brandInk:ink,a.clone().add(c).multiplyScalar(.5),new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),-Math.atan2(c.z-a.z,c.x-a.x)));g.dispose();

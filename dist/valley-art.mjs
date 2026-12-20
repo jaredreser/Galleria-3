@@ -40,8 +40,8 @@ export function createValleyArt(){
   const rows=String(label).split('|'),letters=Math.max(...rows.map(row=>row.length));
   // Size the texture by ink, without changing the type or proportions
   // on the actual buildings. Narrow glyphs need fewer horizontal texels.
-  const pixels=row=>11*row.length-5*(row.match(/ /g)||[]).length-4*(row.match(/[iIl1.,’]/g)||[]).length;
-  const width=style==='letter'?70:Math.min(letters<=12?128:w,Math.max(62,12+Math.max(...rows.map(pixels))));
+  const pixels=row=>10*row.length-5*(row.match(/ /g)||[]).length-4*(row.match(/[iIl1.,’]/g)||[]).length;
+  const width=style==='letter'?62:Math.min(letters<=12?128:w,Math.max(58,12+Math.max(...rows.map(pixels))));
   return tile([label,bg,fg,style].join('|'),g=>{
    g.fillStyle=bg;g.fillRect(0,0,w,h);
    const street=style==='street',script=style==='script',cinema=style==='cinema',framed=style==='frame'||street;
@@ -113,8 +113,8 @@ export function createValleyArt(){
    if(bay)return;
    g.save();g.beginPath();g.moveTo(0,4);g.lineTo(120,4);g.lineTo(42,60);g.lineTo(0,60);g.closePath();g.fillStyle='#d9fdff18';g.fill();g.restore();
   // Leave the full sign resolution for lettering. Repeated windows need
- // just 14 horizontal pixels per pane, with at least 104 for close-up doors.
- },Math.min(w,Math.max(104,14*cols+8)));
+ // just 12 horizontal pixels per pane, with at least 104 for close-up doors.
+ },Math.min(w,Math.max(104,12*cols+8)));
  }
  function paint(g){
   for(const t of tiles){

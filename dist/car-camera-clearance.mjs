@@ -9,7 +9,6 @@ import {airportHouseTreeBlocked} from './airport-house-plan.mjs';
 import {collettHouseTreeBlocked} from './collett-house-plan.mjs';
 import {ranchTreeBlocked} from './hayvenhurst-ranch-plan.mjs';
 import {endHouseTreeBlocked} from './hayvenhurst-end-house-plan.mjs';
-import {isHayvenhurstRevealed} from './hayvenhurst-reveal.mjs';
 import {newcastleTreeBlocked} from './newcastle-towers-plan.mjs';
 import {courtyardTreeBlocked} from './courtyard-apartments-plan.mjs';
 import {vehicleRamp} from './vehicle-ramp-plan.mjs';
@@ -31,7 +30,7 @@ export function cameraStreetFixture(x,z,y=0,wilderness=false){
  if(easternHouseTreeBlocked(x,z,y,1.64,0))return true;
  if(airportHouseTreeBlocked(x,z,y,1.64,0))return true;
  if(collettHouseTreeBlocked(x,z,y,1.64,0))return true;
- if(isHayvenhurstRevealed()&&(ranchTreeBlocked(x,z,y,1.64,0)||endHouseTreeBlocked(x,z,y,1.64,0)))return true;
+ if(ranchTreeBlocked(x,z,y,1.64,0)||endHouseTreeBlocked(x,z,y,1.64,0))return true;
  if(newcastleTreeBlocked(x,z,y,1.64,0))return true;
  if(courtyardTreeBlocked(x,z,y,1.64,0))return true;
  if(y<(junctionSolidHeight(x,z,true)??-Infinity)||y<(hayvenhurstSignalHeight(x,z,true)??-Infinity))return true;

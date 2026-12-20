@@ -32,7 +32,7 @@ const entries=[
  ['valley-beth-shalom',2,'Ventura · west of the 405','Beth Shalom'],
  ['station-83',2,'Balboa · north of Ventura','Station 83'],
  ['balboa-donuts',4,'Hayvenhurst & Sherman Way · southeast corner','Donuts'],
- ['birmingham-high',4,'Victory & Balboa','Birmingham High'],
+ ['birmingham-high',4,'Victory & Balboa · northwest corner','Birmingham High'],
  ['balboa-golf',3,'Burbank · east of Balboa','Balboa Golf'],
  ['woodley-lakes',3,'Victory · basin entrance','Woodley Lakes'],
  ['tillman',3,'Victory · beside the garden','Tillman'],
@@ -98,7 +98,7 @@ const entries=[
  ['great-wall',6,'Burbank · along the east edge of Valley College','Great Wall'],
  ['circus-liquor',6,'Burbank · east of Iceland','Circus Liquor'],
  ['van-nuys-library',5,'Victory · west of the post office','Van Nuys Library'],
- ['corbin-bowl',2,'Ventura · at the far west end','Corbin Bowl'],
+ ['corbin-bowl',2,'West Ventura · south side beyond Road Closed','Corbin Bowl',[-1794,501]],
  ['encino-place',2,'Ventura · between Marshalls and IHOP','Encino Place'],
  ['valley-inn',1,'Ventura · just west of the 405','Valley Inn'],
  ['baxter-northup',1,'Ventura · south side across from the Beck building','Baxter Music'],
@@ -107,7 +107,8 @@ const entries=[
  ['comic-kid',4,'Balboa · east side north of Victory','Comic Kid'],
  ['cvs',2,'16461 Ventura · Hayvenhurst',null,[-975,386.8]],
  ...cornerEntries,
- ['chamberlain',1,'14724 Ventura · beside Union Bank Plaza','14724 Ventura']
+ ['chamberlain',1,'14724 Ventura · beside Union Bank Plaza','14724 Ventura'],
+ ['pink-cadillac',2,'West Ventura · north side beyond Road Closed','Pink Cadillac',[-1794,365]]
 ];
 const catalog=new Map([...places,...modernPlaces].map(p=>[p.id,p]));
 export function getValleyDirectory(era){

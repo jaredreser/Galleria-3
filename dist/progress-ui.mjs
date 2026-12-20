@@ -137,7 +137,7 @@ export function createProgressUI({button,content,catalog={},regions=[],onStartNe
  const vehicleRewards=section('progress-vehicle-heading','Vehicle rewards');
  const vehicleCount=element('strong','progress-reward-count'),nextVehicle=element('p','progress-reward-next');
  vehicleRewards.append(vehicleCount,nextVehicle,
-  element('p','progress-category-hint','The first special vehicle unlocks at 10% explored, then another every 5%, with all sixteen rewards available by 85%. The DeLorean, Truck 88, Angelyne’s Corvette, Montana Realty van and both rooftop cartoon cars are ready to use from the start.'),
+  element('p','progress-category-hint','The first special vehicle unlocks at 3% explored, then another every 3%, with all sixteen rewards available by 48%. The DeLorean, Truck 88, Angelyne’s Corvette, Montana Realty van and both rooftop cartoon cars are ready to use from the start.'),
   element('p','progress-category-hint','Each new reward announces a nearby landmark to help you find it. The Flintstones and Jetsons cars wait on the very top deck of the north parking structure.'));
  const vehicleClues=element('details','progress-group progress-vehicle-clues'),clueSummary=element('summary','progress-group-summary');
  vehicleClues.hidden=true;
@@ -172,6 +172,14 @@ export function createProgressUI({button,content,catalog={},regions=[],onStartNe
   details.append(list);parent.append(details);
   checklistNodes.push({detail,group,ids:entries.map(entry=>entry.id)});
  }
+ const sights=items(catalog.sights);
+ const bonus=section('progress-bonus-heading','Valley landmarks');
+ bonus.hidden=!sights.length;
+ const bonusCount=element('strong','progress-bonus-count');
+ bonus.append(bonusCount,element('p','progress-category-hint','Drive or walk past a landmark for extra credit. Each stop counts once across all eras. Complete the regular goals to reach 100%.'));
+ for(const district of new Set(sights.map(s=>s.district))){
+  checklist(bonus,'sights',district,district,'',sights.filter(s=>s.district===district));
+ }
  const groupedAreas=new Set();
  for(const region of items(regions)){
   const entries=areas.filter(entry=>entry.region===region.id);
@@ -194,14 +202,14 @@ export function createProgressUI({button,content,catalog={},regions=[],onStartNe
  discoveries.append(list);
  const saved=element('p','progress-save');saved.setAttribute('role','status');
  const newGame=createNewGameControls({content,element,onStartNewGame});
- content.replaceChildren(overview,lead,note,vehicleRewards,priorities,places,activities,discoveries,saved,newGame.node);
+ content.replaceChildren(overview,lead,note,vehicleRewards,priorities,places,bonus,activities,discoveries,saved,newGame.node);
 
  // Update text and state in place. Only newly earned vehicle clues add rows;
  // open disclosures, their scroll position and focus survive regular repaints.
  function render(snapshot={}){
   const complete=percent(snapshot.percent),counts=snapshot.counts||{};
   const byId=new Map(items(snapshot.categories).map(category=>[category.id,category]));
-  const found={areas:new Set(items(snapshot.discovered?.areas)),interactions:new Set(items(snapshot.discovered?.interactions))};
+  const found={sights:new Set(items(snapshot.discovered?.sights)),areas:new Set(items(snapshot.discovered?.areas)),interactions:new Set(items(snapshot.discovered?.interactions))};
   const fallbackGoals=areas.length+interactions.length+items(catalog.props).length+items(catalog.eggs).length+
    items(catalog.cars).length+items(catalog.specials).length*2+items(catalog.eras).length+items(catalog.portals).length;
   const totalGoals=Math.floor(finite(snapshot.totalGoals??fallbackGoals));
@@ -209,6 +217,7 @@ export function createProgressUI({button,content,catalog={},regions=[],onStartNe
   text(buttonText,`Explored ${complete}%`);
   attr(button,'aria-label',`Open exploration journal, ${complete} percent explored`);
   fill(buttonBar.value,complete);text(totalText,`${complete}%`);
+  text(bonusCount,`${found.sights.size} of ${sights.length} bonus stops visited`);
   text(goals,`${totalFound} of ${totalGoals} goals complete`);
   const unlockedVehicles=new Set(items(snapshot.unlockedVehicles));
   const earnedSteps=vehicleUnlockSteps.filter(step=>unlockedVehicles.has(step.id)),unlockedCount=earnedSteps.length;
@@ -245,7 +254,7 @@ export function createProgressUI({button,content,catalog={},regions=[],onStartNe
   for(const {row,status,group,id,requires} of objectiveNodes){
    const done=found[group].has(id),locked=!!requires&&!found.interactions.has(requires);
    attr(row,'data-complete',String(done&&!locked));attr(row,'data-locked',String(locked));
-   text(status,locked?'Hidden':done?'Done':group==='areas'?'To visit':'To try');
+   text(status,locked?'Hidden':done?'Done':group==='interactions'?'To try':'To visit');
   }
   for(const [id] of rows){
    const category=byId.get(id),nodes=categoryNodes.get(id);

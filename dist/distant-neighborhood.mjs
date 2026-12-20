@@ -11,6 +11,8 @@ const wallColors=[0xb8b5a8,0xc3b9a8,0xaaaead,0xc6c4b8,0xaeb4ad,0xb6a99a];
 const glassColors=[0x5d737c,0x748387,0x82908d,0x9e9580];
 const groundY=-.19;
 function addBuilding(sector,x,z,row,column){
+ // The first west block sits beside the continuation of Ventura.
+ if(sector==='west'&&row===0&&column===5)z=281;
  const width=58+rnd()*66,depth=48+rnd()*62;
  const office=(row+column)%7===0,levels=office?5+Math.floor(rnd()*4):1+Math.floor(rnd()*3);
  const height=levels*(office?3.25:3.0)+.6;

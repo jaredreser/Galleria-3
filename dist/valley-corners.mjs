@@ -8,9 +8,10 @@ import {shermanCorners} from './corner-sherman.mjs';
 import {vanNuysCorners} from './corner-van-nuys.mjs';
 import {balboaTennis} from './valley-parks.mjs';
 import {laFitness} from './sepulveda-gym.mjs';
+import {canAm} from './can-am.mjs';
 import {forecourt} from './corner-kit.mjs';
 
-const builders={fitness:laFitness,tennis:balboaTennis,...venturaCorners,...burbankCorners,...stationCorners,...restaurantCorners,...plazaCorners,...victoryCorners,...shermanCorners,...vanNuysCorners};
+const builders={'can-am':canAm,fitness:laFitness,tennis:balboaTennis,...venturaCorners,...burbankCorners,...stationCorners,...restaurantCorners,...plazaCorners,...victoryCorners,...shermanCorners,...vanNuysCorners};
 export function buildCorner(k,o){
  const draw=builders[o.kind];
  if(!draw)throw new Error('Unknown Valley corner '+o.id);

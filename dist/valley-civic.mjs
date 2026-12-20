@@ -226,7 +226,13 @@ function birmingham(k,{w,d,h,apron}){
  });
  k.label(26,z+57.18,2.27,28.6,1.94,crest);
  k.label(-29,z+56.84,2.83,21,.34,k.art.sign('WELCOME','#213453','#f4d263'));
- k.label(82,z+11,1.4,28,2.05,crest);
+
+ // A second, low marker faces Victory at the Balboa end of the lawn.
+ const gate=z+apron-5;
+ k.block(104,gate,.04,32,3.82,2.84,brick);
+ k.block(104,gate,2.85,33,4,.15,gold);
+ k.block(104,gate,.16,32.5,4,.45,blue);
+ k.label(104,gate+2,.78,30,1.99,crest);
  flag(k,-52,z+47,12.36);
 }
 

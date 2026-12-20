@@ -86,7 +86,7 @@ try{
   const notice=()=>document.querySelector('#vehicle-unlock-notice');
   const live=()=>document.querySelector('#vehicle-unlock-announcement');
   canvas.focus();const focused=document.activeElement;
-  check(window.unlockUI.enqueue([{id:'ecto-1',percent:10},{id:'ecto-1',percent:10},{id:'a-team-van',percent:15},{id:'delorean'},{id:'constructor'}])===2,'Queue accepts only unique rewards');
+  check(window.unlockUI.enqueue([{id:'ecto-1',percent:3},{id:'ecto-1',percent:3},{id:'a-team-van',percent:6},{id:'delorean'},{id:'constructor'}])===2,'Queue accepts only unique rewards');
   check(notice().hidden&&live().textContent==='','Enqueue waits for a playable frame');
   timeNotice.hidden=false;window.unlockUI.advance(60);
   check(notice().hidden&&live().textContent==='','A visible time-travel reminder holds a new reward without announcing it');
@@ -95,7 +95,7 @@ try{
   check(notice().dataset.vehicleId==='ecto-1'&&!notice().hidden,'First earned vehicle is displayed');
   check(notice().querySelector('.vehicle-unlock-message').textContent==='You unlocked the Ghostbusters Ecto-1 (1984)','The name/year line is preserved');
   check(notice().querySelector('.vehicle-unlock-cue').textContent===hints['ecto-1'],'The secondary line gives this vehicle’s landmark clue');
-  check(notice().dataset.unlockPercent==='10','The first reward names the new ten-percent milestone');
+  check(notice().dataset.unlockPercent==='3','The first reward names the new three-percent milestone');
   check(live().textContent===notice().textContent,'Visible and accessible copy match');
   check(live().getAttribute('role')==='status'&&live().getAttribute('aria-live')==='polite'&&live().getAttribute('aria-atomic')==='true','Polite atomic announcement');
   check(notice().getAttribute('aria-hidden')==='true','Visible copy does not duplicate the live region');
@@ -118,7 +118,7 @@ try{
   window.unlockUI.advance(.2);check(notice().dataset.vehicleId==='a-team-van'&&!notice().hidden,'Next earned vehicle follows');
   check(document.activeElement===focused,'Messages never move focus');
   window.unlockUI.clear();check(notice().hidden&&live().textContent==='','Clear removes current and pending copy');
-  const burst=rewards.map((id,index)=>({id,percent:10+index*5}));
+  const burst=rewards.map((id,index)=>({id,percent:3*(index+1)}));
   check(window.unlockUI.enqueue(burst.concat(burst))===16,'Catch-up burst is bounded to sixteen unique rewards');
   const shown=[];
   for(const expected of rewards){
@@ -141,7 +141,7 @@ try{
   ['mobile',{width:320,height:568},'reduce']
  ]){
   await page.setViewportSize(viewport);await page.emulateMedia({reducedMotion});
-  await page.evaluate(()=>{window.resetUnlockUI();window.unlockUI.enqueue([{id:'tmnt-van',percent:20}]);window.unlockUI.advance(0)});
+  await page.evaluate(()=>{window.resetUnlockUI();window.unlockUI.enqueue([{id:'tmnt-van',percent:9}]);window.unlockUI.advance(0)});
   const layout=await page.evaluate(()=>{
    const node=document.querySelector('#vehicle-unlock-notice'),text=node.querySelector('.vehicle-unlock-message'),cue=node.querySelector('.vehicle-unlock-cue');
    const n=node.getBoundingClientRect(),v=document.querySelector('.view').getBoundingClientRect(),t=text.getBoundingClientRect(),c=cue.getBoundingClientRect(),css=getComputedStyle(node);
@@ -168,7 +168,7 @@ try{
  // Use the real card and stylesheet at the narrowest requested viewport.
  // An already visible reward keeps its remaining dwell while this card reads.
  await page.evaluate(()=>{
-  window.resetUnlockUI();window.unlockUI.enqueue([{id:'tmnt-van',percent:20}]);window.unlockUI.advance(0);window.unlockUI.advance(1);
+  window.resetUnlockUI();window.unlockUI.enqueue([{id:'tmnt-van',percent:9}]);window.unlockUI.advance(0);window.unlockUI.advance(1);
   document.querySelector('#walk').focus();document.querySelector('#time-travel-notice').hidden=false;window.unlockUI.advance(30);
  });
  const reminderLayout=await page.evaluate(()=>{

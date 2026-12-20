@@ -261,11 +261,11 @@ function support(x,z,previous,blocked,offroad=false,wilderness=false,modern=fals
  if(isHayvenhurstRevealed()){
   const southernHouse=southernHouseHeight(x,z,previous,{vehicle:true,bodyHeight,margin:.16});
   if(southernHouse!==undefined)return existingSurface(southernHouse,false);
-  const ranch=ranchHeight(x,z,previous,{vehicle:true,bodyHeight,margin:.16});
-  if(ranch!==undefined)return existingSurface(ranch,false);
-  const endHouse=endHouseHeight(x,z,previous,{vehicle:true,bodyHeight,margin:.16});
-  if(endHouse!==undefined)return existingSurface(endHouse,false);
  }
+ const ranch=ranchHeight(x,z,previous,{vehicle:true,bodyHeight,margin:.16});
+ if(ranch!==undefined)return existingSurface(ranch,false);
+ const endHouse=endHouseHeight(x,z,previous,{vehicle:true,bodyHeight,margin:.16});
+ if(endHouse!==undefined)return existingSurface(endHouse,false);
  const easternHome=easternHouseHeight(x,z,previous,{vehicle:true,bodyHeight,margin:.16});
  if(easternHome!==undefined)return existingSurface(easternHome,false);
  const airportHome=airportHouseHeight(x,z,previous,{vehicle:true,bodyHeight,margin:.16});
@@ -349,7 +349,8 @@ function launchHeight(x){
 // Only taller custom bodies use this extra gate; ordinary cars keep their routes.
 function parkingCeiling(x,z,floor){
  let ceiling=Math.min(tunnelCeiling(x,z,floor),executiveParkingCeiling(x,z,floor),imperialRooftopCeiling(x,z,floor,{vehicle:true}),northRetailCeiling(x,z,floor,{vehicle:true}),twentyVideoCeiling(x,z,floor,{vehicle:true}),losEncinosCeiling(x,z,floor),valleyCollegeCeiling(x,z,floor,{vehicle:true}),fashionSquareCeiling(x,z,floor,{vehicle:true}),apartmentCeiling(x,z,floor,{vehicle:true}),easternHouseCeiling(x,z,floor,{vehicle:true}),airportHouseCeiling(x,z,floor,{vehicle:true}),collettHouseCeiling(x,z,floor,{vehicle:true}),newcastleCeiling(x,z,floor,{vehicle:true}),courtyardCeiling(x,z,floor,{vehicle:true}));
- if(isHayvenhurstRevealed())ceiling=Math.min(ceiling,southernHouseCeiling(x,z,floor,{vehicle:true}),ranchCeiling(x,z,floor,{vehicle:true}),endHouseCeiling(x,z,floor,{vehicle:true}));
+ ceiling=Math.min(ceiling,ranchCeiling(x,z,floor,{vehicle:true}),endHouseCeiling(x,z,floor,{vehicle:true}));
+ if(isHayvenhurstRevealed())ceiling=Math.min(ceiling,southernHouseCeiling(x,z,floor,{vehicle:true}));
  const damCeiling=basinDamCeiling(x,z);
  if(damCeiling>floor+.05)ceiling=Math.min(ceiling,damCeiling);
  const overhead=(bottom,top=bottom)=>{if(top>floor+.05)ceiling=Math.min(ceiling,bottom)};

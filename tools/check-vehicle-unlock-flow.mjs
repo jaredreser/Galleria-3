@@ -125,7 +125,7 @@ function harness(saved=storage()){
  ctx.cars.forEach((_car,slot)=>ctx.flow.showCar(slot));
  const away=()=>{[ctx.x,ctx.z]=plan.world([900,1200]);ctx.eyeY=ctx.y=0;ctx.viewId=null};away();
  // Include non-vehicle Easter eggs so this fixture can reach the new final
- // 85% milestone without manufacturing any locked vehicle discovery credit.
+ // 48% milestone without manufacturing any locked vehicle discovery credit.
  const goals=['areas','interactions','props','eggs'].flatMap(group=>explorationCatalog[group].map(item=>[group,item.id]));let cursor=0;
  const earnTo=percent=>{
   while(progress.snapshot().percent<percent&&cursor<goals.length){progress.discover(...goals[cursor]);cursor++}
@@ -165,22 +165,22 @@ for(const slot of rewardSlots){Object.assign(h.ctx.cars[slot],driving.createDriv
 assertLocked(h);check('Fresh startup shows 42 available vehicles, including both rooftop cartoons, and keeps all 16 reward physics/render gates closed after resets');
 
 // Keep the opening mall visit quiet. The production controller must leave
-// reward meshes hidden and its announcement queue empty below ten percent.
+// reward meshes hidden and its announcement queue empty below three percent.
 {
- const quiet=harness();quiet.earnTo(9);quiet.flow.syncVehicleUnlocks();
- assert.equal(quiet.progress.snapshot().percent,9);
+ const quiet=harness();quiet.earnTo(2);quiet.flow.syncVehicleUnlocks();
+ assert.equal(quiet.progress.snapshot().percent,2);
  assert.equal(quiet.announcements.length,0);assert.equal(quiet.ctx.pendingVehicleAnnouncements.size,0);
  assert.equal(quiet.ctx.cars.filter(car=>car.available).length,42);assertLocked(quiet);
- quiet.earnTo(10);quiet.flow.syncVehicleUnlocks();
+ quiet.earnTo(3);quiet.flow.syncVehicleUnlocks();
  assert.equal(quiet.announcements.length,1);assert.equal(quiet.announcements[0].id,'ecto-1');
- assert.equal(quiet.announcements[0].percent,10);assert.equal(quiet.ctx.cars[rewardSlots[0]].available,true);
- check('Actual startup stays quiet through nine percent and reveals only Ecto-1 at ten percent');
+ assert.equal(quiet.announcements[0].percent,3);assert.equal(quiet.ctx.cars[rewardSlots[0]].available,true);
+ check('Actual startup stays quiet through two percent and reveals only Ecto-1 at three percent');
 }
 
 // A pending restart cannot discover its current scene, save new progress or
 // reveal/announce an earned vehicle while the old document is departing.
 {
- const reset=harness();reset.earnTo(10);reset.ctx.restartingGame=true;
+ const reset=harness();reset.earnTo(3);reset.ctx.restartingGame=true;
  const before={progress:reset.progress.snapshot(),saved:reset.saved.read(),cars:JSON.stringify(reset.ctx.cars),
   sample:reset.ctx.nextProgressSample,paint:reset.ctx.nextProgressPaint};
  let paints=0;reset.ctx.progressUI.render=()=>{paints++};
@@ -250,7 +250,7 @@ for(const kind of ['walker','car']){
  const blocker=occupied.ctx.cars[0],original={...blocker};
  if(kind==='walker'){[occupied.ctx.x,occupied.ctx.z]=plan.world([candidate.x,candidate.z]);occupied.ctx.y=occupied.ctx.eyeY=candidate.y}
  else{Object.assign(blocker,{x:candidate.x,z:candidate.z,y:candidate.y,yaw:candidate.yaw});occupied.flow.showCar(0)}
- occupied.earnTo(10);occupied.flow.syncVehicleUnlocks();
+ occupied.earnTo(3);occupied.flow.syncVehicleUnlocks();
  assert(occupied.progress.isVehicleUnlocked('ecto-1'));assert.equal(candidate.available,false);assert.equal(occupied.motors.vehicleAt(slot).visible,false);
  assert.equal(occupied.announcements.length,0,'An occupied empty space must not announce a vehicle before it appears');
  assert(occupied.ctx.pendingVehicleAnnouncements.has('ecto-1'),'The earned announcement waits for a clear parking space');
@@ -263,7 +263,7 @@ for(const kind of ['walker','car']){
  check('Occupied '+kind+' space defers both the real vehicle and its announcement until clear, then announces once');
 }
 
-const eras=harness();eras.earnTo(10);eras.flow.syncVehicleUnlocks();eras.ctx.timeTravel=travel.unlockTimeTravel(eras.ctx.timeTravel);
+const eras=harness();eras.earnTo(3);eras.flow.syncVehicleUnlocks();eras.ctx.timeTravel=travel.unlockTimeTravel(eras.ctx.timeTravel);
 for(const era of ['photo','modern','brick']){
  for(const slot of rewardSlots.slice(1))eras.ctx.cars[slot].airborne=true;
  assert(eras.flow.changeFinish(era));assertLocked(eras);assert(eras.motors.vehicleAt(rewardSlots[0]).visible);
@@ -272,7 +272,7 @@ for(const era of ['photo','modern','brick']){
 }
 assert(eras.flow.changeFinish('wilderness'));
 for(let slot=0;slot<fleetHomes.length;slot++)assert.equal(eras.motors.vehicleAt(slot).visible,slot===eras.ctx.deloreanSlot);
-eras.earnTo(15);eras.flow.syncVehicleUnlocks();assert.equal(eras.motors.vehicleAt(rewardSlots[1]).visible,false,'A newly earned reward stays hidden in the 1880s');
+eras.earnTo(6);eras.flow.syncVehicleUnlocks();assert.equal(eras.motors.vehicleAt(rewardSlots[1]).visible,false,'A newly earned reward stays hidden in the 1880s');
 const wildernessSaved=eras.progress.snapshot();eras.elements.get('reset').onclick();assert.deepEqual(eras.progress.snapshot(),wildernessSaved);
 assert(eras.flow.changeFinish('photo'));assert(eras.motors.vehicleAt(rewardSlots[0]).visible&&eras.motors.vehicleAt(rewardSlots[1]).visible);assertLocked(eras);
 check('Actual era changes, wilderness travel, reset-view and find-car preserve earned and locked states');
@@ -301,7 +301,7 @@ check('The time-machine bookmark and actual cinema screen crossing arrive beside
  check('An occupied DeLorean curb preserves the moved car and takes the portal visitor to its real parked position');
 }
 {
- const blocked=harness();blocked.earnTo(85);blocked.flow.syncVehicleUnlocks();
+ const blocked=harness();blocked.earnTo(48);blocked.flow.syncVehicleUnlocks();
  const slot=blocked.ctx.deloreanSlot,timeCar=blocked.ctx.cars[slot],ordinary=blocked.ctx.cars[0],oldOrdinary={...ordinary};
  Object.assign(ordinary,{x:timeCar.x,z:timeCar.z,y:timeCar.y,yaw:timeCar.yaw});blocked.flow.showCar(0);
  Object.assign(timeCar,{x:oldOrdinary.x,z:oldOrdinary.z,y:oldOrdinary.y,yaw:oldOrdinary.yaw});blocked.flow.showCar(slot);
@@ -316,13 +316,13 @@ check('The time-machine bookmark and actual cinema screen crossing arrive beside
 }
 
 const catchupStore=storage(JSON.stringify({version:1,discovered:{areas:explorationCatalog.areas.map(area=>area.id)}}));
-const catchup=harness(catchupStore);catchup.flow.syncVehicleUnlocks();assert.equal(catchup.announcements.length,9);
+const catchup=harness(catchupStore);catchup.flow.syncVehicleUnlocks();assert.equal(catchup.announcements.length,16);
 const reloaded=harness(catchupStore);reloaded.flow.syncVehicleUnlocks();assert.equal(reloaded.announcements.length,0);
-check('Migrated saved progress opens its nine eligible rewards and announcements do not replay on reload');
+check('Migrated saved progress opens all sixteen eligible rewards and announcements do not replay on reload');
 assert.deepEqual(await hashes(),before,'Controller or geometry sources changed during the focused flow check');
 globalThis.document=oldDocument;
 const result={release:174,status:'PASS',sourceFiles:before,checks:checks.length,details:checks,
- startup:{available:42,locked:16,firstRewardPercent:10,lastRewardPercent:85},milestones:16,lockedBookmarks:16,specialBookmarks:22,landmarkHomes:vehicleCurbSpots.length,
+ startup:{available:42,locked:16,firstRewardPercent:3,lastRewardPercent:48},milestones:16,lockedBookmarks:16,specialBookmarks:22,landmarkHomes:vehicleCurbSpots.length,
  actualControllers:names.concat('go','reset binding','find-car binding'),actualMotorcars:true,actualDrivingPhysics:true,
  limitations:['Canvas, unrelated UI/scenery controls and damage persistence use adapters; this does not measure GPU rendering or browser layout.']};
 if(process.argv[2]){const output=path.resolve(process.argv[2]);await mkdir(path.dirname(output),{recursive:true});await writeFile(output,JSON.stringify(result,null,2)+'\n')}

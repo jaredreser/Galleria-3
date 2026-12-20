@@ -106,8 +106,11 @@ for(const era of eras){
    assert(sign*(car.z-b[1])>=0,`${era}: ${home.name} cannot cross the rear lawn ${reverse?'northbound':'southbound'}`);
    assert(carExitPoint(car,era==='brick',()=>false,false,era==='modern'),'The rear exit offers a safe place to get out');rearTrips++;
   }
-  for(const [a,b] of [[route[0],route[1]],[route[2],route[3]]]){
-   const car=driveStraight(a,b,era,longBody),sign=Math.sign(b[0]-a[0]);
+  // The southern cross-drive needs clearance from the bungalow eaves.
+  // Keep the full original lawn length for the north/south trips above.
+  for(const [[ax,z0],[bx]] of [[route[0],route[1]],[route[2],route[3]]]){
+   const z=z0>rear.south?z0-12:z0,a=[ax,z],b=[bx,z];
+   const car=driveStraight(a,b,era,longBody),sign=Math.sign(bx-ax);
    assert(sign*(car.x-b[0])>=0,era+' a long vehicle can reach and leave the rear passage from the street');rearTrips++;
   }
  }
@@ -124,15 +127,15 @@ for(const era of eras){
 }
 assert.equal(hayvenhurstSurfaceHeight(...estate.discovery.p,0,{vehicleHeight:4}),null,'Gallery ceiling has a physical clearance limit');
 
-// A real steering maneuver fits in the turning circle, and can rejoin the
-// northbound street without an invisible end wall.
-const turn=createDriveState({...fleetHomes[0],p:[r.centerX-10,r.endZ-16],y:-.11,yaw:Math.PI});
-for(let i=0;i<200&&turn.z<r.endZ;i++)advanceCar(turn,{forward:turn.speed<2,brake:turn.speed>2.5},1/30,true);
+// Hayvenhurst ends at the driveway. Turn inside the two lanes, clear
+// of the houses and mailbox, then rejoin the northbound lane.
+const turn=createDriveState({...fleetHomes[0],p:[r.centerX-10,r.endZ-44],y:-.11,yaw:Math.PI});
+for(let i=0;i<200&&turn.z<r.endZ-28;i++)advanceCar(turn,{forward:turn.speed<2,brake:turn.speed>2.5},1/30,true);
 for(let i=0;i<420&&turn.yaw>.10;i++)advanceCar(turn,{forward:turn.speed<2,brake:turn.speed>2.5,left:true},1/30,true);
-assert(turn.yaw<.15,'Turning circle admits a full low-speed U-turn');
-assert(onHayvenhurst(turn.x,turn.z),'The turn stays on the paved circle');
+assert(turn.yaw<.15,'The end of Hayvenhurst admits a full low-speed U-turn');
+assert(onHayvenhurst(turn.x,turn.z),'The turn stays on the paved street');
 for(let i=0;i<500&&turn.z>r.endZ-55;i++)advanceCar(turn,{forward:turn.speed<3,brake:turn.speed>3.5},1/30,true);
-assert(turn.z<r.endZ-55,'The car can leave the turning circle northbound');
+assert(turn.z<r.endZ-55,'The car can leave the street end northbound');
 
 const discovery=estate.discovery;
 assert(explorationCatalog.eggs.some(egg=>egg.id===discovery.id),'The display contributes one discovery');
@@ -180,10 +183,10 @@ const scene=new T.Group(),model=buildMall(scene);scene.updateMatrixWorld(true);
 const shared=scene.getObjectByName('Shared neighborhood and parking');
 assert(shared,'The estate uses the existing era-managed neighborhood parent');
 const parts=node=>node.material?(Array.isArray(node.material)?node.material:[node.material]):[];
-const estateMeshes=[];shared.traverse(node=>{for(const material of parts(node))if(/^Hayvenhurst /i.test(material.name))estateMeshes.push({node,material})});
+const estateMeshes=[];scene.traverse(node=>{for(const material of parts(node))if(/^Hayvenhurst /i.test(material.name))estateMeshes.push({node,material})});
 assert(estateMeshes.length>=5,'Actual mansion and memorabilia geometry is present');
 for(const {node} of estateMeshes)for(const value of node.geometry.attributes.position.array)assert(Number.isFinite(value),'Geometry has finite coordinates');
-for(const era of eras){model.setFinish(era!=='brick');model.setModern(era==='modern');assert(shared.visible,'The three built eras display the estate');assert(estateMeshes.every(({node})=>node.parent===shared),'All estate parts share the wilderness-hidden neighborhood parent')}
+for(const era of eras){model.setFinish(era!=='brick');model.setModern(era==='modern');assert(shared.visible,'The three built eras display the estate');assert(estateMeshes.every(({node})=>shared.getObjectById(node.id)===node),'Include both the permanent neighbors and the gated house under the shared neighborhood')}
 model.setModern(false);model.setSnow(false);scene.updateMatrixWorld(true);
 const visible=[];shared.traverseVisible(node=>{if(node.isMesh)visible.push(node)});
 function firstHit(p,y,direction){

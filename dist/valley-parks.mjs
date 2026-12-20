@@ -123,7 +123,8 @@ function track(at){
   k.block(u,-113,1.41,73,.8,1.21,0xf0eee2);
   k.label(u,-112.39,1.49,69,1.03,k.art.sign('ENCINO   VELODROME','#254658','#fffbdc'));
  }
- for(let j=0;j<7;j++)shadeTree(k,-158+j*51,-143,7+j%4,j);
+ // Keep trees on the east end of the track, clear of Can-Am and its apron.
+ for(let j=4;j<7;j++)shadeTree(k,-158+j*51,-143,7+j%4,j);
  poleSign(k,124,90,47,1.67,2.8,k.art.sign('ENCINO  VELODROME','#254658','#fffbdc'),steel);
 }
 function courtLight(k,x,z){

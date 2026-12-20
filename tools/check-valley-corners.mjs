@@ -35,7 +35,7 @@ function junction(x,z,...ids){
 }
 junction(balboaX,venturaCenterZ(balboaX),'johnny-rockets','balboa-bank','home-savings','encino-76');
 junction(balboaX,valleyJunctions.find(j=>j.x===balboaX&&j.east==='Burbank Bl').z,'balboa-tennis','sepulveda-recreation','mobil-burbank');
-junction(balboaX,victoryZ,'seven-victory','juanitos');
+junction(balboaX,victoryZ,'birmingham-high','juanitos');
 junction(501,burbankZ,'continental-coin');
 junction(501,victoryZ,'twenty-video',null,null,'jack-in-the-box');
 junction(balboaX,shermanZ,'mobil-balboa','in-n-out-balboa','balboa-cvs','mcdonalds-sherman');
@@ -46,7 +46,7 @@ junction(vanNuysX,burbankZ,null,null,'mobil-van-nuys','kfc');
 function south(...ids){
  for(let i=1;i<ids.length;i++)assert(bounds(ids[i-1])[3]<bounds(ids[i])[1],ids[i]+' should follow '+ids[i-1]+' southbound');
 }
-south('family-fun-arcade','mobil-balboa','mcdonalds-sherman','del-taco','seven-victory');
+south('family-fun-arcade','mobil-balboa','mcdonalds-sherman','del-taco','birmingham-high');
 south('in-n-out-balboa','balboa-cvs','comic-kid','juanitos');
 south('99-cents','country-general-store','law-dogs');
 south('mobil-van-nuys','keyes-european','iceland');
@@ -152,9 +152,11 @@ for(const era of ['brick','photo','modern']){
   assert(Number.isFinite(y)&&Math.abs(y)<.15,'Shelf blocks a pedestrian aisle');
  }
  const monument=lot('sepulveda-recreation');
- for(const u of [-11.18,.58])assert.equal(valleyHeight(...valleyPoint(monument,u,6),0,modern),null);
- assert.equal(valleyHeight(...valleyPoint(monument,5,7.13),0,modern,true,2.2),null);
- assert.equal(valleyHeight(...valleyPoint(monument,5,3),0,modern,true,2.2),undefined);
+ const s=monument.boardScale;
+ assert.equal(s,1.3);
+ for(const u of [-11.18,.58])assert.equal(valleyHeight(...valleyPoint(monument,u*s,6*s),0,modern),null);
+ assert.equal(valleyHeight(...valleyPoint(monument,5*s,7.13*s),0,modern,true,2.2*s),null);
+ assert.equal(valleyHeight(...valleyPoint(monument,5*s,3*s),0,modern,true,2.2*s),undefined);
  // Probe the roofs and the actual lane between the two fuel islands.
  for(const o of stations){
   const {pumps,roof:[,v],shop}=stationPlan(o),at=(u,v)=>valleyPoint(o,u,v);
@@ -202,11 +204,9 @@ for(const era of ['brick','photo','modern']){
   visible('gelsons-van-nuys',-39.26+u,52.89,4.88);
  }
  for(const [u,y] of [[-8,8.53],[-7,7.42],[-5,5.83],[-5,4.13],[2,2.45],[13,2.45]])
-  visible('sepulveda-recreation',u,y<3?7.96:6.54,y);
- for(const id of ['seven-victory','seven-sherman']){
-  const u=id==='seven-sherman'?-7:7;
-  visible(id,u,lot(id).d/2+2.87,4.4);
- }
+  visible('sepulveda-recreation',u*s,(y<3?7.96:6.54)*s,y*s);
+ visible('seven-sherman',-7,lot('seven-sherman').d/2+2.87,4.4);
+ for(const u of [-7,1,9])visible('can-am',u,lot('can-am').d/2+1.57,5.2);
  visible('99-cents',0,29.58,4.53);
  visible('balboa-cvs',0,34.71,5.56);
  visible('food-4-less',0,37.24,5.61);

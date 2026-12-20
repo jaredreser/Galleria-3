@@ -20,8 +20,8 @@ const clear=()=>false;
 assert(site.building[0]>hayvenhurstRoad.centerX+hayvenhurstRoad.turnRadius,'House is east of the southern turnaround');
 assert(site.bounds[3]<1520,'House remains inside the existing southern map edge');
 for(const p of districtPalms)if(southernHouseReservedAt(...p.p,6))assert(site.palms.includes(p),'Generated stem survives inside new house garden');
-assert.equal(districtPalms.length,343,'The ranch across the street reserves one former garden palm; all four original house palms remain');
-assert.equal(scatteredHouses.length,62,'All 62 retained scattered homes remain');
+assert.equal(districtPalms.filter(p=>p.zone==='hayvenhurst-house').length,4,'All four original house palms remain');
+assert.equal(scatteredHouses.length,44,'The compact street grid keeps all 44 scattered homes');
 const scene=new T.Group(),snowGroup=new T.Group(),materials=new Set(),up=new T.Vector3(0,1,0),down=new T.Vector3(0,-1,0);
 scene.add(snowGroup);snowGroup.visible=false;
 const at=(p,y)=>{const a=world(p);return new T.Vector3(a[0],y,a[1])};
@@ -148,12 +148,13 @@ for(const era of ['brick','photo','modern']){
  for(const [p,y,label,maxX,body] of [
   [[-1038,1312],-.11,'closed garage',-991,undefined],
   [[-1038,1312],-.11,'projecting upper floor',-1002,{halfLength:4.7,halfWidth:1.23,height:3.8,wheelbase:5.1}],
-  [[-1033,1354],0,'tall front palm',-1009,undefined],
-  [[-997,1343],.6,'closed raised gate',-981,undefined]
+  [[-1033,1354],0,'front wall beyond the drive-through palm',-990,undefined],
+  [[-997,1343],.6,'raised entry before the gate',-977.15,undefined]
  ]){
   const car=createDriveState({p,y,yaw:Math.PI/2,profile:body?'truck':'coupe',...(body?{body}:{})});
   for(let i=0;i<240;i++){advanceCar(car,{forward:true},1/60,open,clear,false,modern);controllerFrames++}
   assert.equal(car.speed,0,'Car stops at '+label);assert(car.x<maxX,'Car passes through '+label+' '+car.x);
+  if(p[1]===1354)assert(car.x>-1003,'Vehicles can cross a decorative palm');
   const stoppedX=car.x;for(let i=0;i<180;i++){advanceCar(car,{reverse:true},1/60,open,clear,false,modern);controllerFrames++}
   assert(car.x<stoppedX-8,'Cannot reverse away from '+label);stops++;
  }

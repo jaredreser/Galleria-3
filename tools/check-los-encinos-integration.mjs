@@ -6,6 +6,7 @@ import {readFile,writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import vm from 'node:vm';
 import * as parkPlan from '../dist/los-encinos-plan.mjs';
+import {nearbyValleyStory} from '../dist/valley-stories.mjs';
 import {nearbyLosEncinosStory} from '../dist/los-encinos-reader.mjs';
 import {losEncinosStory} from '../dist/los-encinos-history.mjs';
 import {losEncinosTrailLink} from '../dist/ventura-trail.mjs';
@@ -44,11 +45,11 @@ const drivingProbe=drivingText.replace(/from\s*(['"])(\.[^'"]+)\1/g,(_,quote,spe
  '\nexport {support,bodyGround,parkingCeiling};';
 const {support,bodyGround,parkingCeiling}=await import('data:text/javascript;base64,'+Buffer.from(drivingProbe).toString('base64'));
 const h=harness(),e=h.ctx;
-Object.assign(e,parkPlan,{nearbyLosEncinosStory,createTributeReader,explorationCatalog,
+Object.assign(e,parkPlan,{nearbyLosEncinosStory,nearbyValleyStory,createTributeReader,explorationCatalog,
  nextTributeSample:0,lastTributeView:'',HTMLSelectElement:class{},HTMLInputElement:class{},HTMLTextAreaElement:class{}});
 e.model.tributes={find:()=>null};e.motors.vehicleAt=()=>null;
 h.get('tribute-extra-sources').ownerDocument=e.document;
-vm.runInContext(['activateNearbyTribute','updateTributePrompt'].map(name=>controller(name)).join('\n'),e);
+vm.runInContext(['storyUsesInfoKey','activateNearbyTribute','updateTributePrompt'].map(name=>controller(name)).join('\n'),e);
 const readerBinding=source.match(/^const tributeReader=createTributeReader\([\s\S]+?^\}\);/m)?.[0];
 const readerButtonBinding=source.match(/^\$\('tribute-action'\)\.onclick=[^\n]+/m)?.[0];
 assert(readerBinding&&readerButtonBinding,'Use the complete production reader callback and button binding');

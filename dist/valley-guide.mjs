@@ -1,3 +1,4 @@
+import {valleyStory} from './valley-stories.mjs';
 import {getValleyDirectory,valleyDistricts} from './valley-directory.mjs';
 import {paintValleyMap,fitValleyView,valleyHit,valleyMidpoint} from './valley-map.mjs';
 
@@ -14,7 +15,8 @@ const aliases={
  'sepulveda-recreation':'Sepulveda Dam Recreation Center recreation sign Sepulveda Basin golf courses',
  'juanitos':'Juanitos taco shop Balboa Victory shopping mall Balboa Victory shopping center',
  'twenty-video':'20/20 Video 2020 Video store Sepulveda Victory VHS',
- 'seven-victory':'7 11 Seven Eleven convenience store Slurpee',
+ 'can-am':'Can Am CanAm recording studio Death Row Tupac 2Pac Snoop Dogg Tha Dogg Pound music',
+ 'pink-cadillac':'Cadillac building Tarzana Fleetwood Square pink fins headlights Corbin',
  'seven-sherman':'7 11 Seven Eleven convenience store Slurpee Beeps',
  'mcdonalds-sherman':'Golden arches Big Mac',
  'jack-in-the-box':'jack box burgers drive thru Jack-in-the-Box',
@@ -76,6 +78,7 @@ const aliases={
  'family-fun-arcade':'Family Fun Arcade Granada Hills 10363 pinball video games'
 };
 const searchText=o=>clean([o.name,o.address,o.label,valleyDistricts[o.region],aliases[o.key]||'',
+ valleyStory(o.key)?'history stories':'',
  o.key.startsWith('mobil-')?'mobile Mobil gas station Mobil Mart':'',
  o.key==='cvs'?(o.name==='CVS'?'pharmacy':'books bookstore booksellers Barnes and Noble'):''].join(' '));
 function match(o,query,words){
