@@ -12,7 +12,7 @@ import {losEncinosStory} from '../dist/los-encinos-history.mjs';
 import {losEncinosTrailLink} from '../dist/ventura-trail.mjs';
 import {createTributeReader} from '../dist/tribute-reader.mjs';
 import {createExplorationProgress} from '../dist/exploration-progress.mjs';
-import {explorationCatalog,createExplorationObserver} from '../dist/exploration-catalog.mjs';
+import {explorationCatalog,createExplorationObserver,readingId} from '../dist/exploration-catalog.mjs';
 import {createDiscoveryNameLookup} from '../dist/discovery-reward.mjs';
 import {valleyTributes} from '../dist/valley-tributes.mjs';
 import {advanceCar,createDriveState,carBody,carExitPoint,fleetHomes,toggleVehicleFlight} from '../dist/driving.mjs';
@@ -45,7 +45,7 @@ const drivingProbe=drivingText.replace(/from\s*(['"])(\.[^'"]+)\1/g,(_,quote,spe
  '\nexport {support,bodyGround,parkingCeiling};';
 const {support,bodyGround,parkingCeiling}=await import('data:text/javascript;base64,'+Buffer.from(drivingProbe).toString('base64'));
 const h=harness(),e=h.ctx;
-Object.assign(e,parkPlan,{nearbyLosEncinosStory,nearbyValleyStory,createTributeReader,explorationCatalog,
+Object.assign(e,parkPlan,{nearbyLosEncinosStory,nearbyValleyStory,createTributeReader,explorationCatalog,readingId,
  nextTributeSample:0,lastTributeView:'',HTMLSelectElement:class{},HTMLInputElement:class{},HTMLTextAreaElement:class{}});
 e.model.tributes={find:()=>null};e.motors.vehicleAt=()=>null;
 h.get('tribute-extra-sources').ownerDocument=e.document;
@@ -173,7 +173,7 @@ for(const era of eras){
 }
 pass('Production vehicle movement traverses the entrance, stops at the pond and provides a supported exit');
 
-const area=explorationCatalog.areas.find(item=>item.id===park.id),interaction=explorationCatalog.interactions.find(item=>item.id==='read-los-encinos');
+const area=explorationCatalog.areas.find(item=>item.id===park.id),interaction=explorationCatalog.readings.find(item=>item.id==='read-los-encinos');
 assert(area&&interaction,'Both park visit and deliberate reading have catalog entries');
 assert.deepEqual([...area.eras].sort(),[...eras].sort());assert.deepEqual([...interaction.eras].sort(),[...eras].sort());
 assert.equal(createDiscoveryNameLookup(explorationCatalog)('areas',park.id),park.name,'Reward uses the actual park name');
@@ -185,7 +185,7 @@ for(const era of eras){
  observer.sample({...visit,height:12});assert(!progress.has('areas',park.id),'A fly-by does not discover the park');
  observer.sample({...visit,gx:pondPoint[0],gz:pondPoint[1]});assert(!progress.has('areas',park.id),'Water is not a valid visitation point');
  observer.sample(visit);assert(progress.has('areas',park.id),`${era} physical visit discovers the park`);
- assert(!progress.has('interactions','read-los-encinos'),'Visiting alone does not count as reading');
+ assert(!progress.has('readings','read-los-encinos'),'Visiting alone does not count as reading');
  assert.equal(observer.sample(visit),false,'Repeated observations are deduplicated');
  assert(createExplorationProgress({catalog:explorationCatalog,storage}).has('areas',park.id),'The park visit survives a new progress instance');counts.discoveryCases+=5;
 }
@@ -195,7 +195,7 @@ function setupReader(era,storage=memoryStorage(),p=park.readerPoint){
  closePanel();setEra(era);place(p);e.progress=createExplorationProgress({catalog:explorationCatalog,storage});
  const actualDiscover=e.progress.discover;
  e.progress.discover=(group,id)=>{
-  if(group==='interactions'&&id==='read-los-encinos'){
+  if(group==='readings'&&id==='read-los-encinos'){
    assert(e.panel.open,'Reading credit follows a successful panel opening');
    assert.equal(h.get('tribute-story').textContent,losEncinosStory.body,'Reading credit follows complete text rendering');
   }
@@ -208,7 +208,7 @@ function setupReader(era,storage=memoryStorage(),p=park.readerPoint){
 const refresh=()=>{e.nextTributeSample=0;e.lastTributeView='';e.updateTributePrompt(1000)};
 const clickRead=()=>h.get('tribute-action').dispatchEvent({type:'click'});
 const pressSpace=(repeat=false)=>e.root.dispatchEvent({type:'keydown',code:'Space',repeat,target:e.canvas,preventDefault(){this.defaultPrevented=true}});
-const noRead=label=>{assert(!e.progress.has('interactions','read-los-encinos'),label);assert.deepEqual(e.progress.snapshot().discovered.eggs,[],label+' does not create an egg')};
+const noRead=label=>{assert(!e.progress.has('readings','read-los-encinos'),label);assert.deepEqual(e.progress.snapshot().discovered.eggs,[],label+' does not create an egg')};
 for(const era of eras)for(const mode of ['space','tap']){
  const {storage,progress}=setupReader(era,undefined,mode==='tap'?park.signFocus:park.readerPoint);
  refresh();assert.equal(e.tributeReader.near()?.id,losEncinosStory.id,'Either physical sign selects the shared history');
@@ -221,10 +221,10 @@ for(const era of eras)for(const mode of ['space','tap']){
  assert.equal(h.get('tribute-story').textContent,losEncinosStory.body);
  const links=[h.get('tribute-source'),...h.get('tribute-extra-sources').children];
  assert.deepEqual(links.map(link=>link.href),losEncinosStory.sources.map(s=>s.url),'All three primary sources render');
- assert(progress.has('interactions','read-los-encinos'));
- assert(!progress.has('interactions','read-valley-story'),'The park uses its own reading goal');
+ assert(progress.has('readings','read-los-encinos'));
+ assert(progress.snapshot().counts.readings.found===1,'The park uses its own reading goal');
  assert.deepEqual(progress.snapshot().discovered.eggs,[],'The shared reader creates no false Easter egg');
- const saved=createExplorationProgress({catalog:explorationCatalog,storage});assert(saved.has('interactions','read-los-encinos'),'Reading persists on reload');
+ const saved=createExplorationProgress({catalog:explorationCatalog,storage});assert(saved.has('readings','read-los-encinos'),'Reading persists on reload');
  const before=progress.snapshot();closePanel();refresh();clickRead();assert.deepEqual(progress.snapshot(),before,'Rereading is deduplicated');counts.readerCases++;
 }
 for(const scenario of ['remote','stale','wrong-height','hidden','fallback','held-space','already-open','render-failure','modal-failure']){
@@ -251,7 +251,7 @@ e.model.tributes.find=()=>legacy;refresh();clickRead();
 assert.equal(h.get('panel-title').textContent,legacy.title);
 assert.equal(h.get('tribute-source').href,legacy.source.url);
 assert.equal(h.get('tribute-extra-sources').children.length,0,'A legacy card clears the prior park source links');
-assert(e.progress.has('interactions','read-valley-story'),'Legacy reading remains separate');counts.readerCases++;
+assert(e.progress.has('readings',legacy.discovery),'Legacy reading remains separate');counts.readerCases++;
 pass('Real Space/button activation renders both park signs, credits only successful opens, persists and deduplicates reads, and preserves legacy cards');
 
 const boundFiles=['dist/los-encinos-plan.mjs','dist/los-encinos-reader.mjs','dist/los-encinos-history.mjs',

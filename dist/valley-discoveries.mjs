@@ -21,17 +21,66 @@ function index(sight){
  }
 }
 
-// Keep the original area goals, including their interior and visibility
-// requirements. Passing a bonus landmark never completes those goals.
-const alreadyCovered=new Set(['galleria','castle-park','interchange-overlook']);
+// Keep the original entry and visibility rules for destinations with area
+// goals. Every other public address gets a required, era-independent visit.
+const areaNames=new Map([['castle-park','castle-park-entrance'],['interchange-overlook','freeway-interchange']]);
+export const areaForAddress=key=>areaNames.get(key)??key;
+// A few map views look toward a destination that must be entered on foot.
+// Use the same last few steps in Maps and the discovery checklist.
+export const approachHints=Object.freeze({
+ 'gelsons-market':'Walk inside the Encino market.',
+ 'house-of-billiards':'Step inside the pool hall.',
+ 'blockbuster-video':'Head inside the video store.',
+ 'mulberry-pizza':'Walk up to the front door.',
+ 'genesta-park':'Follow the path into the park.',
+ 'newcastle-towers':'Enter the ground-floor garden court.',
+ 'los-encinos':'Follow the trail north into the park.'
+});
+// These individually modeled landmarks do not have a Maps shortcut.
+// Locate the visit at the street-facing door, using the same transforms
+// as their facades. A route clue lets a player find each one in the world.
+const streetside=[
+ ['encino-tudor','North side of Ventura, just east of Road Closed'],
+ ['encino-cleaners','North side of Ventura, west of Johnny Rockets'],
+ ['dwp-130','East side of Balboa, north of Ventura'],
+ ['alta-dena','West side of Hayvenhurst, north of Victory'],
+ ['balboa-service','East side at the north end of Balboa'],
+ ['van-nuys-high','North side of Sherman Way, west of Sepulveda'],
+ ['masonic-center','South side of Sherman Way, west of Van Nuys'],
+ ['church-on-the-way','South side of Sherman Way, east of Van Nuys'],
+ ['van-nuys-bank','West side of Van Nuys, between Sherman Way and Victory'],
+ ['victory-liquor','North side of Victory, east of Van Nuys'],
+ ['rexall','South side of Victory, just west of Van Nuys'],
+ ['van-nuys-post','South side of Victory, west of Rexall'],
+ ['van-nuys-court','East side of Van Nuys, south of City Hall'],
+ ['ventura-windows','North side of Ventura, east of Sepulveda'],
+ ['beck-office','North side of Ventura, across from Baxter Northup'],
+ ['ventura-chevron','North side of Ventura, just west of Van Nuys'],
+ ['fidelity-federal','North side of Ventura, just east of Van Nuys'],
+ ['antonios','South side of Ventura, east of Van Nuys'],
+ ['ventura-colonial','South side near the eastern end of Ventura'],
+ ['sherman-court','West side of Van Nuys, south of Ventura']
+];
+export const streetFronts=Object.freeze(streetside.map(([id,hint])=>{
+ const site=sites.get(id),p=valleyPoint(site,0,site.d/2+Math.min(site.apron,13));
+ index({id,p,h:0,r:Math.min(40,site.w/2+6)});
+ return Object.freeze({id,label:site.name,district:'Along the boulevards',hint,eras:developed,p:Object.freeze(p)});
+}));
 export function makeValleyDiscoveries(areas){
  const existing=new Set(areas.map(o=>o.id));
- return visits.filter(o=>!existing.has(o.id)&&!alreadyCovered.has(o.key)).map(o=>{
-  const {id,region,name,address}=o,eras=id==='comic-kid'?classic:developed;
+ return visits.filter(o=>!existing.has(areaForAddress(o.key))).map(o=>{
+  const {key:id,region,name,address}=o,eras=id==='comic-kid'?classic:developed;
   return Object.freeze({id,label:renamed[id]||name,district:valleyDistricts[region],hint:address,eras});
- });
+ }).concat(streetFronts);
 }
-for(const {source,id} of visits){
+for(const {source,key:id} of visits){
+ // The public arrival changes from the Ventura facade to the outdoor plaza.
+ if(id==='galleria'){
+  const modern=getValleyDirectory('modern').find(o=>o.key===id).source;
+  index({id,p:modern.p,h:modern.height??0,r:24,modernOnly:true});
+  index({id,p:source.p,h:source.height??0,r:40,earlyOnly:true});
+  continue;
+ }
  const site=sites.get(id),earlyOnly=!!site?.earlyOnly;
  // A normal street pass, about 14 m either side of the public viewpoint.
  // Two distinct pockets let you look across Ventura in each direction.
@@ -47,8 +96,8 @@ export function forEachNearbySight(x,z,y,era,visit){
  if(!developed.includes(era))return;
  const bucket=cells.get(cell(bin(x),bin(z)));
  if(!bucket)return;
- for(const {p,h,id,earlyOnly,r} of bucket){
-  if(Math.abs(y-h)>.45||earlyOnly&&era==='modern')continue;
+ for(const {p,h,id,earlyOnly,modernOnly,r} of bucket){
+  if(Math.abs(y-h)>.45||earlyOnly&&era==='modern'||modernOnly&&era!=='modern')continue;
   const d2=(x-p[0])**2+(z-p[1])**2;
   if(d2<=r*r)visit(id,d2);
  }

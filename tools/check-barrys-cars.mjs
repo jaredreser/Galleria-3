@@ -17,7 +17,7 @@ import {worldDamage,createWorldDamage} from '../dist/world-damage.mjs';
 import {wildernessHeightAt,wildernessSolidHeight} from '../dist/wilderness.mjs';
 import {explorationCatalog} from '../dist/exploration-catalog.mjs';
 import {createExplorationProgress} from '../dist/exploration-progress.mjs';
-import {vehicleUnlockThreshold} from '../dist/vehicle-unlocks.mjs';
+import {vehicleUnlockStep} from '../dist/vehicle-unlocks.mjs';
 
 const clear=()=>false,eras=['brick','photo','modern'];
 const near=(a,b,label,tolerance=.025)=>assert(Number.isFinite(a)&&Math.abs(a-b)<=tolerance,`${label}: ${a} versus ${b}`);
@@ -32,7 +32,7 @@ assert.equal(crypto.createHash('sha256').update(JSON.stringify(models)).digest('
 const unchangedFleetSignature='97b006bcb7412cb17e67f5c499a27e031c4c4a9369a93202cc1e7a3c413972ca';
 assert.equal(signature(),unchangedFleetSignature,'All 58 vehicles match the Galleria 3 street plan');
 assert.equal(fleetHomes.length,58);
-assert.equal(createExplorationProgress({catalog:explorationCatalog,storage:null}).snapshot().totalGoals,267,'No new completion goal');
+assert.equal(createExplorationProgress({catalog:explorationCatalog,storage:null}).snapshot().totalGoals,475,'Both fixed cars remain outside the completion checklist');
 assert.deepEqual(barrysCars.map(c=>c.id),['barrys-mercedes','barrys-land-cruiser']);
 assert.equal(barrysCars.length,2,'Exactly two fixed driveway cars');
 const frozenCars=JSON.stringify(barrysCars);
@@ -40,7 +40,7 @@ for(const car of barrysCars){
  assert(Object.isFrozen(car)&&Object.isFrozen(car.p),'Fixed parking data is immutable');
  assert.equal(car.drivable,false);assert.equal(car.static,true);assert.equal(car.facing,'east');near(car.yaw,Math.PI/2,'East-facing heading',1e-12);
  assert(!fleetHomes.some(h=>h.id===car.id),'Fixed car cannot enter the drivable fleet');
- assert.equal(vehicleUnlockThreshold(car.id),0,'Fixed car has no reward unlock milestone');
+ assert.equal(vehicleUnlockStep(car.id),undefined,'Fixed car has no reward unlock milestone');
  const footprint=barrysCarFootprint(car);
  for(const p of footprint){assert(collettHouseInPolygon(...p,collettHouse.driveway.outline),'Full car stays on the driveway');count.placementSamples++;}
  for(const p of collettHouse.walk.centerline){assert(!barrysCarBlocked(...p,0,1.64,.35),'Fixed cars leave the full entry path clear');count.placementSamples++;}

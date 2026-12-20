@@ -24,6 +24,11 @@
 #galleria-window .progress-lead{font-size:16px;line-height:1.55;margin:0 0 5px}
 #galleria-window .progress-era-note{font-size:14px;color:#50635b;margin:0 0 18px}
 #galleria-window .progress-priorities{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 25px}
+#galleria-window .progress-reward-count{display:block;margin:0 0 4px;color:#50635b;font-size:14px}
+#galleria-window .progress-reward-next{padding:11px 14px;margin:8px 0 10px;border-left:4px solid var(--brand-orange,#ed863b);background:#ecefdf;color:#174b3d;font:700 16px/1.45 Arial,sans-serif;font-variant-numeric:tabular-nums}
+#galleria-window .progress-vehicle-clues,#galleria-window .progress-replay{margin-top:10px}
+#galleria-window .progress-replay-actions{display:flex;flex-wrap:wrap;gap:10px;padding:0 14px 14px}
+#galleria-window .progress-replay-message{margin:0;padding:0 14px 12px;font-size:14px;color:#7c321f}
 #galleria-window .progress-focus-card{min-width:0;padding:14px 16px;background:#ecefdf;border:1px solid #adbba7;border-top:3px solid var(--brand-orange,#ed863b);border-radius:5px}
 #galleria-window .progress-focus-label{font-size:15px;font-weight:700;line-height:1.35}
 #galleria-window .progress-focus-count{display:block;font-size:26px;line-height:1.4;margin:4px 0 7px}
@@ -57,15 +62,15 @@
 #galleria-window .progress-category-hint{font-size:14px;line-height:1.5;color:#50635b;margin:6px 0 0}
 #galleria-window .progress-save{margin:0;padding-top:14px;border-top:1px solid #c9d0bf;font-size:14px;line-height:1.5;font-weight:700;color:var(--ink,#174b3d)}
 #galleria-window .progress-new-game{margin-top:18px;padding-top:16px;border-top:1px solid #c9d0bf}
-#galleria-window .progress-new-game-open,#galleria-window .progress-new-game-actions button{min-height:44px;padding:10px 14px;border:1px solid #758b78;border-radius:4px;background:#fcf8ec;color:#174b3d;font:700 15px/1.35 Arial,sans-serif}
+#galleria-window .progress-new-game-open,#galleria-window .progress-new-game-actions button,#galleria-window .progress-replay-actions button{min-height:44px;padding:10px 14px;border:1px solid #758b78;border-radius:4px;background:#fcf8ec;color:#174b3d;font:700 15px/1.35 Arial,sans-serif}
 #galleria-window .progress-new-game-open:hover,#galleria-window .progress-new-game-cancel:hover{background:#e9ecde}
 #galleria-window .progress-new-game-confirmation{margin-top:14px;padding:16px;border:1px solid #bca17b;border-left:4px solid var(--brand-orange,#ed863b);border-radius:5px;background:#f7efdf}
 #galleria-window .progress-new-game-heading{font:700 18px/1.35 Arial,sans-serif;margin:0 0 10px}
 #galleria-window .progress-new-game-description{font-size:15px;line-height:1.5;margin:0}
 #galleria-window .progress-new-game-note{font-size:14px;line-height:1.5;color:#50635b;margin:10px 0 0}
 #galleria-window .progress-new-game-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
-#galleria-window .progress-new-game-actions .progress-new-game-confirm{background:#174b3d;border-color:#174b3d;color:#fff8e9}
-#galleria-window .progress-new-game-actions .progress-new-game-confirm:hover{background:#24614e}
+#galleria-window .progress-new-game-actions .progress-new-game-confirm,#galleria-window .progress-replay-actions .progress-replay-confirm{background:#174b3d;border-color:#174b3d;color:#fff8e9}
+#galleria-window .progress-new-game-actions .progress-new-game-confirm:hover,#galleria-window .progress-replay-actions .progress-replay-confirm:hover{background:#24614e}
 #galleria-window .progress-new-game button:disabled{cursor:default;opacity:.6}
 #galleria-window .progress-new-game-confirmation[aria-busy=true] button{cursor:wait}
 #galleria-window .progress-new-game-error{margin:12px 0 0;padding:10px 12px;border:1px solid #bb765c;border-radius:4px;background:#fff2e8;color:#7c321f;font-size:14px;line-height:1.5}

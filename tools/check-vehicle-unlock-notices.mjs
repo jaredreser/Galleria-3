@@ -46,19 +46,34 @@ const rewardIds=vehicleUnlockSteps.map(step=>step.id),early=createExplorationPro
 }});
 assert.equal(ui.enqueue(early.takeVehicleUnlocks()),0);assert.equal(ui.advance(60),false);
 for(let i=0;i<5;i++){
- early.discover('areas','early-'+i);assert(early.snapshot().percent<3);
+ early.discover('areas','early-'+i);
  assert.equal(ui.enqueue(early.takeVehicleUnlocks()),0);assert.equal(ui.advance(60),false);assert(notice.hidden);
  assert.equal(title.textContent,'');assert.equal(cue.textContent,'');assert.equal(live.textContent,'');
 }
-assert.equal(early.snapshot().percent,2);
-early.discover('areas','early-5');assert.equal(early.snapshot().percent,3);
+for(let i=0;i<89;i++)assert(!early.advanceVehicleTime(1));
+assert.equal(early.snapshot().nextVehicle.secondsLeft,1);
+assert(early.advanceVehicleTime(1));
 assert.equal(ui.enqueue(early.takeVehicleUnlocks()),1);assert(ui.advance(0));assert.equal(notice.dataset.vehicleId,'ecto-1');
-assert.equal(notice.dataset.unlockPercent,'3');ui.clear();
+assert.equal(notice.dataset.unlockSeconds,'90');ui.clear();
 const hints=vehicleUnlockSteps.map(({id})=>vehicleLocationHint(id));
 assert(hints.every(hint=>typeof hint==='string'&&hint.startsWith('Look ')&&hint.length>20));
 assert.equal(new Set(hints).size,16,'Each reward must name its own location clue');
 assert.equal(ui.enqueue([{id:'delorean'},{id:'lafd-truck-88'},{id:'angelyne-corvette'},{id:'montana-realty-van'},{id:'missing'},{id:'constructor'}]),0);
-assert.equal(ui.enqueue([...vehicleUnlockSteps,...vehicleUnlockSteps]),16,'A catch-up queue contains each newly earned reward once');
+// A reward interrupted by a long visit to the 1880s and two earned there
+// should produce one update on return, never three back-to-back popups.
+assert.equal(ui.enqueue([vehicleUnlockSteps[0]]),1);assert(ui.advance(0));
+suppliedBlock=true;assert(!ui.advance(1));
+for(const step of vehicleUnlockSteps.slice(1,3)){
+ assert.equal(ui.enqueue([step,step]),1);assert(!ui.advance(120));
+}
+suppliedBlock=false;assert(ui.advance(0));
+assert.equal(title.textContent,'3 vehicles unlocked');assert.match(cue.textContent,/Explored/);
+assert.equal(live.textContent,notice.textContent);assert.equal(notice.dataset.vehicleId,undefined);
+assert.equal(notice.dataset.unlockSeconds,undefined);assert(!ui.advance(6.1));assert(!ui.advance(6.1));
+ui.clear();
+assert.equal(ui.enqueue([...vehicleUnlockSteps,...vehicleUnlockSteps]),16);
+assert(ui.advance(.2));assert.equal(title.textContent,'16 vehicles unlocked');assert(!ui.advance(7));assert(!ui.advance(1));
+ui.clear();
 assert(notice.hidden);assert.equal(live.textContent,'');
 timeNotice.hidden=false;assert.equal(ui.advance(60),false);assert.equal(live.textContent,'');timeNotice.hidden=true;
 const blockers=[
@@ -71,12 +86,13 @@ const blockers=[
 ];
 const shown=[];
 for(const [index,step] of vehicleUnlockSteps.entries()){
- assert(ui.advance(.2));assert.equal(notice.dataset.vehicleId,step.id);assert.equal(notice.dataset.unlockPercent,String(step.percent));
+ assert.equal(ui.enqueue([step,step]),1);
+ assert(ui.advance(.2));assert.equal(notice.dataset.vehicleId,step.id);assert.equal(notice.dataset.unlockSeconds,String(step.seconds));
  assert.equal(title.textContent,vehicleUnlockMessage(step.id));assert.equal(cue.textContent,hints[index]);
  assert.equal(live.textContent,notice.textContent,'Screen-reader and visible clue must match');
  assert.equal(live.getAttribute('role'),'status');assert.equal(live.getAttribute('aria-live'),'polite');assert.equal(live.getAttribute('aria-atomic'),'true');
  assert.equal(notice.getAttribute('aria-hidden'),'true');assert.equal(doc.activeElement,focus);
- shown.push({id:step.id,percent:step.percent,message:title.textContent,hint:cue.textContent});
+ shown.push({id:step.id,seconds:step.seconds,message:title.textContent,hint:cue.textContent});
  if(index===0){
   ui.advance(1);
   for(const [block,unblock,label] of blockers){
@@ -90,7 +106,7 @@ for(const [index,step] of vehicleUnlockSteps.entries()){
 }
 assert.equal(ui.advance(60),false);assert.equal(ui.enqueue(vehicleUnlockSteps),0,'Repeated updates must not replay any displayed clue');
 ui.clear();assert(notice.hidden);assert.equal(title.textContent,'');assert.equal(cue.textContent,'');assert.equal(live.textContent,'');
-assert.equal(notice.dataset.vehicleId,undefined);assert.equal(notice.dataset.unlockPercent,undefined);
+assert.equal(notice.dataset.vehicleId,undefined);assert.equal(notice.dataset.unlockSeconds,undefined);
 assert.equal(ui.enqueue([vehicleUnlockSteps[0]]),1,'An explicit new-game clear resets this session queue');
 ui.destroy();assert.equal(root.querySelector('#vehicle-unlock-notice'),null);assert.equal(root.querySelector('#vehicle-unlock-announcement'),null);
 assert.equal(ui.enqueue(vehicleUnlockSteps),0);assert.equal(ui.advance(60),false);assert.equal(doc.activeElement,focus);
@@ -98,7 +114,7 @@ assert.equal(ui.enqueue(vehicleUnlockSteps),0);assert.equal(ui.advance(60),false
 const files=['vehicle-unlock-ui.mjs','vehicle-unlock-data.mjs','vehicle-location-data.mjs','vehicle-unlocks.mjs','exploration-progress.mjs'];
 const sourceHashes=Object.fromEntries(await Promise.all(files.map(async file=>[file,createHash('sha256').update(await readFile(new URL('../dist/'+file,import.meta.url))).digest('hex')])));
 const receipt={status:'PASS',kind:'Production UI module with a bounded Node DOM adapter',sourceHashes,
- notices:shown.length,firstPercent:shown[0].percent,lastPercent:shown.at(-1).percent,activeSeconds:VEHICLE_UNLOCK_SECONDS,
+ notices:shown.length,firstSeconds:shown[0].seconds,lastSeconds:shown.at(-1).seconds,activeSeconds:VEHICLE_UNLOCK_SECONDS,
  blockers:blockers.map(([, ,label])=>label),uniqueLandmarkClues:new Set(hints).size,quietBeforeQueue:true,quietAfterReplay:true,focusPreserved:true,shown,
  limitations:['No browser, layout engine or WebGL is used. Browser layout is verified separately.']};
 if(process.argv[2]){const output=resolve(process.argv[2]);await mkdir(dirname(output),{recursive:true});await writeFile(output,JSON.stringify(receipt,null,2)+'\n')}

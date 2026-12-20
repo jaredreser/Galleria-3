@@ -63,6 +63,9 @@ function distance(x,z,a,b){
 }
 const near=(x,z,poly,margin)=>inside(x,z,poly)||poly.some((p,i)=>distance(x,z,p,poly[(i+1)%poly.length])<margin);
 const polygon=value=>typeof value?.[0]==='number'?rect(value):value;
+// Keep the original south lawn clear during seeding. The next accepted
+// palm determines the style and ID of every subsequent tree in the Valley.
+const southLawn=rect([115,-1445,455,-1225]);
 const protectedParcels=[
  // Keep the historic and modern mall, its lower plaza, all office forecourts
  // and the parked-car collection free of newly planted trunks.
@@ -159,6 +162,9 @@ for(const {p,zone,gelsons} of candidates){
    p[0]===-221?24:p[0]===-182?9:0;
   if(shift)site=[p[0]+shift,p[1]+.06*shift];
  }
+ // Move the fan displaced by Target to the open ground south of Burbank.
+ if(zone==='northern-neighborhood'&&near(...p,northRetailSites[0].lotOutline,6))site=[387,-1335];
+ else if(near(...site,southLawn,6))continue;
  if(!originalPalmSiteClear(...site)||palms.some(t=>Math.hypot(t.p[0]-site[0],t.p[1]-site[1])<(gelsons?32:22)))continue;
  if(palmIndex===1)palmIndex++; // ID 1 belongs to the oak's companion.
  const i=oak?1:palmIndex++,style=gelsons?'fan':i%7===1?'feather':i%7===4?'date':'fan';

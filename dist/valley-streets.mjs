@@ -1,7 +1,9 @@
 import {freewayDeck,westShift} from './freeway-plan.mjs';
 import {ventura76} from './ventura-76-plan.mjs';
 import {casaDeCadillac} from './casa-de-cadillac-plan.mjs';
-import {basinRoads} from './sepulveda-basin-plan.mjs';
+import {northRetailReservedAt} from './north-retail-plan.mjs';
+import {twentyVideoReservedAt} from './twenty-video-plan.mjs';
+import {basinRoads,basinDam,basinInsideRect} from './sepulveda-basin-plan.mjs';
 import {valleyJunctions} from './valley-junctions.mjs';
 import {entranceBoards} from './valley-wayfinding.mjs';
 import {valleyLots,valleyStops,valleyPoint} from './valley-places-plan.mjs';
@@ -132,6 +134,9 @@ function streetside(at){
  // runway approach clear. Gaps in the trees open views across the basin.
  const near=(x,z,[w,n,e,s],m)=>x>w-m&&x<e+m&&z>n-m&&z<s+m;
  function reserved(x,z){
+  // Hayvenhurst's decorative row crosses the western climb. Reserve
+  // the whole embankment plus room for an overhanging fan or streetlight.
+  if(basinInsideRect(x,z,basinDam.bounds,14)||northRetailReservedAt(x,z,4)||twentyVideoReservedAt(x,z,4))return true;
   // Drivers need a clear view of the west rink sign and the lettering
   // over the hospital's drop-off, including from the opposite lane.
   if(x>vanNuysX&&x<1139&&Math.abs(z+1237)<115||

@@ -32,13 +32,13 @@ assert.equal(progress.discover('toString','atrium'),false);
 assert.equal(progress.has('areas','atrium'),true);
 assert.equal(progress.has('areas','unknown'),false);
 assert.equal(progress.has('__proto__','anything'),false);
-assert.equal(progress.snapshot().rawPercent,20,'One of two areas contributes half of 40 raw points');
-assert.equal(progress.snapshot().percent,28,'The early-discovery curve increases visible progress');
+assert.equal(progress.snapshot().rawPercent,100/17,'One of seventeen distinct goals');
+assert.equal(progress.snapshot().percent,5,'The meter always rounds down');
 
 assert.equal(progress.discover('interactions','browse-books'),true);
 const afterInteraction=progress.snapshot(),afterInteractionWrites=storage.writes;
-assert.equal(afterInteraction.rawPercent,30);
-assert.equal(afterInteraction.percent,41);
+assert.equal(afterInteraction.rawPercent,200/17);
+assert.equal(afterInteraction.percent,11);
 assert.equal(afterInteraction.totalFound,2);
 assert.equal(progress.discover('interactions','browse-books'),false,'Repeat interactions cannot earn more credit');
 assert.equal(progress.discover('interactions','unknown'),false);
@@ -57,7 +57,7 @@ assert(!progress.snapshot().categories.some(c=>c.id==='time'),'Every scored cate
 progress.discover('specialDriven','delorean');
 assert(progress.has('specialFound','delorean'),'Driving a specialty car also discovers it');
 assert.equal(progress.snapshot().counts.specialDriven.found,1);
-assert.equal(progress.snapshot().categories.find(c=>c.id==='specials').points,10);
+assert.equal(progress.snapshot().categories.find(c=>c.id==='specials').points,200/17);
 assert.equal(progress.snapshot().counts.cars.found,0,'The controller explicitly credits general driving');
 assert.equal(progress.snapshot().totalFound,4,'Found and driven are two specialty goals');
 progress.discover('cars','delorean');
@@ -82,7 +82,7 @@ for(const activeSeconds of [0,1800,1e9,-90,'999',null]){
  assert.equal(migrated.snapshot().percent,0,'Legacy playtime alone grants no progress');
  assert.equal(migrated.snapshot().totalFound,0);
  const saved=JSON.parse(legacy.getItem(legacyKey));
- assert.equal(saved.version,2);assert.equal(Object.hasOwn(saved,'activeSeconds'),false);
+ assert.equal(saved.version,3);assert.equal(Object.hasOwn(saved,'activeSeconds'),false);
 }
 const oldDiscoveries={areas:['atrium','roof'],props:['phone'],eggs:['roof-mixtape'],
  cars:['delorean'],specialDriven:['delorean'],eras:['brick'],portals:['screen']};
@@ -124,7 +124,7 @@ assert.equal(session.flush(),false);
 const quota={getItem(){return null},setItem(){throw new Error('quota')}};
 assert.equal(create({storage:quota}).snapshot().sessionOnly,true,'Write failures are reported in the snapshot');
 assert.equal(create({storage:null}).snapshot().sessionOnly,true);
-const futureRaw=JSON.stringify({version:3,activeSeconds:200,discovered:{areas:['roof']}});
+const futureRaw=JSON.stringify({version:4,activeSeconds:200,discovered:{areas:['roof']}});
 const future=memoryStorage(futureRaw),futureState=create({storage:future});
 futureState.discover('areas','atrium');futureState.discover('interactions','climb-rope');futureState.flush();
 assert.equal(futureState.snapshot().sessionOnly,true);
@@ -142,9 +142,8 @@ const finishStore=memoryStorage(),finish=create({storage:finishStore});
 complete(finish,catalog);
 assert.equal(finish.snapshot().percent,100);
 assert.equal(finish.snapshot().totalFound,17);assert.equal(finish.snapshot().totalGoals,17);
-assert.equal(finish.snapshot().categories.reduce((sum,c)=>sum+c.weight,0),100);
-assert.deepEqual(Object.fromEntries(finish.snapshot().categories.map(c=>[c.id,c.weight])),
- {areas:40,interactions:20,props:10,eggs:10,cars:5,specials:10,travel:5});
+assert(Math.abs(finish.snapshot().categories.reduce((sum,c)=>sum+c.weight,0)-100)<1e-8);
+for(const c of finish.snapshot().categories)assert.equal(c.weight,100*c.total/17);
 assert(finish.snapshot().categories.every(c=>c.progress===1));
 
 // Catalog additions retain all earlier discoveries and add only unmet goals.
@@ -184,4 +183,4 @@ assert(unlockedHomes.has('interactions',hayvenhurstRevealId),'Mailbox use surviv
 assert.deepEqual(unlockedHomes.snapshot(),homes.snapshot());
 assert.equal(unlockedHomes.discover('interactions',hayvenhurstRevealId),false,'Repeated mailbox use adds no credit');
 
-console.log('Completion journal passed: generous discovery-only progress with unchanged raw weights, interaction and visit deduplication, no clock API or state, version1 migration, preserved cassette/house/mailbox discoveries, catalog growth, immediate all-goals 100%, 99% incomplete cap, aggregate goal counts, sanitization, persistence, storage failures, and future-version protection.');
+console.log('Completion journal passed: equal credit per goal, interaction and visit deduplication, no playtime credit for completion, version1 migration, preserved cassette/house/mailbox discoveries, catalog growth, immediate all-goals 100%, 99% incomplete cap, aggregate goal counts, sanitization, persistence, storage failures, and future-version protection.');

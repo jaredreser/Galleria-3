@@ -128,7 +128,24 @@ for(const era of ['brick','photo','modern']){
  ctx.floorButtons.find(o=>o.dataset.floor==='-5').onclick();flush();
  assert.equal(ctx.mapLevel,-5);assert(!get('valley-guide').hidden);
  const area=get('valley-area'),search=get('valley-search');
- assert.equal(area.children.length,valleyDistricts.length);
+ assert.equal(area.children.length,valleyDistricts.length+2);
+ assert.deepEqual(area.children.slice(-2).map(o=>o.value),['unvisited','unread']);
+ const prev=ctx.progress.snapshot();
+ area.value='unread';area.onchange();flush();assert.equal(list.children.length,12);
+ area.value='unvisited';area.onchange();flush();assert.equal(list.children.length,entries.length);
+ assert(list.children.some(row=>row.children[1]?.textContent.includes('Walk inside the Encino market.')));
+ assert.deepEqual(ctx.progress.snapshot(),prev,'Filtering the map gives no credit');
+ ctx.progress.discover('sights','can-am');ctx.progress.discover('areas','castle-park-entrance');
+ ctx.progress.discover('areas','freeway-interchange');ctx.progress.discover('sights','galleria');
+ ctx.progress.discover('areas','twenty-video');
+ ctx.panel.close();open();
+ assert.equal(list.children.filter(row=>row.dataset.visited==='true').length,5);
+ area.value='unvisited';area.onchange();flush();assert.equal(list.children.length,entries.length-5);
+ area.value='unread';area.onchange();flush();assert.equal(list.children.length,12);
+ ctx.progress.discover('readings','story-can-am');ctx.panel.close();open();
+ area.value='unread';area.onchange();flush();assert.equal(list.children.length,11);
+ search.value='Can-Am';search.oninput();flush();assert(!list.children[0].onclick);
+ get('valley-reset').onclick();flush();ctx.progress.reset();
  for(let i=1;i<valleyDistricts.length;i++){
   area.value=String(i);area.onchange();flush();
   assert.equal(list.children.length,entries.filter(o=>o.region===i).length);

@@ -1,7 +1,7 @@
 // The journal lists public destinations and real activities. Hidden discoveries
 // stay as aggregate counts; every checklist row reflects the saved journal.
 import {createDiscoveryReward} from './discovery-reward.mjs';
-import {vehicleUnlockSteps} from './vehicle-unlocks.mjs';
+import {vehicleUnlockSteps,playTimeLabel} from './vehicle-unlocks.mjs';
 import {vehicleUnlockData} from './vehicle-unlock-data.mjs';
 import {vehicleLocationHint} from './vehicle-location-data.mjs';
 const rows=[
@@ -93,7 +93,7 @@ function createNewGameControls({content,element,onStartNewGame}){
  return {node,cancelNewGame};
 }
 
-export function createProgressUI({button,content,catalog={},regions=[],onStartNewGame}){
+export function createProgressUI({button,content,catalog={},regions=[],onStartNewGame,onRestartRewards}){
  const doc=content.ownerDocument,areas=items(catalog.areas),interactions=items(catalog.interactions);
  const element=(tag,className,value)=>{
   const node=doc.createElement(tag);
@@ -120,10 +120,10 @@ export function createProgressUI({button,content,catalog={},regions=[],onStartNe
  heading.append(totalText,element('span','progress-complete','explored'));
  const goals=element('p','progress-goals');
  overview.append(heading,goals);
- const lead=element('p','progress-lead','Visit places and try the things you find. Every goal counts once.');
- const note=element('p','progress-era-note','Some goals belong to a particular era.');
+ const lead=element('p','progress-lead','Every goal counts once. Visit every stop and open each history and story to reach 100%.');
+ const note=element('p','progress-era-note','Some stops and activities are available only in certain eras.');
  const priorities=element('div','progress-priorities'),priorityNodes=new Map();
- for(const [id,label] of [['areas','Places to visit'],['interactions','Things to try']]){
+ for(const [id,label] of [['areas','Places to visit'],['sights','Valley landmarks'],['readings','History and stories'],['interactions','Things to try']]){
   const card=element('div','progress-focus-card');card.setAttribute('data-category',id);
   const title=element('p','progress-focus-label',label),detail=element('strong','progress-focus-count'),meter=bar();
   card.append(title,detail,meter.track);priorities.append(card);
@@ -137,8 +137,8 @@ export function createProgressUI({button,content,catalog={},regions=[],onStartNe
  const vehicleRewards=section('progress-vehicle-heading','Vehicle rewards');
  const vehicleCount=element('strong','progress-reward-count'),nextVehicle=element('p','progress-reward-next');
  vehicleRewards.append(vehicleCount,nextVehicle,
-  element('p','progress-category-hint','The first special vehicle unlocks at 3% explored, then another every 3%, with all sixteen rewards available by 48%. The DeLorean, Truck 88, Angelyne’s Corvette, Montana Realty van and both rooftop cartoon cars are ready to use from the start.'),
-  element('p','progress-category-hint','Each new reward announces a nearby landmark to help you find it. The Flintstones and Jetsons cars wait on the very top deck of the north parking structure.'));
+  element('p','progress-category-hint','Earn the first four cars at 90-second intervals, then one every two minutes. Each step requires two more goals. Your time pauses here and when you’re idle.'),
+  element('p','progress-category-hint','All 16 are available after 30 minutes of active play and 32 goals. Each reward includes a clue to its location.'));
  const vehicleClues=element('details','progress-group progress-vehicle-clues'),clueSummary=element('summary','progress-group-summary');
  vehicleClues.hidden=true;
  const clueArrow=element('span','progress-disclosure','›');clueArrow.setAttribute('aria-hidden','true');
@@ -146,6 +146,27 @@ export function createProgressUI({button,content,catalog={},regions=[],onStartNe
  clueSummary.append(clueArrow,element('span','progress-group-label','Unlocked vehicle clues'),clueCount);
  const clueList=element('ul','progress-objectives progress-vehicle-clue-list'),clueRows=new Map();let clueKey='';
  vehicleClues.append(clueSummary,clueList);vehicleRewards.append(vehicleClues);
+ const replay=element('details','progress-group progress-replay');
+ const replaySummary=element('summary','progress-group-summary');
+ const arrow=element('span','progress-disclosure','›');arrow.setAttribute('aria-hidden','true');
+ replaySummary.append(arrow,element('span','progress-group-label','Replay vehicle unlocks'));
+ const replayInfo=element('p','progress-group-description','Lock the 16 reward vehicles again and restart the timer. Keep your exploration, driving records, current era and location.');
+ const actions=element('div','progress-replay-actions');
+ const cancel=element('button','progress-replay-cancel','Cancel');
+ const restart=element('button','progress-replay-confirm','Restart unlocks only');
+ cancel.type=restart.type='button';
+ const replayMessage=element('p','progress-replay-message');replayMessage.hidden=true;
+ replayMessage.setAttribute('role','status');
+ actions.append(cancel,restart);replay.append(replaySummary,replayInfo,actions,replayMessage);
+ function closeReplay(){replay.open=false;replayMessage.hidden=true}
+ cancel.addEventListener('click',()=>{closeReplay();replaySummary.focus()});
+ restart.addEventListener('click',()=>{
+  if(!replay.open||replay.hidden||content.hidden||!onRestartRewards)return;
+  const error=onRestartRewards();
+  if(error){text(replayMessage,error);replayMessage.hidden=false;return}
+  closeReplay();heading.focus({preventScroll:true});heading.scrollIntoView?.({block:'nearest'});
+ });
+ vehicleRewards.append(replay);
  const places=section('progress-places-heading','Explore by region');
  const activities=section('progress-activities-heading','Choose something to try');
  const checklistNodes=[],objectiveNodes=[];
@@ -161,24 +182,29 @@ export function createProgressUI({button,content,catalog={},regions=[],onStartNe
   for(const entry of entries){
    const row=element('li','progress-objective'),body=element('div','progress-objective-body');
    row.setAttribute('data-goal',entry.id);row.setAttribute('data-category',group);
-   body.append(element('span','progress-objective-label',entry.label));
+   const title=element('span','progress-objective-label',entry.requiresEgg?'Valley tribute':entry.label);
+   body.append(title);
    const era=erasFor(entry);
    if(era)body.append(element('span','progress-objective-era',era));
    if(entry.hint)body.append(element('p','progress-objective-hint',entry.hint));
    const status=element('span','progress-objective-status');
    row.append(body,status);list.append(row);
-   objectiveNodes.push({row,status,group,id:entry.id,requires:entry.requires});
+   objectiveNodes.push({row,status,group,entry,title});
   }
   details.append(list);parent.append(details);
   checklistNodes.push({detail,group,ids:entries.map(entry=>entry.id)});
  }
- const sights=items(catalog.sights);
- const bonus=section('progress-bonus-heading','Valley landmarks');
- bonus.hidden=!sights.length;
- const bonusCount=element('strong','progress-bonus-count');
- bonus.append(bonusCount,element('p','progress-category-hint','Drive or walk past a landmark for extra credit. Each stop counts once across all eras. Complete the regular goals to reach 100%.'));
+ const sights=items(catalog.sights),readings=items(catalog.readings);
+ const landmarks=section('progress-landmarks-heading','Valley landmarks');
+ landmarks.hidden=!sights.length;
+ landmarks.append(element('p','progress-category-hint','Walk or drive past each landmark. Each address counts once across eras. The final group gives directions to storefronts without a Maps shortcut.'));
+ const stories=section('progress-stories-heading','History and stories');
+ stories.hidden=!readings.length;
+ checklist(stories,'readings','history','Galleria and Los Encinos','Open each history at its location.',readings.filter(o=>o.section==='history'));
+ checklist(stories,'readings','landmarks','Street stories','Select Unread street stories in Maps. At a stop, choose Read about, press Space on foot or I in a vehicle.',readings.filter(o=>o.section==='landmarks'));
+ checklist(stories,'readings','tributes','Valley tributes','Look closely at a display, then open its story. Found tributes are also in the visitor guide.',readings.filter(o=>o.section==='tributes'));
  for(const district of new Set(sights.map(s=>s.district))){
-  checklist(bonus,'sights',district,district,'',sights.filter(s=>s.district===district));
+  checklist(landmarks,'sights',district,district,'',sights.filter(s=>s.district===district));
  }
  const groupedAreas=new Set();
  for(const region of items(regions)){
@@ -202,29 +228,35 @@ export function createProgressUI({button,content,catalog={},regions=[],onStartNe
  discoveries.append(list);
  const saved=element('p','progress-save');saved.setAttribute('role','status');
  const newGame=createNewGameControls({content,element,onStartNewGame});
- content.replaceChildren(overview,lead,note,vehicleRewards,priorities,places,bonus,activities,discoveries,saved,newGame.node);
+ content.replaceChildren(overview,lead,note,vehicleRewards,priorities,places,landmarks,stories,activities,discoveries,saved,newGame.node);
 
  // Update text and state in place. Only newly earned vehicle clues add rows;
  // open disclosures, their scroll position and focus survive regular repaints.
  function render(snapshot={}){
   const complete=percent(snapshot.percent),counts=snapshot.counts||{};
   const byId=new Map(items(snapshot.categories).map(category=>[category.id,category]));
-  const found={sights:new Set(items(snapshot.discovered?.sights)),areas:new Set(items(snapshot.discovered?.areas)),interactions:new Set(items(snapshot.discovered?.interactions))};
-  const fallbackGoals=areas.length+interactions.length+items(catalog.props).length+items(catalog.eggs).length+
+  const found=Object.fromEntries(['areas','interactions','sights','readings','eggs'].map(id=>[id,new Set(items(snapshot.discovered?.[id]))]));
+  const fallbackGoals=areas.length+sights.length+readings.length+interactions.length+items(catalog.props).length+items(catalog.eggs).length+
    items(catalog.cars).length+items(catalog.specials).length*2+items(catalog.eras).length+items(catalog.portals).length;
   const totalGoals=Math.floor(finite(snapshot.totalGoals??fallbackGoals));
   const totalFound=Math.min(totalGoals,Math.floor(finite(snapshot.totalFound)));
   text(buttonText,`Explored ${complete}%`);
   attr(button,'aria-label',`Open exploration journal, ${complete} percent explored`);
   fill(buttonBar.value,complete);text(totalText,`${complete}%`);
-  text(bonusCount,`${found.sights.size} of ${sights.length} bonus stops visited`);
   text(goals,`${totalFound} of ${totalGoals} goals complete`);
   const unlockedVehicles=new Set(items(snapshot.unlockedVehicles));
   const earnedSteps=vehicleUnlockSteps.filter(step=>unlockedVehicles.has(step.id)),unlockedCount=earnedSteps.length;
-  const nextReward=vehicleUnlockSteps.find(step=>!unlockedVehicles.has(step.id));
+  const nextReward=snapshot.nextVehicle??vehicleUnlockSteps.find(step=>!unlockedVehicles.has(step.id));
+  replay.hidden=!onRestartRewards||!unlockedCount;
   text(vehicleCount,`${unlockedCount} of ${vehicleUnlockSteps.length} rewards unlocked`);
   const nextName=nextReward?vehicleUnlockData[nextReward.id]:null;
-  text(nextVehicle,nextReward?`Next: ${nextName.name} (${nextName.year}) at ${nextReward.percent}% explored.`:'Your full vehicle collection is unlocked.');
+  if(nextName){
+   const left=nextReward.goalsLeft??Math.max(0,nextReward.goals-totalFound),seconds=nextReward.secondsLeft??nextReward.interval;
+   const remaining=[];
+   if(seconds)remaining.push(playTimeLabel(seconds)+' of active play');
+   if(left)remaining.push(left+' more goal'+(left===1?'':'s'));
+   text(nextVehicle,`Next up · ${nextName.name} (${nextName.year}) · ${remaining.join(' and ')||'Ready when you resume'}`);
+  }else text(nextVehicle,'Your full vehicle collection is unlocked.');
   const nextClueKey=earnedSteps.map(step=>step.id).join('|');
   if(nextClueKey!==clueKey){
    clueKey=nextClueKey;
@@ -242,7 +274,7 @@ export function createProgressUI({button,content,catalog={},regions=[],onStartNe
    if(!unlockedCount)vehicleClues.open=false;
   }
   for(const [id,nodes] of priorityNodes){
-   const category=byId.get(id),entries=id==='areas'?areas:interactions;
+   const category=byId.get(id),entries=items(catalog[id]);
    text(nodes.detail,count(counts[id]||category,entries.length));
    fill(nodes.fill,finite(category?.progress)*100);
   }
@@ -251,10 +283,12 @@ export function createProgressUI({button,content,catalog={},regions=[],onStartNe
    text(detail,`${completed} / ${ids.length}`);
    attr(detail,'aria-label',`${completed} of ${ids.length} complete`);
   }
-  for(const {row,status,group,id,requires} of objectiveNodes){
-   const done=found[group].has(id),locked=!!requires&&!found.interactions.has(requires);
+  for(const {row,status,group,entry,title} of objectiveNodes){
+   const {id,requires,requiresEgg}=entry,done=found[group].has(id);
+   const locked=requiresEgg?!found.eggs.has(requiresEgg):!!requires&&!found.interactions.has(requires);
+   if(requiresEgg)text(title,locked?'Valley tribute':entry.label);
    attr(row,'data-complete',String(done&&!locked));attr(row,'data-locked',String(locked));
-   text(status,locked?'Hidden':done?'Done':group==='interactions'?'To try':'To visit');
+   text(status,locked?requiresEgg?'To find':'Hidden':group==='readings'?done?'Read':'Unread':done?'Done':group==='interactions'?'To try':'To visit');
   }
   for(const [id] of rows){
    const category=byId.get(id),nodes=categoryNodes.get(id);
@@ -269,5 +303,5 @@ export function createProgressUI({button,content,catalog={},regions=[],onStartNe
   reward.update(snapshot);
  }
  render();
- return {render,cancelNewGame:newGame.cancelNewGame};
+ return {render,cancelNewGame(options){closeReplay();return newGame.cancelNewGame(options)}};
 }

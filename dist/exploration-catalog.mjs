@@ -7,6 +7,7 @@ import {modernPlaces} from './modern-galleria-plan.mjs';
 import {isOnMallRoof} from './roof-walk.mjs';
 import {northGarageBounds,northRoofLaunch} from './north-parking.mjs';
 import {trailArrival} from './ventura-trail.mjs';
+import {wildernessGeneralStore} from './wilderness-plan.mjs';
 import {wildernessHeightAt,wildernessObstacle} from './wilderness.mjs';
 import {freewayDeck,footPassage,westPoint} from './freeway-plan.mjs';
 import {animationStudio,animationStudioDiscoveries,insideAnimationStudio} from './animation-studio-plan.mjs';
@@ -35,11 +36,12 @@ import {courtyardApartments} from './courtyard-apartments-plan.mjs';
 import {vanNuysAirport} from './van-nuys-airport-plan.mjs';
 import {basinStops} from './sepulveda-basin-plan.mjs';
 import {genestaPark,genestaParkContains} from './genesta-park-plan.mjs';
-import {northRetailStops} from './north-retail-plan.mjs';
+import {northRetailSites,northRetailStops} from './north-retail-plan.mjs';
 import {neighborhoodRetailStops} from './neighborhood-infill-plan.mjs';
 import {valleyCollegeStops} from './valley-college-plan.mjs';
 import {fashionSquareStops,fashionSquareInside} from './fashion-square-plan.mjs';
-import {makeValleyDiscoveries,forEachNearbySight} from './valley-discoveries.mjs';
+import {approachHints,makeValleyDiscoveries,forEachNearbySight} from './valley-discoveries.mjs';
+import {valleyStories} from './valley-stories.mjs';
 import {valleyTributes} from './valley-tributes.mjs';
 import {liberaceHouse} from './liberace-house-plan.mjs';
 import {hayvenhurstEstate,insideHayvenhurstGallery} from './hayvenhurst-estate-plan.mjs';
@@ -50,7 +52,66 @@ const byId=new Map([...places,...modernPlaces].map(place=>[place.id,place]));
 const heightOf=place=>place.height??(place.level||0)*RISE;
 const area=(id,label,place,eras,radius)=>({id,label,eras,p:place.p,height:heightOf(place),radius});
 const at=(id,label,placeId,eras,radius)=>({...area(id,label,byId.get(placeId),eras,radius),placeId});
+const retailDoors=new Map([...northRetailSites,twentyVideo].map(s=>[s.id,s.discoveryPoint]));
 const garageCenter=[(northGarageBounds[0]+northGarageBounds[2])/2,-114];
+// Use the actual floor and era-specific approach for each storefront,
+// including counters that moved in 1990. Existing browsable rooms already
+// have a separate, required interaction inside each shop.
+function stops(group,eras,radius,list){
+ return list.map(([id,hint,only=eras,label=byId.get(id).name])=>({
+  ...at(id,label,id,only,radius),group,hint
+ }));
+}
+const extraAreas=[
+ ...stops('classic-stops',classic,3.5,[
+  ['lower-plaza','Take the stairs below the atrium.'],
+  ['peye-mcflys','Lower Plaza, near the parking entrances.'],
+  ['slavicks-plaza','Level 1, above the Lower Plaza.'],
+  ['ritz-camera','Level 1, near the north end of the atrium.'],
+  ['simply-italian','Level 2, on the way to Robinson’s.'],
+  ['perrys-pizza','Level 3, in the original food court.',['brick']],
+  ['orange-julius','Level 3, in the food court.'],
+  ['chipyard','Level 3, near the theater.'],
+  ['may-north-entrance','Look along the south edge of the north parking structure.']
+ ]),
+ ...stops('modern-stops',['modern'],4.5,[
+  ['modern-cheesecake','Across from Tower Records.'],
+  ['modern-dsw','On the middle floor of the circular gallery.'],
+  ['modern-pacific-16','On the upper level of the cinema rotunda.'],
+  ['modern-fitness','At the north end of the rotunda.'],
+  ['modern-ben-jerrys','Off the ground-floor promenade.'],
+  ['modern-burke-williams','Continue north from Ben & Jerry’s.'],
+  ['modern-starbucks','In the northern office courts.'],
+  ['modern-robeks','Continue north from Starbucks.'],
+  ['modern-north-court','Take the elevated path toward the north garage.']
+ ]),
+ ...stops('nearby',developed,10,[
+  ['hayvenhurst-corners','Look south at the Ventura intersection.'],
+  ['encino-mcdonalds','Ventura, west of IHOP.',developed,'McDonald’s on Ventura'],
+  ['encino-ihop','Ventura, between McDonald’s and the freeway.'],
+  ['rubins-red-hot','South side of Ventura near the 405.'],
+  ['valley-office-plaza','South of the intersection at Sepulveda.'],
+  ['valley-center','Look east across Sepulveda from the mall.'],
+  ['mcgees-storage','Ventura, just west of La Frite.'],
+  ['ventura-76','At Ventura and Van Nuys.',developed,'76 at Ventura and Van Nuys'],
+  ['mobil-station','South of Ventura on Sepulveda.',developed,'Mobil on south Sepulveda'],
+  ['imperial-tower','On Sepulveda, north of the mall.'],
+  ['motor-inn-777','Continue north on Sepulveda toward the freeway.']
+ ]),
+ ...stops('parks',developed,15,[['airport-runway','Turn in from the airport side of Hayvenhurst.']]),
+ ...stops('routes',developed,15,[
+  ['balboa-river-bridge','Follow Balboa north of Burbank.'],
+  ['basin-connector-bridge','Cross the channel on Burbank, east of Hayvenhurst.'],
+  ['van-nuys-bridge','Drive north on Van Nuys from Ventura.']
+ ]),
+ ...[
+  ['valley-general-store','General store',wildernessGeneralStore.approach,6,'Walk east from the trail marker to the porch.'],
+  ['windpump','Wind pump and wagon',[319,555],14,'Continue east on the trail past the store.'],
+  ['sheep-pasture','Rancho Los Encinos pasture',[-1196,559],14,'Follow the trail west to the sheep by the adobe.'],
+  ['valley-wheat','Valley wheat fields',[815,-1440],47,'Travel back from the part of Burbank between Sepulveda and Van Nuys.'],
+  ['seasonal-wash','Seasonal wash',[-1168,-2030],28,'Travel back near Lake Balboa, before the lake was built.']
+ ].map(([id,label,p,radius,hint])=>({...area(id,label,{p,height:0},['wilderness'],radius),group:'wilderness',hint}))
+];
 const areas=[
  at('classic-atrium','Classic atrium','atrium',classic,8),
  at('classic-gallery','Second-floor galleries','gallery',classic,7),
@@ -109,7 +170,8 @@ const areas=[
  ...valleyCollegeStops.map(stop=>area(stop.id,stop.name,stop,developed,11)),
  ...fashionSquareStops.map(stop=>({...area(stop.id,stop.name,stop,developed,11),...(stop.outdoor===false?{contains:fashionSquareInside}:{})})),
  area('ventura-trail','1880s Ventura trail',trailArrival,['wilderness'],12),
- area('oak-grove','1880s oak landscape',{p:[120,490],height:0},['wilderness'],25)
+ area('oak-grove','1880s oak landscape',{p:[120,490],height:0},['wilderness'],25),
+ ...extraAreas
 ];
 const props=movieStops.filter(stop=>stop.id!=='time-machine');
 const specialIndices=fleetHomes.flatMap((home,index)=>home.id||home.profile==='DeLorean'?[index]:[]);
@@ -122,6 +184,9 @@ const regionDefinitions=[
  {id:'galleria',label:'Galleria through the decades',description:'Explore the classic mall and its open-air 2000s spaces.',areas:[
   'classic-atrium','classic-gallery','food-court','time-out','pacific-four','robinsons','mall-roof','raised-promenade',
   'tower-records-interior','fountain-plaza','glass-promenade','retail-court','cinema-gallery','garden-court','pf-changs-horse']},
+ {id:'classic-stops',label:'Classic storefronts and Lower Plaza',description:'Check the counters, windows and entrances on each floor.',areas:[]},
+ {id:'modern-stops',label:'Open-air Galleria',description:'Follow the promenade and visit all three levels of the rotunda.',areas:[]},
+ {id:'nearby',label:'Around Ventura and Sepulveda',description:'Walk or drive past these neighborhood landmarks.',areas:[]},
  {id:'neighborhoods',label:'Valley neighborhoods',description:'Follow the residential approaches, gardens and neighborhood landmarks.',areas:[
   'courtyard-marriott','fire-station-88','sepulveda-apartments','hayvenhurst-house','hayvenhurst-ranch','hayvenhurst-end-house',
   'eastern-house','airport-house','newcastle-towers','courtyard-apartments']},
@@ -141,22 +206,25 @@ const regionDefinitions=[
 ];
 export const explorationRegions=entries(regionDefinitions.map(({id,label,description})=>Object.freeze({id,label,description})));
 const areaRegions=new Map(regionDefinitions.flatMap(region=>region.areas.map(id=>[id,region.id])));
+for(const {id,group} of extraAreas)areaRegions.set(id,group);
 const interaction=(id,label,hint,eras,section='activities')=>Object.freeze({id,label,hint,section,eras:entries([...eras])});
 const shopInteractions=retailRooms.map(room=>{
  const eras=room.finish?[room.finish]:classic;
  const names=[...new Set(eras.map(era=>suiteName(room.id,era)))];
  return interaction('browse-'+room.id,'Browse '+names.join(' / '),'Enter the shop and choose Browse shelves.',eras,'shops');
 });
+// Story and tribute IDs can coincide (Sound City). Opening either card
+// counts only that text, separately from finding its address or object.
+export const readingId=card=>card.landmark?'story-'+card.id:
+ card.id==='los-encinos-history'?'read-los-encinos':card.discovery;
 export const explorationCatalog=Object.freeze({
- areas:entries(areas.map(({id,label,eras})=>Object.freeze({id,label,region:areaRegions.get(id),eras:entries([...eras]),
+ areas:entries(areas.map(({id,label,eras,hint=approachHints[id]})=>Object.freeze({id,label,region:areaRegions.get(id),eras:entries([...eras]),
+  ...(hint?{hint}:{}),
   ...(hayvenhurstHouseIds.includes(id)?{requires:hayvenhurstRevealId,hint:'Open the mailbox at the southern end of Hayvenhurst to reveal this home.'}:{})}))),
  sights:entries(makeValleyDiscoveries(areas)),
  interactions:entries([
   ...shopInteractions,
   interaction('browse-electronics','Browse Robinson’s electronics','At the electronics counter, choose Browse shelves.',classic,'shops'),
-  interaction('read-galleria-history','Read the Galleria history','Find the history wall and open its story.',classic),
-  interaction('read-valley-story','Read a Valley story','Walk to a landmark such as Can-Am Studios or a tribute display and choose Read about.',[...developed,'wilderness']),
-  interaction('read-los-encinos','Read the Los Encinos history','Follow the trail north from Ventura and read either park sign.',[...developed,'wilderness']),
   interaction('greet-protector','Greet Protector 101','Approach the robot at Incredible Machine and choose Greet the bot.',classic),
   interaction('window-seat','Sit at the window booth','Find the McDonald’s window booth and choose Sit at window.',classic),
   interaction('ride-glass-lift','Ride the glass elevator','Step into the mall elevator and ride to another floor.',classic),
@@ -164,6 +232,12 @@ export const explorationCatalog=Object.freeze({
   interaction('climb-gym-rope','Climb a gymnastics rope','Mount either northwest rope and climb at least one metre.',developed),
   interaction('car-music','Change the car’s music','Find the rooftop mixtape, then choose Next song while driving.',[...developed,'wilderness']),
   interaction(hayvenhurstRevealId,'Open the Hayvenhurst mailbox','Walk to the mailbox at the southern end of Hayvenhurst and press Space to reveal the house on the east side.',developed)
+ ]),
+ readings:entries([
+  interaction('read-galleria-history','Sherman Oaks Galleria','Open the history wall in the classic mall.',classic,'history'),
+  interaction('read-los-encinos','Los Encinos State Historic Park','Follow the trail north from Ventura and read either park sign.',[...developed,'wilderness'],'history'),
+  ...valleyStories.map(t=>interaction(readingId(t),t.title,t.connection,developed,'landmarks')),
+  ...valleyTributes.map(t=>Object.freeze({...interaction(readingId(t),t.title,t.clue,t.eras,'tributes'),requiresEgg:t.discovery}))
  ]),
  props:entries(props.map(({id,name})=>entry(id,name))),
  cars:entries(fleetHomes.map((home,index)=>entry(vehicleProgressId(home,index),home.name))),
@@ -222,14 +296,24 @@ export function createExplorationObserver(progress){
   if(!state||!eras.has(state.era)||![state.gx,state.gz,state.height].every(Number.isFinite))return false;
   let changed=false;
   const record=(group,id)=>{if(progress.discover(group,id))changed=true};
-  forEachNearbySight(state.gx,state.gz,state.height,state.era,id=>{
-   if(!progress.has('sights',id))record('sights',id);
+  // A single view at a busy intersection must not complete every shop
+  // across the street. Keep the nearest stop even if it was already found.
+  let closest,best=Infinity;
+  forEachNearbySight(state.gx,state.gz,state.height,state.era,(id,d2)=>{
+   if(d2<best){best=d2;closest=id}
   });
+  if(closest&&!progress.has('sights',closest))record('sights',closest);
   for(const zone of areas){
    if(progress.has('areas',zone.id)||!zone.eras.includes(state.era))continue;
    if(hayvenhurstHouseIds.includes(zone.id)&&!progress.has('interactions',hayvenhurstRevealId))continue;
    if(zone.contains&&!zone.contains(state.gx,state.gz,state.height))continue;
    if(zone.roof){if(isOnMallRoof(state.gx,state.gz,state.height))record('areas',zone.id);continue}
+   // Also recognize the entrance of a large parking lot. It may be well
+   // beyond the radius of the public viewpoint on the opposite curb.
+   const door=retailDoors.get(zone.id);
+   if(door&&Math.abs(state.height)<.34&&distance(state.gx,state.gz,door)<5&&clearPath(state,door,0)){
+    record('areas',zone.id);continue;
+   }
    const pose=zone.placeId?placeForEra(byId.get(zone.placeId),state.era):zone;
    const height=zone.placeId?heightOf(pose):zone.height;
    if(Math.abs(state.height-height)>.34||distance(state.gx,state.gz,pose.p)>zone.radius)continue;

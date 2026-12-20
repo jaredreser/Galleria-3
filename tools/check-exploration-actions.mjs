@@ -7,7 +7,7 @@ import {createHash} from 'node:crypto';
 import vm from 'node:vm';
 import {createCarMixtape} from '../dist/car-mixtape.mjs';
 import {createTributeReader} from '../dist/tribute-reader.mjs';
-import {explorationCatalog} from '../dist/exploration-catalog.mjs';
+import {explorationCatalog,readingId} from '../dist/exploration-catalog.mjs';
 import {boothSeat,boothApproach,atWindowBooth} from '../dist/window-booth.mjs';
 import {gymRopePlan} from '../dist/gymnastics-plan.mjs';
 import {valleyTributes} from '../dist/valley-tributes.mjs';
@@ -25,7 +25,7 @@ const foundation=flowSource.slice(0,flowSource.indexOf(boundary))
 const {harness,controller,source}=await import('data:text/javascript;base64,'+Buffer.from(foundation+'\nexport {harness,controller,source};').toString('base64'));
 const checks=[],pass=name=>checks.push(name);
 let productionFrames=0,physicalShopCases=0;
-const interactions=h=>h.ctx.progress.snapshot().discovered.interactions;
+const interactions=h=>{const {interactions,readings}=h.ctx.progress.snapshot().discovered;return [...interactions,...readings]};
 const none=(h,label)=>assert.deepEqual(interactions(h),[],label);
 const found=(h,id,label=id)=>assert(h.ctx.progress.has('interactions',id),label);
 const stable=(h,act,label)=>{
@@ -40,7 +40,7 @@ const single=(h,id)=>assert.deepEqual(interactions(h),[id]);
 function setup({ready=true,era='photo'}={}){
  const h=harness(),e=h.ctx;
  e.ready=ready;e.document.hidden=false;setEra(h,era);
- Object.assign(e,{boothSeat,atWindowBooth,createCarMixtape,createTributeReader,explorationCatalog,valleyTributes,nearbyLosEncinosStory,nearbyValleyStory,
+ Object.assign(e,{boothSeat,atWindowBooth,createCarMixtape,createTributeReader,explorationCatalog,readingId,valleyTributes,nearbyLosEncinosStory,nearbyValleyStory,
   bikeAction:null,nearbyLockedCar:()=>null,carNearby:-1,
   glassLiftDistance:0,nextTributeSample:0,lastTributeView:'',
   prevTime:0,lastArcadeFrame:-1,pendingDamageShadow:false,nextDamageShadow:0,cinemaSlideshow:null,
@@ -60,7 +60,7 @@ function setup({ready=true,era='photo'}={}){
  e.renderHistory=()=>{h.calls.historyRenders=(h.calls.historyRenders||0)+1};
  // Observer, persistence and scoring have their own focused checks. Frame
  // tests here retain the real visibility guard and action-motion branches.
- e.updateProgress=()=>{};
+ e.updateProgress=()=>{};e.advancePlay=()=>{};
  const additions=['recordInteraction','nearbyBrowseShop','atHistoryWall','changeBoothSeat','storyUsesInfoKey','activateNearbyTribute','updateTributePrompt','tick'];
  vm.runInContext(additions.map(name=>controller(name)).join('\n'),e,{filename:'exploration-action-controllers.mjs'});
  const tributeBinding=source.match(/^const tributeReader=createTributeReader\([\s\S]+?^\}\);/m)?.[0];
@@ -164,7 +164,7 @@ for(const era of ['brick','photo','modern']){
  e.bikeAction='';assert(!e.storyUsesInfoKey());e.activateNearbyTribute();
  assert(e.panel.open&&!h.get('tribute-content').hidden);
  assert.equal(h.get('tribute-story').textContent,valleyStory('can-am').body);
- single(h,'read-valley-story');
+ single(h,'story-can-am');
  assert(e.progress.has('sights','can-am'));
  assert(!e.progress.snapshot().discovered.eggs.some(id=>id.startsWith('tribute-')));
  e.panel.close();stable(h,()=>e.activateNearbyTribute(),'Rereading a landmark');
@@ -176,7 +176,7 @@ for(const era of ['brick','photo','modern']){
  const h=setup(),e=h.ctx,tribute=e.valleyTributes.find(t=>t.eras.includes('photo'));
  e.model.tributes.find=()=>tribute;e.activateNearbyTribute();
  assert(e.panel.open&&!h.get('tribute-content').hidden);
- assert.equal(h.get('tribute-story').textContent,tribute.body);single(h,'read-valley-story');
+ assert.equal(h.get('tribute-story').textContent,tribute.body);single(h,tribute.discovery);
  e.panel.close();stable(h,()=>e.activateNearbyTribute(),'Rereading a Valley story');
  pass('A successful physical Valley-story reading awards once');
 }
@@ -213,7 +213,7 @@ for(const scenario of ['none','stale-prompt','failed-open','wilderness','fallbac
  const entries=h.get('tribute-list').children.map(row=>row.children[0]);
  const savedStory=entries.find(entry=>entry.textContent===tribute.title&&entry.tag==='button');
  assert(savedStory,'A previously discovered tribute has a real saved-story button');savedStory.onclick();
- assert.equal(h.get('tribute-story').textContent,tribute.body);single(h,'read-valley-story');
+ assert.equal(h.get('tribute-story').textContent,tribute.body);single(h,tribute.discovery);
  stable(h,()=>savedStory.onclick(),'Rereading a saved story adds no credit');
  assert(entries.some(entry=>entry.tag==='span'&&!entry.onclick),'Unknown stories remain unrevealed');
  pass('Reading a discovered story from the Visitor Guide awards once');
@@ -421,12 +421,13 @@ for(const scenario of ['locked','not-driving','failed-play','one-track','fallbac
  pass('Car music rejects '+scenario+' credit');
 }
 
-assert.equal(explorationCatalog.interactions.length,23,'Thirteen collections, nine activities including Los Encinos history, and the mailbox action are catalogued');
+assert.equal(explorationCatalog.interactions.length,20,'Thirteen collections, six other activities and the mailbox');
+assert.equal(explorationCatalog.readings.length,48,'Every history and card has its own goal');
 assert(explorationCatalog.interactions.some(item=>item.id==='open-hayvenhurst-mailbox'),'The new mailbox objective has its separate production-controller check');
 const files=['walk.mjs','vehicle-unlocks.mjs','exploration-progress.mjs','exploration-catalog.mjs','tribute-reader.mjs','car-mixtape.mjs','gymnastics-rope.mjs'];
 const sourceHashes=Object.fromEntries(await Promise.all(files.map(async name=>[name,createHash('sha256').update(await readFile(new URL('../dist/'+name,import.meta.url))).digest('hex')])));
 const result={release:163,status:'PASS',checks:checks.length,physicalShopCases,productionFrames,
- actualActionControllers:true,actualFrameLoop:true,uniqueActionObjectives:21,
+ actualActionControllers:true,actualFrameLoop:true,uniqueActionObjectives:19,readingObjectives:explorationCatalog.readings.length,
  catalogActionObjectives:explorationCatalog.interactions.length,mailboxCoverage:'tools/check-hayvenhurst-mailbox.mjs',
  meaningfulActionsOnly:true,repeatCredit:false,hiddenAndFallbackCredit:false,details:checks,sourceHashes};
 if(process.argv[2])await writeFile(process.argv[2],JSON.stringify(result,null,2)+'\n');

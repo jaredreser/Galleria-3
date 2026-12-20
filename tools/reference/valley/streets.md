@@ -14,7 +14,7 @@ The game stores the sign outlines in `drive-in-artwork.mjs`. The painters in `dr
 
 ## South on Sepulveda
 
-Start with stop 60 at the northwest corner of Victory. Pass the red sign across the street and continue south on the west side of Sepulveda. Wendy’s and its drive-through come first. The blue roof and tall glass lobby at 127 mark LA Fitness on the former Wendy’s parcel. The [club photograph](https://commons.wikimedia.org/wiki/File:LA_Fitness_building.jpg) informed the entrance, with a rounded brick front and the name in raised white letters. The flags at 100 mark Continental Coin & Jewelry at Burbank. At Balboa and Burbank, a doubles court now occupies the former game parcel.
+Find **60 · 20 / 20 Video** on the northeast corner of Victory. Across the intersection to the southwest, pass the red **106 · Jack in the Box** sign and continue south along the west side of Sepulveda. **62 · Wendy’s** and its drive-through come first. The blue roof and tall glass lobby at **127 · LA Fitness** are next. The [club photograph](https://commons.wikimedia.org/wiki/File:LA_Fitness_building.jpg) informed the entrance, with a rounded brick front and the name in raised white letters. Look for **19 · Target** across from Costco, then the flags at **100 · Continental Coin & Jewelry** on the northwest corner of Burbank. At Balboa and Burbank, a doubles court now occupies the former game parcel.
 
 ## Sightlines
 

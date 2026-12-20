@@ -52,6 +52,7 @@ add('van-nuys-city-hall','Van Nuys City Hall','Sylvan Street · 1932–33',
  'The building locals call Van Nuys City Hall is a branch of Los Angeles city government. Built in 1932 and 1933, the Van Nuys Municipal Building gave residents a place to take care of city business in the Valley.\n\nFind the arched doorway and follow the pale ribs up the eight-story tower. The dark vertical windows make it easy to distinguish from the broad courthouse nearby.',
  ['Pacific Coast Architecture Database · Municipal Building','https://pcad.lib.washington.edu/building/4425/']);
 
+export const valleyStories=Object.freeze([...stories.values()]);
 export const valleyStory=id=>stories.get(id);
 export function nearbyValleyStory(x,z,height,era){
  let nearest=null,best=Infinity;

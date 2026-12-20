@@ -28,7 +28,7 @@ const sites=[hayvenhurstRanch,twentyVideo];
 const ids=sites.map(s=>s.id);
 assert(hayvenhurstRanch.building[2]<hayvenhurstRoad.centerX&&hayvenhurstHouse.building[0]>hayvenhurstRoad.centerX,'The new east-facing ranch is across the street from the existing house');
 assert.equal(hayvenhurstRanch.facing,'east');
-assert(twentyVideo.building[3]<victoryZ&&twentyVideo.building[0]>balboaX,'Video shop is northeast of Balboa and Victory');
+assert(twentyVideo.building[3]<victoryZ&&twentyVideo.building[0]>539,'Video shop is northeast of Sepulveda and Victory');
 assert.equal(twentyVideo.closed,true);
 for(const site of sites){
  const [w,n,e,s]=site.bounds,[rw,rn,re,rs]=regionalBounds;

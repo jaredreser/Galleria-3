@@ -60,7 +60,7 @@ export function buildTwentyVideo({material,box,panel,shape,add,at,canvasMap,snow
  }
  panel([parking[0],parking[1]],[parking[2],parking[1]],.031,.01,.07,paint);
  const [ex,ez]=site.entrance;
- for(let x=ex+6;x<site.lot[2]-2;x+=3.5)slab([x,ez-4,x+1.7,ez+4],.035,.008,paint);
+ for(let x=ex-6;x>site.lot[0]+2;x-=3.5)slab([x-1.7,ez-4,x,ez+4],.035,.008,paint);
  for(const physical of site.solids){
   if(physical.kind==='building'){
    // Keep the top cap in a separate material without overlapping coplanar
@@ -88,13 +88,13 @@ export function buildTwentyVideo({material,box,panel,shape,add,at,canvasMap,snow
   const offset=(sign.depth/2+.007)/M,p=[sign.p[0]+sign.normal[0]*offset,sign.p[1]+sign.normal[1]*offset];
   art(p,sign.bottom+sign.height/2,sign.width-.035,sign.height-.005,sign.yaw,[0,1-144/512,1,1]);
  }
- const front=(v,y,width,height,depth,m,offset=.04)=>box([e+offset/M,cz-v/M],y,depth,height,width,m);
+ const front=(v,y,width,height,depth,m,offset=.04)=>box([w-offset/M,cz+v/M],y,depth,height,width,m);
  for(const [a,b] of [[-9.5,-2],[2,9.5]])front((a+b)/2,2.04,b-a,2.96,.035,glass);
  front(0,1.51,2.6,2.94,.035,glass);
  for(const v of [-9.5,-7,-4.5,-2,-1.3,0,1.3,2,4.5,7,9.5])front(v,2.04,.065,3.04,.055,navy,.065);
  for(const y of [.54,3.54])front(0,y,19,.065,.055,navy,.065);
  for(const v of [-.35,.35])front(v,1.19,.045,.36,.065,metal,.10);
- for(const [i,v] of [-7.3,-4.6,4.6,7.3].entries())art([e+.084/M,cz-v/M],2.05,1.25,1.8,Math.PI/2,[i/4,0,(i+1)/4,1-144/512]);
+ for(const [i,v] of [-7.3,-4.6,4.6,7.3].entries())art([w-.084/M,cz+v/M],2.05,1.25,1.8,-Math.PI/2,[i/4,0,(i+1)/4,1-144/512]);
  // A closed return slot beside the closed doors adds a recognizable video
  // rental detail without suggesting a playable interior or new action.
  front(1.63,1.16,.48,.34,.11,metal,.07);

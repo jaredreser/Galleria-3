@@ -28,13 +28,12 @@ assert.equal(legacy.length,25);
 // sites. Reader positions and approaches are tested in the world below.
 const stories=valleyTributes.map(({build,p,readerPoint,walkRoute,...entry})=>entry);
 // The address in the video-store clue follows the relocated shop. Verify
-// the east-facing display and new directions, then compare the original
+// the west-facing display and new directions, then compare the original
 // digest using its v7 approach and landmark sentence.
 const movie=stories.find(t=>t.id==='pta-valley-films');
-assert.equal(movie.clue,'Three Valley films share a clapperboard display outside 20 / 20 Video on the west side of Sepulveda just north of Victory.');
-assert.equal(movie.yaw,Math.PI/2,'The clapperboard faces east toward Sepulveda');
+assert.equal(movie.clue,'Three Valley films share a clapperboard display outside 20 / 20 Video on the northeast corner of Sepulveda and Victory.');
+assert.equal(movie.yaw,-Math.PI/2,'The clapperboard faces west toward Sepulveda');
 movie.clue='Three Valley films share a clapperboard display on the west side of 20 / 20 Video, north of Costco.';
-movie.yaw=-Math.PI/2;
 assert.equal(hash(JSON.stringify(stories)),'3c8cb3203c1b369ba908b851e3a0024c2234043f59a5f89b2f3dbd25ca6031aa',
  'All 34 clues, stories, sources, era rules and saved IDs match the last release including its Hayvenhurst bookshop clue');
 

@@ -1,4 +1,5 @@
 import {valleyStory} from './valley-stories.mjs';
+import {areaForAddress,approachHints} from './valley-discoveries.mjs';
 import {getValleyDirectory,valleyDistricts} from './valley-directory.mjs';
 import {paintValleyMap,fitValleyView,valleyHit,valleyMidpoint} from './valley-map.mjs';
 
@@ -88,7 +89,7 @@ function match(o,query,words){
 const limit=z=>Math.max(1,Math.min(6,z));
 // The guide is constructed on first use. The 3D scene does no map work
 // while moving around the Valley. List buttons also provide keyboard access.
-export function createValleyGuide($,go){
+export function createValleyGuide($,go,progress=null){
  const canvas=$('valley-chart'),g=canvas.getContext('2d'),container=$('valley-guide');
  const query=$('valley-search'),areas=$('valley-area'),list=$('valley-places'),card=$('valley-card');
  let entries=[],filtered=[],player,heading,center=valleyMidpoint,zoom=1,frame,active='',hover='',moved=false,pending=false;
@@ -111,6 +112,10 @@ export function createValleyGuide($,go){
   $('valley-less').disabled=zoom<=1;$('valley-more').disabled=zoom>=6;
  }
  function redraw(){if(!pending){pending=true;requestAnimationFrame(draw)}}
+ function directions(place){
+  const tip=areas.value==='unvisited'&&approachHints[place.key];
+  return tip?place.address+' · '+tip:place.address;
+ }
  function select(key){
   if(active)rows.get(active)?.removeAttribute('aria-current');
   active=key||'';hover='';
@@ -119,25 +124,31 @@ export function createValleyGuide($,go){
   if(place){
    rows.get(key)?.setAttribute('aria-current','location');
    $('valley-card-name').textContent=place.name;
-   $('valley-card-road').textContent=place.address;
+   $('valley-card-road').textContent=directions(place);
    $('valley-visit').setAttribute('aria-label','Visit '+place.name);
   }
   redraw();
  }
  function renderList(){
   rows.clear();list.replaceChildren();
+  const unvisited=areas.value==='unvisited',unread=areas.value==='unread';
   const region=Number(areas.value),input=clean(query.value);
   const words=query.value.split(/\s+/).map(clean).filter(Boolean);
-  filtered=entries.filter(o=>(!region||o.region===region)&&
-   (!input||match(o,input,words)));
+  filtered=entries.filter(o=>(!region||o.region===region)&&(!unvisited||!o.visited)&&
+   (!unread||o.unread)&&(!input||match(o,input,words)));
   $('valley-count').textContent=filtered.length+' '+(filtered.length===1?'place':'places');
   if(!filtered.length){
-   const p=document.createElement('p');p.textContent='No places found. Try another street or choose All areas.';list.append(p);
+   const p=document.createElement('p');p.textContent=!input&&unread?'You’ve opened every street story. Check Explored for the remaining histories and tributes.':
+    !input&&unvisited?'Every map stop in this era has been visited. Check Explored for other goals.':'No places found. Try another street or choose All areas.';list.append(p);
   }
   for(const o of filtered){
    const button=document.createElement('button'),name=document.createElement('strong'),road=document.createElement('span');
-   button.type='button';name.textContent=o.name;road.textContent=o.address;
+   button.type='button';name.textContent=o.name;road.textContent=directions(o);
    button.append(name,road);button.dataset.featured=String(o.featured);
+   if(o.visited){
+    button.dataset.visited='true';
+    button.setAttribute('aria-label',o.name+', '+o.address+', visited'+(o.unread?', story unread':''));
+   }
    button.onclick=()=>go(o.source);
    button.onpointerenter=e=>{if(e.pointerType==='mouse'){hover=o.key;redraw()}};
    button.onpointerleave=()=>{hover='';redraw()};
@@ -146,7 +157,7 @@ export function createValleyGuide($,go){
    list.append(button);rows.set(o.key,button);
   }
   list.scrollTop=0;select('');
-  fitResults=!!(input||region)&&filtered.length>0;
+  fitResults=!!(input||region||unvisited||unread)&&filtered.length>0;
   if(!fitResults){zoom=1;center=valleyMidpoint}
   if(input&&filtered.length===1)hover=filtered[0].key;
   redraw();
@@ -172,9 +183,11 @@ export function createValleyGuide($,go){
  $('valley-visit').onclick=()=>{const o=filtered.find(o=>o.key===active);if(o)go(o.source)};
  query.oninput=renderList;areas.onchange=renderList;
  query.onkeydown=e=>{if(e.key==='Enter'&&filtered.length===1){e.preventDefault();go(filtered[0].source)}};
- for(const [i,name] of valleyDistricts.entries()){
-  const op=document.createElement('option');op.value=i;op.textContent=name;areas.append(op);
+ function option(value,name){
+  const op=document.createElement('option');op.value=value;op.textContent=name;areas.append(op);
  }
+ for(const [i,name] of valleyDistricts.entries())option(i,name);
+ if(progress){option('unvisited','Unvisited map stops');option('unread','Unread street stories')}
  canvas.onwheel=e=>{
   if(!frame||!e.deltaY)return;
   e.preventDefault();magnify(zoom*(e.deltaY<0?1.19:1/1.19),...point(e));
@@ -233,6 +246,14 @@ export function createValleyGuide($,go){
  if(typeof ResizeObserver!=='undefined')new ResizeObserver(redraw).observe(canvas);
  else window.addEventListener('resize',redraw);
  return {show(era,p,yaw){
-  period=era;entries=getValleyDirectory(era);player=p;heading=yaw;pointers.clear();drag=null;reset();
+  period=era;entries=getValleyDirectory(era);
+  // Read the journal only on opening Maps. Neither filtering nor selecting
+  // a pin is a discovery, and a stop can be visited with its story unread.
+  if(progress)for(const entry of entries){
+   const id=entry.key;
+   entry.visited=progress.has('sights',id)||progress.has('areas',areaForAddress(id));
+   entry.unread=!!valleyStory(id)&&!progress.has('readings','story-'+id);
+  }
+  player=p;heading=yaw;pointers.clear();drag=null;reset();
  }};
 }

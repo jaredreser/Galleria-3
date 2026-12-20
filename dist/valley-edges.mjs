@@ -54,6 +54,8 @@ function stands(at){
   [-405,-2307,-225,-2304,6],[-250,-2502,-233,-2383,5],
   // Burbank, Victory and Sepulveda. Recess the long park edge west
   // of the boulevard to keep open views across the floodplain.
+  // Frame the open field across Burbank from the coin shop.
+  [162,-1401,292,-1386,5],[215,-1329,271,-1264,3],[351,-1270,419,-1247,3],
   [204,-1005,170,-1153,6],[136,-1122,28,-1075,4],[8,-1516,4,-1962,13],
   [99,-2110,318,-2114,8],[295,-2016,337,-1881,5],[166,-1713,172,-1840,5],
   [53,-1915,215,-1920,6],[428,-1896,433,-1978,4],[367,-2303,260,-2308,5],

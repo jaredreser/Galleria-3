@@ -1,7 +1,8 @@
 // Exercise the built meshes and controllers as well as the map data.
 import assert from 'node:assert/strict';
 import * as T from '../dist/vendor/three.module.min.js';
-import {heightAt,world} from '../dist/plan.mjs';
+import {heightAt,world,grid} from '../dist/plan.mjs';
+import {basinDam,basinDamSurfaceAt} from '../dist/sepulveda-basin-plan.mjs';
 import {getValleyDirectory,valleyLocation,valleyArea} from '../dist/valley-directory.mjs';
 import {valleyLandmarks,valleyPoint,valleyRoof,valleyHeight} from '../dist/valley-places-plan.mjs';
 import {galleryCourt,soundCityGate} from '../dist/valley-additions-plan.mjs';
@@ -68,6 +69,23 @@ const {tiles,bytes,triangles}=model.stats;
 assert(tiles<=256&&bytes<14*1024**2&&triangles<310000);
 const street=scene.children[0],rotors=street.children.filter(m=>/^Valley (canopy|even|odd)/.test(m.name));
 assert.equal(rotors.length,4);
+// This row of decorative palms is in the street mesh, outside the district
+// palm inventory. Check every detail level and both directions on the climb.
+scene.updateMatrixWorld(true);
+const [toe,,lip]=basinDam.crestPoints,vertex=new T.Vector3();
+let checked=0;
+street.traverse(o=>{
+ if(!o.isMesh)return;
+ const position=o.geometry.attributes.position;
+ for(let i=0;i<position.count;i++){
+  vertex.fromBufferAttribute(position,i).applyMatrix4(o.matrixWorld);
+  const [x,z]=grid([vertex.x,vertex.z]);
+  if(x<toe[0]||x>lip[0]||z<basinDam.crest[1]||z>basinDam.crest[3])continue;
+  assert(vertex.y<=basinDamSurfaceAt(x,z)+.08,'Street scenery protrudes through the dam road at '+[x,z]);
+ }
+ checked+=position.count;
+});
+assert(checked>100000,'Checked the full Valley scenery');
 const point=([gx,gz],y=0)=>{const [x,z]=world([gx,gz]);return new T.Vector3(x,y,z)};
 const g=galleryCourt,axis=point(pt('encino-place',g.center,g.depth));
 const look=(distance,away=false,h=1.64)=>{

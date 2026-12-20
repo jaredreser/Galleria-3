@@ -251,7 +251,7 @@ function harness(){
   graphicsLifecycle:null,graphicsViewport:null,usingStillViews:false,graphicsSettings:{refresh(){},focus(){}},
   updateLabels(){calls.labels++},visits:{setFinish(){},photo(){calls.photos++},cinema(){},reset(){}},
   window,location,URL,history:{state:null,replaceState(state,title,url){calls.bookmarks++;location.href=url}},
-  setTimeout:()=>1,clearTimeout(){},performance:{now:()=>1000},
+  setTimeout:()=>1,clearTimeout(){},performance:{now:()=>1000},notePlay(){},
   currentMap:()=>0,renderMap(){calls.renderMap++},setFilming(on){root.classList.toggle('filming',on)},
   nearBalboaRush,rushGame:null,createBalboaRush:()=>({ready(){this.active=true},close(){this.active=false}}),
   canyon:{ready(){calls.canyonReady=(calls.canyonReady||0)+1;this.active=true},close(){calls.canyonClosed=(calls.canyonClosed||0)+1;this.active=false}},

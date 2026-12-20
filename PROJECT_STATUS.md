@@ -45,7 +45,20 @@ The yellow house, its pool, carport and bookmark moved east together. Its rear g
 - `taekwondo-seal.mjs` draws the Tony Yoo decal on the window and awning in the 2000s. `encino-books.mjs` adds the Hayvenhurst-facing bookstore sign to both earlier eras. The recreation monument and its collision panels use the same 1.3 scale.
 - Only the east house, its landscaping and its four palms are gated by `open-hayvenhurst-mailbox`. The ranch and end house share the normal building, terrain, flight, camera and damage paths. Preserve the existing saved interaction and all three area IDs.
 - `valley-stories.mjs` supplies 12 sourced cards through the existing reader. Space reads on foot, I works in a vehicle, and the visible button supports touch. A nearby car keeps Space for boarding. Public stories credit the reading activity without unlocking any hidden tribute.
-- `valley-discoveries.mjs` indexes public viewpoints and shop approaches by cell. Each of 104 addresses fills 1.5% of the remaining meter once. The 267 core goals still determine completion. The v2 journal reads old saves without a reset. Vehicles unlock every three percentage points from 3 through 48.
+
+## Exploration and reward timing
+
+- The journal uses the number of distinct goals completed divided by all 475 goals, rounded down. The 108 area and 125 landmark goals cover the 130 public addresses, each counted once across eras, plus storefronts, interiors, routes and other locations. The other categories cover 48 readings, 20 actions, 16 props, 51 Easter eggs, 58 cars driven, 22 special vehicles found and driven separately, four eras and the theater portal.
+- `valley-discoveries.mjs` indexes public viewpoints and storefront approaches. The nearest sight wins each sample, even if it is already checked. Area goals retain their own floor, visibility and entrance requirements. The live map reads the journal to show unvisited stops and unread street stories in the current era. Filtering earns no credit.
+- `exploration-catalog.mjs` gives the 12 street stories and 34 tribute cards separate keys, including at Sound City. `walk.mjs` records a reading when the player opens a card or a history display. The v3 journal keeps the local storage key, prior visits, vehicle unlocks and two specific history flags. Earlier saves did not identify the individual street stories that had been opened.
+- `vehicle-unlocks.mjs` sets four 90-second intervals followed by twelve 120-second intervals. The cumulative goal threshold increases by two per step. `exploration-activity.mjs` measures active time, including arcade play. Waiting for discoveries can fill the current interval only. The earliest final reward is at 1,800 active seconds and 32 goals. An occupied parking space delays the parked vehicle and its notice. Several notices delayed together share one summary.
+- The rewards-only replay in Explored clears the 16 earned vehicles and the reward clock while the player is out of a car. It keeps journal credit, mailbox state and driving records intact. The separate new-game command still resets the whole game.
+
+Run `node tools/check-valley-loop.mjs --explore` for the ten-minute pacing check. The test steers one touring coupe around Ventura, Balboa, Sherman Way and Van Nuys at about 6 m/s. At ten active minutes the 1980s and 1990s journals showed 64 goals, the 2000s showed 63, and each showed 13%, six rewards and no readings. These are observations for this particular route. Other drives earn credit for the places seen along the way.
+
+## Sepulveda between Burbank and Victory
+
+From Burbank, the west side runs north past Continental Coin & Jewelry, Target, LA Fitness, Wendy’s and Jack in the Box. Target and Wendy’s parking positions follow the stalls in `north-retail-plan.mjs`. The 20 / 20 Video building faces west from the northeast corner of Victory, with its clapperboard beside the door. The guide keeps Target at number 19 and 20 / 20 Video at 60. The Hayvenhurst street tree row avoids the dam embankment and its approaches. `check-valley-additions.mjs` checks the street mesh against the road surface.
 
 ## Balboa, Ventura and new signage
 
@@ -80,7 +93,7 @@ When a desktop browser offers idle callbacks and Three.js supports early texture
 
 Run `node tools/print-valley-guide.mjs` from the repository root to regenerate the 1980s PDF and PNG included in the README. It requires the same Canvas library and Liberation fonts as the native renderer. The script uses the in-game road projection and directory. Review close pins on Ventura when locations change. Pages two and three show Balboa, Sherman Way and Van Nuys. Page four follows Sepulveda from 20 / 20 Video at number 60 to Ventura. The original loop is on page five, followed by two pages of landmarks and the 1990s history page. Can-Am replaces the old corner store at 104 and the Pink Cadillac Building is 130. Jack in the Box takes the vacated 106. LA Fitness, Balboa Tennis Court and 14724 Ventura are numbers 127–129. Append new entries when adding a stop to `valley-directory.mjs` so the printed numbers stay in sync with the recorded tour. The route takes a little over five minutes at the pace used in `check-valley-loop.mjs`. Running that check with `--trace /tmp/valley-drive.json` writes the 1980s vehicle poses to a new file for offline review. Supply an absolute output prefix outside the checkout followed by an HTTPS site origin to generate a personal PDF with visit links on all eight pages. Two underlined captions lead to the 2000s versions of the martial arts school and bookstore address. Keep private addresses out of the distributed files.
 
-The guide uses 220 small files across 389 daylight views. The street guide stills come from the [native review workflow](tools/native-review/README.md). Only a visitor without WebGL who selects a stop requests the corresponding WebP. The street guide does not add the entire set to scene memory. The public stills use starter vehicles and the neighborhood before the mailbox opens. After the mailbox unlock, the wider views at Gelson’s and Encino Car Wash use the revealed photo sheets. Render and check both states separately when changing the surroundings.
+The guide uses 218 small files across 389 daylight views. The street guide stills come from the [native review workflow](tools/native-review/README.md). Only a visitor without WebGL who selects a stop requests the corresponding WebP. The street guide does not add the entire set to scene memory. The public stills use starter vehicles and the neighborhood before the mailbox opens. After the mailbox unlock, the wider views at Gelson’s and Encino Car Wash use the revealed photo sheets. Render and check both states separately when changing the surroundings.
 
 ## Checks
 
@@ -105,14 +118,15 @@ Run the relevant Node scripts from the repository root. The game is buildless. T
 | Both In-N-Out locations, doors, fixture collisions, driver-side service and return to the boulevard | `node tools/check-in-n-out.mjs` |
 | Yellow house drive, carport, entry, pool and roof landings | `node tools/check-eastern-house.mjs` |
 | Road signs, lane clearance, building footprints and covered entrances | `node tools/check-valley-clearance.mjs` |
-| Clockwise guide loop and Iceland to the carport, with the parked fleet in all three eras | `node tools/check-valley-loop.mjs`, `node tools/check-valley-loop.mjs --from-iceland` |
+| Clockwise guide loop and Iceland to the carport, with the parked fleet in all three eras | `node tools/check-valley-loop.mjs`, `node tools/check-valley-loop.mjs --from-iceland`, `node tools/check-valley-loop.mjs --explore` |
 | Continuous rides, parcels, recreation surfaces and parking | `node tools/check-valley-3.mjs` |
 | Roads, turns, bridge clearances and truck bodies | `node tools/check-surface-streets.mjs` |
 | Bridge decks, underpasses and airport approaches | `node tools/check-regional-access.mjs` |
 | 101, 405 and ramps | `node tools/check-regional-roads.mjs` |
 | Airport, parked aircraft and runway access | `node tools/check-van-nuys-airport.mjs` |
 | Dam, trails and launch physics | `node tools/check-sepulveda-basin-physics.mjs`, `node tools/check-sepulveda-basin-scene.mjs`, `node tools/check-dam-runup.mjs` |
-| Bonus stops, story prompts, saved progress and vehicle milestones | `node tools/check-valley-discoveries.mjs`, `node tools/check-exploration-actions.mjs`, `node tools/check-vehicle-unlocks.mjs`, `node tools/check-vehicle-unlock-flow.mjs` |
+| Required stops, story prompts, saved progress and vehicle milestones | `node tools/check-valley-discoveries.mjs`, `node tools/check-exploration-actions.mjs`, `node tools/check-vehicle-unlocks.mjs`, `node tools/check-vehicle-unlock-flow.mjs` |
+| Journal, reading status, replay and delayed notices | `node tools/check-exploration-progress.mjs`, `node tools/check-exploration-observer.mjs`, `node tools/check-exploration-ui.mjs`, `node tools/check-vehicle-unlock-notices.mjs`, `node tools/check-active-play.mjs` |
 | Hayvenhurst visibility and mailbox | `node tools/check-hayvenhurst-mailbox.mjs`, `node tools/check-hayvenhurst-reveal-world.mjs` |
 | Vehicle unlocks, exits and the 1880s trails | `node tools/check-hidden-vehicles.mjs`, `node tools/check-wilderness-driving.mjs` |
 | Office court doors, walking routes and shop signs | `node tools/check-office-court.mjs`, `node tools/check-modern-galleria.mjs`, `node tools/check-modern-store-signs.mjs` |

@@ -50,7 +50,13 @@ Use **W A S D** or the arrow keys to walk. Drag the scene to look around. Stand 
 
 Search Maps for **history** to find twelve short reads. Stand near **Can-Am Recording Studios** on Victory and press **Space** to read about Tupac, Snoop Doggy Dogg and Tha Dogg Pound. Use **I** in a vehicle or tap **Read about**. Try **Sound City Studios** on Sepulveda next.
 
-Walk or drive past the 104 bonus landmarks in the **Explored** journal. Your first visit to each address adds credit across all eras. The first reward unlocks at **3%**, then another every three percentage points. Airwolf unlocks at **36%** and the last of the 16 rewards at **48%**. Complete the 267 regular goals for 100%. Earlier saves keep their discoveries and vehicles.
+Open **Explored** for a checklist. Each completed goal counts once toward the 475 total. All 130 map stops count, including a few where you need to walk inside. Use **Maps → All areas → Unvisited map stops** for the current era. Check the journal for more places along the boulevards, in the Galleria and on the 1880s trail.
+
+Visiting a place and opening its story are separate goals. **Unread street stories** in Maps lists the twelve roadside stories you still need. Read the Galleria and Los Encinos histories at their displays. Look for 34 Valley tributes, then open their stories at the exhibits or through the visitor guide. All 48 readings are required for 100%.
+
+The first four vehicle rewards are spaced **90 seconds** apart. The next twelve take **two minutes** each. Every step also requires two more distinct journal goals. With enough discoveries, Airwolf arrives at **22 minutes** and the full collection at **30 minutes and 32 goals**. Active play pauses in menus, in background tabs and after 30 seconds without input. Extra time waiting for discoveries can fill only the current step.
+
+Saved discoveries and unlocked vehicles carry over. Older journals recorded just one shared flag for the roadside stories, so open those cards again for individual credit. To replay just the vehicle rewards, step out of your car and choose **Explored → Replay vehicle unlocks → Restart unlocks only**. This keeps your location, discoveries and driving records.
 
 At the southern end of **Hayvenhurst**, the ranch on the west and the house straight ahead are there when you arrive. Walk to the mailbox and press **Space** or tap **Open mailbox** to reveal the house on the east.
 
@@ -87,7 +93,7 @@ Inside, walk up to an orange **RUSH** display and press **Space** or tap **Play 
 
 ### South on Sepulveda
 
-From Victory, start at **20 / 20 Video** on the northwest corner. Find the clapperboard beside the entrance. Look south across Victory for the tilted **Jack in the Box** sign. Pass **Wendy’s** on the right, then **LA Fitness** opposite Costco. Look for the flags at **Continental Coin & Jewelry** on the northwest corner of Burbank.
+At Victory, look northeast for **20 / 20 Video** and the clapperboard beside its entrance. The tilted red **Jack in the Box** sign is diagonally across on the southwest corner. Heading south, pass **Wendy’s**, the blue roof at **LA Fitness**, and the red bullseye at **Target**, all on your right. **Continental Coin & Jewelry** marks the northwest corner at Burbank. Across the basin, take the east–west road over the Sepulveda Dam for the view from the crest.
 
 At Ventura, head east for the white fins of **14724 Ventura** beside Union Bank Plaza. The green and yellow awning at **La Frite** is just past the Sherman Theatre. For the **Nike radar tower**, head a little south on Sepulveda from Ventura and look southwest along the high ridge. [See the sign references and route notes](tools/reference/valley/streets.md).
 

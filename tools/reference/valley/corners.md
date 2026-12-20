@@ -28,7 +28,7 @@ Farther east at Burbank and Sepulveda, look northwest for **100 · Continental C
 
 **105 · Del Taco** is on the west side of Balboa between Victory and Sherman Way. Stay on this side for the arches of **111 · McDonald’s**. [The restaurant signs](streets.md) use period lettering and colors.
 
-At Victory and Sepulveda, **60 · 20 / 20 Video** faces the boulevard from the northwest corner. The clapperboard and film discovery follow the shop. The vehicle in the overflow lot stays near Costco. Across Victory, the tilted red sign marks **106 · Jack in the Box** on the southwest corner.
+At Victory and Sepulveda, **60 · 20 / 20 Video** faces west from the northeast corner. The clapperboard and film discovery follow the shop. The vehicle in the overflow lot stays near Costco. Diagonally across the intersection, the tilted red sign marks **106 · Jack in the Box** on the southwest corner.
 
 ## Sherman Way and Van Nuys
 

@@ -117,12 +117,13 @@ import {executiveTower,towerEntranceStop,towerLobbyStop,towerRoofStop,executiveT
 import {createExecutiveLift} from './valley-executive.mjs';
 import {getDirectoryPlaces,directoryMapPlaces} from './curated-directory.mjs';
 import {createExplorationProgress} from './exploration-progress.mjs';
-import {explorationCatalog,explorationRegions,createExplorationObserver} from './exploration-catalog.mjs';
+import {explorationCatalog,explorationRegions,createExplorationObserver,readingId} from './exploration-catalog.mjs';
 import {createTributeReader} from './tribute-reader.mjs';
 import {createProgressUI} from './progress-ui.mjs';
 import {clearGameplayStorage,prepareNewGameHistory,consumeNewGamePreferences} from './new-game.mjs';
 import {createVehicleUnlockUI} from './vehicle-unlock-ui.mjs';
-import {vehicleUnlockThreshold} from './vehicle-unlocks.mjs';
+import {vehicleUnlockStep,playTimeLabel} from './vehicle-unlocks.mjs';
+import {createActivePlayClock} from './exploration-activity.mjs';
 import {vehicleLocationHint} from './vehicle-location-data.mjs';
 import {insideAnimationStudio} from './animation-studio-plan.mjs';
 import {insideCornerOffice} from './corner-office-plan.mjs';
@@ -139,14 +140,13 @@ let restartingGame=false;
 const progress=createExplorationProgress({catalog:explorationCatalog});
 setHayvenhurstRevealed(progress.has('interactions',hayvenhurstRevealId));
 const discoveryObserver=createExplorationObserver(progress);
-const progressUI=createProgressUI({button:$('progress-meter'),content:$('progress-content'),catalog:explorationCatalog,regions:explorationRegions,onStartNewGame:startNewGame});
+const progressUI=createProgressUI({button:$('progress-meter'),content:$('progress-content'),catalog:explorationCatalog,regions:explorationRegions,onStartNewGame:startNewGame,onRestartRewards:restartVehicleRewards});
 progressUI.render(progress.snapshot());
 const tributeReader=createTributeReader($,progress,openPanel,tribute=>{
- if(tribute.id==='los-encinos-history')recordInteraction('read-los-encinos');
- else if(tribute.landmark){
-  recordDiscovery('sights',tribute.id);
-  recordInteraction('read-valley-story');
- }else if(progress.has('eggs',tribute.discovery))recordInteraction('read-valley-story');
+ if(!ready||restartingGame||document.hidden)return;
+ if(tribute.landmark)recordDiscovery('sights',tribute.id);
+ else if(tribute.id!=='los-encinos-history'&&!progress.has('eggs',tribute.discovery))return;
+ recordDiscovery('readings',readingId(tribute));
 });
 $('tribute-action').onclick=activateNearbyTribute;
 $('hayvenhurst-mailbox-action').onclick=openHayvenhurstMailbox;
@@ -214,9 +214,28 @@ function updateProgress(time){
  }
  if(time>=nextProgressPaint){nextProgressPaint=time+1000;syncVehicleUnlocks();progressUI.render(progress.snapshot());roofMixtape.update();carMixtape.update()}
 }
-window.addEventListener('pagehide',()=>{cinemaSlideshow?.pause();progress.flush();worldDamage.flush()});
-window.addEventListener('blur',()=>{progress.flush();worldDamage.flush()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){progress.flush();worldDamage.flush()}});
+// RAF timestamps keep pace at low frame rates. The capped physics step
+// and wall-clock time between visits must never affect reward timing.
+const playClock=createActivePlayClock();
+function playing(){
+ return !panel.open||!$('canyon-content').hidden||!$('pinball-content').hidden||!$('rush-content').hidden;
+}
+function notePlay(){
+ if(ready&&!document.hidden&&!restartingGame&&playing())playClock.note(performance.now());
+}
+for(const event of ['keydown','pointerdown','wheel'])root.addEventListener(event,notePlay,{capture:true,passive:true});
+function advancePlay(time,active){
+ if(!active||!playing()){playClock.pause();return}
+ const moving=held.size>0||keys.size>Number(keys.has('ShiftLeft'))+Number(keys.has('ShiftRight'));
+ const seconds=playClock.advance(time,{held:moving});
+ if(seconds&&progress.advanceVehicleTime(seconds))nextProgressPaint=0;
+}
+function pausePlay(){
+ playClock.pause();progress.flush();worldDamage.flush();
+}
+window.addEventListener('pagehide',()=>{cinemaSlideshow?.pause();pausePlay()});
+window.addEventListener('blur',pausePlay);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pausePlay()});
 const wheel=createWheelWalk(),sound=createMallSound($('soundtrack'),{initialState:newGamePreferences?.sound});
 let timeTravel=createTimeTravelState(),modernReturn=null,eraAnchor=null,noticeTimer=null;
 const inWilderness=()=>timeTravel.era==='wilderness';
@@ -408,6 +427,20 @@ function syncVehicleUnlocks(){
  }
  vehicleUnlockUI.enqueue(appeared);
  if(changed){dirty=true;if(renderer)renderer.shadowMap.needsUpdate=true}
+}
+function restartVehicleRewards(){
+ if(!ready||restartingGame||document.hidden||!panel.open||$('progress-content').hidden)return 'Return to the live game first.';
+ if(driving>=0)return 'Park and step out of your vehicle before replaying the unlocks.';
+ playClock.pause();progress.restartVehicleRewards();
+ pendingVehicleAnnouncements.clear();vehicleUnlockUI.clear();
+ for(const [slot,home] of fleetHomes.entries()){
+  if(!vehicleUnlockStep(home.id))continue;
+  Object.assign(cars[slot],createDriveState(home),{available:false});
+  showCar(slot);
+ }
+ dirty=true;renderer.shadowMap.needsUpdate=true;updateLabels();
+ progressUI.render(progress.snapshot());
+ return '';
 }
 function updateVehiclePowerControls(){
  const car=driving>=0?cars[driving]:null,power=abilityFor(car);
@@ -1085,8 +1118,11 @@ const go=(p,bookmark=true)=>{
    if(!exit){viewId=previousViewId;travelNotice('There is no clear space beside this vehicle.','Move nearby vehicles and try again.');return false}
    point=exit.p;height=exit.height;target=[car.x,car.z];
    if(car.available===false){
-    const threshold=vehicleUnlockThreshold(vehicleId(fleetHomes[slot]));
-    travelNotice(`${fleetHomes[slot].profile} unlocks at ${threshold}% explored.`,vehicleLocationHint(vehicleId(fleetHomes[slot])));
+    const step=vehicleUnlockStep(vehicleId(fleetHomes[slot]));
+    const message=step&&!progress.isVehicleUnlocked(step.id)?
+     `${fleetHomes[slot].profile} · ${playTimeLabel(step.seconds)} of play and ${step.goals} goals. Check Explored for progress.`:
+     'Clear the parking space to reveal the vehicle.';
+    travelNotice(message,vehicleLocationHint(vehicleId(fleetHomes[slot])));
    }
   }
  }
@@ -1509,7 +1545,7 @@ function renderMap(){
  $('panel-kicker').textContent=valley?'GALLERIA 3   /   '+(in2000s()?'2000s':finishChoice.value==='brick'?'1980s':'1990s'):'SHERMAN OAKS GALLERIA';
  panel.scrollTop=0;
  if(valley){
-  valleyGuide??=createValleyGuide($,go);
+  valleyGuide??=createValleyGuide($,go,usingStillViews?null:progress);
   valleyGuide.show(timeTravel.era,grid([x,z]),yaw);return;
  }
  const c=$('map'),g=c.getContext('2d'),f=mapLevel;
@@ -1678,7 +1714,7 @@ function openPanel(type,requestedFloor){
  if(type==='history'){
   $('panel-title').textContent='Sherman Oaks Galleria';$('panel-kicker').textContent='THE HISTORY WALL';
   renderHistory($('history-content'));
-  if(atHistoryWall())recordInteraction('read-galleria-history');
+  if(!document.hidden&&atHistoryWall())recordDiscovery('readings','read-galleria-history');
  }
  if(type==='cinema'){$('panel-title').textContent='Pacific Four box office';$('panel-kicker').textContent='THIRD FLOOR · SHERMAN OAKS';visits.cinema()}
  if(stock){
@@ -1791,6 +1827,7 @@ canvas.addEventListener('pointerdown',e=>{
 canvas.addEventListener('pointermove',e=>{
  const move=lookGesture.move(e);if(!move)return;
  if(!ready||bike.active()||panel.open||e.pointerType==='mouse'&&!(e.buttons&1))return;
+ notePlay();
  const delta=lookDelta(move.dx,move.dy,{pointerType:move.pointerType,invertTouch:touchLookSettings.invertTouch()});
  if(driving>=0){
   if(cars[driving].camera?.type==='ladder'){
@@ -2027,6 +2064,7 @@ function tick(time){
  const graphicsActive=ready&&!document.hidden&&!graphicsContextLost();
  if(cinemaSlideshow?.advance(time,graphicsActive&&!inWilderness()&&!in2000s()&&!panel.open))dirty=true;
  const dt=Math.min(.05,Math.max(0,(time-prevTime)/1000));prevTime=time;
+ advancePlay(time,graphicsActive);
  vehicleUnlockUI.advance(dt);
  if(!graphicsActive)return;
  if(panel.open&&!$('tribute-content').hidden)return;

@@ -31,7 +31,7 @@ const nodes=new Map(),$=id=>{if(!nodes.has(id))nodes.set(id,element());return no
 const saved=new Map([['galleria-exploration-v1',JSON.stringify({version:1,discovered:{eggs:['liberace-piano-pool']}})]]);
 const storage={getItem:k=>saved.get(k),setItem:(k,v)=>saved.set(k,v)};
 const journal=()=>createExplorationProgress({catalog:explorationCatalog,storage}),progress=journal();
-const reader=createTributeReader($,progress,()=>reader.renderCard());
+const reader=createTributeReader($,progress,()=>reader.renderCard(),t=>progress.discover('readings',t.discovery));
 reader.renderGuide();
 assert.equal(valleyTributes.length,34,'Sixteen original tributes plus nine discoveries in each expansion batch');
 const michael=valleyTributes.find(t=>t.id==='michael');
@@ -43,7 +43,7 @@ assert.equal(michael.discovery,'tribute-michael','Keep the previously saved Vall
 const heritageIds=['encino-oak','moses-sherman','fitzgerald','burroughs','wonderful-life','jaws','forty-year-old-virgin','encino-man','pta-valley-films'];
 const cultureIds=['sound-city','phil-hartman','wayne-gretzky','levar-burton','paula-abdul','sally-ride','haim','aviation-pioneers','the-office'];
 for(const id of [...heritageIds,...cultureIds]){const t=valleyTributes.find(t=>t.id===id);assert(t,id+' is included');for(const era of ['brick','photo','modern'])assert(t.eras.includes(era),id+' is available in '+era)}
-assert.equal($('tribute-list').children.length,valleyTributes.length);assert.equal($('tribute-count').textContent,'1 of '+valleyTributes.length+' found');
+assert.equal($('tribute-list').children.length,valleyTributes.length);assert.equal($('tribute-count').textContent,'1 of '+valleyTributes.length+' found · 0 read');
 assert.equal($('tribute-list').children[0].children[0].textContent,valleyTributes[0].clue);
 $('tribute-list').children[valleyTributes.findIndex(t=>t.id==='liberace')].children[0].onclick();assert.equal($('panel-title').textContent,'Liberace');
 
@@ -95,9 +95,9 @@ for(const era of ['brick','photo','modern','wilderness']){
  }
 }
 reader.updatePrompt(null,false);assert.equal($('tribute-action').hidden,true);
-reader.renderGuide();assert.equal($('tribute-count').textContent,valleyTributes.length+' of '+valleyTributes.length+' found');
+reader.renderGuide();assert.equal($('tribute-count').textContent,valleyTributes.length+' of '+valleyTributes.length+' found · '+valleyTributes.length+' read');
 for(const [i,t] of valleyTributes.entries()){
- assert(journal().has('eggs',t.discovery));$('tribute-list').children[i].children[0].onclick();
+ assert(journal().has('eggs',t.discovery)&&journal().has('readings',t.discovery));$('tribute-list').children[i].children[0].onclick();
  assert.equal($('panel-title').textContent,t.title);
 }
 const priorKeys=['tribute-michael','imperial-rooftop-glove'];

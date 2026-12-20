@@ -55,6 +55,7 @@
 #galleria-window #valley-places button{display:block;position:relative;text-align:left;width:100%;font:15px/1.32 Arial;min-height:57px;padding:10px 17px 10px 22px;border-bottom:1px solid #c9cdbb}
 #galleria-window #valley-places button:before{position:absolute;left:4px;top:15px;content:"";width:8px;height:8px;border-radius:50%;background:#53614b}
 #galleria-window #valley-places [data-featured=true]:before{background:#ab3e27;box-shadow:inset 0 0 0 2px #ab3e27,inset 0 0 0 3px #fff7de;width:10px;height:10px;left:3px}
+#galleria-window #valley-places [data-visited=true]:before{content:"✓";font:bold 13px/1 Arial;color:#206045;top:13px;left:2px;background:none;box-shadow:none}
 #galleria-window #valley-places button:after{content:"›";position:absolute;right:7px;top:12px;font:21px Georgia}
 #galleria-window #valley-places button:hover,#galleria-window #valley-places [aria-current],#galleria-window .valley-controls button:hover:not(:disabled){background:#e3e8d7}
 #galleria-window #valley-places span{display:block;margin-top:2px;color:#50645a;font-size:13px}

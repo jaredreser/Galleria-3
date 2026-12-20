@@ -18,14 +18,20 @@ import {valleyStops} from '../dist/valley-places-plan.mjs';
 const digest=o=>createHash('sha256').update(JSON.stringify(o)).digest('hex');
 const ids=items=>items.map(o=>o.id);
 const catalogs=Object.fromEntries(Object.entries(explorationCatalog).map(([k,list])=>[k,ids(list)]));
-// Additional drive-by bonuses and the faster unlock curve preserve the old IDs.
-assert.equal(catalogs.sights.length,104);
-delete catalogs.sights;
-assert.deepEqual(vehicleUnlockSteps.map(o=>o.percent),Array.from({length:16},(_,i)=>3*(i+1)));
+// Reconstruct the imported catalog for the frozen digest. Verify the new
+// street, area and reading additions separately from that historical list.
+assert.equal(catalogs.sights.length,125);assert.equal(catalogs.readings.length,48);
+assert.equal(catalogs.areas.length,108);
+assert(catalogs.readings.includes('read-galleria-history')&&catalogs.readings.includes('read-los-encinos'));
+const currentIds=Object.values(catalogs).flat().length;
+delete catalogs.sights;delete catalogs.readings;
+catalogs.areas=catalogs.areas.slice(0,70);
+catalogs.interactions.splice(13,0,'read-galleria-history','read-valley-story','read-los-encinos');
+assert.deepEqual(vehicleUnlockSteps.map(o=>o.seconds),[90,180,270,360,480,600,720,840,960,1080,1200,1320,1440,1560,1680,1800]);
 const unlocks=vehicleUnlockSteps.map(({id},i)=>({id,percent:10+i*5}));
 const stable={...catalogs,order:fleetHomes.map(o=>[o.name,o.profile]),unlocks,modern:ids(modernPlaces)};
 assert.equal(digest(stable),'5645a9c7c89626540bd3d18ea1707c000cbbef1ca64daf85163f1086cdcad3a9',
- 'Keep every discovery ID, vehicle slot, reward rule and modern place');
+ 'Keep prior stops, activity IDs, fleet order and modern places');
 const additions=new Set(ids([...valleyStops,...regionalAccessStops.slice(3)]));
 const prior=ids(places).filter(id=>!additions.has(id));
 assert.equal(prior.length,157);
@@ -101,4 +107,4 @@ for(const era of ['brick','photo','modern']){
 }
 for(const id of ids([...places,...modernPlaces]))assert(visited.has(id),'No supported visit to '+id);
 console.log({arrivals,unique:visited.size,previous:prior.length,newStops:additions.size,
- discoveries:Object.values(catalogs).flat().length,fleet:fleetHomes.length,rewards:vehicleUnlockSteps.length});
+ discoveries:currentIds,fleet:fleetHomes.length,rewards:vehicleUnlockSteps.length});

@@ -34,9 +34,13 @@ const groups=[[1,6],[4,3],[5,2]];
 // Keep the printed numbers from the first 90-stop film. File new stops
 // with their neighbours in the index, with numbers in order of addition.
 const original=entries.slice(0,90);
-// The rental shop is again filed with the Sepulveda stops and retains number 60.
-const sorted=[...[1,4,6,5,2,3].flatMap(r=>original.filter(o=>o.region===r)),...entries.slice(90)];
+// Keep Target's original No. 19 when filing the relocated store under
+// Van Nuys. This also keeps the next 42 pins consistent with printed guides.
+const originalDistrict=o=>o.key==='target'?1:o.region;
+const sorted=[...[1,4,6,5,2,3].flatMap(r=>original.filter(o=>originalDistrict(o)===r)),...entries.slice(90)];
 const numbers=new Map(sorted.map((o,i)=>[o.key,i+1]));
+assert.equal(numbers.get('target'),19);
+assert.equal(numbers.get('twenty-video'),60);
 const tour=[
  ['galleria','Start on Ventura at Sepulveda. Head west.'],
  ['los-encinos','Find the park entrance just before Balboa.'],
@@ -109,13 +113,13 @@ const east=[
  ['best-buy','Look for the price tag before In-N-Out.',.18]
 ];
 const sepulveda=[
- ['twenty-video','Start at Victory. Look northwest for the video store.'],
- ['jack-in-the-box','Cross Victory to the slanted red sign.',.2],
+ ['twenty-video','Look northeast at Victory for the video store.'],
+ ['jack-in-the-box','Look diagonally across for the slanted red sign.',.2],
  ['wendys','Follow Sepulveda south to the drive-through.'],
- ['la-fitness','Look for the glass lobby opposite Costco.'],
+ ['la-fitness','Look for the blue roof and glass lobby.'],
+ ['target','Find the red bullseye opposite Costco.'],
  ['continental-coin','Stop at the flags just before Burbank.',.14],
- ['target','Cross Burbank for the red bullseye.'],
- ['fire-station-88','Continue south to the red ladder truck.'],
+ ['fire-station-88','Cross Burbank for the red ladder truck.'],
  ['castle-park','Find the castle after the river crossing.'],
  ['chamberlain','Turn east on Ventura for number 14724.',.28],
  ['la-frite','Look for the striped awning on the left.'],
@@ -268,13 +272,13 @@ function draw(g,pdf,pictures,detail=false,heading=''){
   assert.ok(g.measureText(str).width<room+2,'Label too long: '+str);
   g.fillText(str,x,y);g.restore();
  };
- const badge=(x,y,i,c,map=false)=>{
+ const badge=(x,y,i,c,map=false,r=8.25)=>{
   g.beginPath();
   if(!map&&i>=100){
-   g.arc(x+4,y,8.25,-Math.PI/2,Math.PI/2);
-   g.arc(x-4,y,8.25,Math.PI/2,3*Math.PI/2);
+   g.arc(x+4,y,r,-Math.PI/2,Math.PI/2);
+   g.arc(x-4,y,r,Math.PI/2,3*Math.PI/2);
    g.closePath();
-  }else g.arc(x,y,map?12.1:8.25,0,2*Math.PI);
+  }else g.arc(x,y,map?12.1:r,0,2*Math.PI);
   g.fillStyle=c;g.fill();
   if(map){g.strokeStyle=paper;g.lineWidth=1.6;g.stroke()}
   label(String(i),x,y+.45,'bold '+(map?(i<100?14:11.5):11.1)+'px Arial','#fffef5','center');
@@ -350,6 +354,8 @@ function draw(g,pdf,pictures,detail=false,heading=''){
  const pins=[];
  for(const [column,sections] of groups.entries()){
   const x=855+column*276,w=263;
+  const count=entries.filter(o=>sections.includes(o.region)).length;
+  const row=Math.min(17.65,(1030-133-43*sections.length)/count);
   let y=133;
   for(const region of sections){
    const c=palette[region],stops=entries.filter(o=>o.region===region).sort((a,b)=>numbers.get(a.key)-numbers.get(b.key));
@@ -363,9 +369,8 @@ function draw(g,pdf,pictures,detail=false,heading=''){
     const u=mx+a+dx,v=my+b+dy;
     const i=numbers.get(key);
     pins.push({u,v,a:mx+a,b:my+b,id,c,i,leader:Math.hypot(dx,dy)>12});
-    const row=column===2?15.85:17.65;
     if(j%2===0)rect(x,y,w,row,'#f7efd9');
-    badge(x+14,y+row/2,i,c);
+    badge(x+14,y+row/2,i,c,false,Math.min(8.25,(row-1)/2));
     label(names[key]??name,x+29,y+row/2,'14px Arial',ink,'left',w-34);
     link(x,y,w,row,id);
     y+=row;

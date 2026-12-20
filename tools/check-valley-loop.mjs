@@ -7,6 +7,8 @@ import {easternHouse} from '../dist/eastern-house-plan.mjs';
 import {SCALE} from '../dist/plan.mjs';
 import {fleetHomes,createDriveState,carBody,advanceCar} from '../dist/driving.mjs';
 import {createVehicleObstacleIndex} from '../dist/vehicle-obstacle-index.mjs';
+import {explorationCatalog,createExplorationObserver} from '../dist/exploration-catalog.mjs';
+import {createExplorationProgress} from '../dist/exploration-progress.mjs';
 import {worldDamage} from '../dist/world-damage.mjs';
 import {balboaX,vanNuysX,vanNuysVenturaX,shermanZ,tunnel} from '../dist/valley-grid.mjs';
 import {venturaCenterZ,onVentura} from '../dist/road-grid.mjs';
@@ -15,6 +17,10 @@ import {regionalAccessRoads,regionalAccessRoadAt} from '../dist/regional-access-
 const W=balboaX+11,N=shermanZ+10,E=vanNuysX-11,S=vanNuysVenturaX-11;
 const ventura=x=>[x,venturaCenterZ(x)-9];
 const fromIceland=process.argv.includes('--from-iceland');
+// --explore takes a leisurely drive around the same loop. Sample in
+// half-second intervals, as in walk.mjs, and check the ten-minute mark.
+const exploring=process.argv.includes('--explore');
+assert(!exploring||!fromIceland,'Use the full circuit to check the exploration meter');
 const carport=easternHouse.bounds[0]+26;
 const turn=45,route=[fromIceland?[1110,-1469]:ventura(691)],restrictions=[];
 const distance=([x,z],[u,v])=>Math.hypot(x-u,z-v);
@@ -60,6 +66,9 @@ for(const era of ['brick','photo','modern']){
  const cars=fleetHomes.map(o=>createDriveState(o));
  const car=createDriveState({...fleetHomes[0],p:route[0],yaw:fromIceland?Math.PI/2:Math.atan2(-1,.06),y:-.11});
  cars[0]=car;
+ const progress=createExplorationProgress({catalog:explorationCatalog,storage:null});
+ const observer=createExplorationObserver(progress);
+ if(exploring)progress.discover('eras',era);
  const index=createVehicleObstacleIndex(cars),obstacle=(x,z,h,m=0,i=-1)=>index.blocked(x,z,h,m,0,i);
  const poses=[],wheelbase=carBody(car).wheelbase;
  let cursor=0,steps=0,length=0,low=0,maxDeviation=0;
@@ -73,18 +82,33 @@ for(const era of ['brick','photo','modern']){
   const angle=Math.atan2(x-car.x,car.z-z)-car.yaw;
   const lock=.65-.39*Math.min(1,car.speed/18);
   const steer=Math.atan(2*wheelbase*Math.sin(angle)/(SCALE*Math.hypot(x-car.x,z-car.z)))/lock;
-  const target=restrictions.find(([start,end])=>cursor>=start&&cursor<=end)?.[2]??(fromIceland&&car.x>=1700?6.1:12.6);
+  const target=exploring?6:restrictions.find(([start,end])=>cursor>=start&&cursor<=end)?.[2]??(fromIceland&&car.x>=1700?6.1:12.6);
   const controls={forward:car.speed<target,brake:car.speed>target+.25,left:clamp(-steer),right:clamp(steer)};
   advanceCar(car,controls,1/fps,era==='brick',obstacle,false,era==='modern');
   steps++;
-  length+=distance(p,[car.x,car.z])*SCALE;
+  const moved=distance(p,[car.x,car.z])*SCALE;
+  length+=moved;
+  if(exploring){
+   observer.recordDriving(0,moved);
+   progress.advanceVehicleTime(1/fps);
+   if(steps%(fps/2)===0)observer.sample({era,gx:car.x,gz:car.z,height:car.y,yaw:car.yaw,cars});
+   if(steps===600*fps){
+    const {percent,counts,totalFound,totalGoals,unlockedVehicles}=progress.snapshot();
+    assert.equal(totalGoals,475);assert.equal(percent,Math.floor(totalFound*100/totalGoals));
+    assert(percent>0&&percent<30,'A drive alone must leave the majority of exploration to do');
+    assert.equal(counts.readings.found,0,'No card has been opened');
+    assert.equal(counts.cars.found,1);assert.equal(unlockedVehicles.length,6);
+    console.log({era,minutes:10,totalFound,totalGoals,percent,rewards:unlockedVehicles.length});
+   }
+  }
   low=Math.min(low,car.y);
-  assert(steps<350*fps&&car.speed>0&&!car.airborne&&Number.isFinite(car.y),era+' stopped near '+p);
+  assert(steps<(exploring?680:350)*fps&&car.speed>0&&!car.airborne&&Number.isFinite(car.y),era+' stopped near '+p);
   const belowRunway=car.z>tunnel.z-tunnel.halfWidth&&car.z<tunnel.z+tunnel.halfWidth&&car.x>=tunnel.west&&car.x<=tunnel.east;
   const driveway=fromIceland&&car.x>=1846&&Math.abs(car.z+1331)<4;
   assert(onVentura(car.x,car.z)||belowRunway||driveway||regionalAccessRoadAt(car.x,car.z),era+' left the street at '+p);
   if(trace>=0&&era==='brick')poses.push([car.x,car.y,car.z,car.yaw,car.speed]);
  }
+ if(exploring)assert(steps>=600*fps,'The ten-minute check must run');
  if(fromIceland){
   assert(Math.abs(car.x-carport)<6&&Math.abs(car.z+1331)<2&&Math.abs(car.y-.012)<.08,'Carport arrival');
   assert(length>290&&length<320,'Check the eastbound drive distance');

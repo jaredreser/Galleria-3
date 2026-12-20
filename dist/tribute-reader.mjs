@@ -16,13 +16,14 @@ export function createTributeReader($,progress,open,onRead=()=>{}){
  function openNearby(){if(near)show(near)}
  function renderGuide(){
   const found=valleyTributes.filter(t=>progress.has('eggs',t.discovery)).length;
-  $('tribute-count').textContent=found+' of '+valleyTributes.length+' found';
+  const opened=valleyTributes.filter(t=>progress.has('readings',t.discovery)).length;
+  $('tribute-count').textContent=found+' of '+valleyTributes.length+' found · '+opened+' read';
   guide.replaceChildren(...valleyTributes.map(t=>{
    const row=document.createElement('li'),seen=progress.has('eggs',t.discovery);
    const text=document.createElement(seen?'button':'span');
    if(seen){text.type='button';text.textContent=t.title;text.onclick=()=>show(t)}
    else text.textContent=t.clue;
-   const era=document.createElement('small');era.textContent=t.eras.map(id=>eraLabels[id]).join(' · ');
+   const era=document.createElement('small');era.textContent=(seen?(progress.has('readings',t.discovery)?'Read':'Unread')+' · ':'')+t.eras.map(id=>eraLabels[id]).join(' · ');
    row.append(text,era);return row;
   }));
  }

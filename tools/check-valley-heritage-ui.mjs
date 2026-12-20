@@ -89,8 +89,8 @@ async function bootFrame(config){
   prior.flush();
   const progress=createExplorationProgress({catalog:explorationCatalog,storage,storageKey:'heritage-ui-review'});
   let controls,releases=0,reads=0,resets=0,current=stories[0];
-  const reader=createTributeReader($,progress,type=>controls.openPanel(type),()=>{
-   progress.discover('interactions','read-valley-story');reads++;
+  const reader=createTributeReader($,progress,type=>controls.openPanel(type),t=>{
+   progress.discover('readings',t.discovery);reads++;
   });
   const makeController=new Function('root','$','panel','canvas','inWilderness','atCastleArcade','setFilming','releaseMovement','closeArcadeGames','tributeReader','visits','progressUI','restartingGame',
    config.openPanel+'\n'+config.closeHandler+'\nreturn {openPanel};');

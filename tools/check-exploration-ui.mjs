@@ -52,11 +52,14 @@ globalThis.MutationObserver=class{observe(){}};
 // hidden categories detect any accidental rendering of their catalog labels.
 const uiCatalog={...explorationCatalog,...Object.fromEntries(['props','eggs','cars','specials'].map(category=>
  [category,explorationCatalog[category].map(entry=>({...entry,label:'Hidden objective '+category+':'+entry.id}))]))};
-const ui=createProgressUI({button,content,catalog:uiCatalog,regions:explorationRegions});
+let replays=0;
+const ui=createProgressUI({button,content,catalog:uiCatalog,regions:explorationRegions,onRestartRewards(){
+ replays++;progress.restartVehicleRewards();ui.render(progress.snapshot());return '';
+}});
 globalThis.MutationObserver=priorObserver;
 const all=()=>descendants(content),withClass=name=>all().filter(node=>node.classList.contains(name));
 const one=name=>{const nodes=withClass(name);assert.equal(nodes.length,1,name+' must be unique');return nodes[0]};
-const details=withClass('progress-group').filter(node=>!node.classList.contains('progress-vehicle-clues')),objectives=withClass('progress-objective');
+const details=withClass('progress-group').filter(node=>node.getAttribute('data-category')),objectives=withClass('progress-objective');
 const vehicleClues=one('progress-vehicle-clues'),clueList=one('progress-vehicle-clue-list');
 const rewardIds=vehicleUnlockSteps.map(step=>step.id),clueEntries=()=>withClass('progress-vehicle-clue');
 const card=id=>withClass('progress-focus-card').find(node=>node.getAttribute('data-category')===id);
@@ -67,14 +70,14 @@ const store=new Map(),storage={getItem:key=>store.get(key)??null,setItem:(key,va
 const progress=createExplorationProgress({catalog:explorationCatalog,storage});
 ui.render(progress.snapshot());
 
-assert.equal(details.length,explorationRegions.length+6+2,'Every region, six Valley districts and both activity sections are present');
-assert.equal(objectives.length,explorationCatalog.areas.length+explorationCatalog.sights.length+explorationCatalog.interactions.length);
-for(const [category,entries] of [['areas',explorationCatalog.areas],['sights',explorationCatalog.sights],['interactions',explorationCatalog.interactions]]){
+assert.equal(details.length,explorationRegions.length+7+3+2,'Every region, six Valley districts and street frontages, three reading groups and both activity sections are present');
+assert.equal(objectives.length,explorationCatalog.areas.length+explorationCatalog.sights.length+explorationCatalog.readings.length+explorationCatalog.interactions.length);
+for(const [category,entries] of [['areas',explorationCatalog.areas],['sights',explorationCatalog.sights],['readings',explorationCatalog.readings],['interactions',explorationCatalog.interactions]]){
  for(const entry of entries){
   const row=objective(category,entry.id);assert(row,'Every scored public goal has a checklist row: '+entry.id);
-  assert.equal(row.querySelector('.progress-objective-label').textContent,entry.label);
-  assert.equal(status(row),entry.requires?'Hidden':category==='interactions'?'To try':'To visit');
-  assert.equal(row.getAttribute('data-locked'),String(!!entry.requires));
+  assert.equal(row.querySelector('.progress-objective-label').textContent,entry.requiresEgg?'Valley tribute':entry.label);
+  assert.equal(status(row),entry.requiresEgg?'To find':entry.requires?'Hidden':category==='readings'?'Unread':category==='interactions'?'To try':'To visit');
+  assert.equal(row.getAttribute('data-locked'),String(!!(entry.requires||entry.requiresEgg)));
   assert.equal(row.getAttribute('data-complete'),'false');
   assert(row.querySelector('.progress-objective-era').textContent,'Every objective names its available eras');
   if(entry.hint)assert.equal(row.querySelector('.progress-objective-hint').textContent,entry.hint);
@@ -83,8 +86,8 @@ for(const [category,entries] of [['areas',explorationCatalog.areas],['sights',ex
 assert.equal(new Set(objectives.map(node=>node.getAttribute('data-category')+':'+node.getAttribute('data-goal'))).size,objectives.length,'Each goal appears exactly once');
 assert(details.every(node=>node.children[0].tagName==='SUMMARY'&&!node.open),'Native disclosures start collapsed');
 assert.equal(withClass('progress-category').length,5,'Hidden discoveries remain aggregate categories');
-const newGameButtons=new Set(['progress-new-game-open','progress-new-game-cancel','progress-new-game-confirm'].map(one));
-assert(!all().some(node=>['INPUT','BUTTON','A','SELECT'].includes(node.tagName)&&!newGameButtons.has(node)),'Only the separately confirmed new-game action is interactive; journal goals cannot be completed or jumped to manually');
+const newGameButtons=new Set(['progress-new-game-open','progress-new-game-cancel','progress-new-game-confirm','progress-replay-cancel','progress-replay-confirm'].map(one));
+assert(!all().some(node=>['INPUT','BUTTON','A','SELECT'].includes(node.tagName)&&!newGameButtons.has(node)),'Only the separately confirmed restart controls are interactive. Journal goals cannot be completed or jumped to manually');
 assert([...newGameButtons].every(node=>node.type==='button'),'New-game actions have no implicit form submission');
 assert(one('progress-new-game-confirmation').hidden,'Destructive confirmation starts closed');
 assert.equal(one('progress-new-game-heading').textContent,'Start a new game?');
@@ -93,12 +96,12 @@ assert.equal(one('progress-new-game-description').textContent,'This will erase y
 assert.equal(one('progress-new-game-note').textContent,'Arcade records and scenery damage will also reset. Sound will start on. Your graphics and touch-control settings will be kept.');
 assert.equal(typeof ui.cancelNewGame,'function','The controller can disarm confirmation when switching panels');
 assert(!all().some(node=>['checkbox','switch'].includes(node.getAttribute('role'))),'Read-only progress is not presented as an interactive checkbox');
-assert.equal(one('progress-lead').textContent,'Visit places and try the things you find. Every goal counts once.');
-assert.equal(one('progress-era-note').textContent,'Some goals belong to a particular era.');
+assert.equal(one('progress-lead').textContent,'Every goal counts once. Visit every stop and open each history and story to reach 100%.');
+assert.equal(one('progress-era-note').textContent,'Some stops and activities are available only in certain eras.');
 assert.equal(one('progress-reward-count').textContent,'0 of 16 rewards unlocked');
-assert.equal(one('progress-reward-next').textContent,'Next: Ghostbusters Ecto-1 (1984) at 3% explored.');
-assert.match(content.textContent,/first special vehicle unlocks at 3% explored, then another every 3%, with all sixteen rewards available by 48%/);
-assert.match(content.textContent,/Each new reward announces a nearby landmark/);
+assert.equal(one('progress-reward-next').textContent,'Next up · Ghostbusters Ecto-1 (1984) · 1:30 of active play and 2 more goals');
+assert.match(content.textContent,/90-second intervals, then one every two minutes/);
+assert.match(content.textContent,/Each reward includes a clue/);
 assert(vehicleClues.hidden&&!vehicleClues.open,'A new game does not expose or open the earned-clue disclosure');
 assert.equal(vehicleClues.querySelector('.progress-group-label').textContent,'Unlocked vehicle clues');
 assert.equal(clueList.children.length,0,'Locked location clues must not be present in hidden markup');
@@ -116,7 +119,19 @@ for(const node of withClass('progress-section'))assert(all().some(item=>item.id=
 for(const category of ['props','eggs','cars','specials'])for(const entry of uiCatalog[category]){
  assert(!content.textContent.includes(entry.label),'Hidden discovery names are not revealed in the journal: '+entry.label);
 }
-assert.doesNotMatch(content.textContent,/active play|active minute|30 min|minutes played|time goal/i);
+assert.match(content.textContent,/30 minutes of active play and 32 goals/);
+assert.equal(card('readings').querySelector('.progress-focus-count').textContent,'0 / 48');
+assert.equal(card('sights').querySelector('.progress-focus-count').textContent,'0 / 125');
+assert(one('progress-replay').hidden);
+const reads=createExplorationProgress({catalog:explorationCatalog,storage:null});
+const tribute=explorationCatalog.readings.find(r=>r.requiresEgg);
+reads.discover('eggs',tribute.requiresEgg);ui.render(reads.snapshot());
+const tributeRow=objective('readings',tribute.id);
+assert.equal(status(tributeRow),'Unread');
+assert.equal(tributeRow.querySelector('.progress-objective-label').textContent,tribute.label);
+reads.discover('readings',tribute.id);ui.render(reads.snapshot());
+assert.equal(status(tributeRow),'Read');
+ui.render(progress.snapshot());
 
 const opened=group('areas','galleria'),other=group('interactions','activities');
 opened.open=true;other.open=true;
@@ -193,21 +208,34 @@ for(const [category,entries] of Object.entries(explorationCatalog)){
  const target=category==='specials'?'specialDriven':category;
  for(const {id} of entries)progress.discover(target,id);
 }
+for(let second=0;second<1800;second++)progress.advanceVehicleTime(1);
 ui.render(progress.snapshot());
 assert.equal(one('progress-total').textContent,'100%');
 assert.equal(one('progress-reward-count').textContent,'16 of 16 rewards unlocked');
 assert.equal(one('progress-reward-next').textContent,'Your full vehicle collection is unlocked.');
 assert.equal(clueEntries().length,16);assert(!vehicleClues.hidden&&!vehicleClues.open);
 assert.equal(one('progress-goals').textContent,progress.snapshot().totalGoals+' of '+progress.snapshot().totalGoals+' goals complete');
-assert(objectives.every(node=>status(node)==='Done'&&node.getAttribute('data-complete')==='true'));
+assert(objectives.every(node=>status(node)===(node.getAttribute('data-category')==='readings'?'Read':'Done')&&node.getAttribute('data-complete')==='true'));
 assert(details.every(node=>{const counts=node.querySelector('.progress-group-count').textContent.split(' / ');return counts[0]===counts[1]}));
 assert.equal(one('progress-save').textContent,'Saved on this device');
 assert(opened.open&&other.open);assert.equal(doc.activeElement,focused);
+const replay=one('progress-replay'),confirm=one('progress-replay-confirm').listeners.get('click');
+assert(!replay.hidden&&!replay.open);
+confirm();assert.equal(replays,0);
+replay.open=true;one('progress-replay-cancel').listeners.get('click')();
+assert(!replay.open);assert.equal(replays,0);
+replay.open=true;ui.cancelNewGame();assert(!replay.open);
+replay.open=true;confirm();assert.equal(replays,1);
+assert(replay.hidden&&!replay.open);
+assert.equal(progress.snapshot().percent,100,'Replaying never discards completed goals');
+assert.equal(progress.snapshot().unlockedVehicles.length,0);
+assert.equal(one('progress-reward-next').textContent,'Next up · Ghostbusters Ecto-1 (1984) · 1:30 of active play');
+assert(!clueList.children.length&&vehicleClues.hidden);
 progress.reset();ui.render(progress.snapshot());
 assert(objectives.every(node=>node.getAttribute('data-complete')==='false'),'A reset clears all displayed completion states');
 assert.equal(one('progress-total').textContent,'0%');
 assert.equal(one('progress-reward-count').textContent,'0 of 16 rewards unlocked');
-assert.equal(one('progress-reward-next').textContent,'Next: Ghostbusters Ecto-1 (1984) at 3% explored.');
+assert.equal(one('progress-reward-next').textContent,'Next up · Ghostbusters Ecto-1 (1984) · 1:30 of active play and 2 more goals');
 assert(vehicleClues.hidden&&!vehicleClues.open);assert.equal(clueList.children.length,0);
 for(const id of rewardIds)assert(!content.textContent.includes(vehicleLocationHint(id)),'Reset removes earlier earned clues from the DOM');
 assert(opened.open&&other.open,'Resetting goals does not collapse the visitor’s checklist');
@@ -232,5 +260,5 @@ assert(reloadRoot.querySelector('.discovery-reward').hidden);assert.equal(reload
 console.log(JSON.stringify({status:'PASS',areas:explorationCatalog.areas.length,interactions:explorationCatalog.interactions.length,
  checklists:details.length,aggregateCategories:withClass('progress-category').length,totalGoals:progress.snapshot().totalGoals,
  checks:['real production UI','all objectives and era hints','no manual completion or travel controls','hidden discovery names protected',
- 'save/session notices','partial and complete counts','first reward at 3 and final reward at 48','landmark guidance','collapsed earned-only vehicle clues','locked clues absent from DOM','quiet earned-clue reload','retained old house visits remain hidden until mailbox use','reset','stable disclosures, focus and DOM','quiet unchanged renders','no time-goal language'],
+ 'save/session notices','partial and complete counts','reward timer and goal requirements','landmark guidance','collapsed earned-only vehicle clues','locked clues absent from DOM','quiet earned-clue reload','retained old house visits remain hidden until mailbox use','reset','stable disclosures, focus and DOM','quiet unchanged renders','no time-goal language'],
  browserLayoutVerified:false}));

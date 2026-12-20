@@ -30,7 +30,12 @@ assert.equal(site.name,'20 / 20 Video');assert.equal(site.closed,true);
 assert.deepEqual(site.signs.map(s=>s.side),['west','north','east','south']);
 assert.equal(maps.length,1);assert.equal(paintedText.filter(t=>t===site.name).length,1,'One exact name atlas is reused on all sides');
 const costco=northRetailSites.find(s=>s.id==='costco');
-assert(site.lot[0]>320&&site.lot[2]<463&&site.lot[3]<-2271,'NW corner of Sepulveda and Victory');
+assert(site.lot[0]>539&&site.lot[0]<550&&site.lot[3]<-2271,'NE corner of Sepulveda and Victory');
+assert.deepEqual(site.front,[-1,0]);
+assert.equal(site.entrance[0],site.building[0],'The door and canopy face Sepulveda');
+assert(!twentyVideoReservedAt(395,-2310,6),'Release the old northwest lot');
+for(const m of scene.children.filter(o=>o.material?.name.endsWith('shared printed artwork')&&o.geometry.parameters.width<2))
+ assert(new T.Vector3(0,0,1).applyQuaternion(m.quaternion).x<-.99,'Window posters face the street');
 assert.equal(site.connection[3],-2271,'The access lane starts at the Victory curb');
 assert.equal(costcoOverflow.connection[3],costco.lot[1],'Collectible lot still connects to Costco');
 assert(725>=costcoOverflow.parking[0]&&725<=costcoOverflow.parking[2]);
@@ -114,11 +119,11 @@ if(!standalone){
    assert.equal(target,route.length,'Actual vehicle completes '+era+' route');driveRoutes++;
   }
   for(const home of [carHome,truck]){
-   const car=createDriveState({...home,p:[site.building[2]+42,site.entrance[1]],y:0,yaw:-Math.PI/2});
+   const car=createDriveState({...home,p:[site.building[0]-42,site.entrance[1]],y:0,yaw:Math.PI/2});
    for(let f=0;f<720;f++)advanceCar(car,{forward:true},1/60,original,()=>false,false,modern);
    assert.equal(car.speed,0,'Actual car stops before closed storefront');
-   const front=car.x-carBody(car).halfLength/M,edge=home===truck?site.canopy.bounds[2]:site.building[2];
-   assert(front>=edge-.7&&front<edge+3,'Body stop agrees with visible wall/canopy');closedDoorStops++;
+   const front=car.x+carBody(car).halfLength/M,edge=home===truck?site.canopy.bounds[0]:site.building[0];
+   assert(front<=edge+.7&&front>edge-3,'Body stop agrees with visible wall/canopy');closedDoorStops++;
   }
  }
  worldDamage.restoreCurrentEra();

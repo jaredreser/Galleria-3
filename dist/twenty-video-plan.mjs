@@ -1,14 +1,14 @@
 import {collisionParts} from './vehicle-scenery-policy.mjs';
-// The video store faces east across Sepulveda, one turn off Victory.
+// The video store faces west across Sepulveda, one turn off Victory.
 // Keep the established vehicle lot by Costco and its collectible in place.
 const M=.31,F=Object.freeze,point=p=>F([...p]),rect=b=>F([...b]);
 const outline=b=>F([[b[0],b[1]],[b[2],b[1]],[b[2],b[3]],[b[0],b[3]]].map(point));
 const inside=(x,z,b,m=0)=>x>=b[0]-m&&x<=b[2]+m&&z>=b[1]-m&&z<=b[3]+m;
 const overlap=(y,h,bottom,top)=>y<top-.015&&y+h>bottom+.015;
-const building=rect([360,-2345,430,-2275]),roof=6.4;
-const lot=rect([337,-2349,460,-2273]),lotOutline=outline(lot);
-const connection=rect([440,-2273,460,-2271]);
-const apron=rect([354,-2347,435,-2274]);
+const building=rect([572,-2345,642,-2275]),roof=6.4;
+const lot=rect([542,-2349,665,-2273]),lotOutline=outline(lot);
+const connection=rect([542,-2273,562,-2271]);
+const apron=rect([567,-2347,648,-2274]);
 export const costcoOverflow=F({
  outline:F([[625,-2010],[867,-2010],[867,-1935],[625,-1935]].map(point)),
  connection:rect([635,-1935,675,-1870]),
@@ -22,8 +22,8 @@ solid('closed-shell',building,-.03,roof,'building');
 const [w,n,e,s]=building,t=.22/M;
 for(const [i,b] of [[w,n,e,n+t],[w,s-t,e,s],[w,n,w+t,s],[e-t,n,e,s]].entries())
  solid('parapet-'+i,b,roof-.03,roof+.24,'parapet');
-const canopy=solid('entry-canopy',[e,n+28.5,e+6.5,n+41.5],3.12,3.32,'canopy');
-const hvac=solid('roof-unit',[w+45,n+9,w+57,n+18],roof,7.5,'hvac');
+const canopy=solid('entry-canopy',[w-6.5,n+28.5,w,n+41.5],3.12,3.32,'canopy');
+const hvac=solid('roof-unit',[e-57,n+9,e-45,n+18],roof,7.5,'hvac');
 const signWidth=14.35,signHeight=2.018,signBottom=4.18,signDepth=.18;
 const signs=F([
  {side:'west',p:[w-.10/M,(n+s)/2],normal:[-1,0],yaw:-Math.PI/2},
@@ -36,14 +36,14 @@ const signs=F([
  return F({...sign,p:point(sign.p),normal:point(sign.normal),width:signWidth,height:signHeight,bottom:signBottom,depth:signDepth,bounds:backing.bounds,text:'20 / 20 Video'});
 }));
 const visitorStop=F({id:'twenty-video',name:'20 / 20 Video',directoryName:'20 / 20 Video · Sepulveda and Victory',
- p:point([503,-2258]),target:point([e-8,n+35]),height:-.11,level:0,pitch:.092,fov:57,
- outdoor:true,regional:true,shared:true,description:'The four-sided video rental shop on the northwest corner of Victory and Sepulveda.'});
+ p:point([499,-2258]),target:point([w+8,n+35]),height:-.11,level:0,pitch:.092,fov:57,
+ outdoor:true,regional:true,shared:true,description:'The four-sided video rental shop on the northeast corner of Victory and Sepulveda.'});
 export const twentyVideo=F({id:visitorStop.id,name:visitorStop.name,building,buildingOutline:outline(building),outline:outline(building),
  bounds:rect([lot[0],lot[1],lot[2],connection[3]]),lot,lotOutline,connection,apron,
- roof,roofTop:7.5,closed:true,front:point([1,0]),entrance:point([e,n+35]),
- signs,solids:F(solids),canopy,hvac,visitorStop,discoveryPoint:point([e+9,n+35]),
- walkRoute:F([[450,-2273],[450,-2310],[433,-2310]].map(point)),
- driveRoute:F([[450,-2274],[450,-2310],[450,-2331]].map(point)),
+ roof,roofTop:7.5,closed:true,front:point([-1,0]),entrance:point([w,n+35]),
+ signs,solids:F(solids),canopy,hvac,visitorStop,discoveryPoint:point([w-9,n+35]),
+ walkRoute:F([[552,-2273],[552,-2310],[569,-2310]].map(point)),
+ driveRoute:F([[552,-2274],[552,-2310],[552,-2331]].map(point)),
 });
 
 function inPolygon(x,z,poly){let hit=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){

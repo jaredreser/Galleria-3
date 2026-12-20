@@ -23,7 +23,9 @@ import {vanNuysAirport,airportPoint} from '../dist/van-nuys-airport-plan.mjs';
 import {imperialRooftop,imperialGloveStop,imperialRooftopStop} from '../dist/imperial-rooftop-plan.mjs';
 import {hayvenhurstEstate} from '../dist/hayvenhurst-estate-plan.mjs';
 import {genestaPark,genestaParkPoint} from '../dist/genesta-park-plan.mjs';
-import {northRetailStops} from '../dist/north-retail-plan.mjs';
+import {wildernessGeneralStore} from '../dist/wilderness-plan.mjs';
+import {wildernessObstacle,wildernessHeightAt} from '../dist/wilderness.mjs';
+import {northRetailStops,northRetailSites} from '../dist/north-retail-plan.mjs';
 import {neighborhoodRetailStops} from '../dist/neighborhood-infill-plan.mjs';
 import {valleyCollegeStops} from '../dist/valley-college-plan.mjs';
 import {fashionSquareStops} from '../dist/fashion-square-plan.mjs';
@@ -47,7 +49,8 @@ const fresh=()=>{
 };
 const unlockFleet=progress=>{
  for(const group of ['areas','interactions','props','eras','portals'])for(const item of explorationCatalog[group])progress.discover(group,item.id);
- assert(progress.snapshot().percent>=85,'The physical vehicle fixture earns every milestone from real catalog goals');
+ for(let t=0;t<1800;t++)progress.advanceVehicleTime(1);
+ assert.equal(progress.snapshot().unlockedVehicles.length,16,'The fleet requires active time and real goals');
 };
 const revealForPhysicalCheck=progress=>{
  progress.discover('interactions',hayvenhurstRevealId);setHayvenhurstRevealed(true);
@@ -60,7 +63,7 @@ const stateAt=(source,era='photo',extra={})=>{
 const byId=new Map([...places,...modernPlaces].map(place=>[place.id,place]));
 const props=movieStops.filter(p=>p.id!=='time-machine');
 assert.deepEqual(Object.fromEntries(Object.entries(explorationCatalog).map(([k,v])=>[k,v.length])),
- {areas:70,sights:104,interactions:23,props:16,cars:fleetHomes.length,
+ {areas:108,sights:125,interactions:20,readings:48,props:16,cars:fleetHomes.length,
   specials:fleetHomes.filter(home=>home.id||home.profile==='DeLorean').length,
   eggs:51,eras:4,portals:1});
 for(const [group,items] of Object.entries(explorationCatalog)){
@@ -68,7 +71,7 @@ for(const [group,items] of Object.entries(explorationCatalog)){
  assert.ok(items.every(item=>typeof item.id==='string'&&item.label),`${group} needs readable labels`);
 }
 const regionIds=new Set(explorationRegions.map(region=>region.id));
-assert.equal(regionIds.size,7,'The expanded places have seven distinct regions');
+assert.equal(regionIds.size,10,'All regions including the extra storefronts');
 assert(explorationRegions.every(region=>region.label&&region.description),'Each region explains what to explore');
 const eraIds=new Set(explorationCatalog.eras.map(era=>era.id));
 for(const place of explorationCatalog.areas){
@@ -77,7 +80,7 @@ for(const place of explorationCatalog.areas){
  assert.equal(new Set(place.eras).size,place.eras.length,place.id+' does not repeat an era');
 }
 assert.deepEqual(Object.fromEntries(explorationRegions.map(region=>[region.id,explorationCatalog.areas.filter(place=>place.region===region.id).length])),
- {galleria:15,neighborhoods:10,shops:17,campus:7,parks:6,routes:13,wilderness:2},'Every physical area appears in one useful checklist group');
+ {galleria:15,'classic-stops':9,'modern-stops':9,nearby:11,neighborhoods:10,shops:17,campus:7,parks:7,routes:16,wilderness:7},'Every physical area appears in one useful checklist group');
 const interactions=new Map(explorationCatalog.interactions.map(item=>[item.id,item]));
 for(const item of interactions.values()){
  assert(item.hint&&['shops','activities'].includes(item.section),item.id+' supplies an actionable checklist hint');
@@ -92,7 +95,7 @@ for(const room of retailRooms){
 assert.deepEqual(interactions.get('browse-electronics').eras,['brick','photo']);
 assert.match(interactions.get('browse-279').label,/Laury’s.*Metropolis/,'The clothing objective names both real era tenants');
 assert.deepEqual(explorationCatalog.interactions.filter(item=>item.section==='activities').map(item=>item.id),[
- 'read-galleria-history','read-valley-story','read-los-encinos','greet-protector','window-seat','ride-glass-lift','ride-office-lift','climb-gym-rope','car-music',hayvenhurstRevealId
+ 'greet-protector','window-seat','ride-glass-lift','ride-office-lift','climb-gym-rope','car-music',hayvenhurstRevealId
 ]);
 for(const id of hayvenhurstHouseIds){
  const entry=explorationCatalog.areas.find(area=>area.id===id);
@@ -349,6 +352,31 @@ for(const [id,place,era] of [
  areaObserver.sample(stateAt(place,era));
  assert.equal(areaProgress.has('areas',id),true,`${id} has reachable physical support`);
 }
+// Additional named places use their real bookmark or a walkable point
+// beside the 1880s feature. Verify every allowed era independently.
+const trailStops=new Map([
+ ['valley-general-store',wildernessGeneralStore.approach],['windpump',[319,555]],
+ ['sheep-pasture',[-1196,559]],['valley-wheat',[815,-1440]],['seasonal-wash',[-1168,-2030]]
+]);
+for(const {id,eras,hint} of explorationCatalog.areas.slice(70)){
+ assert(hint,id+' has directions');
+ for(const era of eras){
+  const {progress,observer}=fresh();
+  const pose=stateAt(era==='wilderness'?{p:trailStops.get(id),height:0}:byId.get(id),era);
+  const {gx,gz,height}=pose;
+  const ground=era==='wilderness'?wildernessHeightAt(gx,gz):heightAt(gx,gz,height,height,era==='brick',era==='modern');
+  assert(Number.isFinite(ground)&&Math.abs(ground-height)<.34,id+' grounded in '+era);
+  if(era==='wilderness')assert(!wildernessObstacle(gx,gz,height));
+  observer.sample({...pose,height:height+25});assert(!progress.has('areas',id));
+  observer.sample(pose);areaObserver.sample(pose);
+  assert(progress.has('areas',id),id+' attainable in '+era);
+ }
+}
+for(const site of [...northRetailSites,twentyVideo])for(const era of ['brick','photo','modern']){
+ const {progress,observer}=fresh();
+ observer.sample(stateAt({p:site.discoveryPoint,height:0},era));
+ assert(progress.has('areas',site.id),site.id+' also counts at the door in '+era);
+}
 assert.equal(areaProgress.snapshot().counts.areas.found,explorationCatalog.areas.length,'All area targets are attainable');
 assert.equal(areaProgress.snapshot().counts.eras.found,0,'Era visits are recorded explicitly by the controller');
 assert.equal(areaProgress.snapshot().counts.portals.found,0,'Portal credit requires an actual crossing');
@@ -525,4 +553,4 @@ for(const era of ['brick','photo','modern']){
  for(const state of [null,{}, {era:'invalid',gx:0,gz:0,height:0},{era:'photo',gx:NaN,gz:0,height:0}])assert.equal(observer.sample(state),false);
  assert.equal(progress.snapshot().percent,0,'Malformed samples cannot award progress');
 }
-console.log('Exploration observer checks passed: 70 reachable areas in seven regions, all three southern Hayvenhurst houses gated by mailbox use, 20 / 20 Video, bank lobby, La Reina frontage, Executive parking and roof, Imperial helipad, airport house and Los Encinos; 23 era-aware interaction objectives, 51 Easter eggs, retained floor/facing/solid/wilderness gates, 16 movie props, milestone-gated specialty vehicles and two-metre driving.');
+console.log('Exploration observer checks passed for all 108 areas, the east house mailbox, shop approaches, 51 Easter eggs, 16 movie props, vehicle gates and two-metre drives.');

@@ -2,6 +2,7 @@
 // driving controller and a real serialized journal with pre-update progress.
 import assert from 'node:assert/strict';
 import {getValleyDirectory} from '../dist/valley-directory.mjs';
+import {areaForAddress,streetFronts} from '../dist/valley-discoveries.mjs';
 import {createExplorationObserver,explorationCatalog as catalog} from '../dist/exploration-catalog.mjs';
 import {createExplorationProgress} from '../dist/exploration-progress.mjs';
 import {valleyBounds,balboaX,victoryZ} from '../dist/valley-grid.mjs';
@@ -30,21 +31,31 @@ for(const o of westScenery){
  for(const {bounds:[w,n,e,s]} of distantBuildings)
   assert(o.lot[0]>=e||o.lot[1]>=s||o.lot[2]<=w||o.lot[3]<=n,'Distant building overlaps '+o.name);
 }
-const areas=new Set(catalog.areas.map(o=>o.id)),bonus=new Set(catalog.sights.map(o=>o.id));
-assert.equal(bonus.size,104);
-for(const id of bonus)assert(!areas.has(id));
+const areas=new Set(catalog.areas.map(o=>o.id)),sights=new Set(catalog.sights.map(o=>o.id));
+assert.equal(sights.size,125);
+for(const id of sights)assert(!areas.has(id));
 const make=(storage=null)=>createExplorationProgress({catalog,storage});
 const sample=(observer,era,[gx,gz],height)=>observer.sample({gx,gz,height,era});
 const p=make(),observer=createExplorationObserver(p);
 let stories=0,arrivals=0;
 for(const era of ['brick','photo','modern']){
  const stops=getValleyDirectory(era);
- const ids=new Set(stops.map(o=>o.id));
+ const ids=new Set(stops.map(o=>o.key));
  assert.equal(stops.length,era==='modern'?129:130);
  assert(!ids.has('seven-victory'));
- for(const goal of catalog.sights)assert.equal(ids.has(goal.id),goal.eras.includes(era));
- for(const {id,source} of stops){
-  if(!bonus.has(id))continue;
+ for(const goal of catalog.sights)assert.equal(ids.has(goal.id),!goal.p&&goal.eras.includes(era));
+ for(const {id,p:point} of streetFronts){
+  assert(!ids.has(id));
+  assert.equal(heightAt(...point,0,0,era==='brick',era==='modern'),0,id+' has a clear approach');
+  const journal=make(),probe=createExplorationObserver(journal);
+  sample(probe,era,point,0);sample(probe,era,point,0);
+  assert.deepEqual(journal.snapshot().discovered.sights,[id],'One street visit per frontage');
+  sample(observer,era,point,0);
+ }
+ for(const entry of valleyLandmarks)assert(sights.has(entry.id)||areas.has(areaForAddress(entry.id)),entry.id+' has a goal');
+ for(const {key:id,source} of stops){
+  assert.equal(Number(sights.has(id))+Number(areas.has(areaForAddress(id))),1,'One required goal for '+id);
+  if(!sights.has(id))continue;
   const {p:point,height=0}=source;
   assert(point[0]>=west&&point[0]<=east);
   const floor=heightAt(...point,height,height,era==='brick',era==='modern');
@@ -58,6 +69,7 @@ for(const era of ['brick','photo','modern']){
   const score=journal.snapshot().percent;
   sample(probe,era,point,height);
   assert.equal(journal.snapshot().percent,score,'Repeated visit rewarded '+id);
+  assert.deepEqual(journal.snapshot().discovered.sights,[id],id+' awards only the selected address');
   sample(observer,era,point,height);arrivals++;
   if(!valleyStory(id))continue;
   const story=nearbyValleyStory(...point,height,era);
@@ -69,8 +81,8 @@ for(const era of ['brick','photo','modern']){
   stories++;
  }
 }
-assert.equal(arrivals,311);assert.equal(stories,36);
-assert.equal(p.snapshot().counts.sights.found,104,'One journal entry per address');
+assert.equal(arrivals,314);assert.equal(stories,36);
+assert.equal(p.snapshot().counts.sights.found,125,'One journal entry per address');
 assert(p.snapshot().percent<100);
 const modern=make();
 sample(createExplorationObserver(modern),'modern',getValleyDirectory('brick').find(o=>o.key==='comic-kid').source.p,0);
@@ -96,33 +108,51 @@ for(const [lo,hi,pos] of [
  const {percent,counts,unlockedVehicles}=road.snapshot();
  route.push([counts.sights.found,percent,unlockedVehicles.length]);
 }
-assert(route[0][2]>=5&&route[0][2]<16);
-assert.equal(route[2][2],16);
+assert(route[2][0]>=35&&route[2][1]<20,'Three busy roads are a small part of a complete visit');
+assert(route.every(([,percent,cars])=>cars===0&&percent<20));
 assert.equal(road.snapshot().counts.cars.found,0);
-assert.deepEqual(road.takeVehicleUnlocks(),vehicleUnlockSteps);
+assert.equal(road.snapshot().counts.readings.found,0,'A drive past every history opens no cards');
+assert.deepEqual(road.takeVehicleUnlocks(),[]);
+for(let t=0;t<600;t++)road.advanceVehicleTime(1);
+assert.equal(road.snapshot().percent,route[2][1]);
+assert.deepEqual(road.takeVehicleUnlocks(),vehicleUnlockSteps.slice(0,6));
 
-// Growing the catalog must not reduce an existing percentage. Restore earned
-// cars, catch up only on new rewards, and never count a bonus as a core goal.
-const before=make();
-for(const area of catalog.areas.slice(0,28))before.discover('areas',area.id);
-const old=before.snapshot();
-delete old.discovered.sights;
-const previous=vehicleUnlockSteps.filter((_,i)=>old.percent>=10+5*i).map(o=>o.id);
-let saved=JSON.stringify({version:2,discovered:old.discovered,unlockedVehicles:previous});
+// Unlike the two specific histories, the old single "read a story" action
+// did not identify a card. Do not guess it from a drive-by or found prop.
+const previous=vehicleUnlockSteps.slice(0,4).map(o=>o.id);
+const old={areas:catalog.areas.slice(0,28).map(a=>a.id),sights:['can-am'],eggs:['tribute-sound-city'],
+ interactions:['read-galleria-history','read-los-encinos','read-valley-story','ride-glass-lift']};
+let saved=JSON.stringify({version:2,discovered:old,unlockedVehicles:previous});
 const storage={getItem:()=>saved,setItem:(_,value)=>{saved=value}};
-const resumed=make(storage);
-assert.equal(resumed.snapshot().percent,old.percent);assert.equal(resumed.snapshot().totalGoals,267);
-assert.deepEqual(resumed.takeVehicleUnlocks().map(o=>o.id),old.unlockedVehicles.slice(previous.length));
-assert(resumed.discover('sights','can-am'));
-assert.equal(resumed.snapshot().totalFound,old.totalFound);
-assert(resumed.snapshot().percent>old.percent);
+const resumed=make(storage),state=resumed.snapshot();
+assert.equal(state.totalGoals,475);assert.equal(state.totalFound,33);
+assert.deepEqual(state.discovered.readings,['read-galleria-history','read-los-encinos']);
+assert.deepEqual(state.discovered.interactions,['ride-glass-lift']);
+assert.deepEqual(state.unlockedVehicles,previous);
+assert.deepEqual(resumed.takeVehicleUnlocks(),[]);
+assert(!resumed.discover('sights','can-am'));
+assert(resumed.discover('readings','story-can-am'));
+assert(resumed.discover('readings','story-sound-city'));
+assert(!resumed.has('readings','tribute-sound-city'));
+assert(resumed.discover('readings','tribute-sound-city'));
+assert(!resumed.discover('readings','story-can-am'));
 const restored=make(storage);
 assert.deepEqual(restored.snapshot(),resumed.snapshot());assert.deepEqual(restored.takeVehicleUnlocks(),[]);
 restored.reset();assert.equal(make(storage).snapshot().counts.sights.found,0);
-for(const [group,entries] of Object.entries(catalog)){
- if(group==='sights')continue;
- for(const {id} of entries)restored.discover(group==='specials'?'specialDriven':group,id);
+
+// Withhold every goal in turn, including each address and text as the
+// last missing item. Nothing else may compensate or round up to 100%.
+const all=Object.fromEntries(Object.entries(catalog).map(([g,entries])=>[g,entries.map(e=>e.id)]));
+all.specialFound=all.specialDriven=all.specials;delete all.specials;
+let withheld=0;
+for(const [group,list] of Object.entries(all))for(const id of list){
+ const discovered={...all,[group]:list.filter(v=>v!==id)};
+ if(group==='specialFound')continue; // A driven specialty car is already found.
+ const journal=make({getItem:()=>JSON.stringify({version:3,discovered}),setItem(){}});
+ const almost=journal.snapshot();
+ assert.equal(almost.totalFound,474);assert.equal(almost.percent,99,group+' '+id);
+ assert(journal.discover(group,id));assert.equal(journal.snapshot().percent,100);
+ assert(!journal.discover(group,id));withheld++;
 }
-assert.equal(restored.snapshot().percent,100);
-assert.equal(restored.snapshot().counts.sights.found,0);
-console.log({arrivals,stories,route,bonus:bonus.size,core:restored.snapshot().totalGoals});
+assert.equal(withheld,475-catalog.specials.length);
+console.log({arrivals,stories,route,sights:sights.size,withheld,total:state.totalGoals});

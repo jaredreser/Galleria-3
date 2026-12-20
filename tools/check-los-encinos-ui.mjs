@@ -59,7 +59,7 @@ async function bootFrame(config){
   progressUI.render(progress.snapshot());
   let controls,releases=0,readCount=0;
   const reader=createTributeReader($,progress,type=>controls.openPanel(type),item=>{
-   if(item.id===story.id){progress.discover('interactions','read-los-encinos');readCount++}
+   if(item.id===story.id){progress.discover('readings','read-los-encinos');readCount++}
   });
   const makeController=new Function('root','$','panel','inWilderness','atCastleArcade','setFilming','releaseMovement','closeArcadeGames','tributeReader',
    config.openPanel+';return {openPanel};');

@@ -364,12 +364,15 @@ for(const o of valleyLots){
 occupy([-1117.15,-1825.5,-1102.85,-1818.5],3.4,'boat-rental');
 // Parked scenery uses marked stalls, well away from the main travel
 // lanes, camera positions, loading zones and the truck in the back row.
-const burgerParking=northRetailSites.find(site=>site.id==='wendys').parking[1];
-const parkingX=burgerParking.x+burgerParking.side*burgerParking.depth/(2*.31);
+function parked(id,slots){
+ const row=northRetailSites.find(site=>site.id===id).parking[1];
+ const x=row.x+row.side*row.depth/(2*.31);
+ return slots.map(([slot,paint])=>[x,row.z0+9.5*(slot+.5),paint]);
+}
 export const retailStalls=[
  [587,-1724,8],[673,-1791,2],[673,-1781,5],
- [430,-1387,5],[430,-1368,2],[430,-1349,1],[430,-1292,7],
- [parkingX,burgerParking.z0+23.75,5],[parkingX,burgerParking.z0+42.75,3]
+ ...parked('target',[[0,5],[1,2],[6,1],[8,7]]),
+ ...parked('wendys',[[0,5],[2,3]])
 ];
 for(const [x,z,i] of retailStalls)occupy([x-7.4,z-3,x+7.4,z+3],i%4?1.41:1.61,'parking-stall');
 // The parked FlyAway coach, including its roof.

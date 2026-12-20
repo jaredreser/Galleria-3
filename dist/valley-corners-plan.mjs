@@ -47,7 +47,7 @@ add('keyes-european','Keyes European · Mercedes-Benz','benz',1179,-1348,'W',60,
 add('burger-king','Burger King','king',984,-985,'E',65,62,5.43,21,1,'Van Nuys · just north of Lamplighter','Burger King',[1101,-943,.136,51,[1016,-982]]);
 add('best-buy','Best Buy','best',1680,183,'W',96,103,8.57,24,1,'Van Nuys · north of In-N-Out','Best Buy',[1544,143,.123,50,[1628,181]]);
 add(market.id,market.name,'gelsons',market.x,market.z,'W',market.w,market.d,market.h,27,1,'Van Nuys · north of Best Buy','Gelson’s',[1518,52,.101,51,[1616,64]]);
-add('la-fitness','LA Fitness','fitness',343,-1697,'E',132,112,9.23,53,5,'Sepulveda · just north of Continental Coin','LA Fitness',[501,-1647,.123,54,[398,-1697]]);
+add('la-fitness','LA Fitness','fitness',343,-1848,'E',132,112,9.23,53,5,'Sepulveda · between Target and Wendy’s','LA Fitness',[501,-1798,.123,54,[398,-1848]]);
 add('balboa-tennis','Balboa Tennis Court','tennis',-1523,-1502,'E',76,134,8.82,4,3,'Balboa & Burbank · northwest corner','Tennis court',[-1496,-1466,-.045,56,[-1522,-1503]]);
 export const cornerSites=sites;
 export const cornerEntries=sites.map(o=>o.guide);
