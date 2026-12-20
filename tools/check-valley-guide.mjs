@@ -66,7 +66,7 @@ const sizes=[[286,295],[344,390],[450,300],[575,546],[790,680],[966,1026]];
 const near=(a,b)=>assert(Math.abs(a-b)<1e-6,a+' vs '+b);
 for(const era of ['brick','photo','modern']){
  const entries=getValleyDirectory(era),keys=entries.map(o=>o.key);
- assert.equal(new Set(keys).size,era==='modern'?125:126);
+ assert.equal(new Set(keys).size,era==='modern'?128:129);
  assert.equal(keys.includes('comic-kid'),era!=='modern');
  assert.equal(entries.find(o=>o.key==='cvs').name,era==='modern'?'CVS':'Barnes & Noble');
  for(const [width,height] of sizes)for(let i=1;i<valleyDistricts.length;i++){
@@ -147,6 +147,7 @@ for(const era of ['brick','photo','modern']){
   ['In-N-Out','in-n-out'],['In and Out Burger','in-n-out'],['4444 Van Nuys','in-n-out'],
   ['Johnnie Rockets','johnny-rockets'],['printing shop','printing-house'],['16940 Ventura','david-park'],
   ['martial arts','david-park'],[era==='modern'?'Tony Yoo':'David Park','david-park'],
+  ['LA fitness','la-fitness'],['Jack in the Box','jack-in-the-box'],['14724 Ventura','chamberlain'],['tennis','balboa-tennis'],
   ['711','seven-sherman'],['Seven Eleven','seven-victory'],['2020 Video','twenty-video'],
   ['Mobil Hayvenhurst','mobil-victory'],['Balboa CVS','balboa-cvs'],['Juanitos','juanitos'],
   ['Sepulveda Dam Recreation Center','sepulveda-recreation'],['Continental Coin','continental-coin'],

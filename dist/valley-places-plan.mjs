@@ -1,4 +1,5 @@
 import {vanNuysVenturaX,tunnelHeight} from './valley-grid.mjs';
+import {northRetailSites} from './north-retail-plan.mjs';
 import {worldDamage} from './world-damage.mjs';
 import {venturaCenterZ,onBoulevard} from './road-grid.mjs';
 import {parkFloor,velodrome,recreationCenter} from './valley-recreation-plan.mjs';
@@ -46,7 +47,7 @@ export const valleyLandmarks=[
  site('encino-velodrome','Encino Velodrome','track',velodrome.x,velodrome.z,'S',335,207,0,0),
  site('birmingham-high','Birmingham High School','school',-1660,-2490,'S',294,104,7.6,102,{pad:4}),
  site('alta-dena','Alta Dena Market','market',-1271,-2436,'E',91,52,4.8,20,{pad:3}),
- site('balboa-donuts','Balboa Donuts','donuts',-1264,-2609,'E',64,52,4,13),
+ site('balboa-donuts','Balboa Donuts','donuts',-1127,-2621,'W',64,52,4,19),
  site('balboa-service','Balboa Service','service',-1320,-3016,'W',89,51,4.6,39),
  // Victory, the airport and Sherman Way.
  site('woodley-lakes','Woodley Lakes Golf Course','club',-833,-2110,'N',94,54,4.5,64),
@@ -55,7 +56,7 @@ export const valleyLandmarks=[
  site('flyaway','Van Nuys FlyAway','bus',-356,-2977,'E',146,86,5.6,114),
  site('beeps','Beeps','beeps',-109,-2785,'S',72,54,4.1,28),
  site('sherman-muffler','Sherman Way muffler shop','muffler',652,-2802,'S',163,76,5.8,33),
- site('fickett-towers','Fickett Towers','highrise',869,-2792,'S',158,70,32.8,23),
+ site('fickett-towers','Fickett Towers','highrise',953,-2792,'S',158,70,32.8,23),
  site('masonic-center','Van Nuys Masonic Center','masonic',872,-2594,'N',124,96,7.6,25),
  site('church-on-the-way','The Church On The Way','church',1294,-2576,'N',163,104,10.4,25),
  site('valley-presbyterian','Valley Presbyterian Hospital','round',721,-2504,'W',258,158,25.5,92),
@@ -89,9 +90,9 @@ export const valleyLandmarks=[
  // West to east on Ventura. The clock, record store and newsstand wrap
  // one continuous party wall between La Reina and the southwest corner.
  site('sherman-theatre','Sherman Theatre','sherman',915,689,'N',92,80,8,11),
- site('la-frite','La Frite','frite',1066,491,'S',128,75,4.4,22),
+ site('la-frite','La Frite','frite',1066,515,'S',58,45,4.14,22),
  site('mels-drive-in','Mel’s Drive-In','mels',1096,705,'N',114,82,5.9,15),
- site('chamberlain','Chamberlain Tower','fins',1282,727,'N',72,92,33,21),
+ site('chamberlain','14724 Ventura · Chamberlain Tower','fins',758,464,'S',72,92,33,21),
  site('hamburger-hamlet','Hamburger Hamlet','hamlet',1465,350,'E',166,102,15.8,10),
  site('ventura-chevron','Chevron','chevron',1467,512,'S',109,124,5.6,6),
  site('sherman-oaks-newsstand','Sherman Oaks Newsstand','newsstand',1474,728,'N',94,88,5.7,8,{pad:3}),
@@ -125,17 +126,17 @@ export const valleyLandmarks=[
  // The last few blocks of Victory and Burbank share the east edge
  // with the campus. Leave its lot, public path and stadium accessible.
  site('valley-plaza','Valley Plaza Tower','tower',1975,-2116,'N',97,99,37,31,{pad:4}),
- site('great-wall','The Great Wall of Los Angeles','mural',1987,-1829,'E',318,12,3.6,39,{pad:2}),
+ site('great-wall','The Great Wall of Los Angeles','mural',2020,-1829,'W',318,12,3.6,39,{pad:2}),
  site('circus-liquor','Circus Liquor','circus',1620,-1351,'N',145,84,4.4,51),
  site('van-nuys-library','Van Nuys Branch Library','branch',618,-2092,'N',131,88,7.38,58,{pad:4}),
  // Ventura runs uphill on the map. Set back the larger courtyards.
  site('corbin-bowl','Corbin Bowl','bowl',-1753,568,'N',102,96,6.28,32),
- site('encino-place','Encino Place','carousel',-720,288,'S',142,78,10.4,16),
+ site('encino-place','Encino Place','carousel',-722,380,'S',104,78,10.4,31,{pad:4}),
  site('valley-inn','The Valley Inn','inn',-222,645,'N',104,64,4.1,22),
- site('baxter-northup','Baxter Northup Music Co.','music',751,457,'S',56,98,6.62,9,{pad:4}),
+ site('baxter-northup','Baxter Northup Music Co.','music',1282,723,'N',56,98,6.62,9,{pad:4}),
  site('in-n-out','In-N-Out Burger','in-n-out',1655,309,'W',64,82,6.72,0,{yard:burgerLot}),
  site('family-fun-arcade','Family Fun Arcade','family-arcade',-1544,-3037,'E',76,84,5.96,45,{pad:4}),
- site('comic-kid','Comic Kid','comic-shop',-1336,-2441,'W',60,56,5.96,25,{earlyOnly:true,pad:2}),
+ site('comic-kid','Comic Kid','comic-shop',-1336,-2367,'W',60,56,5.96,25,{earlyOnly:true,pad:2}),
  ...cornerSites.map(({args})=>site(...args))
 ];
 // Keep the passage, roof and visual canopy together when moving the wash.
@@ -158,18 +159,18 @@ const insideWash=(x,z)=>x>=washW&&x<=washE&&z>=washN&&z<=washS;
 export const valleyLots=[...valleyLandmarks,...valleyBlocks.map((b,i)=>site('frontage-'+i,'',...b))];
 
 const views=[
- ['station-83',[-1402,-205],.073,58],['balboa-donuts',[-1188,-2653],.09,54,[-1238,-2609]],['birmingham-high',[-1678,-2250],.071,55,[-1660,-2438]],
+ ['station-83',[-1402,-205],.073,58],['balboa-donuts',[-1212,-2655],.09,54,[-1151,-2621]],['birmingham-high',[-1678,-2250],.071,55,[-1660,-2438]],
  ['balboa-golf',[-1141,-1464],.072,65,[-1222,-1550]],['encino-velodrome',[-1768,-2028],-.079,73,[-1695,-2109]],
  ['woodley-lakes',[-786,-1969],-.064,60,[-843,-2011]],['japanese-garden',[-595,-1870],.025,56,[-570,-2045]],
  ['tillman',[-469,-2058],.086,66],['flyaway',[-205,-2939],.071,55,[-305,-2975]],['beeps',[-164,-2687],.121,65],
- ['sherman-muffler',[681,-2690],.141,56,[698,-2752]],['fickett-towers',[719,-2668],.258,63],
+ ['sherman-muffler',[664,-2681],.119,61,[644,-2765]],['fickett-towers',[1042,-2666],.305,60,[953,-2757]],
  ['valley-presbyterian',[512,-2496],.129,62],['sepulveda-drive-in',[497,-2534],.064],
  ['fox-van-nuys',[1103,-2280],.165],['firestone',[1071,-2358]],['harts',[1082,-2184]],
  ['van-nuys-city-hall',[1058,-2027],.225,65],['law-dogs',[1097,-2028]],
  ['pollard-chevrolet',[1088,-1923],.069,48,[934,-1925]],['bills-burgers',[1054,-1809]],['iceland',[1054,-1291],.054,51,[1139,-1240]],
  ['van-nuys-wash',[1065,-1523]],['sherman-oaks-hospital',[1077,-1138],.15,66],
  ['sherman-oaks-park',[1197,-925],.018,61,[1204,-1064]],['lamplighter',[1096,-870],.084,57,[997,-900]],['sherman-oaks-cinema',[1559,135],.083,55,[1437,162]],
- ['sherman-theatre',[942,563],.084,55,[909,651]],['la-frite',[1022,619],.069,58,[1066,529]],
+ ['sherman-theatre',[942,563],.084,55,[909,651]],['chamberlain',[805,629],.344,65,[759,486]],['la-frite',[1035,607],.093,47,[1066,542]],
  ['mels-drive-in',[1039,580],.081,62,[1093,664]],['hamburger-hamlet',[1566,442],.127,61,[1514,363]],
  ['sherman-oaks-newsstand',[1584,645],.085,66,[1504,707]],
  ['casa-vega',[1979,673],.094,65,[1931,595]],['sherman-oaks-plaza',[1091,-820],.252,63,[1026,-718]],
@@ -188,16 +189,16 @@ const views=[
  ['van-nuys-assembly',[1062,-2907],.12,65,[1184,-2910]],
  ['wagon',[1073,-2657],.141,64,[1131,-2601]],
  ['valley-plaza',[1858,-2253],.292,62,[1961,-2153]],
- ['great-wall',[2024,-1766],.033,72,[1992,-1818]],
+ ['great-wall',[1987,-1827],.016,78,[2017,-1815]],
  ['circus-liquor',[1525,-1501],.105,57,[1617,-1419]],
  ['van-nuys-library',[673,-2249],.082,56,[618,-2133]],
  ['corbin-bowl',[-1701,429],.16,57,[-1753,526]],
- ['encino-place',[-720,375],.168,68,[-721,306]],
+ ['encino-place',[-753,496],.103,53,[-725,419]],
  ['valley-inn',[-234,515],.097,58,[-221,612]],
- ['baxter-northup',[793,580],.095,43,[751,503]],
+ ['baxter-northup',[1240,600],.095,43,[1282,677]],
  ['in-n-out',[1556,332],.091,51,[1611,309]],
  ['family-fun-arcade',[-1426,-3014],.082,42,[-1502,-3037]],
- ['comic-kid',[-1424,-2420],.087,47,[-1364,-2441]],
+ ['comic-kid',[-1424,-2346],.087,47,[-1364,-2367]],
  ...cornerViews
 ];
 export const valleyStops=[
@@ -302,6 +303,22 @@ for(const o of valleyLots){
    rect(u,z-4,11.4,12.7,13.67);
    rect(u,z-4,13.1,13.1,17.63,true,13.55);
   }
+ }else if(o.kind==='fins'){
+  rect(0,0,o.w,o.d,o.h);
+  rect(0,z,36,14,3.72,false,2.88);
+  for(const s of [-1,1])rect(s*29,z+8,17,8,1.32);
+ }else if(o.kind==='frite'){
+  rect(0,0,o.w,o.d,o.h);
+  rect(0,0,o.w+3,o.d+3,o.h+1.30,false,o.h,(x,v)=>
+   o.h+1.30*Math.max(0,Math.min(1,(o.w/2+1.5-Math.abs(x-o.x))/12,1-Math.abs(v-o.z)/(o.d/2+1.5))));
+  rect(0,z+4.5,o.w-2,9,4.04,false,2.25);
+  for(const s of [-1,1]){
+   rect(s*17,z+14,22,2,.8);rect(s*17,z+6,22,7,1);
+   rect(s*6,z+8.85,.45,.45,2.65);rect(s*27,z+8.85,.45,.45,2.65);
+   rect(s*28.2,z+7.5,2,15,.81);
+  }
+  rect(24,z+17,1.03,1.31,5.85);
+  rect(24,z+17,2.57,11.95,6.91,false,4.48);
  }else if(o.kind==='mels'){
   // The roof rises toward Ventura. Match the slope above the glass front.
   rect(0,-12,o.w-6,o.d-24,3.61);
@@ -341,10 +358,12 @@ for(const o of valleyLots){
 occupy([-1117.15,-1825.5,-1102.85,-1818.5],3.4,'boat-rental');
 // Parked scenery uses marked stalls, well away from the main travel
 // lanes, camera positions, loading zones and the truck in the back row.
+const burgerParking=northRetailSites.find(site=>site.id==='wendys').parking[1];
+const parkingX=burgerParking.x+burgerParking.side*burgerParking.depth/(2*.31);
 export const retailStalls=[
  [587,-1724,8],[673,-1791,2],[673,-1781,5],
  [430,-1387,5],[430,-1368,2],[430,-1349,1],[430,-1292,7],
- [338,-1559,5],[338,-1540,3]
+ [parkingX,burgerParking.z0+23.75,5],[parkingX,burgerParking.z0+42.75,3]
 ];
 for(const [x,z,i] of retailStalls)occupy([x-7.4,z-3,x+7.4,z+3],i%4?1.41:1.61,'parking-stall');
 // The parked FlyAway coach, including its roof.

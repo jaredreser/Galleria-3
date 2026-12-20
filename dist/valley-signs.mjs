@@ -1,12 +1,15 @@
 // The sign atlas is made of 64px-high bands. Stack matching slices on
 // shaped pole signs to keep round lettering and fine neon lines legible.
 // The extra four pixels at each edge are painted across the seam as well.
-export function signFace(k,key,width,rows,paint){
+export function signBands(k,key,width,rows,paint){
  const w=width-8,h=56*rows;
- const panels=Array.from({length:rows},(_,i)=>k.art.tile(key+'-'+i,g=>{
+ return Array.from({length:rows},(_,i)=>k.art.tile(key+'-'+i,g=>{
   g.scale(256/width,1);g.clearRect(0,0,width,64);
   g.translate(4,4-i*56);paint(g,w,h);
  },width));
+}
+export function signFace(k,key,width,rows,paint){
+ const panels=signBands(k,key,width,rows,paint);
  return (x,z,y,span,height,side=0,turn=0)=>{
   for(let i=0;i<rows;i++)k.label(x,z,y+height*(rows-i-1)/rows,span,height/rows,panels[i],side,undefined,turn);
  };

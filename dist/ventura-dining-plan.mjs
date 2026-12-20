@@ -2,9 +2,9 @@ import {venturaCenterZ,venturaYaw} from './road-grid.mjs';
 
 // Both restaurants face the same sloping stretch of Ventura. Each local plan
 // uses metres east along the curb (u) and back into its own property (v).
-const centerX=-650,metres=.31;
+const metres=.31;
 const eastX=Math.cos(venturaYaw),eastZ=-Math.sin(venturaYaw);
-export function diningParcel(side){
+export function diningParcel(side,centerX=-650){
  const curbZ=venturaCenterZ(centerX)+side*40;
  function point(u,v){
   return [centerX+(u*eastX-side*v*eastZ)/metres,curbZ+(u*eastZ+side*v*eastX)/metres];

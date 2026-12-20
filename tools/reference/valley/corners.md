@@ -15,20 +15,24 @@ This is a condensed driving route. It combines memories from several years. The 
 
 The supplied Balboa photo sets the proportions of **101 · Sepulveda Dam Recreation Area**. The monument on the northeast corner of Burbank has a ribbed panel, offset cream posts, four lines of shaded lettering, a Corps of Engineers panel, and a low beam pointing to the Balboa and Encino courses. Compare the [2013 photograph](https://www.flickr.com/photos/clotee_allochuku/8629369227/). The in-game direction arrow sits on its own beam above the small landscaped mound. A bench stands in front.
 
-The northwest corner holds **100 · Continental Coin & Jewelry**. The [building photograph](https://dmndlimited.com/cdn/shop/files/continentalbuildingwithflags.jpg?v=1613536745) shows the cream piers, wine-colored bands and row of national flags. The real building is at 5627 Sepulveda. The game brings it west to Balboa. **102 · Mobil** occupies the southeast parcel and leaves the dam approach open.
+**128 · Balboa Tennis Court** occupies the northwest corner. The net crosses a marked doubles court, with open approaches on the long sides and a bench outside each sideline. **102 · Mobil** occupies the southeast parcel and leaves the dam approach open.
+
+Farther east at Burbank and Sepulveda, look northwest for **100 · Continental Coin & Jewelry**. The [building photograph](https://dmndlimited.com/cdn/shop/files/continentalbuildingwithflags.jpg?v=1613536745) shows the cream piers, wine-colored bands and row of national flags. It stands at 5627 Sepulveda. Look just north for the curved glass lobby of **127 · LA Fitness**, then the red entrance at **62 · Wendy’s**.
 
 | Junction | Northwest | Northeast | Southeast | Southwest |
 | --- | --- | --- | --- | --- |
-| Balboa at Victory | 104 · 7-Eleven | 60 · 20 / 20 Video and 103 · Juanito’s, then 93 · Comic Kid | Basin edge | Basin edge |
+| Balboa at Victory | 104 · 7-Eleven | 103 · Juanito’s, then 93 · Comic Kid | Basin edge | Basin edge |
 | Hayvenhurst at Victory | 107 · Mobil | 108 · 76 | Basin | Basin |
 | Balboa at Sherman Way | 112 · Mobil | 109 · In-N-Out | 110 · CVS | 111 · McDonald’s |
-| Hayvenhurst at Sherman Way | Airport approach | 113 · Denny’s | 114 · Food 4 Less | Balboa Donuts area |
+| Hayvenhurst at Sherman Way | Airport approach | 113 · Denny’s | 32 · Balboa Donuts | 114 · Food 4 Less |
 
-**105 · Del Taco** and **106 · McDonald’s** face one another across Balboa between Victory and Sherman Way. The west-facing taqueria and arcade of the shopping center share the corner with the video store. The film discovery follows the shop. The vehicle in the old parking area stays near Costco.
+**105 · Del Taco** is on the west side of Balboa between Victory and Sherman Way. Stay on this side for the arches of **111 · McDonald’s**. [The restaurant signs](streets.md) use period lettering and colors.
+
+At Victory and Sepulveda, **60 · 20 / 20 Video** faces the boulevard from the northwest corner. The clapperboard and film discovery follow the shop. The vehicle in the overflow lot stays near Costco. Across Victory, the tilted red sign marks **106 · Jack in the Box** on the southwest corner.
 
 ## Sherman Way and Van Nuys
 
-East of the runway, **115 · Mobil** and **116 · 7-Eleven** are on the south side of Sherman Way, across from Beeps. **117 · Toys “R” Us** is the next stop east, with a double-sided pylon, reversed R, striped doors and sign above the entrance. Before the turn onto Van Nuys, **118 · Kimberly Woods** faces south toward Sherman Way.
+East of the runway, **115 · Mobil** and **116 · 7-Eleven** are on the south side of Sherman Way, across from Beeps. **117 · Toys “R” Us** is the next stop east, with a double-sided pylon, reversed R, striped doors and sign above the entrance. Before the turn onto Van Nuys, **118 · Kimberly Woods** faces south toward Sherman Way between the muffler shop and Fickett Towers.
 
 - **119–120 · 99 Cents Only Stores and Country General Store.** Go south on the west side of Van Nuys from Victory. The [store at 6279](https://countrygeneralstore.com/), [boulevard elevation](https://s3-media0.fl.yelpcdn.com/bphoto/0iPgs9p160kvb1xM8o-7zA/o.jpg) and [side view](https://s3-media0.fl.yelpcdn.com/bphoto/m4oCMsUwR5VdTCbFQD0tGQ/o.jpg) inform the dark fluted parapet, stacked corner lettering, long plank signs flanked by stagecoaches and western wear posters.
 - **121–123 · KFC, Mobil and Keyes European.** The specified sequence fits Burbank Boulevard. [KFC at 14522 Burbank](https://locations.kfc.com/ca/van-nuys/14522-burbank-blvd) is southwest, [Mobil at 5560 Van Nuys](https://www.mapquest.com/us/california/mobil-377080711) is southeast, and [Keyes European at 5400 Van Nuys](https://www.mapquest.com/us/california/keyes-european-11076607) is just south. The [showroom](https://s3-media0.fl.yelpcdn.com/bphoto/SQZjOOri5KqRS4qJKf4LFw/l.jpg) inspired the curved glass front, sign band, star and forecourt.

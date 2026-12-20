@@ -28,11 +28,11 @@ function stopAndExit(car,era){
 }
 // The service stations, monument, apartments and In-N-Out have other
 // approaches. Here, follow the central aisle of each ordinary storefront.
-const stores=valleyLandmarks.filter(o=>o.corner&&!['union','mobil','basin-board','woods','in-n-out'].includes(o.kind));
-assert.equal(stores.length,22);
+const stores=valleyLandmarks.filter(o=>o.corner&&!['union','mobil','basin-board','woods','in-n-out','tennis'].includes(o.kind));
+assert.equal(stores.length,23);
 function parkAtStore(o,era){
  const tag=era.name+' '+o.id;
- if(o.id==='dennys'||o.id==='food-4-less'){
+ if(o.id==='dennys'){
   // The middle of Sherman Way has already started descending here.
   // Enter the forecourt from Hayvenhurst alongside the retaining wall.
   const z=valleyPoint(o,0,o.d/2+10)[1];

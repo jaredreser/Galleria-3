@@ -47,14 +47,14 @@ export function infillLocal(building,x,z){
 }
 const ring=(b,w,n,e,s)=>[[w,n],[e,n],[e,s],[w,s]].map(([u,v])=>infillPoint(b,u,v));
 const limits=poly=>[Math.min(...poly.map(p=>p[0])),Math.min(...poly.map(p=>p[1])),Math.max(...poly.map(p=>p[0])),Math.max(...poly.map(p=>p[1]))];
-// A level 6.6 m forecourt reaches the existing north curb. Front-facing local
+// A level forecourt reaches the existing north curb. Front-facing local
 // -v points south toward Ventura, keeping signs, closed doors and access aligned.
-const venturaStore=(x,depth)=>({p:[x,venturaCenterZ(x)-40-(depth/2+6.6)*Math.hypot(1,.06)/scale],
- frontage:'ventura',sector:'Ventura Boulevard',frontageDepth:6.6});
+const venturaStore=(x,depth,walk=6.6)=>({p:[x,venturaCenterZ(x)-40-(depth/2+walk)*Math.hypot(1,.06)/scale],
+ frontage:'ventura',sector:'Ventura Boulevard',frontageDepth:walk});
 const retailConversions={
  25:{retailId:'cvs',brand:'cvs',...venturaStore(-975,20),width:20,depth:20,height:6.1,signHeight:1.85,viewDistance:9,fov:78},
  26:{retailId:'fedex',brand:'fedex',...venturaStore(-898,14),width:13,depth:14,height:4.8,signHeight:1.2,viewDistance:9,fov:68},
- 27:{retailId:'marshalls',brand:'marshalls',p:[-780,venturaCenterZ(-780)-105],width:26,depth:20,height:6.4,signHeight:2.3,viewDistance:10,fov:84}
+ 27:{retailId:'marshalls',brand:'marshalls',...venturaStore(-825,17.5,5),width:26,depth:17.5,height:6.4,signHeight:2.3,viewDistance:10,fov:84}
 };
 export const neighborhoodBuildings=Object.freeze(seeds.map((seed,i)=>{
  const retail=retailConversions[i+1],style=retail?'retail-store':seed.style;

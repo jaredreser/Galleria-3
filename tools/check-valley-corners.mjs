@@ -5,7 +5,7 @@ import * as T from '../dist/vendor/three.module.min.js';
 import {heightAt,world} from '../dist/plan.mjs';
 import {valleyLandmarks,valleyLots,valleyPoint,valleyHeight,valleyRoof} from '../dist/valley-places-plan.mjs';
 import {getValleyDirectory,valleyLocation} from '../dist/valley-directory.mjs';
-import {stationPlan} from '../dist/corner-fixtures-plan.mjs';
+import {stationPlan,dinerPost} from '../dist/corner-fixtures-plan.mjs';
 import {groceryFootprints} from '../dist/gelsons-groceries.mjs';
 import {vanNuysMarket,insideVanNuysMarket,vanNuysGroceryPoint} from '../dist/van-nuys-market-plan.mjs';
 import {cornerSites} from '../dist/valley-corners-plan.mjs';
@@ -20,7 +20,7 @@ import {worldDamage} from '../dist/world-damage.mjs';
 import {advanceCar,createDriveState,vehicleGroundHeight} from '../dist/driving.mjs';
 
 const lot=id=>valleyLandmarks.find(o=>o.id===id),corners=valleyLots.filter(o=>o.corner);
-assert.equal(corners.length,32);assert.equal(cornerSites.length,corners.length);
+assert.equal(corners.length,34);assert.equal(cornerSites.length,corners.length);
 const bounds=id=>id==='twenty-video'?twentyVideo.lot:lot(id).lot;
 const count={corners:0,stations:0,drives:0,frames:0,walks:0,rays:0,aisleRays:0};
 const northeast=[1,-1],southeast=[1,1],southwest=[-1,1],northwest=[-1,-1];
@@ -34,27 +34,31 @@ function junction(x,z,...ids){
  }
 }
 junction(balboaX,venturaCenterZ(balboaX),'johnny-rockets','balboa-bank','home-savings','encino-76');
-junction(balboaX,valleyJunctions.find(j=>j.x===balboaX&&j.east==='Burbank Bl').z,'continental-coin','sepulveda-recreation','mobil-burbank');
-junction(balboaX,victoryZ,'seven-victory','twenty-video');
+junction(balboaX,valleyJunctions.find(j=>j.x===balboaX&&j.east==='Burbank Bl').z,'balboa-tennis','sepulveda-recreation','mobil-burbank');
+junction(balboaX,victoryZ,'seven-victory','juanitos');
+junction(501,burbankZ,'continental-coin');
+junction(501,victoryZ,'twenty-video',null,null,'jack-in-the-box');
 junction(balboaX,shermanZ,'mobil-balboa','in-n-out-balboa','balboa-cvs','mcdonalds-sherman');
 junction(airportHayvenhurstX,victoryZ,'mobil-victory','victory-76');
-junction(airportHayvenhurstX,shermanZ,null,'dennys','food-4-less');
+junction(airportHayvenhurstX,shermanZ,null,'dennys','balboa-donuts','food-4-less');
 junction(vanNuysX,victoryZ,null,null,null,'99-cents');
 junction(vanNuysX,burbankZ,null,null,'mobil-van-nuys','kfc');
 function south(...ids){
  for(let i=1;i<ids.length;i++)assert(bounds(ids[i-1])[3]<bounds(ids[i])[1],ids[i]+' should follow '+ids[i-1]+' southbound');
 }
 south('family-fun-arcade','mobil-balboa','mcdonalds-sherman','del-taco','seven-victory');
-south('in-n-out-balboa','balboa-cvs','mcdonalds-victory','comic-kid','juanitos','twenty-video');
+south('in-n-out-balboa','balboa-cvs','comic-kid','juanitos');
 south('99-cents','country-general-store','law-dogs');
 south('mobil-van-nuys','keyes-european','iceland');
 south('sherman-oaks-hospital','burger-king','lamplighter');
 south('gelsons-van-nuys','best-buy','in-n-out');
 assert.equal(lot('juanitos').face,'W');
 assert.equal(lot('del-taco').face,'E');
-assert.equal(lot('mcdonalds-victory').face,'W');
-assert(Math.abs(lot('del-taco').z-lot('mcdonalds-victory').z)<3);
-assert(lot('del-taco').x<balboaX&&lot('mcdonalds-victory').x>balboaX);
+assert.deepEqual(corners.filter(o=>o.kind==='arches').map(o=>o.id),['mcdonalds-sherman']);
+assert(lot('del-taco').x<balboaX);
+assert.equal(lot('food-4-less').face,'E');assert.equal(lot('balboa-donuts').face,'W');
+assert.equal(lot('jack-in-the-box').face,'E');
+south('twenty-video','jack-in-the-box','la-fitness','continental-coin');
 assert(lot('country-general-store').x<vanNuysX&&lot('keyes-european').x>vanNuysX);
 assert(lot('corbin-bowl').lot[0]-valleyBounds[0]<9);
 const [dojo,printer]=['david-park','printing-house'].map(lot);
@@ -70,10 +74,18 @@ assert(block[0].lot[2]<block[1].lot[0]&&block[1].lot[2]<block[2].lot[0]);
 assert(block[2].w>block[1].w&&block[2].h>block[1].h);
 const woods=lot('kimberly-woods');
 assert(woods.lot[0]>balboaX&&woods.lot[2]<vanNuysX&&woods.lot[3]<shermanZ);
+assert(woods.lot[0]>lot('sherman-muffler').lot[2]&&woods.lot[2]<lot('fickett-towers').lot[0]);
+const tennis=lot('balboa-tennis');
+assert.equal(tennis.face,'E');
+const cafe=lot('la-frite'),music=lot('baxter-northup'),tower=lot('chamberlain');
+assert(cafe.w*.31<19&&cafe.w<cafe.d*1.35,'Cafe frontage should fit a small restaurant');
+assert(music.face==='N'&&music.z>venturaCenterZ(music.x)&&music.x>cafe.x);
+assert(tower.face==='S'&&tower.z<venturaCenterZ(tower.x)&&tower.x<cafe.x);
+assert.equal(lot('great-wall').face,'W');
 const clapper=heritageDisplays.find(o=>o.id==='pta-valley-films');
-assert(clapper.p[0]<twentyVideo.building[0]&&clapper.p[0]>twentyVideo.lot[0]);
+assert(clapper.p[0]>twentyVideo.building[2]&&clapper.p[0]<twentyVideo.lot[2]);
 assert(clapper.p[1]>twentyVideo.building[1]&&clapper.p[1]<twentyVideo.building[3]);
-assert.match(clapper.clue,/Victory on Balboa/);
+assert.match(clapper.clue,/Sepulveda just north of Victory/);
 const scene=new T.Group(),noop=()=>{},gradient={addColorStop:noop};
 const context=new Proxy({measureText:s=>({width:s.length*17}),createLinearGradient:()=>gradient,createRadialGradient:()=>gradient},{get:(o,k)=>o[k]??noop});
 globalThis.document={createElement:()=>({getContext:()=>context})};
@@ -104,6 +116,17 @@ for(const era of ['brick','photo','modern']){
    count.walks++;
   }
  }
+ for(const side of [-1,1]){
+  // Enter along both sidelines from Burbank. Nothing solid hides behind the paint.
+  for(let u=-44;u<22;u++){
+   const courtPoint=valleyPoint(tennis,u,side*11);
+   const y=heightAt(...courtPoint,0,0,brick,modern);
+   assert(Number.isFinite(y)&&Math.abs(y)<.2,era+' tennis path '+courtPoint);
+   count.walks++;
+  }
+  for(const end of [-38,38])assert.equal(valleyHeight(...valleyPoint(tennis,0,end),0,modern)??0,0);
+ }
+ assert.equal(valleyHeight(...valleyPoint(tennis,0,0),0,modern),null,'Tennis net');
  walk('kimberly-woods',0,33,73);walk('juanitos',0,25,47);
  walk('sepulveda-recreation',6,-6,11);walk('sepulveda-recreation',-5,1,11);
  walk('keyes-european',0,37,58);walk('toys-r-us',0,41,61);
@@ -186,7 +209,15 @@ for(const era of ['brick','photo','modern']){
  }
  visible('99-cents',0,29.58,4.53);
  visible('balboa-cvs',0,34.71,5.56);
- visible('food-4-less',0,45.24,5.61);
+ visible('food-4-less',0,37.24,5.61);
+ visible('del-taco',0,23.77,3.38);
+ visible('kfc',0,32.63,4.46);
+ visible('jack-in-the-box',0,35.41,4.81);
+ visible('la-fitness',0,61.85,7.37);
+ for(const [id,y] of [['del-taco',7.3],['jack-in-the-box',7.93],['kfc',7.28]]){
+  const o=lot(id),[u,v]=dinerPost(o),turn=Math.sign(u)*(o.face==='N'?.58:.83);
+  visible(id,u+.44*Math.sin(turn),v+.44*Math.cos(turn),y);
+ }
  for(const o of stations)if(o.kind==='mobil'){
   const [x,z]=stationPlan(o).sign;for(const dx of [-6,0,6])visible(o.id,x+dx,z+1.27,8.11);
  }

@@ -1,16 +1,18 @@
 import {diningParcel} from './ventura-dining-plan.mjs';
 
-const {point,local}=diningParcel(-1);
+// Only the north-side parcel moves along Ventura. A single east aisle
+// leads to the row of spaces behind the A-frame.
+const {point,local}=diningParcel(-1,-620);
 const rect=([w,n,e,s])=>[[w,n],[e,n],[e,s],[w,s]];
 const project=ps=>ps.map(p=>point(...p));
 const bounds=ps=>[Math.min(...ps.map(p=>p[0])),Math.min(...ps.map(p=>p[1])),Math.max(...ps.map(p=>p[0])),Math.max(...ps.map(p=>p[1]))];
 const within=(u,v,[w,n,e,s])=>u>=w&&u<=e&&v>=n&&v<=s;
-const lotLocal=[-16.8,0,20,35],walls=[-8.1,5.8,2.7,24.25],roof=[-9.45,5.02,4.05,24.98];
+const lotLocal=[-13.35,0,10.3,35],walls=[-8.1,5.8,2.7,24.25],roof=[-9.45,5.02,4.05,24.98];
 const annex=[-5.65,24.2,1.95,27.35],ridge=-2.7,eave=1.77,peak=10.75;
 const lotOutline=project(rect(lotLocal)),lot=bounds(lotOutline);
 const footprint=[[-8.1,5.8],[2.7,5.8],[2.7,24.25],[1.95,24.25],[1.95,27.35],[-5.65,27.35],[-5.65,24.25],[-8.1,24.25]];
 const chimney=[-9.16,11.8,-7.98,14.05],palm=[-12.2,5.35];
-const sign={center:[8.1,4.70],axis:[.54,-Math.sqrt(1-.54*.54)],width:4.32,top:7.12,post:[6.74,6.82]};
+const sign={center:[6.15,4.70],axis:[.54,-Math.sqrt(1-.54*.54)],width:4.32,top:7.12,post:[4.79,6.82]};
 const rails=[
  [[-7.98,5.70],[-7.98,3.25]],[[-7.98,3.25],[-2.04,3.25]],
  [[-.10,3.25],[2.95,3.25]],[[2.95,3.25],[2.95,5.20]]
@@ -20,8 +22,8 @@ const visitorStop={id:'encino-ihop',name:'IHOP',directoryName:'IHOP · Ventura B
  p:point(-25,-10),target:point(-1.5,8.5),level:0,height:-.11,outdoor:true,regional:true,pitch:.10,fov:42};
 export const encinoIhop=Object.freeze({id:visitorStop.id,name:visitorStop.name,visitorStop,lot,lotLocal,lotOutline,
  buildingOutline:project(footprint),point,walls,roof,annex,ridge,eave,peak,chimney,palm,sign,rails,beds,
- entrance:point(-1.06,5.5),driveway:point(15.25,.15),wallSample:point(-2.7,15),roofSample:point(-2.7,15),
- parkingRoute:project([[15.25,-4],[15.25,6],[15.25,15.5],[7.5,15.5]]),
+ entrance:point(-1.06,5.5),driveway:point(7.5,.15),wallSample:point(-2.7,15),roofSample:point(-2.7,15),
+ parkingRoute:project([[7.5,-4],[7.5,6],[7.5,15.5],[7.5,28.3]]),
  walkRoute:project([[7.5,15.5],[5.15,15.5],[5.15,2.05],[-1.06,2.05],[-1.06,5.5]])
 });
 function heightOfRoof(u,v){

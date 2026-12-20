@@ -160,7 +160,11 @@ for(const era of ['brick','photo','modern']){
  // Cross at the marked lines, then follow the actual routes through the patio and parking lot.
  const crossNorth=northDining.point(4,1.5),crossSouth=southDining.point(4,1.5);
  walk(crossNorth,crossSouth);
- walk(crossNorth,northDining.point(-1.06,2.05));walk(northDining.point(-1.06,2.05),ihop.entrance);
+ // The stripes still line up with McDonald’s. Walk east along the sidewalk
+ // to the opening in the shifted IHOP patio rail before turning inside.
+ const approach=ihop.point(-1.06,2.05);
+ assert(approach[0]>crossNorth[0]);
+ walk(crossNorth,approach);walk(approach,ihop.entrance);
  walk(crossSouth,mcd.walkRoute[0]);
  for(const route of [mcd.walkRoute,ihop.walkRoute])for(let i=1;i<route.length;i++)walk(route[i-1],route[i]);
  for(let i=1;i<ihop.parkingRoute.length;i++)drive(ihop.parkingRoute[i-1],ihop.parkingRoute[i]);

@@ -37,15 +37,15 @@ const southFronts={
  '24,0':[0,85],'24,1':[0,96],'24,4':[0,95],'24,5':[0,87],
  '24,8':[0,49],'24,10':[0,57],'24,11':[0,64],'24,14':[0,90],'24,15':[0,94]
 };
-function makeHouse(row,col,p){
+function makeHouse(row,col,p,facing){
  const style=['ranch','spanish','midcentury','craftsman'][(row*3+col)%4];
- const front=southFronts[row+','+col];
- const h={id:'scattered-house-'+row+'-'+col,row,col,p:freeze(p),style,
+ const front=facing??southFronts[row+','+col];
+ const h={...(facing?{boulevard:true}:{}),id:'scattered-house-'+row+'-'+col,row,col,p:freeze(p),style,
   frontEdge:front?.[1],yaw:front?front[0]*Math.PI/180:
    (Math.round(hash(row,col,2)*3)*Math.PI/2)+(hash(row,col,3)-.5)*.18,
   width:[13.4,11.8,14.6,11.4][(row*3+col)%4],depth:9.5+hash(row,col,4)*2.0,
   height:style==='spanish'?3.35:3.05,eave:.42,roofLift:style==='midcentury'?1.0:style==='spanish'?1.2:1.65,
-  palette:(row+col*3)%6,roofPalette:(row+col)%3};
+  palette:(row+col*(facing?5:3))%6,roofPalette:(row+col)%3};
  const w=h.width/2,d=h.depth/2;
  h.body=freeze([-w,-d,w,d]);h.roof=freeze([-w-h.eave,-d-h.eave,w+h.eave,d+h.eave]);
  h.porch=freeze([-w+1.0,-d-1.75,-w+5.4,-d+.12]);
@@ -68,7 +68,27 @@ const retained=[
  [23,1],[23,2],[23,3],[23,5],[23,6],[23,8],[23,11],[23,14],
  [24,0],[24,1],[24,4],[24,5],[24,8],[24,10],[24,11],[24,14],[24,15,1538,1409]
 ];
-export const scatteredHouses=freeze(retained.map(([row,col,x,z])=>makeHouse(row,col,x!==undefined?[x,z]:[
+const foothills=retained.map(([row,col,x,z])=>makeHouse(row,col,x!==undefined?[x,z]:[
  -1650+100+col*step+(hash(row,col,0)-.5)*23,
  -3600+100+row*step+(hash(row,col,1)-.5)*23
-])));
+]));
+
+// Infill only the open stretches between Ventura and Burbank. Distance
+// from the curb, roof, front garden and driveway all use the same heading.
+function frontage(row,x,halfWidth,plots){
+ return plots.map(([side,z,edge],i)=>makeHouse(row,i,
+  [x+side*(halfWidth+edge),z],[side*90,edge]));
+}
+// Face across the diagonal segment of Van Nuys rather than due east/west.
+function bend(i,x,side,edge){
+ const slope=124/245,z=-112+(x-1200)*slope;
+ const offset=side*(32+edge)/Math.hypot(1,slope);
+ return makeHouse(33,i,[x+slope*offset,z-offset],[(side>0?180:0)-Math.atan(slope)*180/Math.PI,edge]);
+}
+export const boulevardHomes=freeze([
+ ...frontage(30,-1420,30,[[-1,-988,56],[-1,-871,62],[-1,-753,54],[1,-748,60],[1,-280,59],[-1,10,57]]),
+ ...frontage(31,-1060,22,[[-1,-309,58],[1,-352,63],[1,-232,54],[-1,-118,66],[1,-101,57]]),
+ ...frontage(32,1080,32,[[-1,-1270,54],[-1,-326,55]]),
+ bend(0,1251,-1,65),bend(1,1281,1,63),bend(2,1387,1,64)
+]);
+export const scatteredHouses=freeze([...foothills,...boulevardHomes]);

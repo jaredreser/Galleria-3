@@ -63,7 +63,50 @@ export function buildScatteredHouses({material,box,panel,beam,shape,quad,at,snow
   block(doorU,-d-.025,1.08,1.15,2.16,.06,trim);
   block(doorU,-d-.062,1.075,.96,2.03,.022,door[h.palette%3]);
   block(doorU+.35,-d-.08,1.03,.045,.11,.025,metal);
-  window(w-2.9,-d-.025,1.65,h.style==='midcentury'?3.4:2.65,1.28);
+  const garage=h.boulevard&&(h.style==='ranch'||h.style==='midcentury'||h.style==='spanish'&&h.col%2);
+  if(garage){
+   // A shallow tilt-up door directly at the end of the concrete drive.
+   const x=w-2.925;
+   block(x,-d-.018,1.27,4.86,2.54,.05,timber);
+   block(x,-d-.052,1.21,4.52,2.39,.032,h.style==='ranch'?trim:door[h.palette%3]);
+   for(let n=1;n<5;n++)block(x,-d-.081,.477*n,4.5,.024,.028,timber);
+   for(const n of [-1.5,-.5,.5,1.5])block(x+n*1.05,-d-.083,2.14,.91,.21,.023,dark);
+   block(x,-d-.085,1.11,.19,.052,.045,metal);
+  }else{
+   window(w-2.9,-d-.025,1.65,h.style==='midcentury'?3.4:2.65,1.28);
+   if(h.boulevard){
+    for(const s of [-1,1])block(w-2.9+s*1.62,-d-.051,1.65,.42,1.4,.11,door[h.palette%3]);
+    block(w-2.9,-d-.117,.93,2.97,.11,.25,trim);
+   }
+  }
+  if(h.boulevard){
+   // Sun shades, a porch light and a different gable treatment for each family.
+   block(doorU+.87,-d-.13,1.77,.17,.29,.18,trim);
+   block(doorU+.87,-d-.13,1.97,.29,.12,.27,dark);
+   const kick=garage?w*2-5.5:w*2;
+   for(const [x,size] of [[-w,2.53],[-w+3.87,kick-3.87]])
+    block(x+size/2,-d-.049,.26,size,.18,.09,h.style==='craftsman'?brick:paving);
+   const aw=-w+3.2,z=-d-1.77;
+   if(h.style==='midcentury'){
+    for(let i=0;i<4;i++)block(w-4.66+i*1.19,-d-.025,2.88,1.03,.42,.047,dark);
+    block(aw,z,2.58,4.57,.3,.11,door[h.palette%3]);
+   }else{
+    for(let n=-2;n<=2;n++)block(n*.161,-d-.03,h.height+.58,.114,.42-.077*Math.abs(n),.073,dark);
+   }
+   if(h.style==='craftsman'){
+    for(const [x,z] of h.posts){
+     block(x,z,.47,.39,.88,.39,brick);block(x,z,.93,.49,.09,.49,paving);
+    }
+    for(const s of [-1,1])beam(p(aw+2.06*s,z),2.03,p(aw+1.36*s,z),2.65,.065,timber);
+   }else if(h.style==='spanish'){
+    for(let i=0;i<7;i++){
+     const a=Math.PI*i/7,b=Math.PI*(i+1)/7;
+     const x=t=>aw+2.04*Math.cos(t),base=t=>1.79+.81*Math.sin(t);
+     poly([[x(a),z,base(a)],[x(b),z,base(b)],[x(b),z,2.62],[x(a),z,2.62]],wall);
+    }
+    for(let i=0;i<12;i++)block(aw+(i-5.5)*.37,z,2.7,.345,.157,.22,tile);
+   }
+  }
   for(const u of [-w*.46,w*.45])window(u,d+.055,1.65,1.8,1.12);
   for(const v of [-d*.42,d*.42]){
    window(w+.025,v,1.65,1.55,1.13,true);

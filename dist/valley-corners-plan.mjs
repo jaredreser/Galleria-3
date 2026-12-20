@@ -16,30 +16,29 @@ add('printing-house','The Printing House','printer',-1620,532,'N',40,44,5.36,9,2
 add('david-park','David Park Tae Kwon Do','dojo',-1665,532,'N',50,44,5.44,9,2,'16940 Ventura · beside The Printing House',null,[-1642,416,.046,45,[-1644,508]],{pad:0});
 add('encino-76','Encino Union 76','union',-1506,548,'N',76,76,5.35,9,2,'Balboa & Ventura · southwest corner','Union 76',[-1450,431,.09,57,[-1502,531]]);
 add('balboa-bank','Encino Center offices','bank-brick',-1348,354,'S',67,76,15.24,13,2,'Balboa & Ventura · northeast corner','Encino Center',[-1426,471,.185,55,[-1354,377]]);
-add('continental-coin','Continental Coin & Jewelry Co.','continental',-1525,-1506,'S',126,66,8.56,22,3,'Burbank & Balboa · northwest corner','Continental Coin',[-1484,-1381,.121,58,[-1528,-1477]]);
+add('continental-coin','Continental Coin & Jewelry Co.','continental',381,-1571,'S',126,66,8.56,22,5,'Sepulveda & Burbank · northwest corner','Continental Coin',[440,-1448,.121,58,[382,-1542]]);
 add('sepulveda-recreation','Sepulveda Dam Recreation Area','basin-board',-1351,-1480,'W',54,26,10.08,5,3,'Burbank & Balboa · northeast corner','Recreation sign',[-1420,-1459,.142,39,[-1357,-1480]],{yaw:-1.01,pad:1});
 add('mobil-burbank','Mobil · Balboa and Burbank','mobil',-1364,-1327,'N',41,83,5.35,10,3,'Burbank & Balboa · southeast corner','Mobil',[-1397,-1447,.087,48,[-1364,-1349]]);
-// The west wall of 20 / 20 Video and Juanito’s share a shopping center.
-// The former remains a separate plan, with its own parking and discovery.
-add('juanitos','Juanito’s Taqueria','plaza-tacos',-1336,-2382,'W',52,48,6.55,25,4,'Balboa & Victory · northeast shopping center','Juanito’s',[-1434,-2346,.082,51,[-1359,-2382]],{pad:0});
+// Juanito’s and Comic Kid share the west-facing row at Victory.
+add('juanitos','Juanito’s Taqueria','plaza-tacos',-1336,-2308,'W',52,48,6.55,25,4,'Balboa & Victory · northeast shopping center','Juanito’s',[-1434,-2272,.082,51,[-1359,-2308]],{pad:0});
 add('seven-victory','7-Eleven · Victory','seven',-1501,-2311,'S',78,46,4.74,11,4,'Balboa & Victory · northwest corner','7-Eleven',[-1417,-2234,.074,52,[-1497,-2292]]);
 add('del-taco','Del Taco','del',-1484,-2522,'E',66,43,5.18,11,4,'Balboa · west side north of Victory','Del Taco',[-1405,-2482,.087,55,[-1467,-2523]]);
-add('mcdonalds-victory','McDonald’s · Lake Balboa','arches',-1338,-2521,'W',70,48,5.05,21,4,'Balboa · across from Del Taco','McDonald’s',[-1426,-2484,.13,56,[-1354,-2521]]);
+add('jack-in-the-box','Jack in the Box','jack',396,-2146,'E',78,64,6.68,26,5,'Sepulveda & Victory · southwest corner','Jack in the Box',[488,-2222,.115,54,[424,-2151]]);
 add('mobil-victory','Mobil · Hayvenhurst and Victory','mobil',-1261,-2315,'S',65,65,5.35,8,4,'Hayvenhurst & Victory · northwest corner','Mobil',[-1237,-2229,.101,54,[-1261,-2304]]);
 add('victory-76','76 · Hayvenhurst','union',-1104,-2327,'S',113,78,5.35,10,4,'Hayvenhurst & Victory · northeast corner','76',[-1198,-2228,.07,56,[-1108,-2310]]);
 // Keep the walk-in restaurant, kitchen, outdoor tables and drive aisle.
 // The constrained east-west dimension is shared by the mesh and its solids.
 const scale=.885;
 add('in-n-out-balboa','In-N-Out Burger · Balboa','in-n-out',-1329,-2855,'W',64*scale,82*scale,6.72,0,4,'Balboa & Sherman Way · northeast corner','In-N-Out',[-1427,-2831,.097,57,[-1368,-2855]],{scale,yard:burgerLot.map(q=>q*scale)});
-add('balboa-cvs','CVS · Sherman Way','cvs-balboa',-1333,-2621,'W',82,60,7.6,24,4,'Balboa & Sherman Way · southeast corner','CVS',[-1423,-2688,.087,53,[-1358,-2627]]);
+add('balboa-cvs','CVS · Sherman Way','cvs-balboa',-1333,-2621,'W',82,60,7.6,24,4,'Balboa & Sherman Way · southeast corner','CVS',[-1423,-2688,.087,53,[-1358,-2627]],{yard:[45,12,178,84]});
 add('mcdonalds-sherman','McDonald’s · Sherman Way','arches',-1521,-2616,'N',92,58,5.05,21,4,'Balboa & Sherman Way · southwest corner','McDonald’s',[-1422,-2704,.078,56,[-1507,-2635]]);
 add('mobil-balboa','Mobil · Balboa and Sherman Way','mobil',-1503,-2782,'S',83,78,5.35,9,4,'Balboa & Sherman Way · northwest corner','Mobil',[-1465,-2679,.098,51,[-1501,-2772]]);
 add('dennys','Denny’s','dennys',-1101,-2792,'S',111,68,5.21,22,4,'Sherman Way · north side at Hayvenhurst','Denny’s',[-1198,-2694,.096,53,[-1105,-2763]]);
-add('food-4-less','Food 4 Less','food',-1101,-2617,'N',131,76,7.54,12,4,'Sherman Way · south side at Hayvenhurst','Food 4 Less',[-1212,-2703,.089,58,[-1104,-2651]]);
+add('food-4-less','Food 4 Less','food',-1269,-2595,'E',132,60,7.54,14,4,'Hayvenhurst & Sherman Way · southwest corner','Food 4 Less',[-1178,-2685,.078,55,[-1235,-2599]]);
 add('mobil-flyaway','Mobil · FlyAway','mobil',-220,-2624,'N',74,69,5.35,9,4,'Sherman Way · southwest of Beeps','Mobil',[-154,-2701,.065,52,[-220,-2638]]);
 add('seven-sherman','7-Eleven · Sherman Way','seven',-130,-2622,'N',76,52,4.74,17,4,'Sherman Way · across from Beeps','7-Eleven',[-182,-2706,.07,49,[-116,-2646]]);
 add('toys-r-us','Toys “R” Us','toys',-29,-2603,'N',108,78,8.71,23,4,'Sherman Way · east of 7-Eleven','Toys “R” Us',[-70,-2726,.112,54,[-23,-2641]]);
-add('kimberly-woods','Kimberly Woods','woods',1001,-2810,'S',82,120,10.01,14,5,'Sherman Way · west of Van Nuys','Kimberly Woods',[1056,-2682,.127,54,[1003,-2760]]);
+add('kimberly-woods','Kimberly Woods','woods',805,-2810,'S',82,120,10.01,14,5,'Sherman Way · between the muffler shop and Fickett Towers','Kimberly Woods',[860,-2682,.127,54,[807,-2760]]);
 add('99-cents','99 Cents Only Stores','discount',1015,-2160,'E',78,51,6.25,6,5,'Van Nuys & Victory · southwest corner','99¢ Only',[1091,-2220,.088,56,[1037,-2164]]);
 add('country-general-store','Country General Store','western',998,-2075,'E',76,69,10.66,11,5,'6279 Van Nuys · south of Victory','Country General',[1098,-2052,.158,55,[1030,-2073]]);
 add('kfc','Kentucky Fried Chicken','chicken',971,-1390,'N',96,65,5.46,24,1,'Van Nuys & Burbank · southwest corner','KFC',[1017,-1504,.132,55,[980,-1420]]);
@@ -48,6 +47,8 @@ add('keyes-european','Keyes European · Mercedes-Benz','benz',1179,-1348,'W',60,
 add('burger-king','Burger King','king',984,-985,'E',65,62,5.43,21,1,'Van Nuys · just north of Lamplighter','Burger King',[1101,-943,.136,51,[1016,-982]]);
 add('best-buy','Best Buy','best',1680,183,'W',96,103,8.57,24,1,'Van Nuys · north of In-N-Out','Best Buy',[1544,143,.123,50,[1628,181]]);
 add(market.id,market.name,'gelsons',market.x,market.z,'W',market.w,market.d,market.h,27,1,'Van Nuys · north of Best Buy','Gelson’s',[1518,52,.101,51,[1616,64]]);
+add('la-fitness','LA Fitness','fitness',343,-1697,'E',132,112,9.23,53,5,'Sepulveda · just north of Continental Coin','LA Fitness',[501,-1647,.123,54,[398,-1697]]);
+add('balboa-tennis','Balboa Tennis Court','tennis',-1523,-1502,'E',76,134,8.82,4,3,'Balboa & Burbank · northwest corner','Tennis court',[-1496,-1466,-.045,56,[-1522,-1503]]);
 export const cornerSites=sites;
 export const cornerEntries=sites.map(o=>o.guide);
 export const cornerViews=sites.map(({key,view:[x,z,pitch,fov,look]})=>[key,[x,z],pitch,fov,look]);

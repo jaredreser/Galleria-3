@@ -1,14 +1,14 @@
 import {collisionParts} from './vehicle-scenery-policy.mjs';
-// The four-sided video shop anchors the south end of the Balboa plaza.
+// The video store faces east across Sepulveda, one turn off Victory.
 // Keep the established vehicle lot by Costco and its collectible in place.
 const M=.31,F=Object.freeze,point=p=>F([...p]),rect=b=>F([...b]);
 const outline=b=>F([[b[0],b[1]],[b[2],b[1]],[b[2],b[3]],[b[0],b[3]]].map(point));
 const inside=(x,z,b,m=0)=>x>=b[0]-m&&x<=b[2]+m&&z>=b[1]-m&&z<=b[3]+m;
 const overlap=(y,h,bottom,top)=>y<top-.015&&y+h>bottom+.015;
-const building=rect([-1370,-2352,-1300,-2282]),roof=6.4;
-const lot=rect([-1389,-2355,-1298,-2276]),lotOutline=outline(lot);
-const connection=rect([-1389,-2276,-1371,-2271]);
-const apron=rect([-1375,-2354,-1298,-2277]);
+const building=rect([360,-2345,430,-2275]),roof=6.4;
+const lot=rect([337,-2349,460,-2273]),lotOutline=outline(lot);
+const connection=rect([440,-2273,460,-2271]);
+const apron=rect([354,-2347,435,-2274]);
 export const costcoOverflow=F({
  outline:F([[625,-2010],[867,-2010],[867,-1935],[625,-1935]].map(point)),
  connection:rect([635,-1935,675,-1870]),
@@ -22,7 +22,7 @@ solid('closed-shell',building,-.03,roof,'building');
 const [w,n,e,s]=building,t=.22/M;
 for(const [i,b] of [[w,n,e,n+t],[w,s-t,e,s],[w,n,w+t,s],[e-t,n,e,s]].entries())
  solid('parapet-'+i,b,roof-.03,roof+.24,'parapet');
-const canopy=solid('entry-canopy',[w-6.5,n+28.5,w,n+41.5],3.12,3.32,'canopy');
+const canopy=solid('entry-canopy',[e,n+28.5,e+6.5,n+41.5],3.12,3.32,'canopy');
 const hvac=solid('roof-unit',[w+45,n+9,w+57,n+18],roof,7.5,'hvac');
 const signWidth=14.35,signHeight=2.018,signBottom=4.18,signDepth=.18;
 const signs=F([
@@ -35,15 +35,15 @@ const signs=F([
  const backing=solid('sign-'+sign.side,[sign.p[0]-dx,sign.p[1]-dz,sign.p[0]+dx,sign.p[1]+dz],signBottom,signBottom+signHeight,'sign');
  return F({...sign,p:point(sign.p),normal:point(sign.normal),width:signWidth,height:signHeight,bottom:signBottom,depth:signDepth,bounds:backing.bounds,text:'20 / 20 Video'});
 }));
-const visitorStop=F({id:'twenty-video',name:'20 / 20 Video',directoryName:'20 / 20 Video · Balboa and Victory',
- p:point([-1438,-2287]),target:point([w,n+35]),height:0,level:0,pitch:.071,fov:58,
- outdoor:true,regional:true,shared:true,description:'The four-sided video rental shop on the northeast corner of Victory and Balboa.'});
+const visitorStop=F({id:'twenty-video',name:'20 / 20 Video',directoryName:'20 / 20 Video · Sepulveda and Victory',
+ p:point([503,-2258]),target:point([e-8,n+35]),height:-.11,level:0,pitch:.092,fov:57,
+ outdoor:true,regional:true,shared:true,description:'The four-sided video rental shop on the northwest corner of Victory and Sepulveda.'});
 export const twentyVideo=F({id:visitorStop.id,name:visitorStop.name,building,buildingOutline:outline(building),outline:outline(building),
  bounds:rect([lot[0],lot[1],lot[2],connection[3]]),lot,lotOutline,connection,apron,
- roof,roofTop:7.5,closed:true,front:point([-1,0]),entrance:point([w,n+35]),
- signs,solids:F(solids),canopy,hvac,visitorStop,discoveryPoint:point([w-9,n+35]),
- walkRoute:F([[-1382,-2273],[-1382,-2317],[-1373,-2317]].map(point)),
- driveRoute:F([[-1383,-2274],[-1383,-2317],[-1383,-2338]].map(point)),
+ roof,roofTop:7.5,closed:true,front:point([1,0]),entrance:point([e,n+35]),
+ signs,solids:F(solids),canopy,hvac,visitorStop,discoveryPoint:point([e+9,n+35]),
+ walkRoute:F([[450,-2273],[450,-2310],[433,-2310]].map(point)),
+ driveRoute:F([[450,-2274],[450,-2310],[450,-2331]].map(point)),
 });
 
 function inPolygon(x,z,poly){let hit=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){
@@ -56,8 +56,7 @@ function edgeDistance(x,z,a,b){
 function nearPolygon(x,z,poly,margin=0){
  return inPolygon(x,z,poly)||poly.some((p,i)=>edgeDistance(x,z,p,poly[(i+1)%poly.length])<=margin+1e-8);
 }
-// Reservation margins use grid units, consistent with the existing planting
-// planner. The concave green corner is deliberately outside the reservation.
+// Reservation margins use grid units, consistent with the planting planner.
 export const twentyVideoReservedAt=(x,z,margin=0)=>nearPolygon(x,z,lotOutline,margin)||inside(x,z,connection,margin);
 const partsAt=(x,z,margin=0,vehicle=false)=>collisionParts(solids,vehicle).filter(p=>inside(x,z,p.bounds,margin/M));
 export function twentyVideoGroundBlocked(x,z,y=0,bodyHeight=1.64,margin=.10,vehicle=false){

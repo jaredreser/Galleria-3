@@ -32,7 +32,7 @@ assert.equal(new Set(ids(places)).size,prior.length+additions.size);
 // release (b871de4). Compare sorted IDs so stops may move and change names.
 const expanded=new Set([
  'johnny-rockets','balboa-bank','encino-76','printing-house','david-park',
- 'continental-coin','sepulveda-recreation','mobil-burbank','juanitos','seven-victory','del-taco','mcdonalds-victory',
+ 'continental-coin','sepulveda-recreation','mobil-burbank','juanitos','seven-victory','del-taco','jack-in-the-box','la-fitness','balboa-tennis','chamberlain',
  'mobil-victory','victory-76','in-n-out-balboa','balboa-cvs','mcdonalds-sherman','mobil-balboa',
  'dennys','food-4-less','mobil-flyaway','seven-sherman','toys-r-us','kimberly-woods',
  '99-cents','country-general-store','kfc','mobil-van-nuys','keyes-european','burger-king','best-buy','gelsons-van-nuys',
@@ -77,6 +77,8 @@ for(const era of ['brick','photo','modern']){
  const {ctx,flow}=harness();
  ctx.timeTravel={...ctx.timeTravel,unlocked:true,unlimitedSwitches:true};
  const all=era==='modern'?[...modernPlaces,...places]:places;
+ assert(flow.changeFinish(era));
+ assert.equal(flow.linkedPlace('mcdonalds-victory')?.id,'mcdonalds-sherman','Retired restaurant link');
  arrivals[era]=0;
  for(const source of all){
   if(source.finish&&source.finish!==era)continue;

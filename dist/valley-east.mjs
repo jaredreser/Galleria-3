@@ -181,7 +181,7 @@ function circus(k,{w,d,h}){
 }
 
 // An original six-part frieze for the short section of Tujunga Wash,
-// running from prehistory at the south end to the growing city at the north.
+// running from prehistory at the north end to the growing city at the south.
 // It represents the subject and setting rather than tracing mural panels.
 function california(g,i){
  const navy='#1d3950',sun='#f6c557',wheat='#f7dea1',red='#bc5536',

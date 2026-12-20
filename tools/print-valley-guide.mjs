@@ -33,9 +33,8 @@ const groups=[[1,6],[4,3],[5,2]];
 // Keep the printed numbers from the first 90-stop film. File new stops
 // with their neighbours in the index, with numbers in order of addition.
 const original=entries.slice(0,90);
-// 20 / 20 moved from Van Nuys to Lake Balboa. It keeps its old number, 60.
-const numberedRegion=o=>o.key==='twenty-video'?5:o.region;
-const sorted=[...[1,4,6,5,2,3].flatMap(r=>original.filter(o=>numberedRegion(o)===r)),...entries.slice(90)];
+// The rental shop is again filed with the Sepulveda stops and retains number 60.
+const sorted=[...[1,4,6,5,2,3].flatMap(r=>original.filter(o=>o.region===r)),...entries.slice(90)];
 const numbers=new Map(sorted.map((o,i)=>[o.key,i+1]));
 const tour=[
  ['galleria','Start on Ventura at Sepulveda. Head west.'],
@@ -64,10 +63,10 @@ const landmarks=[
  ['wagon','Spot the hat and arched roof near Sherman Way.'],
  ['van-nuys-library','Walk under the concrete fins west of City Hall.'],
  ['valley-plaza','Look up for the 1984 mural on Victory.',.08],
- ['great-wall','Follow six scenes of history behind the gym.'],
+ ['great-wall','Face east from campus to see the mural.'],
  ['circus-liquor','Head east past Iceland to see the neon clown.'],
  ['in-n-out','Enter by the yellow arrow across from the Hamlet.'],
- ['baxter-northup','Walk in and turn right to see the guitars.'],
+ ['sherman-oaks-park','Pass the softball field on Van Nuys.'],
  ['valley-inn','Look west of the 405 for the red canopy.'],
  ['encino-place','Watch the carousel under the lights by IHOP.'],
  ['corbin-bowl','Find BOWL at the west end of Ventura.']
@@ -78,13 +77,13 @@ const balboa=[
  ['encino-76','Find the orange ball on the southwest corner.',.2],
  ['printing-house','Follow Ventura west to the red awning.'],
  ['david-park','Revisit in the 2000s to see Tony Yoo.'],
- ['continental-coin','Head up Balboa to the flags at Burbank.',.13],
+ ['balboa-tennis','Find the doubles court on your left at Burbank.'],
  ['sepulveda-recreation','The golf arrow points into the basin.',.15],
  ['mobil-burbank','Turn south beside the dam entrance.'],
  ['seven-victory','On the northwest corner at Victory.',.2],
- ['juanitos','Cross Balboa to the archways by 20 / 20.'],
- ['del-taco','Drive north past the shopping center.',.08],
- ['mcdonalds-victory','Look across the road from Del Taco.',.02],
+ ['juanitos','Cross Balboa to the green awnings.'],
+ ['comic-kid','Go one shop north from Juanito’s on the right.'],
+ ['del-taco','Spot the blue sunburst sign on your left.',.15],
  ['mobil-balboa','Reach the west side of Balboa at Sherman.',.18],
  ['in-n-out-balboa','Try the drive-through on the northeast corner.',.38],
  ['balboa-cvs','Face east from Balboa, just south of Sherman.'],
@@ -94,27 +93,42 @@ const east=[
  ['mobil-victory','Take Victory east to Hayvenhurst.',.11],
  ['victory-76','Look across Hayvenhurst for the 76 ball.',.18],
  ['dennys','Head north to the runway tunnel.',.15],
- ['food-4-less','Look south across Sherman Way.'],
+ ['food-4-less','Find the yellow sign west of Hayvenhurst.'],
  ['mobil-flyaway','Pass the tunnel and the FlyAway turnoff.',.04],
  ['seven-sherman','Find the stripes across from Beeps.',0],
  ['toys-r-us','Keep going east to the rainbow entrance.',.22],
- ['kimberly-woods','Step through the gate to the pool court.'],
+ ['kimberly-woods','Just past the muffler shop, before Fickett.'],
  ['99-cents','Turn south on Van Nuys and cross Victory.'],
  ['country-general-store','Look for the stagecoaches at number 6279.',.18],
- ['kfc','Spot the bucket west of Van Nuys at Burbank.',.06],
+ ['kfc','Find the striped bucket on Burbank.',.02],
  ['mobil-van-nuys','Look east across the intersection.',.2],
  ['keyes-european','Follow the glass curve just south of Mobil.',.04],
  ['burger-king','The old round sign is north of Lamplighter.',.04],
  ['gelsons-van-nuys','Walk through the green arch to the produce.'],
  ['best-buy','Look for the price tag before In-N-Out.',.18]
 ];
-assert.deepEqual([...balboa,...east].map(([id])=>id).sort(),entries.slice(94).map(o=>o.key).sort());
+const sepulveda=[
+ ['twenty-video','Start at Victory. Look northwest for the video store.'],
+ ['jack-in-the-box','Cross Victory to the slanted red sign.',.2],
+ ['wendys','Follow Sepulveda south to the drive-through.'],
+ ['la-fitness','Look for the glass lobby opposite Costco.'],
+ ['continental-coin','Stop at the flags just before Burbank.',.14],
+ ['target','Cross Burbank for the red bullseye.'],
+ ['fire-station-88','Continue south to the red ladder truck.'],
+ ['castle-park','Find the castle after the river crossing.'],
+ ['chamberlain','Turn east on Ventura for number 14724.',.28],
+ ['la-frite','Look for the striped awning on the left.'],
+ ['baxter-northup','On your right, walk in to see the blue guitar wall.'],
+ ['hamburger-hamlet','Turn north at Van Nuys to reach the Hamlet.']
+];
+const illustrated=new Set([...balboa,...east,...sepulveda].map(([id])=>id));
+for(const {key} of entries.slice(94))assert(illustrated.has(key),'Missing corner '+key);
 const sixStops=[
  ['valley-presbyterian','Read the name above the drop-off on Sepulveda.',.4],
  ['iceland','See the mint letters and painted skaters from Van Nuys.'],
  ['cvs','In the 2000s the Ventura bookstore becomes CVS.'],
- ['twenty-video','Find the video store at the south end of the plaza.'],
- ['comic-kid','Head north from Victory past Juanito’s on the right.'],
+ ['balboa-donuts','Across from Food 4 Less, look for the big doughnut.'],
+ ['fickett-towers','Look west along Sherman Way for Kimberly Woods.'],
  ['family-fun-arcade','At the north end of Balboa, try a RUSH cabinet.']
 ];
 async function loadTour(stops){
@@ -138,60 +152,57 @@ const names={
  'mobil-victory':'Mobil · Hayvenhurst & Victory',
  'mobil-balboa':'Mobil · Balboa & Sherman Way',
  'mobil-burbank':'Mobil · Balboa & Burbank',
- 'wendys':'Wendy’s'
+ 'wendys':'Wendy’s',
+ 'chamberlain':'14724 Ventura · Chamberlain Tower'
 };
 // Keep the actual lot visible at the end of a short leader in clusters.
 const offsets={
  'ventura-van-nuys':[0.4,-0.5],
- 'balboa-sports':[-0.2,-0.1],
- 'balboa-donuts':[4.7,2.9],
+ 'balboa-donuts':[1.5,-0.6],
  'pacific-telephone':[0,1.4],
- 'fickett-towers':[-0.2,0],
  'firestone':[0,-1.4],
  'law-dogs':[5,6.1],
  'iceland':[2.9,3.4],
  'lamplighter':[-0.8,4.8],
- 'sherman-theatre':[1.4,2.9],
- 'la-frite':[1.4,-2.2],
+ 'sherman-theatre':[0.4,3.7],
+ 'la-frite':[3.3,-3.9],
  'sherman-oaks-newsstand':[-0.4,0.5],
- 'gymnastics-building':[-1.9,-0.9],
- 'twenty-video':[-4.9,9.3],
- 'blockbuster-video':[-1.3,2.2],
- 'mulberry-pizza':[-1.5,-2.8],
+ 'blockbuster-video':[-2.6,2.9],
+ 'mulberry-pizza':[-1.2,-2.6],
  'genesta-park':[-3.2,-6.2],
  'gelsons-market':[-2,1.7],
- 'encino-car-wash':[5.2,-5.5],
- 'ventura-restaurants':[-5.2,5.5],
+ 'encino-car-wash':[9.5,3.8],
+ 'ventura-restaurants':[-8.3,2.3],
  'hearts-coffee':[0,2.3],
- 'great-wall':[1.9,0.9],
  'corbin-bowl':[-2,2.8],
+ 'encino-place':[-1.2,-6.1],
  'in-n-out':[-0.4,1.6],
  'family-fun-arcade':[0,-2.3],
- 'comic-kid':[14.5,0.7],
+ 'comic-kid':[-0.4,-7.3],
  'cvs':[2,-1.7],
  'johnny-rockets':[3.2,6.2],
  'printing-house':[1.7,10.7],
  'david-park':[-3.9,-12],
  'encino-76':[4.3,-1.5],
- 'continental-coin':[0.2,0.1],
- 'juanitos':[-11.4,-3.8],
- 'del-taco':[-1.5,3.9],
- 'mcdonalds-victory':[-4.4,-2.1],
- 'mobil-victory':[6.2,1.5],
- 'victory-76':[1.4,-0.2],
- 'balboa-cvs':[-4.4,-9],
- 'mcdonalds-sherman':[-0.9,-3.4],
+ 'continental-coin':[0.1,0.3],
+ 'juanitos':[-5.3,7.5],
+ 'del-taco':[1.2,3.1],
+ 'mobil-victory':[5.1,-0.2],
+ 'victory-76':[0.6,0],
+ 'balboa-cvs':[-6.4,-3.3],
+ 'mcdonalds-sherman':[-1.2,-3.1],
+ 'food-4-less':[4.8,3.9],
  'mobil-flyaway':[-7.3,1.2],
  'seven-sherman':[1.2,-3.6],
  'toys-r-us':[6.1,2.4],
- 'kimberly-woods':[0.2,0],
  '99-cents':[4,-5.2],
  'country-general-store':[-9,-0.8],
  'mobil-van-nuys':[1.2,-8.4],
  'keyes-european':[-4.1,5],
  'burger-king':[0.8,-4.8],
  'best-buy':[0.7,0.6],
- 'gelsons-van-nuys':[-0.3,-2.2]
+ 'gelsons-van-nuys':[-0.3,-2.2],
+ 'la-fitness':[-0.1,-0.3]
 };
 function horizon(g){
  g.save();g.translate(994,0);
@@ -335,7 +346,7 @@ function draw(g,pdf,pictures,detail=false,heading=''){
     const u=mx+a+dx,v=my+b+dy;
     const i=numbers.get(key);
     pins.push({u,v,a:mx+a,b:my+b,id,c,i,leader:Math.hypot(dx,dy)>12});
-    const row=17.65;
+    const row=column===2?16.15:17.65;
     if(j%2===0)rect(x,y,w,row,'#f7efd9');
     badge(x+14,y+row/2,i,c);
     label(names[key]??name,x+29,y+row/2,'14px Arial',ink,'left',w-34);
@@ -362,10 +373,10 @@ function draw(g,pdf,pictures,detail=false,heading=''){
 }
 const pdf=new PDFDocument({title:'Galleria 3  •  San Fernando Valley street guide',creator:'Galleria 3',
  subject:'1980s map, visitor directory and road trip',encodingQuality:88,compressionLevel:9});
-for(const stops of [null,balboa,east,tour,landmarks,sixStops]){
+for(const stops of [null,balboa,east,sepulveda,tour,landmarks,sixStops]){
  const pictures=stops&&await loadTour(stops);
  const g=pdf.beginPage(1224,792);
- const heading=stops===balboa?'North on Balboa':stops===east?'Across the Valley':'';
+ const heading=stops===balboa?'North on Balboa':stops===east?'Across the Valley':stops===sepulveda?'South on Sepulveda':'';
  g.scale(.72,.72);
  draw(g,true,pictures,[balboa,east,landmarks].includes(stops),heading);
  pdf.endPage();

@@ -2145,6 +2145,7 @@ const initialFinish=settings.get('finish')||root.dataset.initialFinish||'1980s';
 changeFinish(['1990s','photo'].includes(initialFinish)?'photo':['2000s','modern'].includes(initialFinish)?'modern':'brick');
 function linkedPlace(id){
  if(id==='barnes-noble')id='cvs';
+ if(id==='mcdonalds-victory')id='mcdonalds-sherman';
  const cartoon=cartoonVehicleStops.find(p=>p.id===id);if(cartoon)return cartoon;
  if(id===hayvenhurstMailboxStop.id)return hayvenhurstMailboxStop;
  if(id===retrowaveHorizon.id)return retrowaveHorizon;

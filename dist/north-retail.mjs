@@ -119,9 +119,9 @@ export function buildNorthRetail({material,box,panel,beam,cylinder,shape,add,at,
     box([x,s+.038/M],2.75,.065,3.17,.055,metal);
    }
    // The closed service window sits beside the open drive-through lane.
-   frontBlock(w-.025/M,-1690,1.64,.04,1.15,2.1,glass);
-   frontBlock(w-.04/M,-1690,1.08,.08,.10,2.22,metal);
-   for(let z=-1738;z<=-1700;z+=6.5)stroke([253,z],[267,z],.033,.08,yellow);
+   frontBlock(w-.025/M,n+35,1.64,.04,1.15,2.1,glass);
+   frontBlock(w-.04/M,n+35,1.08,.08,.10,2.22,metal);
+   for(let z=n-13;z<=n+25;z+=6.5)stroke([w-37,z],[w-23,z],.033,.08,yellow);
   }else{
    // Broad metal panels, a continuous red fascia and real roof equipment give
    // the long low building a warehouse silhouette from every approach.

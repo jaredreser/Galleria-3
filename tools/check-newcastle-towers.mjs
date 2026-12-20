@@ -24,8 +24,9 @@ const corners=b=>[[b[0],b[1]],[b[2],b[1]],[b[2],b[3]],[b[0],b[3]]];
 const clear=()=>false,dt=1/60;
 assert.deepEqual(regionalTerrainBounds,regionalBounds,'Visible green and the driving boundary stay aligned');
 assert.deepEqual(regionalBounds,[-1815,-3090,2035,1480]);
-assert.equal(new Set(scatteredHouses.map(h=>h.id)).size,28);
-assert.equal(new Set(districtPalms.map(h=>h.id)).size,366);
+assert.equal(new Set(scatteredHouses.map(h=>h.id)).size,44);
+// The boulevard frontage changes reflow the district's procedural planting.
+assert.equal(new Set(districtPalms.map(h=>h.id)).size,362);
 near(genestaPark.lot[1],117.9958377842795,'Park moved along Ventura west of Balboa',1e-8);
 assert.deepEqual(site.bounds,[-1802,151.06,-1645,286.06],'The lawn fits between the western edge and Genesta Park');
 assert.deepEqual(site.building,[-1797,161.06,-1667,276.06],'Unchanged building is translated directly west of the park');

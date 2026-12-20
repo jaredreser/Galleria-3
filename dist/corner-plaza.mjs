@@ -1,6 +1,7 @@
-import {ink,white,awning,hedge,chrome} from './valley-fixtures.mjs';
+import {ink,white,awning,hedge,chrome,asphalt,shadeTree} from './valley-fixtures.mjs';
+import {pharmacyStalls} from './corner-fixtures-plan.mjs';
 import {type,oval,path,signFace} from './valley-signs.mjs';
-import {line,print,storefront,panel} from './corner-kit.mjs';
+import {line,print,storefront,panel,parkingRow} from './corner-kit.mjs';
 
 const stucco=0xf0dcaf,red=0xad3021,green=0x00684d,pine='#005b45',bone='#fff8dc';
 function juanitos(g,w,h){
@@ -55,7 +56,7 @@ function plaza(k,{w,d}){
  const directory=(y,h,uv)=>{for(const side of [0,2])k.label(x,z+(side?-1.27:1.27),y,14.31,h,uv,side)};
  directory(6.08,1.45,banner);
  directory(5.02,.95,line(k,'Juanito’s',bone,'#aa2317',109,'italic 900','Georgia,serif'));
- directory(3.97,.95,line(k,'20 / 20 Video','#253f6d',bone,140));
+ directory(3.97,.95,line(k,'TACOS • TORTAS','#a4462a',bone,140));
  k.period('early',()=>directory(2.92,.95,line(k,'COMIC KID','#ffe431','#c92921',102,'italic 900')));
  k.period('modern',()=>directory(2.92,.95,line(k,'PARKING →',bone,pine,98)));
  k.shadow(x,z,17,7,true);
@@ -116,6 +117,13 @@ function pharmacy(k,{w,d,h}){
  for(const s of [-1,1])k.block(s*18.95,v+2.42,.02,3.68,5,4.02,0xac5135);
  k.label(0,v+4.71,4.28,40,2.38,cvs);
  k.block(0,v+5,3.49,36,3.33,.3,red);
+ k.slab(89,12,90,84,asphalt,.012,true);
+ k.slab(89,52.5,90,3,0xc4bcaa,.023);
+ parkingRow(k,91,-16,8,pharmacyStalls);
+ for(const [u,v] of [[52,43],[123,43],[130,-5]]){
+  k.block(u,v,.01,5,5,.35,0xb7aca0);
+  hedge(k,u,v,4.81,4.81,.62);shadeTree(k,u,v,6.72,u,8);
+ }
  k.trim(()=>{
   for(let i=-3;i<=3;i++)k.block(i*4.6,v+8,.05,.64,.64,.87,0xb91f23);
  });

@@ -1,3 +1,4 @@
+import {tennisCourt} from './valley-recreation-plan.mjs';
 import {groceryFootprints} from './gelsons-groceries.mjs';
 import {vanNuysMarket,marketLocal,serviceCounters} from './van-nuys-market-plan.mjs';
 
@@ -30,8 +31,9 @@ export function stationSolids(o,rect){
 export const diners={
  arches:{high:9.86,shape:0xb6291f},king:{high:9.39,shape:0x894f27},
  del:{high:8.91,shape:0xdf5821},dennys:{high:9.62,shape:0x9e301f},
- chicken:{high:10.27,shape:0xd32124}
+ chicken:{high:12.12,shape:0xd32124},jack:{high:10.22,shape:0xed1a3b}
 };
+export const dinerSpan=kind=>({del:17.94,dennys:17.58,chicken:20.04,jack:15.26})[kind]??13.8;
 export function dinerPost({id,w,d,apron}){
  const side=['mcdonalds-sherman','kfc','dennys','del-taco','burger-king'].includes(id)?-1:1;
  return [side*(w/2-6.4),d/2+apron-3.9];
@@ -39,9 +41,23 @@ export function dinerPost({id,w,d,apron}){
 export function dinerSolids(o,rect){
  const [u,v]=dinerPost(o),spec=diners[o.kind];
  rect(0,0,o.w,o.d,o.h);
- rect(u,v,1.34,1.34,5.9);
- rect(u,v,14.36,14.36,spec.high,true,5.23);
+ const span=dinerSpan(o.kind);
+ if(o.kind==='chicken'){
+  for(const r of [-6.3,6.3])rect(u+r*Math.cos(.58),v+r*Math.sin(.58),1.34,1.34,5.9);
+ }else rect(u,v,1.34,1.34,5.9);
+ rect(u,v,span,span,spec.high,true,5.23);
+ if(o.kind==='jack'){
+  for(const s of [-1,1]){
+   rect(s*26,o.d/2+6,19,3,.74);
+   for(const x of [s*21,s*34])rect(x,o.d/2+.84,1.7,2.19,3);
+  }
+  rect(0,0,o.w+5,o.d+5,o.h,false,3);
+ }
+ if(o.kind==='del')for(const s of [-1,1])rect(s*18,o.d/2+1,1.34,2.5,2.74);
 }
+// The former burger pad is an open parking aisle beside the pharmacy.
+export const pharmacyStalls=[[1,0x476477],[4,0xe8dfc8],[6,0xb56e44]];
+export const gymParking=[[25,1,0x4d6873],[45,2,0xaca9a1],[-25,3,0xb8a661],[-55,4,0x6c3538]];
 export const marketStalls=[[0,0x375c70],[2,0xaea995]];
 export const showroomRow=[[0,0x202933],[1,0xc9cacb],[3,0x4b535c],[4,0xd6d4d0]];
 export const showroomFront=(u,v)=>v-9*(u/30)**2;
@@ -54,6 +70,28 @@ export function cornerSolids(o,rect){
  const car=(x,z,i=1)=>rect(x,z,i%2?5.9:6.2,i%3?15.4:13.8,i%4?1.4:1.6);
  if(diners[kind])return dinerSolids(o,rect);
  if(kind==='union'||kind==='mobil')return stationSolids(o,rect);
+ if(kind==='tennis'){
+  rect(0,0,2*tennisCourt.net+1,.75,1.14);
+  for(const s of [-1,1]){
+   rect(0,s*tennisCourt.screen,62,.6,2.38);
+   rect(32,s*32,1.6,1.6,9.28);
+   rect(-31,s*33,1.6,1.6,9.28);
+   rect(s*29,0,3,15,1.13);
+  }
+  return;
+ }
+ if(kind==='fitness'){
+  rect(0,-6,w,d-12,h);
+  rect(0,v-6,w,12,5.84);
+  rect(0,v-2,54,16,10.11,false,5.76);
+  over(0,v+2,37,8.5,2.96,3.25);
+  for(const s of [-1,1]){
+   rect(s*23,v+1,7.8,2,6.2);
+   rect(s*44,v+4,31,4,1.02);
+    }
+  for(const [x,i] of gymParking)car(x,v+19,i);
+  return;
+ }
  if(kind==='basin-board'){
   for(const u of [-11.18,.58])rect(u,6,1.12,1.47,10.12);
   for(const u of [-16.1,-14.76])rect(u,2,.76,1.25,8.4);
@@ -116,6 +154,8 @@ export function cornerSolids(o,rect){
    over(-19,v+20,15,2.29,2.77,7.61);
    break;
   case 'cvs-balboa':
+   for(const [index] of pharmacyStalls)car(91+(index-3.5)*10,-16,index+1);
+   for(const [u,v] of [[52,43],[123,43],[130,-5]])rect(u,v,5,5,.85);
    for(const s of [-1,1])rect(s*18.95,v+2.42,3.68,5,4.04);
    over(0,v+3.55,43,6.22,3.47,h);
    break;

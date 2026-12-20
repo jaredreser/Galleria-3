@@ -14,7 +14,7 @@ const arcade=site('family-fun-arcade'),comics=site('comic-kid'),hospital=site('v
 assert(arcade.lot[2]<balboaX&&arcade.face==='E'&&arcade.lot[1]-valleyBounds[1]<14);
 assert(arcade.lot[3]<site('hearts-coffee').lot[1]);
 assert(comics.lot[0]>balboaX&&comics.face==='W'&&comics.z<victoryZ&&comics.z>victoryZ-210);
-assert(comics.lot[3]<site('juanitos').lot[1]&&comics.lot[1]>site('mcdonalds-victory').lot[3]);
+assert(comics.lot[3]<site('juanitos').lot[1]&&comics.lot[1]>site('balboa-cvs').lot[3]);
 const scene=new T.Group(),noop=()=>{},gradient={addColorStop:noop};
 const context=new Proxy({measureText:s=>({width:s.length*17}),createLinearGradient:()=>gradient,createRadialGradient:()=>gradient},{get:(o,k)=>o[k]??noop});
 globalThis.document={createElement:()=>({getContext:()=>context})};

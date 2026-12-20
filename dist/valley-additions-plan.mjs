@@ -2,7 +2,7 @@
 // footprint and the renderer on the same dimensions for open portals, the
 // factory's change of use and the two public courtyards.
 export const soundCityGate={x:36,width:36,clear:4.35};
-export const galleryCourt={center:-7,radius:13.6,depth:20,post:12};
+export const galleryCourt={center:-7,radius:13.6,depth:20,post:12,entry:62,wing:43,arc:37};
 export const factoryHalls=[
  [-79,0,90,192], [79,0,90,192], [0,-18,68,156]
 ];
@@ -118,18 +118,18 @@ export function addValleyFootprint(o,rect){
    const g=galleryCourt;
    rect(0,-26,w,26,h);
    for(const s of [-1,1]){
-    rect(s*58,12,26,54,h);
-    rect(s*44,29,5,5,10.26);
-    rect(s*54,14,30,55,10.07,false,3.02);
-    rect(s*g.post,135,2.1,2.35,4.22);
+    rect(s*g.wing,12,18,54,h);
+    rect(s*33,29,5,5,10.26);
+    rect(s*40,14,23,55,10.07,false,3.02);
+    rect(s*g.post,g.entry,2.1,2.35,4.22);
    }
-   rect(0,-11,106,11,10.01,false,3.02);
-   rect(0,7,96,64,10.26,false,9.05,(x,z)=>{
-    const r=((x-o.x)/48)**2+((z-o.z-7)/32)**2;
+   rect(0,-11,84,11,10.01,false,3.02);
+   rect(0,7,2*g.arc,64,10.26,false,9.05,(x,z)=>{
+    const r=((x-o.x)/g.arc)**2+((z-o.z-7)/32)**2;
     return r>=.86**2&&r<=1?10.26:undefined;
    });
    rect(12,-16,21.2,21.2,11.92,true,3.45);
-   rect(0,135,2*(g.post+1)+.7,2.2,5.42,false,4.22);
+   rect(0,g.entry,2*(g.post+1)+.7,2.2,5.42,false,4.22);
    // The horses turn inside the fixed fence. Follow the conical roof
    // rather than leaving the player suspended at finial height.
    const diameter=2*(g.radius+.37);

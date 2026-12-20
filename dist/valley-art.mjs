@@ -112,7 +112,9 @@ export function createValleyArt(){
    }
    if(bay)return;
    g.save();g.beginPath();g.moveTo(0,4);g.lineTo(120,4);g.lineTo(42,60);g.lineTo(0,60);g.closePath();g.fillStyle='#d9fdff18';g.fill();g.restore();
-  },Math.min(w,Math.max(104,18*cols+8)));
+  // Leave the full sign resolution for lettering. Repeated windows need
+ // just 14 horizontal pixels per pane, with at least 104 for close-up doors.
+ },Math.min(w,Math.max(104,14*cols+8)));
  }
  function paint(g){
   for(const t of tiles){

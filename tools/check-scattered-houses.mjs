@@ -8,12 +8,24 @@ import {districtBuildings,streetTrees,pointInOutline} from '../dist/district-pla
 import {world,heightAt,SCALE} from '../dist/plan.mjs';
 import {createDriveState,advanceCar,carExitPoint} from '../dist/driving.mjs';
 import {baseFlightSolidHeight} from '../dist/delorean-flight.mjs';
+import {regionalAccessRoadAt} from '../dist/regional-access-plan.mjs';
 import {worldDamage} from '../dist/world-damage.mjs';
 
-assert(houses.length===28,'Keep sparse acre-spaced homes inside the compact district');
+assert(houses.length===44,'Retain the original 28 homes and 16 boulevard additions');
 assert.equal(new Set(houses.map(h=>h.style)).size,4);
 assert(Math.abs(scatteredHouseSpacing-63.6149)<.01);
 assert.equal(new Set(houses.map(h=>h.id)).size,houses.length,'Retaining a home must not duplicate a saved house identity');
+const boulevard=houses.filter(h=>h.boulevard),approaches=new Map();
+for(const h of boulevard){
+ const road=h.row===30?'balboa':h.row===31?'hayvenhurst-south':'van-nuys';
+ approaches.set(road,(approaches.get(road)??0)+1);
+ for(const u of [h.width/2-2.925,-h.width/2+3.2]){
+  const p=m=>point(h,u,-(h.frontEdge+m)*SCALE);
+  assert.equal(regionalAccessRoadAt(...p(1))?.id,road,h.id+' drive/path must meet the curb');
+  assert(!regionalAccessRoadAt(...p(-1)),h.id+' drive/path projects into the road');
+ }
+}
+assert.deepEqual(Object.fromEntries(approaches),{balboa:6,'hayvenhurst-south':5,'van-nuys':5});
 const rect=b=>[[b[0],b[1]],[b[2],b[1]],[b[2],b[3]],[b[0],b[3]]];
 let minCentreGap=Infinity,minBuildingGap=Infinity,placementChecks=0;
 for(let i=0;i<houses.length;i++){

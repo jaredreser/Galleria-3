@@ -116,7 +116,7 @@ for(const era of ['brick','photo','modern']){
  assert.equal(valleyArea(-720,288),'Encino');
  assert.equal(valleyLocation(-720,423,0,era),'Encino Place');
  assert.equal(valleyLocation(-720,490,0,era),'Ventura Boulevard');
- assert.equal(new Set(entries.map(o=>o.key)).size,modern?125:126);
+ assert.equal(new Set(entries.map(o=>o.key)).size,modern?128:129);
  for(const id of [...additions,'wagon']){
   const matches=entries.filter(o=>o.key===id);
   assert.equal(matches.length,1,id);
@@ -127,9 +127,9 @@ for(const era of ['brick','photo','modern']){
  // Arcade walk from Ventura, around both sides of the fence and along
  // the mural. The portico lets people walk between the library fins.
  for(const [a,b] of [
-  [[-720,501],[-720,326]],[[-746,337],[-746,285]],[[-705,337],[-705,312]],
+  [[-722,501],[-722,418]],[[-745,417],[-745,378]],[[-705,417],[-705,378]],
   [[2012,-1661],[2012,-1996]],[[2024,-1660],[2024,-1997]],[[660,-2241],[660,-2126]],
-  [[793,580],[749,499]],[[751,559],[751,454]],[[731,494],[768,494]],[[768,494],[768,459]]
+  [[1240,600],[1282,674]],[[1282,657],[1282,714]],[[1264,683],[1301,683]],[[1264,683],[1264,716]]
  ]){
   let y=0;
   const steps=Math.ceil(Math.hypot(a[0]-b[0],a[1]-b[1])*2);
@@ -153,7 +153,7 @@ for(const era of ['brick','photo','modern']){
   ['valley-inn',8,14],['valley-inn',0,40],['baxter-northup',-1,38],['baxter-northup',20,52],
   ['van-nuys-assembly',0,74],['van-nuys-assembly',-91,-57],['wagon',15,8],
   ['van-nuys-brewery',46,59],['van-nuys-brewery',24,70],['van-nuys-brewery',-55,-67],['van-nuys-library',8,42],
-  ['galpin-ford',-20,67],['circus-liquor',-40,45],['encino-place',0,135],
+  ['galpin-ford',-20,67],['circus-liquor',-40,45],['encino-place',0,g.entry],
   ['in-n-out',0,11],['in-n-out',0,45],['in-n-out',36,11],['in-n-out',-12,-26]
  ])atRoof(id,u,v,modern);
  // Check the rendered openings as well as the walking height probes.

@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import * as T from '../dist/vendor/three.module.min.js';
+import {valleyLandmarks} from '../dist/valley-places-plan.mjs';
+import {twentyVideo} from '../dist/twenty-video-plan.mjs';
 import {northRetailSites as sites,northRetailHeight,northRetailFlightHeight,northRetailCeiling,northRetailGroundBlocked} from '../dist/north-retail-plan.mjs';
 import {buildNorthRetail} from '../dist/north-retail.mjs';
 import {retailBrandSpecs} from '../dist/retail-branding.mjs';
@@ -19,7 +21,10 @@ const [target,wendys,costco]=sites;
 assert.equal(sites.length,3);assert.deepEqual(sites.map(s=>s.id),['target','wendys','costco']);
 assert(target.lot[3]<fireStationPlan.bounds[1]&&wendys.lot[3]<target.lot[1],'Target and Wendy\'s remain north of Station 88 in order');
 assert(wendys.lot[2]<463&&costco.lot[0]>539,'Wendy\'s and Costco are on opposite Sepulveda sides');
-assert.equal(wendys.entrance[1],costco.entrance[1],'Their customer entrances are directly across Sepulveda');
+const gym=valleyLandmarks.find(o=>o.id==='la-fitness');
+assert(wendys.lot[1]>valleyLandmarks.find(o=>o.id==='jack-in-the-box').lot[3]&&wendys.lot[3]<gym.lot[1]);
+assert(twentyVideo.lot[3]<wendys.lot[1]&&costco.entrance[1]>gym.lot[1]&&costco.entrance[1]<gym.lot[3],
+ 'LA Fitness is opposite Costco, south of Wendy’s and 20 / 20 Video');
 const costcoWidth=costco.building[2]-costco.building[0],costcoDepth=costco.building[3]-costco.building[1];
 assert(costcoWidth>=505/3&&costcoWidth<=505/2,'Costco is two to three times narrower than its original 505-grid warehouse');
 assert(costcoWidth*costcoDepth<(505*265)*.4,'Costco frees most of its original warehouse area');

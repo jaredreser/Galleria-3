@@ -10,7 +10,7 @@ export const vehicleLocations=freeze([
  ['ferris-ferrari','Fashion Square parking','Look in the parking lot along the south side of Fashion Square.','east'],
  ['kitt','Courtyard Marriott driveway','Look beside the Courtyard Marriott driveway, west of the 405.','central-west'],
  ['batmobile-1989','Executive Tower on Sepulveda','Look along Sepulveda beside the Executive Tower parking garage, south of Ventura.','south'],
- ['optimus-prime','Costco parking','Look in the Costco parking lot, across Sepulveda from Wendy’s.','north'],
+ ['optimus-prime','Costco parking','Look in the Costco parking lot, across Sepulveda from LA Fitness.','north'],
  ['angelyne-corvette','Valley Cleaners on Ventura','Look on Ventura beside Valley Cleaners, across from Mulberry Street Pizza.','central-east'],
  ['montana-realty-van','Valley Bank forecourt','Look at Valley Bank, between Encino Car Wash and McDonald’s.','west'],
  ['airwolf','Van Nuys Airport helipad','Look on the helipad at Van Nuys Airport, northwest of Costco.','northwest'],

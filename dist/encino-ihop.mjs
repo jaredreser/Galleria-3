@@ -88,10 +88,9 @@ export function buildEncinoIhop({material,box,beam,cylinder,panel,shape,at,add,c
  }
  const rectUV=[[0,0],[1,0],[1,1],[0,1]];
  const [lw,ln,le,ls]=site.lotLocal;
- floor(lw,ln,le,ls,.003,asphalt);floor(lw,ln,11.75,2.50,.009,paving);floor(18.75,ln,le,2.5,.009,paving);
+ floor(lw,ln,le,ls,.003,asphalt);floor(lw,ln,5.15,2.50,.009,paving);floor(9.85,ln,le,2.5,.009,paving);
  floor(w-.78,2.40,4.55,s+.65,.014,paving);floor(4.52,2.35,5.80,23.6,.014,paving);
- for(const v of [10.8,14.0,17.0,20.2,23.4])line(6.03,v,11.13,v,.015,.009,.078,stripe);
- for(const u of [-14.17,-11.15,-8.13,-5.11,-2.09,.93,3.95,6.97,9.99,13.01,16.03])line(u,29.55,u,34.38,.015,.009,.078,stripe);
+ for(const u of [-11.15,-8.13,-5.11,-2.09,.93,3.95,6.97,9.99])line(u,29.55,u,34.38,.015,.009,.078,stripe);
  // Low windows along the long roof slope reveal seats, table edges and hanging lamps.
  floor(w,n,e,s,.077,paving);
  for(const u of [w,e]){

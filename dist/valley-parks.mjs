@@ -151,7 +151,8 @@ function tennis(k,x,z,side){
   // Side gates remain open on the two paths beyond the court.
   const f=z+s*d;
   k.wall(x,f,.08,62,1.64,undefined,0,0x225548);
-  k.bar([x-31,2.34,f],[x+31,2.34,f],.047,steel);
+  k.bar([x-31,2.34,f],[x+31,2.34,f],.071,steel);
+  k.slab(x,f,62,.35,0x296352,1.72);
   for(let j=-2;j<=2;j++)k.bar([x+j*15.5,0,f],[x+j*15.5,2.38,f],.053,chrome);
   k.trim(()=>{
    for(let i=1;i<5;i++)k.wall(x,f,1.68+i*.13,62,.011,undefined,0,steel);
@@ -167,6 +168,7 @@ function tennis(k,x,z,side){
  for(let j=-3;j<3;j++){
   const l=n*j/3,r=n*(j+1)/3;
   strip(l,r,0,.065,white);
+  k.quad([x+l,top(l),z+.1],[x+r,top(r),z+.1],[x+r,top(r),z-.1],[x+l,top(l),z-.1],white);
   k.trim(()=>{for(let i=1;i<=7;i++)strip(l,r,.111*i,.019,ink)});
  }
  k.trim(()=>{
@@ -175,6 +177,38 @@ function tennis(k,x,z,side){
    k.wall(x+u,z,.094,j===0?.18:.06,top(u)-.14,undefined,0,j===0?white:ink);
   }
  });
+}
+// The Burbank court has open paths in from the boulevard and the park.
+export function balboaTennis(k){
+ k.slab(0,0,76,134,0xcebe9f,.01,true);
+ tennis(k,0,0,1);
+ for(const s of [-1,1]){
+  courtLight(k,-31,s*33);
+  const x=s*29;
+  k.shadow(x,0,6,19,true);
+  for(const z of [-5.4,5.4]){
+   k.block(x,z,.01,2.1,.56,.48,steel);
+   k.bar([x+s*.88,.1,z],[x+s*1.29,1.02,z],.11,steel);
+  }
+  for(const j of [-1,0,1]){
+   k.block(x+j*.77,0,.49,.68,15,.065,cream);
+   k.block(x+s*1.21,0,.79+j*.123,.28,15,.105,cream);
+  }
+  k.trim(()=>{
+   // Zip bag and tube on one bench, pair of balls just off the baseline.
+   if(s<0){
+    k.block(x,-3,.56,1.39,3.67,.53,0x27536d);
+    k.block(x+.69,-3,.81,.029,3.65,.066,0xff8928);
+    k.drum(x,4,.56,.34,.34,.5,0x3c514b,8);
+    k.drum(x,4,1.06,.35,.35,.04,0xd9ec61,8);
+   }
+   const z=43*s;
+   k.drum(17,z,.034,.13,.13,.066,0xdfec5a,8);
+  });
+ }
+ // Lettering on both sides of the dark green east windscreen.
+ const uv=k.art.sign('BALBOA  •  TENNIS','#225548','#f9edbd');
+ for(const d of [1,-1])k.label(0,tennisCourt.screen+.09*d,.41,24,.94,uv,d>0?0:2);
 }
 function infield(k,z){
  const clay=0xc79566,turf=0x659553;

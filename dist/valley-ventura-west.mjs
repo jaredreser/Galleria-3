@@ -240,6 +240,7 @@ function merryGoRound(k){
 }
 
 function encinoPlace(k,{x,z,w,h}){
+ const {wing,arc,entry}=galleryCourt;
  const tile=0xb49079,blue=0x315569,yellow=0xefb230,plaster=0xeee1c9;
  // A U-shaped arcade, open to the sky. Glass railings on the middle
  // level and a yellow canopy lead back to the central stair turret.
@@ -248,38 +249,38 @@ function encinoPlace(k,{x,z,w,h}){
  for(const [y,ht] of [[.12,3.17],[3.76,2.36],[7.38,2.19]]){
   k.wall(0,-12.79,y,99,ht,k.art.pane('store',1,16));
   for(const s of [-1,1]){
-   if(y<1)k.block(s*58,12,0,26,54,h,plaster);
-   k.wall(44.82*s,13,y,48,ht,k.art.pane('cafe',1,6),s>0?3:1);
-   k.wall(s*58,39.13,y,23.6,ht,k.art.pane('cafe',1,4));
+   if(y<1)k.block(s*wing,12,0,18,54,h,plaster);
+   k.wall(33.82*s,13,y,48,ht,k.art.pane('cafe',1,6),s>0?3:1);
+   k.wall(s*wing,39.13,y,16.2,ht,k.art.pane('cafe',1,4));
   }
  }
  for(const y of [3.02,6.15,9.53]){
-  k.block(0,-11,y,106,11,.48,plaster);
+  k.block(0,-11,y,84,11,.48,plaster);
   for(const s of [-1,1]){
-   k.block(s*54,14,y,30,55,.54,plaster);
-   k.block(s*58,38,y,29,4,.51,plaster);
+   k.block(s*40,14,y,23,55,.54,plaster);
+   k.block(s*wing,38,y,19,4,.51,plaster);
   }
  }
  for(const s of [-1,1]){
   for(let j=0;j<5;j++){
    k.block((j+1)*9*s,-11,.05,1.06,2,h,white);
-   k.block(43*s,j*11-8,.05,1.72,1.34,h,white);
+   k.block(32*s,j*11-8,.05,1.72,1.34,h,white);
   }
-  k.block(s*44,29,0,5,5,10.26,plaster);
-  k.block(s*44,29,9.12,6,6,.25,white);
+  k.block(s*33,29,0,5,5,10.26,plaster);
+  k.block(s*33,29,9.12,6,6,.25,white);
   for(const y of [3.36,4.23]){
-   k.bar([s*39,y,-5],[s*39,y,40],.055,ink);
-   k.bar([s*8,y,-5],[s*39,y,-5],.055,ink);
+   k.bar([s*29,y,-5],[s*29,y,40],.055,ink);
+   k.bar([s*8,y,-5],[s*29,y,-5],.055,ink);
   }
   for(let j=0;j<6;j++){
-   k.bar([s*39,3.39,-5+j*9],[s*39,4.25,-5+j*9],.05,ink);
-   k.bar([s*(8+j*6),3.39,-5],[s*(8+j*6),4.25,-5],.05,ink);
+   k.bar([s*29,3.39,-5+j*9],[s*29,4.25,-5+j*9],.05,ink);
+   k.bar([s*(8+j*4.2),3.39,-5],[s*(8+j*4.2),4.25,-5],.05,ink);
   }
   for(let j=0;j<14;j++){
-   const x=58*s-12+j*1.82;
-   k.quad([x,2.47,46],[x+1.82,2.47,46],[x+1.82,3.14,39],[x,3.14,39],j%2?blue:white);
+   const x=wing*s-8.4+j*1.2;
+   k.quad([x,2.47,46],[x+1.2,2.47,46],[x+1.2,3.14,39],[x,3.14,39],j%2?blue:white);
   }
-  door(k,s*58,39.25,7,2.41);
+  door(k,s*wing,39.25,7,2.41);
  }
  k.drum(12,-16,3.45,10.6,10.6,7.18,plaster,24);
  k.drum(12,-16,10.63,11,11,.43,cream,24,.67);
@@ -291,7 +292,7 @@ function encinoPlace(k,{x,z,w,h}){
   k.quad(p(i,20),p(i+1,20),p(i+1,-8),p(i,-8),i%2?0xffca4e:yellow);
  }
  for(const s of [-1,1])k.bar([12+5.3*s,.11,14],[12+5.3*s,2.22,14],.095,ink);
- const pt=(a,r,y)=>[48*r*Math.sin(a),y,7+32*r*Math.cos(a)];
+ const pt=(a,r,y)=>[arc*r*Math.sin(a),y,7+32*r*Math.cos(a)];
  for(let i=0;i<48;i++){
   const a=i*Math.PI/24,b=a+Math.PI/24;
   for(const r of [1,.86])k.quad(pt(a,r,9.05),pt(b,r,9.05),pt(b,r,10.26),pt(a,r,10.26),r===1?plaster:cream);
@@ -299,25 +300,25 @@ function encinoPlace(k,{x,z,w,h}){
  }
  // Follow the sweep of the beam with individually placed letters.
  for(const [i,ch] of [...'ENCINO PLACE'].entries()){
-  const a=(i-5.5)*.066;
-  channelLetters(k,ch,48.6*Math.sin(a),7+32.46*Math.cos(a),9.18,2.7,.91,0x483631);
+  const a=(i-5.5)*.087;
+  channelLetters(k,ch,(arc+.6)*Math.sin(a),7+32.46*Math.cos(a),9.18,2.7,.91,0x483631);
  }
  for(const s of [-1,1]){
-  k.drum(s*34,41,0,6,6,.59,cream,14);
-  k.disk(s*34,41,.62,5.6,5.6,0x89644c);
-  palm(k,s*34,41,12.4+s,6+s);
+  k.drum(s*30,41,0,6,6,.59,cream,14);
+  k.disk(s*30,41,.62,5.6,5.6,0x89644c);
+  palm(k,s*30,41,12.4+s,6+s);
   k.bar([s*23,.05,34],[s*23,3.49,34],.102,ink);
   k.drum(s*23,34,3.36,1.23,1.23,.65,0xf3deb3,6,1.22);
   k.drum(s*23,34,4.01,1.84,1.84,.26,ink,6,.12);
  }
- k.block(26,8,.1,19,12,.33,cream);
- hedge(k,26,8,18,10,.81);
+ k.block(24,8,.1,16,12,.33,cream);
+ hedge(k,24,8,14,10,.81);
  k.trim(()=>{
-  for(let i=0;i<10;i++)k.canopy(19+i*1.57,11,.91,1.02,1.21,.37,[0xad3538,0xe05d32,0xffb633],i,5,false);
+  for(let i=0;i<10;i++)k.canopy(18+i*1.25,11,.91,1.02,1.21,.37,[0xad3538,0xe05d32,0xffb633],i,5,false);
   for(let i=0;i<3;i++){
    const v=16+7*i;
-   k.block(-32,v,.04,3.7,6.88,.53,0x5a4739);
-   k.block(-34,v,.11,.44,6.88,1.04,0x715447);
+   k.block(-27,v,.04,3.7,6.88,.53,0x5a4739);
+   k.block(-29,v,.11,.44,6.88,1.04,0x715447);
   }
  });
  merryGoRound(k);
@@ -330,10 +331,10 @@ function encinoPlace(k,{x,z,w,h}){
  strip(-half-1.5,half+1.5,.021,0xc39d84);
  for(const s of [-1,1]){
   strip(s*half-.5,s*half+.5,.028,0xf4d997);
-  hedge(k,s*(half-1),114,3.5,38,.58);
-  k.block(s*half,135,.04,1.6,2,4.18,cream);
-  k.block(s*half,135,.04,2.1,2.35,.41,tile);
-  k.block(s*half,135,4.05,2.1,2.35,.17,tile);
+  hedge(k,s*(half-1),56,3.5,7,.58);
+  k.block(s*half,entry,.04,1.6,2,4.18,cream);
+  k.block(s*half,entry,.04,2.1,2.35,.41,tile);
+  k.block(s*half,entry,4.05,2.1,2.35,.17,tile);
  }
  // Keep both faces out in front of the supports.
  const panel=k.art.tile('encino-entry',g=>{
@@ -341,7 +342,7 @@ function encinoPlace(k,{x,z,w,h}){
   g.fillStyle='#c68d55';g.fillRect(4,6,248,3);g.fillRect(4,55,248,3);
   type(g,'Encino Place',128,31,42,216,'#593423','italic bold','Georgia, serif');
  },224);
- cabinet(k,0,135,4.22,2*(half+1),1.2,panel,cream,0,true,2.2);
+ cabinet(k,0,entry,4.22,2*(half+1),1.2,panel,cream,0,true,2.2);
 }
 const builders={inn:valleyInn,bowl,carousel:encinoPlace,music:musicShop};
 export function buildVenturaWest(k,o){

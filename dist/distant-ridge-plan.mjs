@@ -55,7 +55,9 @@ export function ridgeSection(layer,i){
 // San Vicente's former Nike radar/control tower has a broad, square platform
 // on a southwest peak, beyond the playable map, distinct from palm crowns.
 // This is a compressed scenic placement, not a surveyed geographic coordinate.
-const summit=ridgeVertex(2,107);
+// Anchor the tower to the surveyed southwest silhouette, above both spurs.
+export const nikeCrest={layer:0,index:107.5};
+const summit=ridgeVertex(nikeCrest.layer,nikeCrest.index);
 export const nikeRadarLandmark=Object.freeze({
  id:'san-vicente-nike-tower',p:Object.freeze(summit.p),baseHeight:summit.height-.18,
  height:16.2,platformHeight:13.8,platformWidth:12.4,postRadius:.54

@@ -45,7 +45,12 @@ assert(distanceOutside>250,'The landmark is scenery well beyond the playable gro
 const intersection=streetPlaces.find(p=>p.id==='intersection');
 assert(intersection&&intersection.p[0]===568&&intersection.p[1]===631,'Use the public intersection arrival');
 assert(site.p[0]<intersection.p[0]&&site.p[1]>intersection.p[1],'The tower is southwest of Ventura and Sepulveda');
-const summit=ridgeVertex(2,107);
+const summit=ridgeVertex(0,107.5);
+for(const i of [107,107.25,107.75,108])assert(summit.height>ridgeVertex(0,i).height,'The station sits on a summit');
+for(const layer of [1,2]){
+ const spur=ridgeVertex(layer,107.5);
+ assert(summit.height/summit.radius>spur.height/spur.radius,'The base clears the near ridges');
+}
 assert.deepEqual(site.p,summit.p);assert(Math.abs(site.baseHeight+.18-summit.height)<1e-9,'The base is anchored to its mountain crest');
 // The photographed Valley Center garage now correctly occludes the original
 // corner ray. Walking 26 m south along the same Sepulveda sidewalk clears both

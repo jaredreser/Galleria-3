@@ -31,7 +31,7 @@ const entries=[
  ['home-savings',2,'Ventura · just east of Balboa','Home Savings'],
  ['valley-beth-shalom',2,'Ventura · west of the 405','Beth Shalom'],
  ['station-83',2,'Balboa · north of Ventura','Station 83'],
- ['balboa-donuts',4,'Sherman Way · between Balboa and Hayvenhurst','Donuts'],
+ ['balboa-donuts',4,'Hayvenhurst & Sherman Way · southeast corner','Donuts'],
  ['birmingham-high',4,'Victory & Balboa','Birmingham High'],
  ['balboa-golf',3,'Burbank · east of Balboa','Balboa Golf'],
  ['woodley-lakes',3,'Victory · basin entrance','Woodley Lakes'],
@@ -68,10 +68,10 @@ const entries=[
  ['monarch-stadium',6,'Victory · college athletics','Monarch Stadium',[1690,-2641]],
  ['gymnastics-building',6,'Valley College · east entrance','Gymnasium'],
  ['fire-station-88',1,'Sepulveda · south of Burbank','Station 88',[296,-1040]],
- ['twenty-video',4,'Balboa & Victory · northeast shopping center','20 / 20 Video',[-1335,-2317]],
+ ['twenty-video',5,'Sepulveda & Victory · northwest corner','20 / 20 Video',[395,-2310]],
  ['costco',5,'Sepulveda · north of Burbank','Costco',[814,-1720]],
  ['target',1,'Sepulveda & Burbank','Target',[237,-1342]],
- ['wendys',5,'Sepulveda · west side','Wendy’s',[344,-1682]],
+ ['wendys',5,'Sepulveda · north of LA Fitness','Wendy’s',[335,-1957]],
  ['los-angeles-river',1,'Sepulveda bridge','L.A. River',[512,-818]],
  ['interchange-overlook',1,'101 · above the 405','101 / 405',[-275,-674]],
  ['la-reina-theatre',1,'Ventura · west of Van Nuys','La Reina'],
@@ -101,12 +101,13 @@ const entries=[
  ['corbin-bowl',2,'Ventura · at the far west end','Corbin Bowl'],
  ['encino-place',2,'Ventura · between Marshalls and IHOP','Encino Place'],
  ['valley-inn',1,'Ventura · just west of the 405','Valley Inn'],
- ['baxter-northup',1,'Ventura · next to Union Bank Plaza','Baxter Music'],
+ ['baxter-northup',1,'Ventura · south side across from the Beck building','Baxter Music'],
  ['in-n-out',1,'4444 Van Nuys · across from Hamburger Hamlet','In-N-Out'],
  ['family-fun-arcade',4,'Balboa · west side at the north end','Family Fun'],
  ['comic-kid',4,'Balboa · east side north of Victory','Comic Kid'],
  ['cvs',2,'16461 Ventura · Hayvenhurst',null,[-975,386.8]],
- ...cornerEntries
+ ...cornerEntries,
+ ['chamberlain',1,'14724 Ventura · beside Union Bank Plaza','14724 Ventura']
 ];
 const catalog=new Map([...places,...modernPlaces].map(p=>[p.id,p]));
 export function getValleyDirectory(era){
@@ -136,7 +137,7 @@ export function valleyLocation(x,z,y,era,viewId){
  if(active&&arrival.key!=='galleria'&&Math.abs(y-(active.height??0))<.44&&Math.hypot(x-active.p[0],z-active.p[1])<13)return arrival.name;
  const at=valleyLandmarks.find(o=>!(o.earlyOnly&&era==='modern')&&near(x,z,o.lot));
  if(at&&y<at.h+3)return valleyName(at,era);
- // This narrow path runs between two existing storefronts, beyond
+ // The entrance path continues from the courtyard toward Ventura, beyond
  // the courtyard's rectangular lot. The approach keeps its own name.
  if(Math.abs(x-arcade.x)<=galleryCourt.post&&z>arcade.lot[3]&&z<venturaCenterZ(x)-40&&y<5.5)return arcade.name;
  if(x>=-754&&x<=-329&&z>=-2195&&z<=-1830)return 'The Japanese Garden';

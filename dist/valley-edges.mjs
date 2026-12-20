@@ -1,4 +1,7 @@
 import {cabinet,type,path} from './valley-signs.mjs';
+import {northRetailSites} from './north-retail-plan.mjs';
+import {twentyVideo} from './twenty-video-plan.mjs';
+import {boulevardHomes,scatteredHouseLocal} from './scattered-house-layout.mjs';
 import {easternHouse} from './eastern-house-plan.mjs';
 // The stretches with no shopfronts in Encino and along the river have
 // their own planting patterns. Keep each opening and sightline deliberate.
@@ -14,9 +17,16 @@ const colors=[
  [0x2f413c,0x47634f,0x6d8768]   // eucalyptus
 ];
 const cypress=[0x243729,0x40583b,0x678451];
+// The video shop and northern retail lots have separate mesh builders.
+const shopEdges=[...northRetailSites,twentyVideo];
 function open(x,z,r){
+ if(shopEdges.some(({lot:[a,b,c,d]})=>x>a-r&&x<c+r&&z>b-r&&z<d+r))return false;
  if(valleyLots.some(({lot:[a,b,c,d]})=>x>a-r&&x<c+r&&z>b-r&&z<d+r))return false;
  if(valleyStops.some(s=>streetSegmentDistance(x,z,s.p,s.target)<r+3))return false;
+ for(const home of boulevardHomes){
+  const [u,v]=scatteredHouseLocal(home,x,z);
+  if(Math.abs(u)<(44+r)*.31&&v>-(home.frontEdge+r)*.31&&v<(41+r)*.31)return false;
+ }
  return !pointNearRiver(x,z);
 }
 // A second line of trees behind the doors and marquees, visible from a
@@ -124,9 +134,11 @@ function plantedStrip(k,width,depth,seed){
 // +v points out to the road. Leave stretches of open verge in between.
 function gardenWalls(at){
  const walls=[
-  [-1512,-797,'E',313,60],[-1347,-229,'W',117,25],
-  [-1479,38,'E',237,28],[-1118,-225,'E',217,43],
-  [-1176,-266,'W',171,32],[-995,-272,'W',285,48],
+  // The fences back onto the new lawns, with both driveways and
+  // sidewalks on the street side clear.
+  [-1574,-817,'E',393,26],[-1276,-277,'W',151,25],
+  [-1569,8,'E',183,22],[-1209,-149,'E',290,23],
+  [-1244,-266,'W',171,28],[-918,-245,'W',285,22],
   [-1571,793,'E',166,38],[1014,-52,'E',78,31],
   [887,343,'S',209,52],
   // Follow the back and north edge of the relocated cinema. Keep the
@@ -168,7 +180,7 @@ function eastGarden(at){
  k.shadow(length+34,-28,55,55,true);
  for(const u of [10,31,54,77]){
   k.canopy(u,-57,1.44,9,5,1.92,colors[0],u);
-  k.canopy(u,25,.84,8.4,5.8,1.49,colors[1],u+1,6);
+  if(u>10)k.canopy(u,25,.84,8.4,5.8,1.49,colors[1],u+1,6);
  }
  shadeTree(k,17,-52,8.4,3,10.2);
  palm(k,58,-60,11,5);
@@ -196,9 +208,9 @@ function parkingEnds(at){
   hedge(k,s*50,27,19,5,1.1);
   palm(k,s*52,26,11,13);
  }
- // From Iceland the turn into Fashion Square is also the last turn
- // before the east boundary. Angle the low sign toward eastbound drivers.
- const entry=at(1864,-1434,'S',-2.17),umber=0x665040;
+ // At the north parking entrance, turn the monument toward traffic
+ // arriving from Burbank, keeping the driveway and the mailbox clear.
+ const entry=at(1863,-1278,'S',-2.49),umber=0x665040;
  const fascia=entry.art.tile('fashion-square-drive',g=>{
   g.fillStyle='#f5efdf';g.fillRect(0,0,256,64);
   type(g,'S H E R M A N   O A K S',128,17,16,154,'#885737','700');

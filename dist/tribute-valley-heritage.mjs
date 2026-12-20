@@ -29,8 +29,8 @@ export const heritageDisplays=[
   clue:'Look for a red bicycle and a Smart Tech display beside FedEx on western Ventura.'},
  {id:'encino-man',p:infillPoint(marshalls,8.5,-marshalls.depth/2-2.2),y:0,yaw:storeFront(marshalls),aim:[0,1.72,.415],eras:developed(),
   clue:'A frozen visitor and a skateboard have appeared in the Marshalls forecourt.'},
- {id:'pta-valley-films',p:[twentyVideo.building[0]-6,twentyVideo.building[1]+16.5],y:0,yaw:-Math.PI/2,aim:[0,1.62,.105],eras:developed(),
-  clue:'Three Valley films share a clapperboard display on the west side of 20 / 20 Video, just north of Victory on Balboa.'}
+ {id:'pta-valley-films',p:[twentyVideo.building[2]+6,twentyVideo.building[1]+16.5],y:0,yaw:Math.PI/2,aim:[0,1.62,.105],eras:developed(),
+  clue:'Three Valley films share a clapperboard display outside 20 / 20 Video on the west side of Sepulveda just north of Victory.'}
 ];
 
 // Eight opaque 512 × 256 cells share ONE 2048 × 512 atlas: 4 MiB base RGBA,
