@@ -24,11 +24,16 @@ assert.deepEqual(displays.map(t=>t.id).sort(),[...ids].sort());
 assert.deepEqual(Object.keys(valleyCultureHistories).sort(),[...ids].sort());
 const legacy=valleyTributes.filter(t=>!newIds.has(t.id)).map(({build,...entry})=>entry);
 assert.equal(legacy.length,25);
-// Frozen at the Galleria 3 import (ee7209d). Six markers move with their
+// Frozen at Galleria 3 v7 (4bbe537). Markers move with their
 // sites. Reader positions and approaches are tested in the world below.
 const stories=valleyTributes.map(({build,p,readerPoint,walkRoute,...entry})=>entry);
-assert.equal(hash(JSON.stringify(stories)),'8da650704f9d29a2ef49c2401298604f69e22b5bfe054bd7399015a371a51388',
- 'All 34 clues, stories, sources, era rules and saved IDs match the imported release');
+// The address in the video-store clue follows the relocated shop. Verify
+// it directly before normalizing just that sentence for the original digest.
+const movie=stories.find(t=>t.id==='pta-valley-films');
+assert.equal(movie.clue,'Three Valley films share a clapperboard display on the west side of 20 / 20 Video, just north of Victory on Balboa.');
+movie.clue=movie.clue.replace('just north of Victory on Balboa','north of Costco');
+assert.equal(hash(JSON.stringify(stories)),'3c8cb3203c1b369ba908b851e3a0024c2234043f59a5f89b2f3dbd25ca6031aa',
+ 'All 34 clues, stories, sources, era rules and saved IDs match the last release including its Hayvenhurst bookshop clue');
 
 const wordCounts={};
 for(const t of valleyTributes.filter(t=>newIds.has(t.id))){

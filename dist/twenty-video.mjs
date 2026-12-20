@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.min.js';
-import {twentyVideo as site} from './twenty-video-plan.mjs';
+import {twentyVideo as site,costcoOverflow} from './twenty-video-plan.mjs';
 
 // One modest atlas serves the four outward-facing names and the closed-window
 // posters. The scenery shop has no internal room or interaction controller.
@@ -52,12 +52,14 @@ export function buildTwentyVideo({material,box,panel,shape,add,at,canvasMap,snow
  shape(rectangle(site.connection),[],.008,asphalt);
  shape(rectangle(site.apron),[],.023,paving);
  // The parking row faces the clear cross-aisle; the entrance remains flush.
- const parking=site.parking.bounds,spacing=(parking[2]-parking[0])/site.parking.spaces;
- for(let i=0;i<=site.parking.spaces;i++){
+ shape(costcoOverflow.outline,[],.008,asphalt);
+ shape(rectangle(costcoOverflow.connection),[],.008,asphalt);
+ const parking=costcoOverflow.parking,spacing=(parking[2]-parking[0])/costcoOverflow.spaces;
+ for(let i=0;i<=costcoOverflow.spaces;i++){
   const x=parking[0]+i*spacing;panel([x,parking[1]],[x,parking[3]],.031,.01,.07,paint);
  }
  panel([parking[0],parking[1]],[parking[2],parking[1]],.031,.01,.07,paint);
- for(let x=764;x<784;x+=4.5)slab([x,-1954,x+1.9,-1946],.035,.008,paint);
+ for(let x=-1388;x<-1376;x+=3.5)slab([x,-2321,x+1.7,-2313],.035,.008,paint);
  for(const physical of site.solids){
   if(physical.kind==='building'){
    // Keep the top cap in a separate material without overlapping coplanar

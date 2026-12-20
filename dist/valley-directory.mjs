@@ -4,6 +4,7 @@ import {places,placeForEra} from './plan.mjs';
 import {modernPlaces} from './modern-galleria-plan.mjs';
 import {galleryCourt} from './valley-additions-plan.mjs';
 import {valleyName,valleyLandmarks} from './valley-places-plan.mjs';
+import {cornerEntries} from './valley-corners-plan.mjs';
 import {valleyJunctions} from './valley-junctions.mjs';
 import {onSepulveda,onVentura,venturaCenterZ} from './road-grid.mjs';
 
@@ -26,11 +27,11 @@ const entries=[
  ['castle-park',1,'Sepulveda · south of the river','Castle Park',[288,-710],1],
  ['pollard-chevrolet',5,'Van Nuys · south of City Hall','Auto Row',null,1],
  ['encino-velodrome',2,'West of Balboa · banked track','Velodrome',null,1],
- ['balboa-sports',2,'Balboa · north of Burbank','Sports Center'],
- ['home-savings',2,'Ventura · west of Balboa','Home Savings'],
+ ['balboa-sports',2,'Burbank · just west of Balboa','Sports Center'],
+ ['home-savings',2,'Ventura · just east of Balboa','Home Savings'],
  ['valley-beth-shalom',2,'Ventura · west of the 405','Beth Shalom'],
  ['station-83',2,'Balboa · north of Ventura','Station 83'],
- ['balboa-donuts',4,'Balboa & Sherman Way','Donuts'],
+ ['balboa-donuts',4,'Sherman Way · between Balboa and Hayvenhurst','Donuts'],
  ['birmingham-high',4,'Victory & Balboa','Birmingham High'],
  ['balboa-golf',3,'Burbank · east of Balboa','Balboa Golf'],
  ['woodley-lakes',3,'Victory · basin entrance','Woodley Lakes'],
@@ -67,7 +68,7 @@ const entries=[
  ['monarch-stadium',6,'Victory · college athletics','Monarch Stadium',[1690,-2641]],
  ['gymnastics-building',6,'Valley College · east entrance','Gymnasium'],
  ['fire-station-88',1,'Sepulveda · south of Burbank','Station 88',[296,-1040]],
- ['twenty-video',5,'Sepulveda · north of Costco','20 / 20 Video',[825,-1950]],
+ ['twenty-video',4,'Balboa & Victory · northeast shopping center','20 / 20 Video',[-1335,-2317]],
  ['costco',5,'Sepulveda · north of Burbank','Costco',[814,-1720]],
  ['target',1,'Sepulveda & Burbank','Target',[237,-1342]],
  ['wendys',5,'Sepulveda · west side','Wendy’s',[344,-1682]],
@@ -80,8 +81,8 @@ const entries=[
  ['sunkist',1,'By the 101 · east of Van Nuys','Sunkist'],
  ['sepulveda-garden',2,'Balboa · south of the 101','Garden Center'],
  ['encino-little-league',2,'Hayvenhurst · south of the 101','Little League'],
- ['genesta-park',2,'Ventura · west of Balboa','Genesta Park'],
- ['newcastle-towers',2,'West of Genesta Park','Newcastle',[-1730,300]],
+ ['genesta-park',2,'Balboa · behind Johnny Rockets','Genesta Park'],
+ ['newcastle-towers',2,'West of Genesta Park','Newcastle',[-1730,214]],
  ['gelsons-market',2,'Ventura & Hayvenhurst','Gelson’s'],
  ['encino-car-wash',2,'Ventura · east of Hayvenhurst','Encino Car Wash'],
  ['ventura-restaurants',2,'Ventura · east of Hayvenhurst','Restaurants'],
@@ -97,14 +98,15 @@ const entries=[
  ['great-wall',6,'Burbank · along the east edge of Valley College','Great Wall'],
  ['circus-liquor',6,'Burbank · east of Iceland','Circus Liquor'],
  ['van-nuys-library',5,'Victory · west of the post office','Van Nuys Library'],
- ['corbin-bowl',2,'Balboa · southwest of Ventura','Corbin Bowl'],
+ ['corbin-bowl',2,'Ventura · at the far west end','Corbin Bowl'],
  ['encino-place',2,'Ventura · between Marshalls and IHOP','Encino Place'],
  ['valley-inn',1,'Ventura · just west of the 405','Valley Inn'],
  ['baxter-northup',1,'Ventura · next to Union Bank Plaza','Baxter Music'],
  ['in-n-out',1,'4444 Van Nuys · across from Hamburger Hamlet','In-N-Out'],
  ['family-fun-arcade',4,'Balboa · west side at the north end','Family Fun'],
  ['comic-kid',4,'Balboa · east side north of Victory','Comic Kid'],
- ['cvs',2,'16461 Ventura · Hayvenhurst',null,[-975,386.8]]
+ ['cvs',2,'16461 Ventura · Hayvenhurst',null,[-975,386.8]],
+ ...cornerEntries
 ];
 const catalog=new Map([...places,...modernPlaces].map(p=>[p.id,p]));
 export function getValleyDirectory(era){
@@ -113,7 +115,7 @@ export function getValleyDirectory(era){
   const id=key==='galleria'?era==='modern'?'modern-corner':'ventura-view':key;
   const source=placeForEra(catalog.get(id),era),site=valleyLandmarks.find(o=>o.id===id);
   const name=key==='galleria'?'Sherman Oaks Galleria':key==='castle-park'&&era==='brick'?'Malibu Castle':valleyName(source,era);
-  const label=key==='van-nuys-assembly'&&era==='modern'?name:key==='sherman-theatre'&&era!=='brick'?'15052 Ventura':key==='castle-park'&&era==='brick'?name:key==='sepulveda-drive-in'&&era!=='brick'?'Plaza':key==='sherman-oaks-cinema'&&era==='modern'?'Shops':short;
+  const label=key==='david-park'?(era==='modern'?'Tony Yoo':'David Park'):key==='van-nuys-assembly'&&era==='modern'?name:key==='sherman-theatre'&&era!=='brick'?'15052 Ventura':key==='castle-park'&&era==='brick'?name:key==='sepulveda-drive-in'&&era!=='brick'?'Plaza':key==='sherman-oaks-cinema'&&era==='modern'?'Shops':short;
   return {id,key,name,label:label??name,address,region,featured:!!featured,point:point??(site?[site.x,site.z]:source.p),source};
  });
 }

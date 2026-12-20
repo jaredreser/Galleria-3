@@ -20,7 +20,7 @@ const near=(a,b,message,tolerance=.025)=>assert(Number.isFinite(a)&&Math.abs(a-b
 assert(park.lot[2]<hayvenhurstCorners.buildings[0].bounds[0],'Park belongs west of 16501 Ventura');
 assert(park.lot[2]<hayvenhurstRoad.centerX-hayvenhurstRoad.halfWidth-5,'Hayvenhurst and its sidewalk stay open');
 assert(newcastleTowers.bounds[0]>basinWorldBounds[0]&&newcastleTowers.building[2]<park.lot[0],'Apartment fits west of the park');
-assert(park.anchor[0]===-1562&&Math.abs(park.anchor[1]-(venturaCenterZ(-1562)-43))<1e-9,'The park entrance faces Ventura west of Balboa');
+assert(park.anchor[0]===-1562&&Math.abs(park.anchor[1]-(venturaCenterZ(-1562)-129))<1e-9,'Park entrance faces Ventura behind the new dining and shopping frontage');
 assert(park.lot[2]<-1420-30,'The playing fields leave Balboa open');
 assert.deepEqual(park.lotLocal,[-26,0,26,60],'Park dimensions stay unchanged');
 assert(newcastleTowers.bounds[1]>park.lot[1]&&newcastleTowers.bounds[3]<park.lot[3],'Apartment sits directly west along the park');
@@ -138,7 +138,7 @@ for(let segment=1;segment<connector.length;segment++){
 }
 // Old sign and northern oak positions are clear after their exact translation.
 // These points exclude the new apartment footprint and all retained houses.
-const oldSign=point(park.sign.u,park.sign.v).map((v,i)=>v+[579,34.74][i]);
+const oldSign=point(park.sign.u,park.sign.v).map((v,i)=>v+[579,120.74][i]);
 for(const p of [oldSign,[-1590.1370119158673,221.50071343606783],[-1446.4856746064502,229.4734721372719]]){
  assert(!newcastleGroundBlocked(...p)&&!genestaParkGroundBlocked(...p),'Vacated park fixture left a ghost obstacle');
  for(const [era,brick,modern] of [['brick',true,false],['photo',false,false],['modern',false,true]]){worldDamage.setEra(era);const h=heightAt(...p,0,0,brick,modern);assert(Number.isFinite(h)&&Math.abs(h)<.06,'Vacated park fixture is blocked in '+era);vacatedProbes++;}

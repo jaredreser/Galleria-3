@@ -37,7 +37,7 @@ function controller(name){
  }
  assert.fail('Missing end of production '+name);
 }
-const closeHandler=files['walk.mjs'].match(/panel\.addEventListener\('close',\(\)=>\{closeArcadeGames\(\);visits\.reset\(\);releaseMovement\(\);canvas\.focus\(\{preventScroll:true\}\)\}\);/)?.[0];
+const closeHandler=files['walk.mjs'].match(/panel\.addEventListener\('close',\(\)=>\{progressUI\.cancelNewGame\(\{restoreFocus:false\}\);closeArcadeGames\(\);visits\.reset\(\);releaseMovement\(\);canvas\.focus\(\{preventScroll:true\}\)\}\);/)?.[0];
 const pauseGuard=files['walk.mjs'].match(/if\(panel\.open&&!\$\('tribute-content'\)\.hidden\)return;/)?.[0];
 assert(closeHandler,'Production close handler changed; review the fixture binding');
 assert(pauseGuard,'Production tribute pause guard changed; review the fixture binding');
@@ -92,9 +92,9 @@ async function bootFrame(config){
   const reader=createTributeReader($,progress,type=>controls.openPanel(type),()=>{
    progress.discover('interactions','read-valley-story');reads++;
   });
-  const makeController=new Function('root','$','panel','canvas','inWilderness','atCastleArcade','setFilming','releaseMovement','closeArcadeGames','tributeReader','visits',
+  const makeController=new Function('root','$','panel','canvas','inWilderness','atCastleArcade','setFilming','releaseMovement','closeArcadeGames','tributeReader','visits','progressUI','restartingGame',
    config.openPanel+'\n'+config.closeHandler+'\nreturn {openPanel};');
-  controls=makeController(root,$,panel,canvas,()=>false,()=>false,()=>{},()=>{releases++},()=>{},reader,{reset:()=>{resets++}});
+  controls=makeController(root,$,panel,canvas,()=>false,()=>false,()=>{},()=>{releases++},()=>{},reader,{reset:()=>{resets++}},{cancelNewGame:()=>{}},false);
   const productionAdvanceGuard=new Function('panel','$',config.pauseGuard+'\nreturn true;');
   $('tribute-action').onclick=()=>reader.openNearby();$('close').onclick=()=>panel.close();
   function select(id){

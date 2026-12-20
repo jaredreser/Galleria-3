@@ -1,4 +1,4 @@
-// A visit to 4444 Van Nuys, from the boulevard through the dining room
+// Both the Van Nuys and Balboa restaurants, from the street through the dining room
 // on foot and around the kitchen with the regular steering and parked cars.
 import assert from 'node:assert/strict';
 import {SCALE,heightAt} from '../dist/plan.mjs';
@@ -12,12 +12,12 @@ import {createVehicleObstacleIndex} from '../dist/vehicle-obstacle-index.mjs';
 
 const find=id=>valleyLandmarks.find(o=>o.id===id);
 const restaurant=find('in-n-out'),hamlet=find('hamburger-hamlet'),cinema=find('sherman-oaks-cinema');
-const local=(u,v)=>valleyPoint(restaurant,u,v);
+const balboa=find('in-n-out-balboa');
 assert.equal(restaurant.face,'W');
 assert(hamlet.lot[2]<vanNuysVenturaX&&restaurant.lot[0]>vanNuysVenturaX);
 assert(restaurant.z<hamlet.z&&SCALE*(hamlet.z-restaurant.z)<16,'Just north of Hamburger Hamlet');
 assert(cinema.lot[3]<restaurant.lot[1]&&restaurant.lot[3]<find('fidelity-federal').lot[1]);
-const service=[local(...dining.order),...dining.windows.map(v=>local(-33,v))];
+
 const distance=([x,z],[a,b])=>Math.hypot(a-x,b-z);
 const stats={steps:0,loops:0,frames:0};
 function walk(era,path){
@@ -34,9 +34,14 @@ function walk(era,path){
 }
 
 // Keep the queue on the property. Round all four corners so a car can
-// drive this in one pass, including the turns off and back onto Van Nuys.
-const lane=vanNuysVenturaX+14;
-const route=[[lane,475]];
+// drive this in one pass, including the turns off and back onto either road.
+// Re-run the same route at each restaurant's scale with full-size vehicles.
+for(const branch of [restaurant,balboa]){
+const scale=branch.scale??1;
+const local=(u,v)=>valleyPoint(branch,u*scale,v*scale);
+const service=[local(...dining.order),...dining.windows.map(v=>local(-33,v))];
+const lane=local(0,81)[0];
+const route=[local(166,81)];
 function line(x,z){
  const [a,b]=route.at(-1),n=Math.ceil(Math.hypot(x-a,z-b));
  for(let j=1;j<=n;j++)route.push([a+(x-a)*j/n,b+(z-b)*j/n]);
@@ -47,11 +52,11 @@ function bend(x,z,r,quarter,turn){
   line(x+r*Math.cos(theta),z+r*Math.sin(theta));
  }
 }
-bend(lane+26,409,26,2,1);
-bend(1702,357,26,1,-1);
-bend(1702,294,26,0,-1);
-bend(lane+26,242,26,1,1);
-line(lane,189);
+bend(...local(100,55),26*scale,2,1);
+bend(...local(48,-47),26*scale,1,-1);
+bend(...local(-15,-47),26*scale,0,-1);
+bend(...local(-67,55),26*scale,1,1);
+line(...local(-120,81));
 const clamp=x=>Math.min(1,Math.max(0,x));
 function drive(era,active){
  const cars=fleetHomes.map(o=>createDriveState(o));
@@ -81,17 +86,17 @@ function drive(era,active){
   assert(++frames<1800&&car.speed>0&&!car.airborne&&Math.abs(car.y)<.16,era+' blocked at '+p);
  }
  assert.equal(stop,3,'Pass the menu, pay and pickup windows in order');
- assert(Math.abs(car.x-lane)<1&&car.z<194&&Math.cos(car.yaw)>.99);
+ assert(Math.abs(car.x-lane)<1&&car.z<local(-115,81)[1]&&Math.cos(car.yaw)>.99);
  stats.frames+=frames;stats.loops++;
 }
 for(const era of ['brick','photo','modern']){
  worldDamage.setEra(era);
  const modern=era==='modern';
- const entry=getValleyDirectory(era).find(e=>e.key===restaurant.id);
- assert.equal(entry.name,'In-N-Out Burger');
+ const entry=getValleyDirectory(era).find(e=>e.key===branch.id);
+ assert.equal(entry.name,branch===balboa?'In-N-Out Burger · Balboa':'In-N-Out Burger');
  assert.equal(valleyLocation(...local(0,10),0,era),entry.name);
  walk(era,[entry.source.p,entry.source.target,local(0,11)]);
- walk(era,[[1520,350],[1554,309],local(0,54),local(0,11),local(0,5),local(0,11),local(58,11)]);
+ walk(era,[local(41,135),local(0,101),local(0,54),local(0,11),local(0,5),local(0,11),local(58,11)]);
  for(const [u,v] of [...dining.booths,...dining.patio,...dining.palms,...dining.rearPalms,...dining.parking.map(([v,u])=>[u,v]),
   dining.marquee,dining.order,dining.counter,dining.station,dining.fountain,dining.kitchen])
   assert.equal(valleyHeight(...local(u,v),0,modern),null,'Solid fixture '+[u,v]);
@@ -101,4 +106,6 @@ for(const era of ['brick','photo','modern']){
  }
  for(const active of [0,fleetHomes.findIndex(o=>o.profile==='DeLorean')])drive(era,active);
 }
+}
+assert.equal(stats.loops,12);
 console.log({ok:true,...stats});

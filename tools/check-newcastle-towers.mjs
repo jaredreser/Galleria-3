@@ -25,10 +25,10 @@ const clear=()=>false,dt=1/60;
 assert.deepEqual(regionalTerrainBounds,regionalBounds,'Visible green and the driving boundary stay aligned');
 assert.deepEqual(regionalBounds,[-1815,-3090,2035,1480]);
 assert.equal(new Set(scatteredHouses.map(h=>h.id)).size,28);
-assert.equal(new Set(districtPalms.map(h=>h.id)).size,369);
-near(genestaPark.lot[1],203.9958377842795,'Park moved along Ventura west of Balboa',1e-8);
-assert.deepEqual(site.bounds,[-1802,237.06,-1645,372.06],'The lawn fits between the western edge and Genesta Park');
-assert.deepEqual(site.building,[-1797,247.06,-1667,362.06],'Unchanged building is translated directly west of the park');
+assert.equal(new Set(districtPalms.map(h=>h.id)).size,366);
+near(genestaPark.lot[1],117.9958377842795,'Park moved along Ventura west of Balboa',1e-8);
+assert.deepEqual(site.bounds,[-1802,151.06,-1645,286.06],'The lawn fits between the western edge and Genesta Park');
+assert.deepEqual(site.building,[-1797,161.06,-1667,276.06],'Unchanged building is translated directly west of the park');
 assert(site.bounds[1]>genestaPark.lot[1]&&site.bounds[3]<genestaPark.lot[3],'Apartment and park overlap along the entire apartment north-south extent');
 near(site.entrance[1],(genestaPark.lot[1]+genestaPark.lot[3])/2,'Entrance faces the middle of the park',.1);
 for(const p of corners(site.bounds))assert(!genestaParkContains(...p),'Apartment lawn does not cover the actual rotated park polygon');
@@ -193,7 +193,7 @@ for(const era of ['brick','photo','modern']){
    assert.equal(car.speed,0,'Vehicle stops at '+label);const nose=car.x-carBody(car).halfLength/SCALE;assert(nose>limit-1&&nose<limit+2,`${label} stops at rendered edge: ${nose} vs ${limit}`);
    const x=car.x;for(let i=0;i<210;i++)advance(car,{reverse:true},era);assert(car.x>x+8,'Vehicle reverses away from '+label);vehicleStops++;
   }
-  const boundaryCar=createDriveState({p:[regionalBounds[0]+75,190],y:0,yaw:-Math.PI/2,profile:'coupe'});for(let i=0;i<300;i++)advance(boundaryCar,{forward:true},era);assert.equal(boundaryCar.speed,0,'The visible western world edge stops the car');assert(boundaryCar.x>regionalBounds[0]&&boundaryCar.x<regionalBounds[0]+12,'World stop is at the actual edge');const bx=boundaryCar.x;for(let i=0;i<180;i++)advance(boundaryCar,{reverse:true},era);assert(boundaryCar.x>bx+8,'Reverse escape from western boundary');vehicleStops++;
+  const boundaryCar=createDriveState({p:[regionalBounds[0]+75,site.bounds[1]-47],y:0,yaw:-Math.PI/2,profile:'coupe'});for(let i=0;i<300;i++)advance(boundaryCar,{forward:true},era);assert.equal(boundaryCar.speed,0,'The visible western world edge stops the car');assert(boundaryCar.x>regionalBounds[0]&&boundaryCar.x<regionalBounds[0]+12,'World stop is at the actual edge');const bx=boundaryCar.x;for(let i=0;i<180;i++)advance(boundaryCar,{reverse:true},era);assert(boundaryCar.x>bx+8,'Reverse escape from western boundary');vehicleStops++;
   for(const p of route([[-1630,130],[-1570,75]])){
    const home=fleetHomes.find(h=>h.profile==='DeLorean'),car=createDriveState({...home,p,y:14.58,yaw:Math.PI/2});Object.assign(car,{flightMode:'hover',flightBlend:1,hoverTarget:car.y});const request=toggleVehicleFlight(car,clear,modern);assert(request.ok&&request.mode==='landing','Real unobstructed roof accepts landing');
    for(let i=0;i<900&&car.flightMode!=='drive';i++)advance(car,{},era);assert.equal(car.flightMode,'drive','DeLorean lands on real roof');near(car.y,9.58,'Roof landing altitude',.04);assert(carExitPoint(car,open,clear,false,modern),'Safe roof exit');roofLandings++;

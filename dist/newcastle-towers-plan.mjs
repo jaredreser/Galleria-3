@@ -4,7 +4,7 @@ import {genestaParkPoint} from './genesta-park-plan.mjs';
 // Horizontal coordinates use .31 m grid units; elevations and radii use metres.
 // Visible boxes, rails, stair treads and tree stems are the shared hard geometry.
 const M=.31,F=Object.freeze;
-export const newcastleOffset=F([-155,182.06]);
+export const newcastleOffset=F([-155,96.06]);
 export const newcastlePoint=([x,z])=>[x+newcastleOffset[0],z+newcastleOffset[1]];
 const P=p=>F(newcastlePoint(p)),B=b=>F([b[0]+newcastleOffset[0],b[1]+newcastleOffset[1],b[2]+newcastleOffset[0],b[3]+newcastleOffset[1]]);
 const inside=(x,z,b,m=0)=>x>=b[0]-m&&x<=b[2]+m&&z>=b[1]-m&&z<=b[3]+m;

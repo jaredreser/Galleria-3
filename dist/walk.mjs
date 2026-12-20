@@ -72,6 +72,7 @@ import {blockbusterVideo,insideBlockbusterVideo} from './blockbuster-video-plan.
 import {mulberryPizza} from './mulberry-pizza-plan.mjs';
 import {casaDeCadillac} from './casa-de-cadillac-plan.mjs';
 import {gelsonsMarket,gelsonsInside} from './gelsons-market-plan.mjs';
+import {vanNuysMarket,insideVanNuysMarket} from './van-nuys-market-plan.mjs';
 import {encinoCarWash} from './encino-car-wash-plan.mjs';
 import {mobilStation} from './mobil-station-plan.mjs';
 import {electronicsStop,retrowaveHorizon,imperialTowerStop} from './district-plan.mjs';
@@ -1318,13 +1319,14 @@ function updateLabels(){
   if(feature){nearVisit=feature.stop;$('visit-action').textContent=feature.game==='pinball'?'Play Felix pinball · Space':'Play Thunder Blade · Space'}
   updateCarPrompt(towerX,towerZ);bikePrompt(towerX,towerZ);return;
  }
- const inMarket=gelsonsInside(towerX,towerZ,y),inBilliards=insideHouseOfBilliards(towerX,towerZ,y),inBlockbuster=insideBlockbusterVideo(towerX,towerZ,y),inBank=montanaBankInside(towerX,towerZ,y),inExecutiveParking=inside(towerX,towerZ,executiveParking.outline)&&y>=-.34&&y<=executiveParking.roof+.34,inFashion=fashionSquareInside(towerX,towerZ,y),inGym=insideGymnasticsBuilding(towerX,towerZ,y);
+ const inBranch=insideVanNuysMarket(towerX,towerZ,y);
+ const inMarket=inBranch||gelsonsInside(towerX,towerZ,y),inBilliards=insideHouseOfBilliards(towerX,towerZ,y),inBlockbuster=insideBlockbusterVideo(towerX,towerZ,y),inBank=montanaBankInside(towerX,towerZ,y),inExecutiveParking=inside(towerX,towerZ,executiveParking.outline)&&y>=-.34&&y<=executiveParking.roof+.34,inFashion=fashionSquareInside(towerX,towerZ,y),inGym=insideGymnasticsBuilding(towerX,towerZ,y);
  if(inMarket||inBilliards||inBlockbuster||inBank||inExecutiveParking||inFashion||inGym||(Math.abs(y)<.34&&insideAnimationStudio(towerX,towerZ))){
   currentShop=null;nearVisit=null;bikeAction='';botGreeted=false;
   for(const id of ['browse-stock','arcade-lineup','visit-action','bot-message','holiday-visit','roof-next','booth-seat','pop-fries','lift-controls','bike-controls','screen-portal-hint'])setHudProperty($(id),'hidden',true);
   const era=in2000s()?'2000s':finishChoice.value==='brick'?'1980s':'1990s';
   setHudProperty($('level'),'textContent',era+(inMarket?' · SALES FLOOR':inBilliards?' · POOL HALL':inBlockbuster?' · VIDEO STORE':inBank?' · BANK LOBBY':inExecutiveParking?' · PARKING GARAGE':inFashion?' · FASHION SQUARE':inGym?' · GYMNASIUM':' · ANIMATION STUDIO'));
-  setHudProperty($('location-name'),'textContent',inMarket?gelsonsMarket.visitorStop.name:inBilliards?'House of Billiards · Green tables & lounge':inBlockbuster?'Blockbuster Video · VHS shelves':inBank?'Valley Bank · Lobby':inExecutiveParking?streetLocation(towerX,towerZ):inFashion?'Sherman Oaks Fashion Square · Center court':inGym?(gymRope.active()?'Gymnastics building · Northwest ropes':'Gymnastics building · Training floor'):'Imperial Bank · Warner Bros. animation studio');
+  setHudProperty($('location-name'),'textContent',inBranch?vanNuysMarket.name:inMarket?gelsonsMarket.visitorStop.name:inBilliards?'House of Billiards · Green tables & lounge':inBlockbuster?'Blockbuster Video · VHS shelves':inBank?'Valley Bank · Lobby':inExecutiveParking?streetLocation(towerX,towerZ):inFashion?'Sherman Oaks Fashion Square · Center court':inGym?(gymRope.active()?'Gymnastics building · Northwest ropes':'Gymnastics building · Training floor'):'Imperial Bank · Warner Bros. animation studio');
   updateCarPrompt(towerX,towerZ);return;
  }
  if(in2000s()){
@@ -1999,6 +2001,7 @@ function lightingArea(gx,gz){
  if(inWilderness()||(driving>=0&&isFlying(cars[driving])))return 'outdoor';
  if(insideGymnasticsBuilding(gx,gz,y))return 'interior';
  if(gelsonsInside(gx,gz,y))return 'gelsons-market';
+ if(insideVanNuysMarket(gx,gz,y))return vanNuysMarket.id;
  if(montanaBankInside(gx,gz,y))return 'ventura-bank';
  if(Math.abs(y)<.34&&insideAnimationStudio(gx,gz))return 'animation-studio';
  if(in2000s()&&insideTowerRecords(gx,gz,y))return 'record-store';

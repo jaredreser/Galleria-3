@@ -2,6 +2,7 @@ import * as T from './vendor/three.module.min.js';
 import {world} from './plan.mjs';
 import {trailArrival} from './ventura-trail.mjs';
 import {gelsonsMarket} from './gelsons-market-plan.mjs';
+import {vanNuysMarket,vanNuysGroceryPoint} from './van-nuys-market-plan.mjs';
 import {animationStudio} from './animation-studio-plan.mjs';
 import {montanaBank} from './montana-bank-plan.mjs';
 import {ATMOSPHERE_PALETTES,atmosphereVertexShader,atmosphereFragmentShader,createAtmosphereUniforms} from './atmosphere-sky.mjs';
@@ -23,6 +24,7 @@ export function createMallLighting(scene,renderer){
  scene.add(hemi,sun,sun.target,fill);
  const indoorFocus={
   'gelsons-market':world(gelsonsMarket.interiorCenter),
+  [vanNuysMarket.id]:world(vanNuysGroceryPoint(21,17.65)),
   'animation-studio':world(animationStudio.labelPoint),
   'record-store':world([402.36,425]),
   'ventura-bank':world(montanaBank.interiorStop.p)

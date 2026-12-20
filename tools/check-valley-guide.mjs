@@ -66,7 +66,7 @@ const sizes=[[286,295],[344,390],[450,300],[575,546],[790,680],[966,1026]];
 const near=(a,b)=>assert(Math.abs(a-b)<1e-6,a+' vs '+b);
 for(const era of ['brick','photo','modern']){
  const entries=getValleyDirectory(era),keys=entries.map(o=>o.key);
- assert.equal(new Set(keys).size,era==='modern'?93:94);
+ assert.equal(new Set(keys).size,era==='modern'?125:126);
  assert.equal(keys.includes('comic-kid'),era!=='modern');
  assert.equal(entries.find(o=>o.key==='cvs').name,era==='modern'?'CVS':'Barnes & Noble');
  for(const [width,height] of sizes)for(let i=1;i<valleyDistricts.length;i++){
@@ -145,6 +145,14 @@ for(const era of ['brick','photo','modern']){
   ['Baseball','encino-little-league'],['Tower Records','sherman-oaks-newsstand'],['Chevron','ventura-van-nuys'],
   ['LA River','los-angeles-river'],['Carousel','encino-place'],['clown','circus-liquor'],
   ['In-N-Out','in-n-out'],['In and Out Burger','in-n-out'],['4444 Van Nuys','in-n-out'],
+  ['Johnnie Rockets','johnny-rockets'],['printing shop','printing-house'],['16940 Ventura','david-park'],
+  ['martial arts','david-park'],[era==='modern'?'Tony Yoo':'David Park','david-park'],
+  ['711','seven-sherman'],['Seven Eleven','seven-victory'],['2020 Video','twenty-video'],
+  ['Mobil Hayvenhurst','mobil-victory'],['Balboa CVS','balboa-cvs'],['Juanitos','juanitos'],
+  ['Sepulveda Dam Recreation Center','sepulveda-recreation'],['Continental Coin','continental-coin'],
+  ['99 cent store','99-cents'],['KFC','kfc'],['Mercedes dealership','keyes-european'],
+  ['Big Mac','mcdonalds-sherman'],['Toys R Us','toys-r-us'],['Kimberly Woods','kimberly-woods'],
+  ['Balboa In N Out','in-n-out-balboa'],['Gelsons Van Nuys','gelsons-van-nuys'],
   ['Granada Hills','family-fun-arcade'],['Family Fun Arcade','family-fun-arcade'],
   ['16461 Ventura','cvs'],['Ice skating','iceland'],['Presbyterian','valley-presbyterian'],
   ...(era==='modern'?[['CVS','cvs']]:[['comic books','comic-kid'],['Barnes and Noble','cvs']]),

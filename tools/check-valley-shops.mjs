@@ -13,7 +13,8 @@ const site=id=>valleyLandmarks.find(o=>o.id===id);
 const arcade=site('family-fun-arcade'),comics=site('comic-kid'),hospital=site('valley-presbyterian'),ice=site('iceland');
 assert(arcade.lot[2]<balboaX&&arcade.face==='E'&&arcade.lot[1]-valleyBounds[1]<14);
 assert(arcade.lot[3]<site('hearts-coffee').lot[1]);
-assert(comics.lot[0]>balboaX&&comics.face==='W'&&comics.z<victoryZ&&comics.z>victoryZ-120);
+assert(comics.lot[0]>balboaX&&comics.face==='W'&&comics.z<victoryZ&&comics.z>victoryZ-210);
+assert(comics.lot[3]<site('juanitos').lot[1]&&comics.lot[1]>site('mcdonalds-victory').lot[3]);
 const scene=new T.Group(),noop=()=>{},gradient={addColorStop:noop};
 const context=new Proxy({measureText:s=>({width:s.length*17}),createLinearGradient:()=>gradient,createRadialGradient:()=>gradient},{get:(o,k)=>o[k]??noop});
 globalThis.document={createElement:()=>({getContext:()=>context})};
@@ -42,11 +43,11 @@ for(const era of ['brick','photo','modern']){
  for(const from of [stop(hospital.id).source.p,[525,-2674],[516,-2300],[510,-2501],[532,-2501]]){
   for(const h of [5.21,6.46])for(const u of [-23,-12,3,17,29])visible(hospital,from,u,93.83,h);
  }
- for(const from of [stop(ice.id).source.p,[vanNuysX+9,-1423],[vanNuysX-9,-1211],[vanNuysX+9,-1313],[vanNuysX-9,-1313]]){
+ for(const from of [stop(ice.id).source.p,[vanNuysX+9,ice.z-104],[vanNuysX-9,ice.z+99],[vanNuysX+9,ice.z],[vanNuysX-9,ice.z]]){
   for(const v of [32,28])for(const h of [2.44,4.57])visible(ice,from,94.11,v,h);
   for(const v of [-35,-21,-6,2,9])visible(ice,from,94.26,v,4.47);
  }
- visible(ice,[1231,-1422],0,59.76,3.8);
+ visible(ice,[1231,ice.z-106],0,59.76,3.8);
  if(era==='brick')assert.equal(getValleyDirectory('wilderness').length,0);
  function walk(o,list){
   const points=[stop(o.id).source.p,...list.map(([u,v])=>valleyPoint(o,u,v))];

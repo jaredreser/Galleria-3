@@ -334,7 +334,8 @@ function driveThrough(k,art){
 }
 
 export function buildInNOut(k,site){
- const art=burgerArt(k),{w,d}=site,{ceiling,roof}=dining;
+ const q=site.scale??1,w=site.w/q,d=site.d/q;
+ const art=burgerArt(k,site.scale?'BALBOA':'4444'),{ceiling,roof}=dining;
  k.slab(...burgerLot,asphalt,.014,true);
  k.slab(0,10,76,103,0xd9d3c7,.027,true);
  k.slab(47,4,19,97,0xdcd2c1,.029,true);

@@ -28,7 +28,7 @@ assert(foregroundPalm,'The foreground palm is relocated, not deleted');
 assert.deepEqual({...foregroundPalm,p:[-1430,509.14]},
  {id:'district-palm-1',p:[-1430,509.14],zone:'ventura',style:'feather',height:9.323252878448693,
   radius:.22,crown:2.95,yaw:2.014025704643279,tint:1},'The relocated palm retains all original non-position metadata');
-assert(Math.hypot(...local(...foregroundPalm.p).map((v,i)=>v-[-18,12.365093292655265][i]))<1e-9,'The palm moves west along its original verge');
+assert(Math.hypot(...local(...foregroundPalm.p).map((v,i)=>v-[-19.5,12.33][i]))<1e-9,'The original feather palm sits on the verge at the seam between the two new shops');
 assert(districtPalmSiteClear(...foregroundPalm.p),'The new palm site respects existing parcel and road reservations');
 assert((foregroundPalm.p[1]-venturaCenterZ(foregroundPalm.p[0])-40)*M>foregroundPalm.crown+1.5,'The moved crown preserves the road and sidewalk');
 for(const q of oak.crowns){

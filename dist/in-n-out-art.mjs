@@ -55,7 +55,7 @@ function menu(g){
  type(g,'FRESH CUT',150,55,8,52,red);
  type(g,'REAL ICE CREAM',215,55,8,61,red);
 }
-export function burgerArt(k){
+export function burgerArt(k,address='4444'){
  const tile=(id,w,draw)=>k.art.tile('in-n-out-'+id,g=>{
   g.clearRect(0,0,256,64);draw(g);
  },w);
@@ -75,9 +75,9 @@ export function burgerArt(k){
   type(g,'IN-N-OUT',66,31,19,125,white);
   type(g,'B U R G E R',66,47,16,125,white);
  });
- const words=tile('digits',54,g=>{
+ const words=tile('digits-'+address,54,g=>{
   g.scale(256/54,1);
-  type(g,'4444',27,16,26,44,'#a50913');
+  type(g,address,27,16,26,44,'#a50913');
   g.fillStyle=red;g.fillRect(0,32,256,32);
   type(g,'DRIVE',27,41,13,43,white);
   type(g,'THRU',27,53,13,43,white);

@@ -3,6 +3,10 @@
 import assert from 'node:assert/strict';
 import {advanceCar,createDriveState,carExitPoint,canEnterCar} from '../dist/driving.mjs';
 import {SCALE,heightAt} from '../dist/plan.mjs';
+import {neighborhoodBuildings} from '../dist/neighborhood-infill-plan.mjs';
+import {onBoulevard,streetGrid} from '../dist/road-grid.mjs';
+import {valleyLandmarks,valleyPoint} from '../dist/valley-places-plan.mjs';
+import {airportHayvenhurstX} from '../dist/valley-grid.mjs';
 import {modernSiteObstacle,modernStairs} from '../dist/modern-galleria-plan.mjs';
 import {portalHouses,backgroundBuildings} from '../dist/district-scenery.mjs';
 import {freewayDeck,westPoint} from '../dist/freeway-plan.mjs';
@@ -22,10 +26,51 @@ function stopAndExit(car,era){
  assert(canEnterCar(car,...exit.p,exit.height),'The driver must be able to re-enter after parking');
  assert.equal(heightAt(...exit.p,exit.height,0,era.open,era.modern),exit.height,'The exit must lie on a real walking surface');
 }
+// The service stations, monument, apartments and In-N-Out have other
+// approaches. Here, follow the central aisle of each ordinary storefront.
+const stores=valleyLandmarks.filter(o=>o.corner&&!['union','mobil','basin-board','woods','in-n-out'].includes(o.kind));
+assert.equal(stores.length,22);
+function parkAtStore(o,era){
+ const tag=era.name+' '+o.id;
+ if(o.id==='dennys'||o.id==='food-4-less'){
+  // The middle of Sherman Way has already started descending here.
+  // Enter the forecourt from Hayvenhurst alongside the retaining wall.
+  const z=valleyPoint(o,0,o.d/2+10)[1];
+  const car=createDriveState({p:[airportHayvenhurstX,z],yaw:Math.PI/2,y:0});
+  for(let n=0;n<310&&car.x<o.x-10;n++)step(car,{forward:car.speed<5,brake:car.speed>5.3},era);
+  stopAndExit(car,era);
+  const x=car.x;
+  assert(Math.abs(x-o.x)<10&&Math.abs(car.z-z)<.01,tag+' cannot reach the central bay');
+  step(car,{reverse:true},era,65);
+  assert(car.x<x-10,tag+' cannot reverse out of the bay');
+  return;
+ }
+ const p=valleyPoint(o,0,o.d/2+o.apron+13);
+ const yaw=Math.atan2(o.x-p[0],p[1]-o.z);
+ const car=createDriveState({p,yaw,y:onBoulevard(...p)?-.11:0});
+ step(car,{forward:true},era,135);
+ const distance=()=>Math.hypot(car.x-o.x,car.z-o.z)-o.d/2;
+ // The yellow gable at Best Buy projects in front of the main wall.
+ const before=distance(),gap=before-(o.kind==='best'?4.95:0);
+ assert.equal(car.speed,0,tag+' did not stop at the building');
+ assert(gap>6&&gap<9,tag+' body clearance at the front wall '+gap);
+ stopAndExit(car,era);
+ step(car,{reverse:true},era,65);
+ assert(distance()>before+10,tag+' cannot back away from the storefront');
+}
 for(const era of eras){
+ // The original square approach at z=200 crosses the curb and ends
+ // at Ventura Optical. Test the wall here and the clear verge farther north.
+ const front=neighborhoodBuildings.find(o=>o.name==='VENTURA OPTICAL').bounds[0];
+ const optical=createDriveState({p:[501,200],yaw:Math.PI/2,y:-.11});
+ step(optical,{forward:true},era,180);
+ assert(optical.x>streetGrid.sepulveda[1]+15&&front-optical.x>6&&front-optical.x<10);
+ assert.equal(optical.speed,0);
+ stopAndExit(optical,era);
+ for(const store of stores)parkAtStore(store,era);
  // Cross the east Sepulveda curb squarely and obliquely, then park on grass.
  for(const yaw of [Math.PI/2,Math.PI/2-.32]){
-  const car=createDriveState({p:[501,200],yaw,y:-.11});
+  const car=createDriveState({p:[501,-365],yaw,y:-.11});
   step(car,{forward:true},era,180);
   assert(car.x>620,`${era.name}: car stopped at a sidewalk edge`);
   assert.equal(car.y,0,'Street curb must join ordinary ground');
@@ -65,14 +110,17 @@ for(const era of eras){
  step(highStair,{forward:true},era,120);
  assert(highStair.x<146,'Clear headroom beneath the high treads must remain drivable');
  assert.equal(highStair.y,0,'A car passing beneath the stair must stay on the ground');
- // Ground movement still stops at freeway retaining walls and the river bank.
+ // Retaining walls are solid. As in check-vehicle-scenery, water
+ // allows vehicles through while still preventing pedestrian entry.
  const freeway=createDriveState({p:westPoint([freewayDeck.east+25,40]),yaw:-Math.PI/2,y:0});
  step(freeway,{forward:true},era,150);
  assert.equal(freeway.speed,0);assert.equal(freeway.y,0);
  const river=riverPoints.find(p=>p[0]>700&&p[0]<800);
  const bank=createDriveState({p:[river[0],river[1]+riverHalfWidth+25],yaw:0,y:0});
  step(bank,{forward:true},era,150);
- assert.equal(bank.speed,0);assert.equal(bank.y,0);
+ assert(bank.speed>0&&bank.z<river[1]-riverHalfWidth,'Car completes the bank-to-bank crossing');
+ assert.equal(bank.y,0);
+ assert.equal(heightAt(...river,0,0,era.open,era.modern),null,'Pedestrians stay out of the river');
 }
 // The covered parking roof is normal outdoor ground in the rebuilt layout.
 const modern=eras[2];
@@ -87,4 +135,4 @@ const raised=createDriveState({p:[entrance.a[0],entrance.a[1]+24],yaw:0,y:0});
 step(raised,{forward:true},modern,120);
 assert.equal(raised.speed,0);
 assert(raised.z>entrance.a[1]&&raised.z<entrance.a[1]+10,'The car must stop at the actual raised plaza entrance, not an obsolete rectangular boundary');
-console.log('Open-ground driving passed in all three mall eras: curbs, angled crossings, sidewalks, grass, parking and re-entry, buildings, underground shaft, freeway walls, river and raised plaza.');
+console.log('Open-ground driving passed in all three mall eras.',{storefrontParking:eras.length*stores.length});

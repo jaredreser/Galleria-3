@@ -9,7 +9,8 @@ import {regionalBounds} from '../dist/regional-roads-plan.mjs';
 import {hayvenhurstRoad} from '../dist/road-grid.mjs';
 import {districtPalms} from '../dist/district-palms-plan.mjs';
 import {scatteredHouses} from '../dist/scattered-houses-plan.mjs';
-import {northRetailSites} from '../dist/north-retail-plan.mjs';
+import {balboaX,victoryZ} from '../dist/valley-grid.mjs';
+import {hayvenhurstRevealId,setHayvenhurstRevealed} from '../dist/hayvenhurst-reveal.mjs';
 import {hayvenhurstHouse} from '../dist/hayvenhurst-house-plan.mjs';
 import {hayvenhurstRanch,ranchHeight,ranchRoofHeight,ranchPoint} from '../dist/hayvenhurst-ranch-plan.mjs';
 import {twentyVideo,twentyVideoHeight,twentyVideoRoofHeight} from '../dist/twenty-video-plan.mjs';
@@ -25,10 +26,9 @@ const center=b=>[(b[0]+b[2])/2,(b[1]+b[3])/2];
 const fresh=()=>{const progress=createExplorationProgress({catalog:explorationCatalog,storage:null});return {progress,observer:createExplorationObserver(progress)}};
 const sites=[hayvenhurstRanch,twentyVideo];
 const ids=sites.map(s=>s.id);
-const costco=northRetailSites.find(s=>s.id==='costco');
 assert(hayvenhurstRanch.building[2]<hayvenhurstRoad.centerX&&hayvenhurstHouse.building[0]>hayvenhurstRoad.centerX,'The new east-facing ranch is across the street from the existing house');
 assert.equal(hayvenhurstRanch.facing,'east');
-assert(twentyVideo.building[3]<costco.lot[1],'The new video shop is north of Costco');
+assert(twentyVideo.building[3]<victoryZ&&twentyVideo.building[0]>balboaX,'Video shop is northeast of Balboa and Victory');
 assert.equal(twentyVideo.closed,true);
 for(const site of sites){
  const [w,n,e,s]=site.bounds,[rw,rn,re,rs]=regionalBounds;
@@ -38,6 +38,7 @@ for(const site of sites){
  assert.equal(districtBuildings.filter(p=>p.id===site.id).length,1,'Exactly one map footprint per addition');
 }
 
+setHayvenhurstRevealed(true);
 let walkingSamples=0,roofSamples=0,discoveryChecks=0;
 for(const era of ['brick','photo','modern']){
  worldDamage.setEra(era);const open=era==='brick',modern=era==='modern';
@@ -57,12 +58,17 @@ for(const era of ['brick','photo','modern']){
   }
   const discovery=site.discovery??{p:site.visitorStop.p,height:site.visitorStop.height};
   const {progress,observer}=fresh();
+  if(site===hayvenhurstRanch){
+   observer.sample({era,gx:discovery.p[0],gz:discovery.p[1],height:discovery.height,yaw:0});
+   assert(!progress.has('areas',site.id),'The ranch stays hidden until the mailbox opens');
+   progress.discover('interactions',hayvenhurstRevealId);
+  }
   observer.sample({era,gx:discovery.p[0],gz:discovery.p[1],height:discovery.height,yaw:0});
   assert(progress.has('areas',site.id),'New destination discovery works in '+era+': '+site.id);discoveryChecks++;
   assert.equal(heightAt(...center(site.building),0,0,open,modern),null,'Closed building body blocks walking');
  }
  for(const [p,roofHeight,support] of [
-  [[815,-1950],twentyVideoRoofHeight,twentyVideoHeight],
+  [center(twentyVideo.building),twentyVideoRoofHeight,twentyVideoHeight],
   [ranchPoint(-9.5,4.5),ranchRoofHeight,ranchHeight],
   [ranchPoint(8,4.5),ranchRoofHeight,ranchHeight],
   [ranchPoint(-1,5.1),ranchRoofHeight,ranchHeight],

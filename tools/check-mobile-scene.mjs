@@ -5,6 +5,8 @@ import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import * as T from '../dist/vendor/three.module.min.js';
 import {world} from '../dist/plan.mjs';
+import {gelsonsPoint} from '../dist/gelsons-market-plan.mjs';
+import {vanNuysGroceryPoint} from '../dist/van-nuys-market-plan.mjs';
 const mobile=process.argv.includes('--mobile');
 if(mobile)Object.defineProperty(globalThis,'navigator',{value:{userAgent:'Macintosh',maxTouchPoints:5}});
 const {isAppleTouchDevice,compact,launchGuard}=await import('../dist/mobile-graphics.mjs');
@@ -38,10 +40,28 @@ const distant=scene.getObjectByName('Distant building shells').parent;
 const palms=scene.getObjectByName('Shared neighborhood and parking').children.find(g=>g.name==='District palms');
 const geometry=new Map(palms.children.map(m=>[m,m.geometry]));
 const location=new T.Vector3(0,1.64,0);
+const branch=scene.getObjectByName('Van Nuys Gelson’s sales floor');
+const fixtures=branch.parent.children.filter(p=>p.material?.userData.groceryFixture);
+assert.equal(branch.children.length,fixtures.length);
+assert(fixtures.length>=14);
+branch.updateWorldMatrix(true,true);
+for(const [i,mesh] of branch.children.entries()){
+ assert.equal(mesh.geometry,fixtures[i].geometry);
+ assert.equal(mesh.material,fixtures[i].material);
+}
+const storePoint=([x,z])=>new T.Vector3(x,1.64,z);
+for(const p of [[14.6,13.4],[15.35,22.3],[35.97,26.3]]){
+ const placed=storePoint(world(gelsonsPoint(...p))).applyMatrix4(branch.matrixWorld);
+ assert(placed.distanceTo(storePoint(world(vanNuysGroceryPoint(...p))))<.0001,'Grocery display drifted off its collision box');
+}
+const marketCenter=storePoint(world(vanNuysGroceryPoint(21,17.65)));
+model.updateValley(marketCenter,true);assert(branch.visible);
+model.updateValley(marketCenter,false);assert(!branch.visible);
+model.updateValley(location,true);assert(!branch.visible,'Cull grocery fixtures when away from Van Nuys');
 const {tiles,bytes:buffers,triangles}=model.valleyStats;
-assert(tiles>0&&tiles<=192);assert(buffers<14*1024*1024&&triangles<310000);
+assert(tiles>0&&tiles<=256);assert(buffers<14*1024*1024&&triangles<310000);
 const texture=region.children[0].material.map;
-assert.equal(texture.image.width,mobile?1024:2048);assert.equal(texture.image.height,mobile?768:1536);
+assert.equal(texture.image.width,mobile?1024:2048);assert.equal(texture.image.height,mobile?1024:2048);
 for(const m of region.children){
  assert.equal(m.material.map,texture);
  const g=m.geometry;

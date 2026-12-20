@@ -5,6 +5,30 @@ import {paintValleyMap,fitValleyView,valleyHit,valleyMidpoint} from './valley-ma
 const clean=v=>v.toLowerCase().replace(/\band\b/g,'').replace(/\bhavenhurst\b/g,'hayvenhurst')
  .replace(/\b(avenue|ave|av|boulevard|blvd|bl)\b/g,'').replace(/[^a-z0-9]+/g,'');
 const aliases={
+ 'johnny-rockets':'Johnnie Rockets Johnny Rockets Encino Center diner hamburgers',
+ 'balboa-bank':'16861 Ventura offices Encino Center',
+ 'printing-house':'print shop printers printinghouse.net rush jobs',
+ 'david-park':'martial arts taekwondo karate studio self defense',
+ 'encino-76':'Union 76 service station',
+ 'continental-coin':'Continental Coin and Jewelry Company collectibles foreign exchange',
+ 'sepulveda-recreation':'Sepulveda Dam Recreation Center recreation sign Sepulveda Basin golf courses',
+ 'juanitos':'Juanitos taco shop Balboa Victory shopping mall Balboa Victory shopping center',
+ 'twenty-video':'20/20 Video 2020 Video store Balboa Victory shopping mall',
+ 'seven-victory':'7 11 Seven Eleven convenience store Slurpee',
+ 'seven-sherman':'7 11 Seven Eleven convenience store Slurpee Beeps',
+ 'mcdonalds-sherman':'Golden arches Big Mac',
+ 'mcdonalds-victory':'Golden arches Big Mac',
+ 'in-n-out-balboa':'In N Out Burger In and Out Burger Double Double drive thru drive through',
+ 'balboa-cvs':'CVS pharmacy drugstore',
+ 'victory-76':'Union 76 service station',
+ 'food-4-less':'Food For Less supermarket groceries',
+ 'toys-r-us':'Toys R Us toy store',
+ 'kimberly-woods':'apartments apartment complex',
+ '99-cents':'99 cent store 99¢ Only Store dollar store',
+ 'country-general-store':'western wear cowboy boots',
+ 'kfc':'KFC Kentucky Fried Chicken',
+ 'keyes-european':'Mercedes dealership Mercedes Benz Auto Row',
+ 'gelsons-van-nuys':'Gelsons Market supermarket groceries',
  'van-nuys-airport':'VNY KVNY Van Nuys airfield runway',
  'sherman-tunnel':'VNY Sherman Way underpass',
  'japanese-garden':'SuihoEn',
@@ -49,7 +73,12 @@ const aliases={
  'family-fun-arcade':'Family Fun Arcade Granada Hills 10363 pinball video games'
 };
 const searchText=o=>clean([o.name,o.address,o.label,valleyDistricts[o.region],aliases[o.key]||'',
+ o.key.startsWith('mobil-')?'mobile Mobil gas station Mobil Mart':'',
  o.key==='cvs'?(o.name==='CVS'?'pharmacy':'books bookstore booksellers Barnes and Noble'):''].join(' '));
+function match(o,query,words){
+ const source=searchText(o);
+ return source.includes(query)||(words.length>1&&words.every(q=>source.includes(q)));
+}
 const limit=z=>Math.max(1,Math.min(6,z));
 // The guide is constructed on first use. The 3D scene does no map work
 // while moving around the Valley. List buttons also provide keyboard access.
@@ -92,8 +121,9 @@ export function createValleyGuide($,go){
  function renderList(){
   rows.clear();list.replaceChildren();
   const region=Number(areas.value),input=clean(query.value);
+  const words=query.value.split(/\s+/).map(clean).filter(Boolean);
   filtered=entries.filter(o=>(!region||o.region===region)&&
-   (!input||searchText(o).includes(input)));
+   (!input||match(o,input,words)));
   $('valley-count').textContent=filtered.length+' '+(filtered.length===1?'place':'places');
   if(!filtered.length){
    const p=document.createElement('p');p.textContent='No places found. Try another street or choose All areas.';list.append(p);

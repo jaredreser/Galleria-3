@@ -17,7 +17,7 @@ export function gardenBridgeHeight(z){
  return .129+1.02*Math.max(0,1-t*t);
 }
 // Local offsets from the Van Nuys Sherman Oaks Recreation Center.
-export const recreationCenter={x:1234,z:-904,courts:[[-37,-101],[37,-101]],fields:[45,204]};
+export const recreationCenter={x:1234,z:-877,courts:[[-37,-101],[37,-101]],fields:[45,204]};
 export const tennisCourt={baseline:11.8872/.31,services:6.4008/.31,doubles:5.4864/.31,singles:4.1148/.31,
  net:6.4008/.31,screen:59};
 function parkFixture(x,z){

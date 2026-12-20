@@ -4,7 +4,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import crypto from 'node:crypto';
 import * as T from '../dist/vendor/three.module.min.js';
-import {twentyVideo as site,twentyVideoHeight,twentyVideoGroundBlocked,twentyVideoRoofHeight,twentyVideoFlightHeight,twentyVideoCeiling,twentyVideoReservedAt} from '../dist/twenty-video-plan.mjs';
+import {twentyVideo as site,costcoOverflow,twentyVideoHeight,twentyVideoGroundBlocked,twentyVideoRoofHeight,twentyVideoFlightHeight,twentyVideoCeiling,twentyVideoReservedAt} from '../dist/twenty-video-plan.mjs';
 import {buildTwentyVideo} from '../dist/twenty-video.mjs';
 import {northRetailSites,northRetailHeight} from '../dist/north-retail-plan.mjs';
 import {basinWorldBounds} from '../dist/sepulveda-basin-plan.mjs';
@@ -30,9 +30,10 @@ assert.equal(site.name,'20 / 20 Video');assert.equal(site.closed,true);
 assert.deepEqual(site.signs.map(s=>s.side),['west','north','east','south']);
 assert.equal(maps.length,1);assert.equal(paintedText.filter(t=>t===site.name).length,1,'One exact name atlas is reused on all sides');
 const costco=northRetailSites.find(s=>s.id==='costco');
-assert(site.lot[3]<costco.lot[1],'The video lot is north of Costco');
-assert.equal(site.connection[3],costco.lot[1],'A flush connection meets the existing Costco north edge');
-assert(site.connection[0]>costco.lot[0]&&site.connection[2]<costco.lot[2]);
+assert(site.lot[0]>-1390&&site.lot[2]<-1223&&site.lot[3]<-2271,'NE corner of Balboa and Victory');
+assert.equal(site.connection[3],-2271,'The access lane starts at the Victory curb');
+assert.equal(costcoOverflow.connection[3],costco.lot[1],'Collectible lot still connects to Costco');
+assert(725>=costcoOverflow.parking[0]&&725<=costcoOverflow.parking[2]);
 for(const p of site.lotOutline){assert(p[0]>basinWorldBounds[0]&&p[0]<basinWorldBounds[2]&&p[1]>basinWorldBounds[1]&&p[1]<basinWorldBounds[3]);assert(!valleyCollegeReservedAt(...p,2),'New lot avoids the college')}
 assert(!twentyVideoReservedAt(754.7212849219734,-1922.7656623242856,6),'The concave green corner retains the existing palm');
 assert(!twentyVideoReservedAt(710,-2040,6),'The northern house remains outside the reservation');
@@ -112,7 +113,7 @@ if(!standalone){
    assert.equal(target,route.length,'Actual vehicle completes '+era+' route');driveRoutes++;
   }
   for(const home of [carHome,truck]){
-   const car=createDriveState({...home,p:[748,-1950],y:0,yaw:Math.PI/2});
+   const car=createDriveState({...home,p:[site.building[0]-42,site.entrance[1]],y:0,yaw:Math.PI/2});
    for(let f=0;f<720;f++)advanceCar(car,{forward:true},1/60,original,()=>false,false,modern);
    assert.equal(car.speed,0,'Actual car stops before closed storefront');
    const front=car.x+carBody(car).halfLength/M,edge=home===truck?site.canopy.bounds[0]:site.building[0];
@@ -123,6 +124,6 @@ if(!standalone){
 }
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const sourceHashes=Object.fromEntries(['dist/twenty-video-plan.mjs','dist/twenty-video.mjs','tools/check-twenty-video.mjs'].map(p=>[p,crypto.createHash('sha256').update(fs.readFileSync(path.join(root,p))).digest('hex')]));
-const report={release:130,status:'PASS',scope:'Closed four-sided video shop north of Costco',integrated:!standalone,building:site.building,lotOutline:site.lotOutline,connection:site.connection,walkingSamples,driveRoutes,closedDoorStops,geometryRays,signRays,triangles,materials:materials.size,textures:maps.length,signFaces:4,stats,sourceHashes};
+const report={release:130,status:'PASS',scope:'Four-sided video shop at Balboa and Victory',integrated:!standalone,building:site.building,lotOutline:site.lotOutline,connection:site.connection,walkingSamples,driveRoutes,closedDoorStops,geometryRays,signRays,triangles,materials:materials.size,textures:maps.length,signFaces:4,stats,sourceHashes};
 const outputIndex=process.argv.indexOf('--output');if(outputIndex>=0)fs.writeFileSync(process.argv[outputIndex+1],JSON.stringify(report,null,2)+'\n');
 console.log(JSON.stringify(report));

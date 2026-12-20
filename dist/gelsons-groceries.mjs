@@ -22,6 +22,8 @@ for(const s of shelfRuns)fixture(s.u,s.v,s.bays*bayWidth+.12,shelfDepth,1.7);
 for(const c of checkouts)fixture(c.u,c.v,1.06,3.34,1.59);
 for(const v of coolerCenters)fixture(35.97,v,1.09,3.95,2.42);
 
+export const groceryFootprints=Object.freeze(footprints.map(Object.freeze));
+
 export function gelsonsFixtureBlocked(u,v,height=0){
  if(height<-.32||height>2.42||u<10.9||u>36.87||v<5.9||v>28.45)return false;
  return footprints.some(f=>height<f.height&&Math.abs(u-f.u)<=f.w+.13&&Math.abs(v-f.v)<=f.d+.13);
@@ -129,7 +131,9 @@ function groceryGraphics(g){
 }
 
 export function buildGelsonsGroceries({material,box,add,at,canvasMap},point,yaw){
- const mat=(name,color,options={})=>material('Gelson’s grocery '+name,color,{roughness:.74,...options});
+ const mat=(name,color,options={})=>material('Gelson’s grocery '+name,color,{
+  roughness:.74,userData:{groceryFixture:true},...options
+ });
  const pine=mat('fruit crate',0xa47b4f),ivory=mat('enamel',0xdad7be),sage=mat('green trim',0x476c56),
   shade=mat('shelf shadow',0x5c5b48),black=mat('register belt',0x353c37),kraft=mat('kraft paper',0xba986f),
   chrome=mat('metal rails',0xafb6a8,{metalness:.36,roughness:.41});

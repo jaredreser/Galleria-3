@@ -128,8 +128,10 @@ function gardenWalls(at){
   [-1479,38,'E',237,28],[-1118,-225,'E',217,43],
   [-1176,-266,'W',171,32],[-995,-272,'W',285,48],
   [-1571,793,'E',166,38],[1014,-52,'E',78,31],
-  [887,343,'S',209,52],[1321,170,'E',215,59],
-  [1405,114,'E',145,44],[1644,88,'W',174,39],
+  [887,343,'S',209,52],
+  // Follow the back and north edge of the relocated cinema. Keep the
+  // opposite planted strip east of the supermarket and Best Buy.
+  [1260,190,'E',215,59],[1350,65,'N',179,23],[1769,127,'W',174,39],
   [1648,1074,'W',117,57],[1065,937,'N',178,58]
  ];
  for(const [i,[x,z,face,w,d]] of walls.entries()){

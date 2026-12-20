@@ -7,6 +7,7 @@ import {buildVentura} from './valley-ventura.mjs';
 import {buildMotors} from './valley-motors.mjs';
 import {buildCivic} from './valley-civic.mjs';
 import {buildRoadside} from './valley-roadside.mjs';
+import {buildCorner} from './valley-corners.mjs';
 import {buildInNOut} from './in-n-out.mjs';
 import {buildFamilyFun,buildComicKid} from './balboa-stops.mjs';
 import {asphalt} from './valley-fixtures.mjs';
@@ -15,6 +16,7 @@ const roadside=new Set(['donuts','beeps','diner','fox','cinema','screen','wagon'
 export function buildLandmark(k,o){
  const {w,d,apron,kind}=o;
  if(kind==='in-n-out')return buildInNOut(k,o);
+ if(o.corner)return buildCorner(k,o);
  if(kind==='family-arcade')return buildFamilyFun(k,o);
  if(kind==='comic-shop')return buildComicKid(k,o);
  if(buildVentura(k,o)||buildGrounds(k,o))return;

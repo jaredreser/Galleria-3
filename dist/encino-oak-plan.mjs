@@ -1,11 +1,11 @@
-import {genestaParkPoint} from './genesta-park-plan.mjs';
+import {genestaFrontagePoint} from './genesta-park-plan.mjs';
 import {venturaYaw} from './road-grid.mjs';
 
 // The landmark is deliberately across Ventura from the game's Genesta Park.
 // Coordinates are the shared map grid; local u/v and every radius are metres.
 // +u follows Ventura east and +v points north, toward the park and street.
 const M=.31,c=Math.cos(venturaYaw),s=Math.sin(venturaYaw),freeze=Object.freeze;
-const anchor=freeze(genestaParkPoint(-3,-43));
+const anchor=freeze(genestaFrontagePoint(-3,-43));
 export function encinoOakPoint(u,v){return [anchor[0]+(c*u-s*v)/M,anchor[1]+(-s*u-c*v)/M]}
 export function encinoOakLocal(x,z){const dx=(x-anchor[0])*M,dz=(z-anchor[1])*M;return [c*dx-s*dz,-s*dx-c*dz]}
 const ring=(y,r,u=0,v=0)=>freeze({y,r,u,v});

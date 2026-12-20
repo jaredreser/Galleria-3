@@ -87,10 +87,11 @@ export function buildIceland(k,{w,d,h}){
  k.label(0,z+4.26,3.17,57,1.4,k.art.sign('ICE SKATING','#265583','#feffff'));
  door(k,0,z+4.4,14);
  for(const i of [-1,1]){
-  parking(k,i*53,z+23,73,6+i);palm(k,i*85,z+53,15+i,i);
+  if(i===-1)parking(k,-58,z+23,63,6+i);
+  palm(k,i*86,z+(i===-1?53:11),15+i,i);
   k.block(i*37,z+3.9,.05,2,1.23,4.77,trim);
  }
- k.drum(-72,z+67,0,1.1,1.1,5.73,0xe9d8af,9);
- k.block(-72,z+67,5.36,12,1.9,2.4,0xb29963);
- for(const i of [-1,1])letters(-72,z+67+i*1.13,4.69,21,4.1,i===1?0:2);
+ k.drum(-72,z+53,0,1.1,1.1,5.73,0xe9d8af,9);
+ k.block(-72,z+53,5.36,12,1.9,2.4,0xb29963);
+ for(const i of [-1,1])letters(-72,z+53+i*1.13,4.69,21,4.1,i===1?0:2);
 }

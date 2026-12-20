@@ -65,7 +65,7 @@ globalThis.document={createElement:()=>({getContext:()=>ctx})};
 const model=buildValley(scene,world);
 delete globalThis.document;
 const {tiles,bytes,triangles}=model.stats;
-assert(tiles<=192&&bytes<14*1024**2&&triangles<310000);
+assert(tiles<=256&&bytes<14*1024**2&&triangles<310000);
 const street=scene.children[0],rotors=street.children.filter(m=>/^Valley (canopy|even|odd)/.test(m.name));
 assert.equal(rotors.length,4);
 const point=([gx,gz],y=0)=>{const [x,z]=world([gx,gz]);return new T.Vector3(x,y,z)};
@@ -116,7 +116,7 @@ for(const era of ['brick','photo','modern']){
  assert.equal(valleyArea(-720,288),'Encino');
  assert.equal(valleyLocation(-720,423,0,era),'Encino Place');
  assert.equal(valleyLocation(-720,490,0,era),'Ventura Boulevard');
- assert.equal(new Set(entries.map(o=>o.key)).size,modern?93:94);
+ assert.equal(new Set(entries.map(o=>o.key)).size,modern?125:126);
  for(const id of [...additions,'wagon']){
   const matches=entries.filter(o=>o.key===id);
   assert.equal(matches.length,1,id);

@@ -83,7 +83,15 @@ for(let x=bw-36;x<=be+36;x++){
  if(z+riverHalfWidth>=bn&&z-riverHalfWidth<=bs)assert(x>=bw&&x<=be,'Burbank deck ends in the river');
 }
 const overlaps=([w,n,e,s],[a,b,c,d],pad=0)=>w<c+pad&&e>a-pad&&n<d+pad&&s>b-pad;
-const occupied=[...sceneryBuildingBounds,...northRetailSites.map(o=>o.lot),genestaPark.lot,losEncinosPark.lot,
+// The park's narrow walkway opens onto Ventura between buildings.
+// Reserve each of the three actual regions instead of the empty corners
+// of their combined bounding box.
+const parkRegions=losEncinosPark.regions.map(([l,b,r,t])=>{
+ const pts=[[l,b],[l,t],[r,b],[r,t]].map(p=>losEncinosPark.point(...p));
+ const xs=pts.map(p=>p[0]),zs=pts.map(p=>p[1]);
+ return [Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs)];
+});
+const occupied=[...sceneryBuildingBounds,...northRetailSites.map(o=>o.lot),genestaPark.lot,...parkRegions,
  basinDam.bounds,vanNuysAirport.bounds,vanNuysAirport.runway.bounds,fashionSquare.bounds,fashionSquare.northApproach,fashionSquare.southApproach,
  ...valleyCollege.grounds,...valleyCollege.approaches,
  ...[...districtBuildings,...neighborhoodBuildings,...scatteredHouses,...valleyCollege.buildings,

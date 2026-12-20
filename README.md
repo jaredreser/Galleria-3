@@ -1,6 +1,6 @@
 # Galleria 3
 
-Explore a compact, playable San Fernando Valley around the Sherman Oaks Galleria. Walk through the original mall in the 1980s or 1990s, switch to the open-air 2000s, or unlock a trip back to the 1880s. The ’80s and ’90s have 94 public stops. The 2000s have 93 on the same streets. The 1880s landscape keeps its own trails.
+Explore a compact, playable San Fernando Valley around the Sherman Oaks Galleria. Walk through the original mall in the 1980s or 1990s, switch to the open-air 2000s, or unlock a trip back to the 1880s. The ’80s and ’90s have 126 public stops. The 2000s have 125 on the same streets. The 1880s landscape keeps its own trails.
 
 | Ventura & Sepulveda | Sherman Way east of the runway |
 | --- | --- |
@@ -21,6 +21,12 @@ Explore a compact, playable San Fernando Valley around the Sherman Oaks Galleria
 | ![The yellow Comic Kid sign facing west on Balboa](dist/valley-views/comic-kid.webp) | ![The Family Fun Arcade lightbox above the open doors](dist/valley-views/family-fun-arcade.webp) |
 | **Ventura at Hayvenhurst in the ’80s and ’90s** | **The same address in the 2000s** |
 | ![Barnes and Noble Booksellers in Encino](dist/valley-views/cvs.webp) | ![CVS on the same lot](dist/valley-views/cvs-modern.webp) |
+| **Johnny Rockets at Balboa and Ventura** | **Burbank at Balboa** |
+| ![The paired cleaners and diner sign, clock and umbrellas](dist/valley-views/johnny-rockets.webp) | ![The ribbed green Sepulveda Dam sign and its golf course arrow](dist/valley-views/sepulveda-recreation.webp) |
+| **16938–16940 Ventura in the ’80s and ’90s** | **Same view in the 2000s** |
+| ![The Printing House and David Park Tae Kwon Do](dist/valley-views/david-park.webp) | ![The Printing House beside Tony Yoo Tae Kwon Do](dist/valley-views/david-park-modern.webp) |
+| **Sherman Way east of Beeps** | **Van Nuys south of Victory** |
+| ![Toys “R” Us with its backwards R and rainbow doors](dist/valley-views/toys-r-us.webp) | ![Western wear and stagecoach signs at Country General Store](dist/valley-views/country-general-store.webp) |
 
 ## Start exploring
 
@@ -43,11 +49,21 @@ You keep your heading and position where the building or ground permits. A missi
 
 Start at **Barnes & Noble** on Ventura near Hayvenhurst. The `#cvs` and `#barnes-noble` links both take you to the same sidewalk. Switch to the 2000s to see CVS in its place.
 
-Head west to Balboa, then turn north. Look right just past Victory for **Comic Kid** in the 1980s and 1990s. Walk between the display windows to find the back issues and the spinner rack. Continue north past Heart’s Coffee Shop to **Family Fun Arcade** at the end of the road on your left.
+Head west to the clock at **Johnny Rockets**. A few doors past Balboa, look left for **The Printing House**. From the `#david-park` bookmark you can switch between David Park’s school and Tony Yoo’s without losing sight of the print shop. The bowling pin farther west marks **Corbin Bowl**.
+
+Turn north on Balboa. At Burbank look for **Continental Coin & Jewelry** on your left and the green **Sepulveda Dam Recreation Area** sign on your right. At Victory the 7-Eleven is opposite the shopping center. Pass **20 / 20 Video** and **Juanito’s Taqueria** to find **Comic Kid** on the right in the 1980s and 1990s. Walk between the display windows to find the back issues and the spinner rack. Continue north past Heart’s Coffee Shop to **Family Fun Arcade** at the end of the road on your left.
 
 Inside, walk up to an orange **RUSH** display and press **Space** or tap **Play Balboa Rush**. Move one lane at a time with A and D, the arrow keys, or the Left and Right buttons. Collect 10 tokens in 24 seconds. Each cone costs one token. You can pause or replay without changing your exploration journal.
 
 [See the photos and placement notes for these stops, Iceland and Valley Presbyterian](tools/reference/valley/icons.md#balboa-and-the-new-signs).
+
+### Sherman Way to Van Nuys
+
+- North of Del Taco and the golden arches, take the northeast corner at Sherman Way for the second **In-N-Out**. Visit `#in-n-out-balboa` for a walk through the dining room or a loop around the drive-through.
+- Go east past **Denny’s** and **Food 4 Less**. Head through the tunnel and look across from Beeps for the 7-Eleven and the rainbow entrance to **Toys “R” Us**. Just before Van Nuys, walk through the gate at **Kimberly Woods** to the pool.
+- Turn south on Van Nuys. **Country General Store** is just past the pink 99¢ signs at Victory. At Burbank, look for the KFC bucket on the west and the Mercedes star just past Mobil on the east. Continue past the old Burger King sign to Lamplighter. Near Ventura, stop at **Gelson’s**. From `#gelsons-van-nuys` walk straight through the green entrance. The produce tables are on your left and the checkouts are on your right. Back on Van Nuys, **Best Buy** is between the market and the first In-N-Out.
+
+[Photos and placement notes for the corners](tools/reference/valley/corners.md)
 
 ### Short trips around the Valley
 
@@ -65,7 +81,7 @@ Visit **Robinson’s** for fragrance, handbags and gifts on Level 1, fashion and
 
 ### A loop from the Galleria
 
-Allow about five minutes to cover 2.3 miles at 28 mph, slowing down at turns. The twelve pictures on page two of the guide follow this drive.
+Allow about five minutes to cover 2.3 miles at 28 mph, slowing down at turns. The twelve pictures on page four of the guide follow this drive.
 
 1. Head west on Ventura. Look for the Encino Car Wash, the split directory sign of Encino Executive Plaza and the Los Encinos park entrance before turning right on Balboa.
 2. Continue north past Fire Station 83 and the Garden Center. Pass under the 101. The velodrome is on the left and Lake Balboa on the right. Cross Victory and turn right on Sherman Way.
@@ -74,9 +90,9 @@ Allow about five minutes to cover 2.3 miles at 28 mph, slowing down at turns. Th
 
 ### Take a map along
 
-The [printable 1980s street guide](docs/valley-guide.pdf) shows every public stop, grouped by neighborhood. The second page follows the loop in 12 street views. The third shows 16 landmarks up close. Page four covers the five stops on Balboa, Ventura, Van Nuys and Sepulveda. Each number matches a pin on the map. Print on 11 × 17 inch paper or choose **Fit** for letter size. Open Maps in the game and search for a name from the guide. Some signs and stores change when you switch decades.
+The [printable 1980s street guide](docs/valley-guide.pdf) shows every public stop, grouped by neighborhood. Pages two and three cover 32 stops from Balboa to Van Nuys. Page four follows the loop in 12 street views. The last two pages show 22 more landmarks up close. Each number matches a pin on the map. Print on 11 × 17 inch paper or choose **Fit** for letter size. Open Maps in the game and search for a name from the guide. Some signs and stores change when you switch decades.
 
-[![Map of the San Fernando Valley with 94 numbered stops](docs/valley-guide.png)](docs/valley-guide.pdf)
+[![Map of the San Fernando Valley with 126 numbered stops](docs/valley-guide.png)](docs/valley-guide.pdf)
 
 ## Geography
 

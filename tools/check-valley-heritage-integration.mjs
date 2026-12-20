@@ -1,4 +1,4 @@
-// Focused release-142 checks against actual production movement, collision and
+// Focused Galleria 3 checks against actual production movement, collision and
 // era-controller functions. DOM/canvas adapters provide state, not a browser.
 import assert from 'node:assert/strict';
 import {readFile,writeFile} from 'node:fs/promises';
@@ -84,39 +84,33 @@ for(const era of eras){
 }
 pass('Actual step controller reaches the oak, circles it and rejects trunk entry in all four eras');
 
-// Check the real full-body support and drive an ordinary car into the trunk.
-// A separate parallel pass under the canopy must remain open and drivable.
+// Walking still protects the historic trunk. The newer vehicle scenery
+// policy lets a car pass trees. Exercise that policy in the actual gap
+// between the print shop and the 76 instead of starting inside the shop.
 for(const era of eras){
  setEra(era);const wild=era==='wilderness',modern=era==='modern',blocked=h.flow.otherObstacle;
- assert.equal(support(...oak.anchor,0,blocked,false,wild,modern),null,era+' trunk rejects vehicle support');
- assert.equal(bodyGround(...oak.anchor,0,0,blocked,false,wild,modern,carBody({})),null,era+' trunk rejects a full car body');
- close(support(...point(9,0),0,blocked,false,wild,modern),0,era+' ground beneath the canopy stays drivable');counts.vehicleCases+=3;
- const start=point(-10,0),car=createDriveState({p:start,y:0,yaw:heading(start,oak.anchor)});
- let moved=0;
- for(let frame=0;frame<240;frame++){
-  const before=[car.x,car.z];advanceCar(car,{forward:true},1/60,era==='brick',blocked,wild,modern);
-  moved+=Math.hypot(car.x-before[0],car.z-before[1])*SCALE;
-  assert([car.x,car.z,car.y,car.speed].every(Number.isFinite),era+' stopped car state stays finite');
-  assert(bodyGround(car.x,car.z,car.yaw,car.y,blocked,false,wild,modern,carBody(car)),era+' full moving car stays outside oak solids');counts.vehicleFrames++;
+ close(support(...oak.anchor,0,blocked,false,wild,modern),0,era+' trees leave the driving surface intact');
+ assert(bodyGround(...oak.anchor,0,0,blocked,false,wild,modern,carBody({})),era+' full vehicle has support at oak');
+ close(support(...point(9,0),0,blocked,false,wild,modern),0,era+' canopy does not close service approach');counts.vehicleCases+=3;
+ for(const offset of [0,5]){
+  const start=point(offset,-10),car=createDriveState({p:start,y:0,yaw:heading(start,point(offset,10))});
+  for(let i=0;i<240&&local(car.x,car.z)[1]<9;i++){
+   advanceCar(car,{forward:true},1/60,era==='brick',blocked,wild,modern);
+   assert(bodyGround(car.x,car.z,car.yaw,car.y,blocked,false,wild,modern,carBody(car)),era+' clear of the buildings');
+   assert([car.x,car.z,car.y,car.speed].every(Number.isFinite));counts.vehicleFrames++;
+  }
+  const q=local(car.x,car.z);
+  assert(q[1]>9&&Math.abs(q[0]-offset)<.2,era+' crosses the verge under the oak');
+  measurements[era+'VehicleEndLocal'+offset]=q;counts.vehicleCases++;
  }
- assert(moved>4,era+' impact drive makes meaningful progress before stopping');
- const final=local(car.x,car.z);assert(final[0]<-4&&final[0]>-5.2,era+' vehicle nose stops at the actual trunk');
- assert(Math.abs(car.speed)<.01,era+' vehicle is stopped at the trunk');
- const clearStart=point(-10,-6),clearCar=createDriveState({p:clearStart,y:0,yaw:heading(clearStart,point(10,-6))});
- for(let frame=0;frame<210&&local(clearCar.x,clearCar.z)[0]<9;frame++){
-  advanceCar(clearCar,{forward:true},1/60,era==='brick',blocked,wild,modern);counts.vehicleFrames++;
-  assert(bodyGround(clearCar.x,clearCar.z,clearCar.yaw,clearCar.y,blocked,false,wild,modern,carBody(clearCar)),era+' canopy pass preserves full-body ground support');
- }
- assert(local(clearCar.x,clearCar.z)[0]>9,era+' ordinary car crosses beneath the crown without invisible walls');
- measurements[era+'VehicleStopLocal']=final;counts.vehicleCases+=2;
 }
-pass('Production vehicle support and moving full car bodies stop at the trunk while crossing beneath the open crown');
+pass('Production vehicle queries ignore tree scenery and keep the actual gap between the new buildings open');
 
 // Exercise the exported production flight-height aggregation, not only the
 // oak helper. The 2000s retain the stump but lose both high trunk and crown.
 for(const era of eras){
  setEra(era);const modern=era==='modern',wild=era==='wilderness';
- for(const localPoint of [[0,0],[9,0],[-9,0],[0,9]]){
+ for(const localPoint of [[0,0],[9,0],[-4.5,0],[0,9]]){
   const p=point(...localPoint),height=flightSolidHeight(...p,modern,wild),own=oakFlight(...p,{era});
   assert(Number.isFinite(height));
   if(modern)assert(height<1.81,'2000s production flight aggregation removes the old crown');
@@ -141,18 +135,20 @@ counts.retainedTrees=retained.length;measurements.reservedTreesRemoved=beforeOak
 assert(retained.length>200,'The retained comparison covers the existing wilderness tree population');
 pass('Deterministic wilderness trees outside the oak reservation are preserved exactly');
 
-// Native review moved one foreground palm sideways. Removing only that final
-// mapping recovers the exact prior list without rerunning an old release suite.
+// Move just the single feather palm back into the previous lot. Its
+// original ID is filtered out there. Other seeded palms must not change.
 const palmURL=new URL('../dist/district-palms-plan.mjs',import.meta.url);
-const palmMove='.map(clearEncinoOak)';
+const palmMove='encinoOakPoint(-19.5,12.33)';
 const beforePalmMove=await moduleProbe(palmURL,'',text=>{
- assert.equal(text.split(palmMove).length,2,'Exactly one final mapping moves the foreground palm');return text.replace(palmMove,'');
+ assert.equal(text.split(palmMove).length,2,'Single palm offset');
+ return text.replace(palmMove,'encinoOakPoint(-18,12.365093292655265)');
 });
 const allOtherPalms=list=>list.filter(p=>p.id!=='district-palm-1');
+assert(districtPalms.some(p=>p.id==='district-palm-1'));
 assert.deepEqual(allOtherPalms(districtPalms),allOtherPalms(beforePalmMove.districtPalms),
  'The foreground palm relocation preserves every other palm position, shape and identity exactly');
 counts.retainedPalms=allOtherPalms(districtPalms).length;
-pass('Only the foreground oak palm moves; every other district palm remains exactly unchanged');
+pass('Moving the foreground oak palm between the shops preserves all other district palms');
 
 // Use each authored visible target and the same front-facing distances as the
 // tribute finder. Production walking must reach all eight new display fronts.

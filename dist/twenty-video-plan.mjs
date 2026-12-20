@@ -1,16 +1,19 @@
 import {collisionParts} from './vehicle-scenery-policy.mjs';
-// A closed neighborhood video shop immediately north of Costco. This is an
-// authored game placement, with one shared plan for the shell and its access.
+// The four-sided video shop anchors the south end of the Balboa plaza.
+// Keep the established vehicle lot by Costco and its collectible in place.
 const M=.31,F=Object.freeze,point=p=>F([...p]),rect=b=>F([...b]);
 const outline=b=>F([[b[0],b[1]],[b[2],b[1]],[b[2],b[3]],[b[0],b[3]]].map(point));
 const inside=(x,z,b,m=0)=>x>=b[0]-m&&x<=b[2]+m&&z>=b[1]-m&&z<=b[3]+m;
 const overlap=(y,h,bottom,top)=>y<top-.015&&y+h>bottom+.015;
-const building=rect([790,-1985,860,-1915]),roof=6.4;
-const lotOutline=F([[625,-2010],[890,-2010],[890,-1882],[790,-1882],[790,-1935],[625,-1935]].map(point));
-// The southern link meets Costco's existing north parking edge exactly. The
-// unpaved southwest corner retains its established fan palm and open lawn.
-const connection=rect([635,-1935,675,-1870]);
-const apron=rect([785,-1990,865,-1910]);
+const building=rect([-1370,-2352,-1300,-2282]),roof=6.4;
+const lot=rect([-1389,-2355,-1298,-2276]),lotOutline=outline(lot);
+const connection=rect([-1389,-2276,-1371,-2271]);
+const apron=rect([-1375,-2354,-1298,-2277]);
+export const costcoOverflow=F({
+ outline:F([[625,-2010],[867,-2010],[867,-1935],[625,-1935]].map(point)),
+ connection:rect([635,-1935,675,-1870]),
+ parking:rect([642,-2000,769,-1981]),spaces:12
+});
 const solids=[];
 const solid=(id,bounds,bottom,top,kind)=>{
  const s=F({id:'twenty-video-'+id,bounds:rect(bounds),bottom,top,kind});solids.push(s);return s;
@@ -19,8 +22,8 @@ solid('closed-shell',building,-.03,roof,'building');
 const [w,n,e,s]=building,t=.22/M;
 for(const [i,b] of [[w,n,e,n+t],[w,s-t,e,s],[w,n,w+t,s],[e-t,n,e,s]].entries())
  solid('parapet-'+i,b,roof-.03,roof+.24,'parapet');
-const canopy=solid('entry-canopy',[783.5,-1956.5,790,-1943.5],3.12,3.32,'canopy');
-const hvac=solid('roof-unit',[835,-1976,847,-1967],roof,7.5,'hvac');
+const canopy=solid('entry-canopy',[w-6.5,n+28.5,w,n+41.5],3.12,3.32,'canopy');
+const hvac=solid('roof-unit',[w+45,n+9,w+57,n+18],roof,7.5,'hvac');
 const signWidth=14.35,signHeight=2.018,signBottom=4.18,signDepth=.18;
 const signs=F([
  {side:'west',p:[w-.10/M,(n+s)/2],normal:[-1,0],yaw:-Math.PI/2},
@@ -32,16 +35,15 @@ const signs=F([
  const backing=solid('sign-'+sign.side,[sign.p[0]-dx,sign.p[1]-dz,sign.p[0]+dx,sign.p[1]+dz],signBottom,signBottom+signHeight,'sign');
  return F({...sign,p:point(sign.p),normal:point(sign.normal),width:signWidth,height:signHeight,bottom:signBottom,depth:signDepth,bounds:backing.bounds,text:'20 / 20 Video'});
 }));
-const visitorStop=F({id:'twenty-video',name:'20 / 20 Video',directoryName:'20 / 20 Video · North of Costco',
- p:point([725,-1950]),target:point([790,-1950]),height:0,level:0,pitch:.105,fov:72,
- outdoor:true,regional:true,shared:true,description:'The four-sided video rental shop just north of Costco.'});
+const visitorStop=F({id:'twenty-video',name:'20 / 20 Video',directoryName:'20 / 20 Video · Balboa and Victory',
+ p:point([-1438,-2287]),target:point([w,n+35]),height:0,level:0,pitch:.071,fov:58,
+ outdoor:true,regional:true,shared:true,description:'The four-sided video rental shop on the northeast corner of Victory and Balboa.'});
 export const twentyVideo=F({id:visitorStop.id,name:visitorStop.name,building,buildingOutline:outline(building),outline:outline(building),
- bounds:rect([625,-2010,890,-1870]),lot:rect([625,-2010,890,-1882]),lotOutline,connection,apron,
- roof,roofTop:7.5,closed:true,front:point([-1,0]),entrance:point([790,-1950]),
- signs,solids:F(solids),canopy,hvac,visitorStop,discoveryPoint:point([781,-1950]),
- walkRoute:F([[655,-1845],[655,-1950],[780,-1950]].map(point)),
- driveRoute:F([[655,-1845],[655,-1950],[750,-1950]].map(point)),
- parking:F({bounds:rect([642,-2000,769,-1981]),spaces:12}),
+ bounds:rect([lot[0],lot[1],lot[2],connection[3]]),lot,lotOutline,connection,apron,
+ roof,roofTop:7.5,closed:true,front:point([-1,0]),entrance:point([w,n+35]),
+ signs,solids:F(solids),canopy,hvac,visitorStop,discoveryPoint:point([w-9,n+35]),
+ walkRoute:F([[-1382,-2273],[-1382,-2317],[-1373,-2317]].map(point)),
+ driveRoute:F([[-1383,-2274],[-1383,-2317],[-1383,-2338]].map(point)),
 });
 
 function inPolygon(x,z,poly){let hit=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){

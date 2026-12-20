@@ -1,5 +1,6 @@
 import {createMallSightlines} from './mall-sightlines.mjs';
 import {buildValley} from './valley-streetscape.mjs';
+import {addVanNuysGroceries} from './gelsons-market.mjs';
 import {paintCanvas} from './mobile-graphics.mjs';
 import {buildFilmShopping} from './film-shopping.mjs';
 import {buildFilmReflections} from './film-reflections.mjs';
@@ -1126,6 +1127,7 @@ export function buildMall(worldScene) {
  filmKit.finishBuild(emit,{shared:scene,brick:earlyGroup,photo:photoGroup});
  emit(shared,scene);emit(original,earlyGroup);emit(renovated,photoGroup);
  emit(exteriorBatches,surroundings);emit(modernExteriorBatches,modernExterior);
+ const updateGroceries=addVanNuysGroceries(surroundings,at);
  emit(hayvenhurstBatches,hayvenhurstGroup);
  emit(mailboxBatches,mailboxGroup);
  emit(roadBatches,freewayGroup);emit(openBatches,openRoad);emit(closedBatches,closedRoad);
@@ -1179,6 +1181,7 @@ export function buildMall(worldScene) {
   setChristmas,setSnow,setBotScan,windowBooth,setModern,setHayvenhurstRevealed,
   updateValley(camera,visible=true,openWalls=false){
    valley.update(camera,visible);
+   updateGroceries(camera,visible);
    distantNeighborhood.group.visible=visible;
    exteriorDetails.updatePalms(camera,visible);
    return updateIndoorDetails(camera,openWalls||!visible);

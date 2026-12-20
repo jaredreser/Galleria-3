@@ -151,7 +151,7 @@ for(const {p,zone,gelsons} of candidates){
  const oak=p[0]===-1430&&p[1]>venturaCenterZ(p[0]);
  // Frame the entrances and roof signs at Encino Place, Baxter Music and
  // the Valley Inn. Use the original seeds for height and variation.
- let site=oak?encinoOakPoint(-18,12.365093292655265):p;
+ let site=oak?encinoOakPoint(-19.5,12.33):p;
  if(zone==='ventura'){
   const shift=p[1]<venturaCenterZ(p[0])?(p[0]===754?-27:p[0]===715?-10:p[0]===-728?-8:0):
    p[0]===-221?24:p[0]===-182?9:0;

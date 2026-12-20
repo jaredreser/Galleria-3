@@ -4,7 +4,7 @@ import {paintCanvas} from './mobile-graphics.mjs';
 // A single small texture holds the original shop signs, street blades and
 // stylized glazing. All lettering is painted locally, including on mobile.
 export function createValleyArt(){
- const tw=2048,th=1536,w=256,h=64,cache=new Map(),tiles=[],rows=[];
+ const tw=2048,th=2048,w=256,h=64,cache=new Map(),tiles=[],rows=[];
  let cells=0;
  function tile(key,draw,width=w){
   if(cache.has(key))return cache.get(key);

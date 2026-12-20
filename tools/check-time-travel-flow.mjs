@@ -42,6 +42,7 @@ import {venturaCenterZ,hayvenhurstRoad} from '../dist/road-grid.mjs';
 import {valleyTributes} from '../dist/valley-tributes.mjs';
 import {insideTowerRecords} from '../dist/tower-records-plan.mjs';
 import {gelsonsMarket,gelsonsInside} from '../dist/gelsons-market-plan.mjs';
+import {vanNuysMarket,insideVanNuysMarket} from '../dist/van-nuys-market-plan.mjs';
 import {montanaBank,montanaBankInside} from '../dist/montana-bank-plan.mjs';
 import {executiveParking,executiveParkingStops} from '../dist/executive-parking-plan.mjs';
 import {neighborhoodStop,neighborhoodRetailStores,neighborhoodRetailStops} from '../dist/neighborhood-infill-plan.mjs';
@@ -216,7 +217,7 @@ function harness(){
  const window=element('window');window.matchMedia=()=>({matches:false});window.self=window.top=window;
  const document=element('document');document.createElement=()=>element();document.hidden=false;document.activeElement=canvas;
  const location=new URL('https://example.test/');
- const ctx={inCut,tunnelCeiling,valleyLocation,valleyArea,...travel,...arrivals,...plan,...driving,...nature,...modern,...tower,...district,...castleArcade,...castleGrounds,...hayvenhurstReveal,T,deloreanHome,deloreanStop,archiveViews,isOnMallRoof,insideTowerRecords,insideAnimationStudio,gelsonsMarket,gelsonsInside,montanaBank,montanaBankInside,executiveParking,executiveParkingStops,neighborhoodStop,vanNuysAirport,airportStops,airwolfHome,airwolfStop,cartoonVehicleStops,insideCornerOffice,roofServiceLanding,
+ const ctx={inCut,tunnelCeiling,valleyLocation,valleyArea,...travel,...arrivals,...plan,...driving,...nature,...modern,...tower,...district,...castleArcade,...castleGrounds,...hayvenhurstReveal,T,deloreanHome,deloreanStop,archiveViews,isOnMallRoof,insideTowerRecords,insideAnimationStudio,gelsonsMarket,gelsonsInside,vanNuysMarket,insideVanNuysMarket,montanaBank,montanaBankInside,executiveParking,executiveParkingStops,neighborhoodStop,vanNuysAirport,airportStops,airwolfHome,airwolfStop,cartoonVehicleStops,insideCornerOffice,roofServiceLanding,
   movieStops,movieById,filmObstacle,publicPhones,christmasCourt,holidayObstacle,modernChristmasCourt,modernNorthernCourt,modernChristmasDisplay,modernHolidayObstacle,houseOfBilliards,insideHouseOfBilliards,blockbusterVideo,insideBlockbusterVideo,protectorStop,nearProtector,camarilloExit,freewayDeck,freewayPassageCeiling,
   imperialRooftop,imperialRooftopHeight,imperialRooftopStop,imperialGloveStop,
   retailLandmarks:[...northRetailSites,...neighborhoodRetailStores],northRetailCeiling,onParkingDrive,onSepulvedaParking,

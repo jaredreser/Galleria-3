@@ -295,11 +295,12 @@ function savings(k,{w,d,h}){
  }
  for(const x of [-49,-19,49])k.block(x,v-4,0,1.53,6,h,cream);
  door(k,-33,v-7.81,18,3.15);
- k.wall(-25,v+.67,h-.96,61,.86,k.art.sign('HOME SAVINGS','#e9e2d5','#584436','serif'));
+ k.block(-32,v+1.22,h-1.21,43,1.69,1.11,plaster);
+ k.label(-32,v+2.17,h-1.19,41,1.06,k.art.sign('HOME SAVINGS','#f6f0da','#493129','serif'));
  k.slab(-33,v+17,33,49,0xc8c1b0,.033);
- for(const x of [-58,5,55]){
-  k.block(x,v+5,0,25,8,.57,stone);hedge(k,x,v+5,24,7,1.05);
-  shadeTree(k,x,v+7,7.9,2,10.72);
+ for(const x of [-63,56]){
+  k.block(x,v+5,0,21,8,.57,stone);hedge(k,x,v+5,20,7,1.05);
+  shadeTree(k,x,v+7,7.9,2,7.66);
  }
 }
 function recreation(k,{w,d,h}){

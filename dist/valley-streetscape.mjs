@@ -14,7 +14,7 @@ export function buildValley(parent,world){
  const {at,finish}=createValleyMesh(parent,world);
  for(const o of valleyLots){
   const draw=o.name?buildLandmark:buildBlock;
-  draw(at(o.x,o.z,o.face),o);
+  draw(at(o.x,o.z,o.face,o.yaw,o.scale),o);
  }
  buildGardens(at);
  buildStreets(at);

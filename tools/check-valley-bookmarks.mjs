@@ -31,6 +31,11 @@ assert.equal(new Set(ids(places)).size,prior.length+additions.size);
 // In addition to the imported bookmarks, preserve the first Galleria 3
 // release (b871de4). Compare sorted IDs so stops may move and change names.
 const expanded=new Set([
+ 'johnny-rockets','balboa-bank','encino-76','printing-house','david-park',
+ 'continental-coin','sepulveda-recreation','mobil-burbank','juanitos','seven-victory','del-taco','mcdonalds-victory',
+ 'mobil-victory','victory-76','in-n-out-balboa','balboa-cvs','mcdonalds-sherman','mobil-balboa',
+ 'dennys','food-4-less','mobil-flyaway','seven-sherman','toys-r-us','kimberly-woods',
+ '99-cents','country-general-store','kfc','mobil-van-nuys','keyes-european','burger-king','best-buy','gelsons-van-nuys',
  'comic-kid','family-fun-arcade',
  'ventura-van-nuys','sherman-theatre','la-frite','mels-drive-in','hamburger-hamlet','sherman-oaks-newsstand','in-n-out',
  'casa-vega','sherman-oaks-plaza','reseda-theater','pacific-telephone','irelands-32','st-mary',

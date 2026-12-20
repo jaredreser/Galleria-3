@@ -76,7 +76,8 @@ export function createValleyMesh(parent,world){
   const c=new T.Color(tint),a=[c.r,c.g,c.b].map(n=>Math.round(n*255));
   colors.set(tint,a);return a;
  }
- function at(x,z,face='S',yaw=0){
+ function at(x,z,face='S',yaw=0,scale=1){
+  const unit=M*scale;
   const [wx,wz]=world([x,z]),[c,s]=yaw?[Math.cos(yaw),Math.sin(yaw)]:side[face],batches={};
   let detail=false,era='all',lit=false,shade=false,moving='',b;
   function layer(){
@@ -97,7 +98,7 @@ export function createValleyMesh(parent,world){
    moving=part;layer();draw();moving='';layer();
   }
   function vertex([u,y,v],rgb,a,bv){
-   b.vertex(wx+M*(c*u+s*v),y,wz+M*(-s*u+c*v),rgb,a,bv);
+   b.vertex(wx+unit*(c*u+s*v),y,wz+unit*(-s*u+c*v),rgb,a,bv);
   }
   function quad(a,d,e,f,tint=white,uv=art.blank,snow=false){
    const i=b.face(!!f),rgb=paint(tint);
