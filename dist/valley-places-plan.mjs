@@ -7,6 +7,7 @@ import {parkFloor,velodrome,recreationCenter} from './valley-recreation-plan.mjs
 // collision all follow the same plan, including after an era change.
 // Placement and architectural sources are in tools/reference/valley.
 import {addValleyFootprint} from './valley-additions-plan.mjs';
+import {burgerLot,burgerFootprint} from './in-n-out-plan.mjs';
 import {valleyBlocks} from './valley-blocks.mjs';
 const sides={S:[1,0],E:[0,1],N:[-1,0],W:[0,-1]};
 export function valleyPoint({x,z,face='S'},u,v){
@@ -20,7 +21,7 @@ export function valleyRect(site,u,v,w,d){
 function site(id,name,kind,x,z,face,w,d,h,apron,extra={}){
  const o={id,name,kind,x,z,face,w,d,h,apron,...extra};
  o.bounds=valleyRect(o,0,0,w,d);
- o.lot=valleyRect(o,0,apron/2,w+(o.pad??6)*2,d+apron);
+ o.lot=o.yard?valleyRect(o,...o.yard):valleyRect(o,0,apron/2,w+(o.pad??6)*2,d+apron);
  return o;
 }
 const streetLevel=p=>onBoulevard(...p)?-.11:0;
@@ -70,7 +71,8 @@ export const valleyLandmarks=[
  site('sherman-oaks-hospital','Sherman Oaks Hospital','hospital',919,-1094,'E',159,147,17.6,53),
  site('sherman-oaks-park','Van Nuys Sherman Oaks Park','park',recreationCenter.x,recreationCenter.z,'S',201,596,0,0),
  site('lamplighter','Lamplighter Coffee Shop','diner',969,-914,'E',74,80,4.3,38),
- site('sherman-oaks-cinema','Sherman Oaks Cinema I & II','cinema',1697,299,'W',134,137,8.2,35),
+ // East curb from north to south. The theatre at 4500 stays above #4444.
+ site('sherman-oaks-cinema','Sherman Oaks Cinema I & II','cinema',1697,162,'W',134,137,8.2,35),
  site('sunkist','Sunkist Headquarters','sunkist',1848,-160,'N',169,98,14.1,24),
  site('sepulveda-garden','Sepulveda Garden Center','plots',-1241,-521,'W',242,248,0,0),
  site('encino-little-league','Encino Little League','diamond',-966,-552,'W',183,133,0,0),
@@ -120,7 +122,8 @@ export const valleyLandmarks=[
  site('corbin-bowl','Corbin Bowl','bowl',-1585,650,'E',102,96,6.28,34),
  site('encino-place','Encino Place','carousel',-720,288,'S',142,78,10.4,16),
  site('valley-inn','The Valley Inn','inn',-222,645,'N',104,64,4.1,22),
- site('baxter-northup','Baxter Northup Music Co.','music',751,457,'S',56,98,6.62,9,{pad:4})
+ site('baxter-northup','Baxter Northup Music Co.','music',751,457,'S',56,98,6.62,9,{pad:4}),
+ site('in-n-out','In-N-Out Burger','in-n-out',1655,309,'W',64,82,6.72,0,{yard:burgerLot})
 ];
 // Keep the passage, roof and visual canopy together when moving the wash.
 // Horizontal values are relative to the storefront. Heights are in metres.
@@ -150,7 +153,7 @@ const views=[
  ['van-nuys-city-hall',[1058,-2027],.225,65],['law-dogs',[1097,-2060]],
  ['pollard-chevrolet',[1076,-1835]],['bills-burgers',[1054,-1809]],['iceland',[1120,-1483],.08,60,[1233,-1364]],
  ['van-nuys-wash',[1065,-1523]],['sherman-oaks-hospital',[1077,-1138],.15,66],
- ['sherman-oaks-park',[1197,-952],.018,61,[1204,-1091]],['lamplighter',[1071,-864]],['sherman-oaks-cinema',[1559,219],.064],
+ ['sherman-oaks-park',[1197,-952],.018,61,[1204,-1091]],['lamplighter',[1071,-864]],['sherman-oaks-cinema',[1559,82],.064],
  ['sherman-theatre',[942,563],.084,55,[909,651]],['la-frite',[1022,619],.069,58,[1066,529]],
  ['mels-drive-in',[1039,580],.081,62,[1093,664]],['hamburger-hamlet',[1566,442],.127,61,[1514,363]],
  ['sherman-oaks-newsstand',[1584,645],.085,66,[1504,707]],
@@ -176,7 +179,8 @@ const views=[
  ['corbin-bowl',[-1427,596],.148,54,[-1547,646]],
  ['encino-place',[-720,375],.168,68,[-721,306]],
  ['valley-inn',[-234,515],.097,58,[-221,612]],
- ['baxter-northup',[793,580],.095,43,[751,503]]
+ ['baxter-northup',[793,580],.095,43,[751,503]],
+ ['in-n-out',[1556,332],.091,51,[1611,309]]
 ];
 export const valleyStops=[
  makeStop('ventura-van-nuys','Ventura & Van Nuys',[vanNuysVenturaX-59,venturaCenterZ(vanNuysVenturaX)-.06*59+27],[1627,579],.094,68),
@@ -214,6 +218,7 @@ function occupy(bounds,h,id,disc=false,bottom=0,profile){
 for(const o of valleyLots){
  const rect=(u,v,w,d,h,disc=false,bottom=0,profile)=>occupy(valleyRect(o,u,v,w,d),h,o.id,disc,bottom,profile);
  const z=o.d/2;
+ if(o.kind==='in-n-out'){burgerFootprint(o,rect);continue}
  if(addValleyFootprint(o,rect))continue;
  if(o.id==='birmingham-high'){
   // The Victory entrance has a gatehouse, two shorter wings and a

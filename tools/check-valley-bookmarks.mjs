@@ -31,7 +31,7 @@ assert.equal(new Set(ids(places)).size,prior.length+additions.size);
 // In addition to the imported bookmarks, preserve the first Galleria 3
 // release (b871de4). Compare sorted IDs so stops may move and change names.
 const expanded=new Set([
- 'ventura-van-nuys','sherman-theatre','la-frite','mels-drive-in','hamburger-hamlet','sherman-oaks-newsstand',
+ 'ventura-van-nuys','sherman-theatre','la-frite','mels-drive-in','hamburger-hamlet','sherman-oaks-newsstand','in-n-out',
  'casa-vega','sherman-oaks-plaza','reseda-theater','pacific-telephone','irelands-32','st-mary',
  'valley-beth-shalom','sunkist','sepulveda-garden','encino-little-league','home-savings','balboa-sports',
  'hearts-coffee','aero-squadron','van-nuys-brewery','sound-city','galpin-ford','van-nuys-assembly',

@@ -30,7 +30,11 @@ const palette=[ink,'#a63823','#66446a','#177046','#165a74','#96510b','#354a8a'];
 const groups=[[1,4,6],[5,2,3]];
 // The tour runs clockwise. Its numbered pictures refer to the printed map,
 // so they remain useful when a paper copy is folded to the reverse side.
-const sorted=groups.flat().flatMap(region=>entries.filter(e=>e.region===region));
+// Keep the printed numbers from the first 90-stop film. File new stops
+// with their neighbours in the index, with numbers in order of addition.
+const original=entries.slice(0,90);
+const sorted=[...groups.flat().flatMap(region=>original.filter(e=>e.region===region)),...entries.slice(90)];
+const numbers=new Map(sorted.map((o,i)=>[o.key,i+1]));
 const tour=[
  ['galleria','Start on Ventura at Sepulveda. Head west.'],
  ['los-encinos','Find the park entrance just before Balboa.'],
@@ -45,34 +49,36 @@ const tour=[
  ['sherman-oaks-newsstand','Turn right at the newsstand and head west.'],
  ['la-reina-theatre','Pass the marquee on the way to the Galleria.']
 ];
-// Fifteen close-ups, grouped by approach. These use the same eye-level
+// Sixteen close-ups, grouped by approach. These use the same eye-level
 // cameras, place IDs, numbering and links as the original driving loop.
+// Aim the crop a little higher for signs and towers above roof level.
 const landmarks=[
- ['hearts-coffee','Look for the red heart on Balboa.','Find the stone wall under the awning.'],
- ['aero-squadron','Take Hayvenhurst to the runway.','Find the little red biplane on the lawn.'],
- ['van-nuys-brewery','Look north from Beeps.','The tanks are behind the red sign.'],
- ['sound-city','Head north on Sepulveda.','Drive under the recording studio sign.'],
- ['galpin-ford','Cross Sepulveda from Sound City.','Look for the Horseless Carriage.'],
- ['van-nuys-assembly','Go north on Van Nuys Boulevard.','The 2000s bring The Plant cinemas.'],
- ['wagon','Head south past Sherman Way.','Spot the hat beside the arched roof.'],
- ['van-nuys-library','Follow Victory west from City Hall.','Walk under the tall concrete fins.'],
- ['valley-plaza','Drive east on Victory.','Look up for the 1984 mural.'],
- ['great-wall','Walk behind the college gym.','Follow six scenes of California history.'],
- ['circus-liquor','Take Burbank east past Iceland.','Come back at night to see the clown.'],
- ['baxter-northup','Find the MUSIC CO. sign on Ventura.','Walk in and look right for the guitars.'],
- ['valley-inn','Look west of the 405 on Ventura.','The entrance has a red canopy.'],
- ['encino-place','Enter by Marshalls and IHOP.','Watch the horses under the lights.'],
- ['corbin-bowl','Head south on Balboa at Ventura.','Four round signs spell out BOWL.']
+ ['hearts-coffee','Look for the red heart above Balboa.',.2],
+ ['aero-squadron','Find the biplane on the lawn by the airport.'],
+ ['van-nuys-brewery','Look north from Beeps for the sign and tanks.'],
+ ['sound-city','Drive under the studio sign on Sepulveda.'],
+ ['galpin-ford','Find the Horseless Carriage opposite Sound City.',0],
+ ['van-nuys-assembly','Return in the 2000s to see The Plant cinemas.'],
+ ['wagon','Spot the hat and arched roof near Sherman Way.'],
+ ['van-nuys-library','Walk under the concrete fins west of City Hall.'],
+ ['valley-plaza','Look up for the 1984 mural on Victory.',.08],
+ ['great-wall','Follow six scenes of history behind the gym.'],
+ ['circus-liquor','Head east past Iceland to see the neon clown.'],
+ ['in-n-out','Enter by the yellow arrow across from the Hamlet.'],
+ ['baxter-northup','Walk in and turn right to see the guitars.'],
+ ['valley-inn','Look west of the 405 for the red canopy.'],
+ ['encino-place','Watch the carousel under the lights by IHOP.'],
+ ['corbin-bowl','Find four round signs spelling BOWL on Balboa.']
 ];
 async function loadTour(stops){
  assert.equal(new Set(stops.map(([key])=>key)).size,stops.length);
- return Promise.all(stops.map(async([key,direction,tip])=>{
-  const number=sorted.findIndex(o=>o.key===key)+1;
+ return Promise.all(stops.map(async([key,direction,focus=.5])=>{
+  const number=numbers.get(key);
   assert(number,'Unlisted tour stop '+key);
   const place=sorted[number-1],path=valleyStillPath(place.id,'brick','day');
   const image=await loadImage(readFileSync(new URL('../dist/'+path,import.meta.url)));
   assert.equal(image.width/image.height,5/3);
-  return {place,direction,tip,image,number};
+  return {place,direction,focus,image,number};
  }));
 }
 const names={
@@ -170,19 +176,19 @@ function draw(g,pdf,pictures,detail=false){
  label((pictures?pictures.length:entries.length)+' STOPS    •    LOS ANGELES, CA',1666,70,'bold 18px Arial',paper,'right');
  horizon(g);
  if(pictures){
-  const columns=detail?5:4,stride=1660/columns;
-  assert.equal(pictures.length,columns*3);
-  for(const [index,{place,number,image,direction,tip}] of pictures.entries()){
-   const x=30+stride*(index%columns),y=135+300*Math.floor(index/columns),w=stride-20,h=detail?187:226;
+  const columns=4,stride=1660/columns,rows=detail?4:3;
+  assert.equal(pictures.length,columns*rows);
+  for(const [index,{place,number,image,direction,focus}] of pictures.entries()){
+   const x=30+stride*(index%columns),y=135+900/rows*Math.floor(index/columns),w=stride-20,h=detail?173:226;
    const c=palette[place.region];
    const ch=image.width*h/w;
-   g.drawImage(image,0,(image.height-ch)/2,image.width,ch,x,y,w,h);
+   g.drawImage(image,0,(image.height-ch)*focus,image.width,ch,x,y,w,h);
    rect(x,y+h,w,3,c);
-   badge(x+12,y+h+21,number,c);
-   label(names[place.key]??place.name,x+33,y+h+21,detail?'bold 18px Arial':'bold 21px Arial',ink,'left',w-33);
-   label(direction,x,y+h+45,detail?'16.5px Arial':'17.5px Arial',ink,'left',w);
-   if(tip)label(tip,x,y+h+66,'16.5px Arial',ink,'left',w);
-   link(x,y,w,h+(tip?79:56),place.id);
+   const titleY=y+h+(detail?17:21);
+   badge(x+12,titleY,number,c);
+   label(names[place.key]??place.name,x+33,titleY,detail?'bold 18px Arial':'bold 21px Arial',ink,'left',w-33);
+   label(direction,x,titleY+(detail?20:24),detail?'16.5px Arial':'17.5px Arial',ink,'left',w);
+   link(x,y,w,h+(detail?47:56),place.id);
   }
   line(30,1036,1670,1036,1.4,'#b7ac8a');
   label(origin?'Select a picture to visit. Numbers match the street guide.':'Read left to right. Numbers match the street guide.',30,1059,'bold 17px Arial',ink);
@@ -212,7 +218,7 @@ function draw(g,pdf,pictures,detail=false){
  g.beginPath();g.arc(nx,ny,32,0,Math.PI*2);g.fillStyle=paper;g.fill();g.lineWidth=1.1;g.strokeStyle=ink;g.stroke();
  g.beginPath();g.moveTo(nx,ny-10);g.lineTo(nx-11,ny+18);g.lineTo(nx,ny+12);g.lineTo(nx+11,ny+18);g.closePath();g.fillStyle=ink;g.fill();
  label('N',nx,ny-18,'bold 15px Arial',ink,'center');
- // Both the list and the numbered circles use the same regional ordering.
+ // Both the list and the numbered circles use the same stop numbers.
  const pins=[];
  for(const [column,sections] of groups.entries()){
   const x=862+column*415,w=390;
@@ -227,8 +233,9 @@ function draw(g,pdf,pictures,detail=false){
     const {key,id,point,name}=item;
     const [a,b]=frame.project(point),[dx,dy]=offsets[key]??[0,0];
     const u=mx+a+dx,v=my+b+dy;
-    const i=pins.push({u,v,a:mx+a,b:my+b,id,c,leader:Math.hypot(dx,dy)>12});
-    const row=17;
+    const i=numbers.get(key);
+    pins.push({u,v,a:mx+a,b:my+b,id,c,i,leader:Math.hypot(dx,dy)>12});
+    const row=column===0?16.63:17;
     if(j%2===0)rect(x,y,w,row,'#f7efd9');
     badge(x+17,y+row/2,i,c);
     label(names[key]??name,x+38,y+row/2,'15.3px Arial',ink,'left',w-41);
@@ -239,15 +246,15 @@ function draw(g,pdf,pictures,detail=false){
   }
   assert.ok(y<1046,'Directory runs into footer');
  }
- assert.deepEqual(pins.map(p=>p.id),sorted.map(p=>p.id));
+ assert.deepEqual(pins.map(p=>p.i).sort((a,b)=>a-b),entries.map((_,i)=>i+1));
  assert.equal(new Set(pins.map(p=>p.id)).size,pins.length);
  for(const {u,v,a,b,c,leader} of pins)if(leader){
   line(u,v,a,b,4,paper);line(u,v,a,b,1.85,c);
   g.fillStyle=c;g.beginPath();g.arc(a,b,2.4,0,2*Math.PI);g.fill();
  }
- for(const [index,{u,v,c,id}] of pins.entries()){
+ for(const [index,{u,v,c,id,i}] of pins.entries()){
   for(const p of pins.slice(0,index))assert.ok(Math.hypot(u-p.u,v-p.v)>25,'Pin overlap '+id+' & '+p.id);
-  badge(u,v,index+1,c,true);link(u-12,v-12,24,24,id);
+  badge(u,v,i,c,true);link(u-12,v-12,24,24,id);
  }
  line(862,1036,1667,1036,1.4,'#b7ac8a');
  label(origin?'Select a name or number to visit in the 1980s.':'Find these stops in Maps → Valley.',862,1059,'bold 17px Arial',ink);

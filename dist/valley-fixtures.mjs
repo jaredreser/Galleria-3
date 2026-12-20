@@ -6,9 +6,12 @@ export function palm(k,x,z,h=12,seed=0,lean=Math.sin(seed+x)*2.1){
  const ax=x+lean;
  k.bar([x,0,z],[ax,h-.1,z],.38,0x826242);
  k.shadow(x+.5,z,10,11);k.shadow(ax+1,z-h*.34,23,20);
+ k.trim(()=>k.drum(x,z,.01,1.32,1.32,1.2,0x82664c,6,.49,false));
+ palmCrown(k,ax,z,h,seed);
+}
+export function palmCrown(k,ax,z,h,seed){
  k.drum(ax,z,h-1.52,1.46,1.46,1.49,0x694a32,5,1.74,false);
  k.trim(()=>{
-  k.drum(x,z,.01,1.32,1.32,1.2,0x82664c,6,.49,false);
   for(let j=0;j<8;j++){
    const a=j*2.4+seed,c=Math.cos(a),s=Math.sin(a);
    k.quad([ax+2*c+s,h,z+2*s-c],[ax+2*c-s,h,z+2*s+c],

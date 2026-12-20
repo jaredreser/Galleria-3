@@ -35,6 +35,20 @@ The [street grid](SOURCES.md) and the [existing landmarks](compact.md) set the s
 
 The building at 15115 Ventura changed from Bekins to McGee’s in 1986 according to [SurveyLA, p. 118][storage]. The established McGee’s bookmark and model cover this property across the developed eras.
 
+## 4444 Van Nuys
+
+Los Angeles lists [In-N-Out Burger #85][store85] at **4444 Van Nuys Boulevard**, with a location start date of July 1, 1993. [Hamburger Hamlet][hamlet4419] was at 4419, across the boulevard and a little south. [Sherman Oaks Cinema I & II][cinema4500] was farther north at 4500. The game preserves that order. The 1980s drive also includes In-N-Out so visitors can find it on their first trip.
+
+[Exterior photos][inofacade] show the raised stucco entrances, stepped trim, narrow red wall band and awnings with a palm border. The [front view][ino4444] places 4444 under the large arrow. The [street view][inopalms] and [corner view][inocorner] show the palms, dining windows, patio and low roadside sign. The counter, booth layout and drive-through bends are interpretations sized for walking and steering in the game. All geometry and lettering are drawn locally.
+
+[store85]: https://data.lacity.org/resource/r4uk-afju.json?%24select=business_name,street_address,location_start_date,dba_name&%24where=street_address%3D%274444%20VAN%20NUYS%20BLVD%27
+[hamlet4419]: https://data.lacity.org/resource/r4uk-afju.json?%24select=business_name,street_address,location_start_date&%24where=street_address%3D%274419%20VAN%20NUYS%20BLVD%27%20AND%20business_name%3D%27HAMBURGER%20HAMLET%20RESTAURANTS%20INC%27
+[cinema4500]: https://losangelestheatres.blogspot.com/2020/01/sherman-oaks-2.html
+[inofacade]: https://www.restaurantji.com/ca/sherman-oaks/in-n-out-/photos/
+[ino4444]: https://s7.localdatacdn.com/ca/sherman-oaks/701848/original/c1rsRFTjWz.jpg
+[inopalms]: https://s8.localdatacdn.com/ca/sherman-oaks/701848/original/2Am8Ls932s.jpg
+[inocorner]: https://s9.localdatacdn.com/ca/sherman-oaks/701848/original/BUdEVztEtP.jpg
+
 [hearts]: https://planning.lacity.gov/odocument/6e6481c1-aec7-48d1-956f-ba42960bc829/Reseda_West_Van_Nuys_Individual_Resources.pdf#page=16
 [aero]: https://planning.lacity.gov/odocument/6e6481c1-aec7-48d1-956f-ba42960bc829/Reseda_West_Van_Nuys_Individual_Resources.pdf#page=12
 [studio]: https://planning.lacity.gov/odocument/6e6481c1-aec7-48d1-956f-ba42960bc829/Reseda_West_Van_Nuys_Individual_Resources.pdf#page=5

@@ -116,7 +116,7 @@ for(const era of ['brick','photo','modern']){
  assert.equal(valleyArea(-720,288),'Encino');
  assert.equal(valleyLocation(-720,423,0,era),'Encino Place');
  assert.equal(valleyLocation(-720,490,0,era),'Ventura Boulevard');
- assert.equal(new Set(entries.map(o=>o.key)).size,90);
+ assert.equal(new Set(entries.map(o=>o.key)).size,91);
  for(const id of [...additions,'wagon']){
   const matches=entries.filter(o=>o.key===id);
   assert.equal(matches.length,1,id);
@@ -153,8 +153,18 @@ for(const era of ['brick','photo','modern']){
   ['valley-inn',8,14],['valley-inn',0,40],['baxter-northup',-1,38],['baxter-northup',20,52],
   ['van-nuys-assembly',0,74],['van-nuys-assembly',-91,-57],['wagon',15,8],
   ['van-nuys-brewery',46,59],['van-nuys-brewery',24,70],['van-nuys-brewery',-55,-67],['van-nuys-library',8,42],
-  ['galpin-ford',-20,67],['circus-liquor',-40,45],['encino-place',0,135]
+  ['galpin-ford',-20,67],['circus-liquor',-40,45],['encino-place',0,135],
+  ['in-n-out',0,11],['in-n-out',0,45],['in-n-out',36,11],['in-n-out',-12,-26]
  ])atRoof(id,u,v,modern);
+ // Check the rendered openings as well as the walking height probes.
+ const walls=street.children.filter(m=>m.visible&&m.material.name==='Valley architecture');
+ for(const offset of [-3,0,3])for(const y of [.31,1.64,2.05]){
+  for(const [from,to] of [[[offset,55],[offset,23]],[[53,11+offset],[17,11+offset]]]){
+   const a=point(pt('in-n-out',...from),y),d=point(pt('in-n-out',...to),y).sub(a);
+   const length=d.length(),ray=new T.Raycaster(a,d.normalize(),0,length);
+   assert.equal(ray.intersectObjects(walls).length,0,'Blocked restaurant entrance '+from);
+  }
+ }
  const truck=fleetHomes.find(v=>v.body?.height===3.9&&v.body.halfLength>=6.5);
  assert(truck);
  for(const home of [fleetHomes[0],truck])for(const dir of [-1,1]){

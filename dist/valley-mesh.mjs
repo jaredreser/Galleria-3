@@ -149,6 +149,12 @@ export function createValleyMesh(parent,world){
    const dv=(turn?-Math.sin(turn+dir*Math.PI/2):[0,-1,0,1][dir])*w/2;
    quad([x-du,y,z-dv],[x+du,y,z+dv],[x+du,y+h,z+dv],[x-du,y+h,z-dv],color,uv);
   }
+  // The transparent batch already contains a neutral 40% tint. Sample
+  // its centre for clear windows with a real view into the room.
+  function tintedPane(x,z,y,w,h,dir){
+   const [a,b,c,d]=art.shade,u=(a+c)/2,v=(b+d)/2;
+   shade=true;layer();wall(x,z,y,w,h,[u,v,u,v],dir);shade=false;layer();
+  }
   function label(...args){lit=true;layer();wall(...args);lit=false;layer()}
   // A strip of bulbs can also face down, under a ceiling.
   function lightPanel(a,d,e,f,uv){
@@ -201,7 +207,7 @@ export function createValleyMesh(parent,world){
    function pt(p,i,j){return [p[0]+r*(i*u+j*v*y/len)/M,p[1]+r*j*flat/len,p[2]+r*(i*v-j*u*y/len)/M]}
    for(const [i,j] of [[1,1],[1,-1],[-1,-1],[-1,1]])quad(pt(a,i,j),pt(a,j,-i),pt(d,j,-i),pt(d,i,j),color);
   }
-  return {art,trim,period,turntable,quad,canopy,slab,shadow,wall,label,lightPanel,block,disk,drum,hip,bar};
+  return {art,trim,period,turntable,quad,canopy,slab,shadow,wall,tintedPane,label,lightPanel,block,disk,drum,hip,bar};
  }
  function finish(){
   const {map,tileCount,restore}=art.finish();

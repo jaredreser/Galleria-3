@@ -51,7 +51,7 @@ const byEra=new Map([
  ["sherman-theatre","photo","photo"],
  ["la-frite","",""],
  ["mels-drive-in","photo","modern"],
- ["hamburger-hamlet","",""],
+ ["hamburger-hamlet","photo","modern"],
  ["sherman-oaks-newsstand","photo","modern"],
  ["casa-de-cadillac","photo","modern"],
  ["monarch-stadium","photo","modern"],
@@ -90,7 +90,8 @@ const byEra=new Map([
  ["corbin-bowl","","modern"],
  ["encino-place","",""],
  ["valley-inn","",""],
- ["baxter-northup","photo","modern"]
+ ["baxter-northup","photo","modern"],
+ ["in-n-out","",""]
 ].map(([key,photo,modern])=>[key,{brick:'',photo,modern}]));
 export function valleyStillPath(id,era,light){
  if(era!=='brick'&&era!=='photo'&&era!=='modern')return;

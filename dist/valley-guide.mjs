@@ -20,6 +20,7 @@ const aliases={
  'la-reina-theatre':'La Reina Theater',
  'reseda-theater':'Reseda Theatre',
  'mels-drive-in':'Mels Diner Kerrys Coffee Shop',
+ 'in-n-out':'In N Out Burger In and Out Burger In Out Double Double drive thru drive through Store 85 Sherman Oaks',
  'lamplighter':'Corkys Stanley Burkes Lamplighter Coffee Shop',
  'sepulveda-garden':'Community gardens vegetable plots',
  'encino-little-league':'Baseball field diamond ELL',

@@ -100,7 +100,8 @@ const entries=[
  ['corbin-bowl',2,'Balboa · southwest of Ventura','Corbin Bowl'],
  ['encino-place',2,'Ventura · between Marshalls and IHOP','Encino Place'],
  ['valley-inn',1,'Ventura · just west of the 405','Valley Inn'],
- ['baxter-northup',1,'Ventura · next to Union Bank Plaza','Baxter Music']
+ ['baxter-northup',1,'Ventura · next to Union Bank Plaza','Baxter Music'],
+ ['in-n-out',1,'4444 Van Nuys · across from Hamburger Hamlet','In-N-Out']
 ];
 const catalog=new Map([...places,...modernPlaces].map(p=>[p.id,p]));
 export function getValleyDirectory(era){

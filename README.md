@@ -1,6 +1,6 @@
 # Galleria 3
 
-Explore a compact, playable San Fernando Valley around the Sherman Oaks Galleria. Walk through the original mall in the 1980s or 1990s, switch to the open-air 2000s, or unlock a trip back to the 1880s. The developed eras share a road network and 90 public destinations. The 1880s landscape keeps its own trails.
+Explore a compact, playable San Fernando Valley around the Sherman Oaks Galleria. Walk through the original mall in the 1980s or 1990s, switch to the open-air 2000s, or unlock a trip back to the 1880s. The developed eras share a road network and 91 public destinations. The 1880s landscape keeps its own trails.
 
 | Ventura & Sepulveda | Sherman Way east of the runway |
 | --- | --- |
@@ -13,6 +13,8 @@ Explore a compact, playable San Fernando Valley around the Sherman Oaks Galleria
 | ![The neon clown standing beside the cream and red store](dist/valley-views/circus-liquor.webp) | ![A projecting MUSIC CO. sign and open shop doors](dist/valley-views/baxter-northup.webp) |
 | **The Great Wall of Los Angeles** | **Encino Place** |
 | ![A short illustrated history of California beside the wash](dist/valley-views/great-wall.webp) | ![The carousel and cream arcade at Encino Place](dist/valley-views/encino-place.webp) |
+| **Hamburger Hamlet** | **In-N-Out Burger** |
+| ![Hamburger Hamlet on the west side of Van Nuys](dist/valley-views/hamburger-hamlet.webp) | ![Crossed palms and red awnings at 4444 Van Nuys](dist/valley-views/in-n-out.webp) |
 
 ## Start exploring
 
@@ -33,6 +35,7 @@ You keep your heading and position where the building or ground permits. A missi
 
 ### Short trips around the Valley
 
+- Stop at **In-N-Out Burger** at 4444 Van Nuys, on the east side just north of **Hamburger Hamlet**. Look for the crossed palms or open `#in-n-out`. Walk through the dining room to the patio. If you’re driving north, turn right at the yellow arrow and follow the white arrows past the menu and both service windows.
 - Follow Burbank east past **Iceland** and the **Circus Liquor** clown. Take the last right at the **Fashion Square** parking sign. Turn left at the brick mailbox for the yellow house, its open carport and the pool garden. The original `#eastern-house` bookmark still works.
 - Find **Baxter Northup Music Co.** beside Union Bank Plaza. Walk across the checkerboard threshold and turn right to see the blue guitar wall. Farther west on Ventura, the path between Marshalls and IHOP leads to the **Encino Place** carousel.
 - Go through the **Sound City Studios** gate on Sepulveda. Cross to **Galpin Ford** and find the Horseless Carriage restaurant. At **GM Van Nuys Assembly** switch to the 2000s to see The Plant cinemas on the same lot.
@@ -55,9 +58,9 @@ Allow about five minutes to cover 2.3 miles at 28 mph, slowing down at turns. Th
 
 ### Take a map along
 
-The [printable 1980s street guide](docs/valley-guide.pdf) shows every public stop, grouped by neighborhood. The second page follows the loop in 12 street views. The third shows the 15 newest stops with a detail to look for at each one. Each number matches a pin on the map. Print on 11 × 17 inch paper or choose **Fit** for letter size. Open Maps in the game and search for a name from the guide. Some signs and stores change when you switch decades.
+The [printable 1980s street guide](docs/valley-guide.pdf) shows every public stop, grouped by neighborhood. The second page follows the loop in 12 street views. The third shows 16 landmarks up close. Each number matches a pin on the map. Print on 11 × 17 inch paper or choose **Fit** for letter size. Open Maps in the game and search for a name from the guide. Some signs and stores change when you switch decades.
 
-[![Map of the San Fernando Valley with 90 numbered stops](docs/valley-guide.png)](docs/valley-guide.pdf)
+[![Map of the San Fernando Valley with 91 numbered stops](docs/valley-guide.png)](docs/valley-guide.pdf)
 
 ## Geography
 
