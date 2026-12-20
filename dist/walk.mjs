@@ -1,4 +1,5 @@
-import {valleyStops} from './valley-places-plan.mjs';
+import {createBalboaRush} from './balboa-rush.mjs';
+import {valleyStops,nearBalboaRush} from './valley-places-plan.mjs';
 import {valleyStillPath} from './valley-stills.mjs';
 import {valleyLocation,valleyArea} from './valley-directory.mjs';
 import {createValleyGuide} from './valley-guide.mjs';
@@ -664,7 +665,8 @@ $('canyon-start').addEventListener('click',()=>{if(panel.open&&(finishChoice.val
 const pinball=createFelixPinball($,()=>{
  if(panel.open&&(finishChoice.value==='brick'||atCastleArcade())&&!$('pinball-content').hidden)recordDiscovery('eggs','felix-pinball');
 });
-function closeArcadeGames(){canyon.close();pinball.close()}
+let rushGame;
+function closeArcadeGames(){canyon.close();pinball.close();rushGame?.close()}
 const visits=createVisits($,(program,film)=>{model?.setCinemaProgram(program,film);dirty=true});
 const boulevardParcels=[encinoIhop,encinoMcdonalds,montanaBank,stCyril,ventura76,mcgeesStorage,blockbusterVideo,houseOfBilliards,mulberryPizza,casaDeCadillac,mobilStation];
 const retailLandmarks=[...northRetailSites,...neighborhoodRetailStores,twentyVideo];
@@ -1131,7 +1133,7 @@ function streetLocation(gx,gz){
  if(inRect(gx,gz,airportHouse.bounds))return airportHouse.name;
  if(inRect(gx,gz,collettHouse.bounds))return collettHouse.name;
  if(insideGymnasticsBuilding(gx,gz,y))return 'Gymnastics building';
- for(const site of retailLandmarks)if(inside(gx,gz,site.lotOutline))return site.name;
+ for(const site of retailLandmarks)if(inside(gx,gz,site.lotOutline))return site.visitorStop?.eraOverrides?placeForEra(site.visitorStop,timeTravel.era).name:site.name;
  if(valleyCollegeContains(gx,gz))return valleyCollegeAthleticsContains(gx,gz)?'Los Angeles Valley College · Monarch Stadium':valleyCollege.name;
  if(fashionSquareContains(gx,gz))return fashionSquareInside(gx,gz,y)?'Sherman Oaks Fashion Square · Center court':fashionSquare.name;
  if(Math.abs(y)<.46){
@@ -1143,7 +1145,7 @@ function streetLocation(gx,gz){
  if(inside(gx,gz,executiveParking.outline))return 'Executive parking · '+(Math.abs(y-executiveParking.roof)<.34?'Roof deck':'Deck '+(Math.round(y/executiveParking.rise)+1));
  if(Math.hypot(gx-hayvenhurstMailbox.p[0],gz-hayvenhurstMailbox.p[1])<12&&Math.abs(y-hayvenhurstMailbox.groundHeight)<.35)return 'Hayvenhurst mailbox';
  const sharedStop=places.find(p=>p.id===viewId&&p.shared&&(isHayvenhurstRevealed()||!hayvenhurstHouseIds.includes(p.id)));
- if(sharedStop&&Math.hypot(gx-sharedStop.p[0],gz-sharedStop.p[1])<12&&Math.abs(y-(sharedStop.height??0))<.35)return sharedStop.name;
+ if(sharedStop&&Math.hypot(gx-sharedStop.p[0],gz-sharedStop.p[1])<12&&Math.abs(y-(sharedStop.height??0))<.35)return placeForEra(sharedStop,timeTravel.era).name;
  if(inRect(gx,gz,vanNuysAirport.bounds))return inside(gx,gz,vanNuysAirport.runwayOutline)?'Van Nuys Airport · Runway':Math.hypot(gx-vanNuysAirport.airwolfPad[0],gz-vanNuysAirport.airwolfPad[1])*.31<vanNuysAirport.helipadRadius?'Van Nuys Airport · Helipad':'Van Nuys Airport';
  if(Math.hypot(gx-neighborhoodStop.p[0],gz-neighborhoodStop.p[1])<60)return neighborhoodStop.name;
  if(viewId===retrowaveHorizon.id&&Math.hypot(gx-retrowaveHorizon.p[0],gz-retrowaveHorizon.p[1])<12&&Math.abs(y-retrowaveHorizon.height)<.35)return retrowaveHorizon.name;
@@ -1293,6 +1295,15 @@ function updateLabels(){
   for(const id of ['browse-stock','arcade-lineup','visit-action','bot-message','holiday-visit','roof-next','booth-seat','pop-fries','lift-controls','bike-controls','screen-portal-hint'])setHudProperty($(id),'hidden',true);
   setHudProperty($('level'),'textContent',towerRide?'EXPRESS ELEVATOR':onTowerRoof(towerX,towerZ)?'TOWER ROOF · 92 M':'TOWER LOBBY');
   setHudProperty($('location-name'),'textContent',towerRide?'Valley Executive Tower':onTowerRoof(towerX,towerZ)?'Bird’s-eye view':'Valley Executive · Lobby');
+  updateCarPrompt(towerX,towerZ);return;
+ }
+ if(driving<0&&nearBalboaRush(towerX,towerZ,y)&&!bike.active()){
+  currentShop=null;nearVisit={id:'balboa-rush'};bikeAction='';botGreeted=false;
+  for(const id of ['browse-stock','arcade-lineup','bot-message','holiday-visit','roof-next','booth-seat','pop-fries','lift-controls','bike-controls','screen-portal-hint'])setHudProperty($(id),'hidden',true);
+  setHudProperty($('level'),'textContent',(in2000s()?'2000s':finishChoice.value==='brick'?'1980s':'1990s')+' · FAMILY FUN ARCADE');
+  setHudProperty($('location-name'),'textContent','Balboa Rush');
+  setHudProperty($('visit-action'),'hidden',false);
+  setHudProperty($('visit-action'),'textContent','Play Balboa Rush · Space');
   updateCarPrompt(towerX,towerZ);return;
  }
  if(insideCastlePark(towerX,towerZ,y)){
@@ -1580,6 +1591,10 @@ const roofMixtape=createRoofMixtapePlayer({container:$('keepsake-content'),sound
 function openVisit(){
  if(!nearVisit)return;
  const p=nearVisit;
+ if(p.id==='balboa-rush'){
+  if(!inWilderness()&&driving<0&&nearBalboaRush(...grid([x,z]),y))openPanel('rush');
+  return;
+ }
  const castleGame=castleFeaturedGames.find(feature=>feature.id===p.id);
  if(castleGame){openPanel(castleGame.game);return}
  if(p===protectorStop){
@@ -1617,7 +1632,7 @@ function openPanel(type,requestedFloor){
  panel.classList.toggle('guide-reader',['help','directory','progress','graphics'].includes(type));
  panel.classList.toggle('pinball-player',type==='pinball');
  $('panel-back').hidden=type!=='controls';
- for(const name of ['directory','help','controls','stock','photo','cinema','canyon','pinball','history','keepsake','arcade','progress','tribute','graphics'])$(name+'-content').hidden=name!==type;
+ for(const name of ['directory','help','controls','stock','photo','cinema','canyon','pinball','rush','history','keepsake','arcade','progress','tribute','graphics'])$(name+'-content').hidden=name!==type;
  $('panel-title').textContent=dir?'Floor directory':stock?placeName(currentShop.view,finishChoice.value).slice(7):'Visitor guide';$('panel-kicker').textContent='SHERMAN OAKS GALLERIA';
  if(type==='tribute')tributeReader.renderCard();
  if(type==='help')tributeReader.renderGuide();
@@ -1635,6 +1650,10 @@ function openPanel(type,requestedFloor){
   }
  }
  if(type==='photo'){$('panel-title').textContent=archiveViews[viewId].label;$('panel-kicker').textContent='PHOTOGRAPHIC VIEWPOINT'}
+ if(type==='rush'){
+  $('panel-title').textContent='Balboa Rush';$('panel-kicker').textContent='FAMILY FUN ARCADE';
+  rushGame??=createBalboaRush($);rushGame.ready();
+ }
  if(type==='canyon'){$('panel-title').textContent='Thunder Blade';$('panel-kicker').textContent=castle?'CASTLE PARK · MOTION CABINET':'TIME-OUT · MOTION CABINET';canyon.ready()}
  if(type==='pinball'){$('panel-title').textContent='Felix the Cat Pinball';$('panel-kicker').textContent=castle?'CASTLE PARK · FELIX PINBALL':'1980s · TIME-OUT';pinball.ready()}
  if(type==='keepsake'){
@@ -1659,8 +1678,8 @@ function openPanel(type,requestedFloor){
   showItem(stock.featured??0);
   recordInteraction('browse-'+browsing.id);
  }
- if(dir){mapLevel=requestedFloor??currentMap();renderMap()}if(!panel.open)panel.showModal();(stock?$('stock-select'):type==='progress'?$('progress-summary'):type==='arcade'?$('arcade-lineup-intro'):type==='controls'?$('controls-intro'):type==='help'?$('open-controls'):type==='photo'?$('photo-hold'):type==='cinema'?$('program-film'):type==='canyon'?$('canyon-start'):type==='pinball'?$('pinball-launch'):type==='keepsake'?$('flip-tape'):$('close')).focus();
- if(['history','help','controls','arcade','progress','pinball','tribute','graphics'].includes(type))panel.scrollTop=0;
+ if(dir){mapLevel=requestedFloor??currentMap();renderMap()}if(!panel.open)panel.showModal();(stock?$('stock-select'):type==='progress'?$('progress-summary'):type==='arcade'?$('arcade-lineup-intro'):type==='controls'?$('controls-intro'):type==='help'?$('open-controls'):type==='photo'?$('photo-hold'):type==='cinema'?$('program-film'):type==='canyon'?$('canyon-start'):type==='rush'?$('rush-start'):type==='pinball'?$('pinball-launch'):type==='keepsake'?$('flip-tape'):$('close')).focus();
+ if(['history','help','controls','arcade','progress','pinball','rush','tribute','graphics'].includes(type))panel.scrollTop=0;
  if(type==='graphics')graphicsSettings.focus();
 }
 $('directory').onclick=()=>openPanel('directory',-5);$('help').onclick=()=>openPanel('help');$('close').onclick=()=>panel.close();
@@ -2122,6 +2141,7 @@ changeTime(settings.get('time')||root.dataset.initialTime);
 const initialFinish=settings.get('finish')||root.dataset.initialFinish||'1980s';
 changeFinish(['1990s','photo'].includes(initialFinish)?'photo':['2000s','modern'].includes(initialFinish)?'modern':'brick');
 function linkedPlace(id){
+ if(id==='barnes-noble')id='cvs';
  const cartoon=cartoonVehicleStops.find(p=>p.id===id);if(cartoon)return cartoon;
  if(id===hayvenhurstMailboxStop.id)return hayvenhurstMailboxStop;
  if(id===retrowaveHorizon.id)return retrowaveHorizon;

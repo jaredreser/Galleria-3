@@ -1,3 +1,4 @@
+import {buildIceland} from './iceland.mjs';
 import {washBay} from './valley-places-plan.mjs';
 import {cream,white,asphalt,steel,chrome,glass,ink,rust,palm,shadeTree,hedge,door,lamp,poleSign,parking,parkedCar,wheel} from './valley-fixtures.mjs';
 
@@ -219,16 +220,7 @@ export function buildMotors(k,o){
  if(kind==='chevy'||kind==='dealer')return showroom(k,o);
  if(kind==='wash')return wash(k,o);
  if(kind==='bus')return flyaway(k,o);
- if(kind==='ice'){
-  k.block(0,0,0,w,d,h,0x6798aa,null,null,0xb7b9b7);
-  k.block(0,z,0,75,8,5,white,k.art.pane('office',2,8));
-  k.block(0,0,h-.42,w+1,d+2,.46,white);
-  k.label(0,z+4.3,3.17,57,1.4,k.art.sign('ICE SKATING','#265583','#feffff'));
-  door(k,0,z+4.4,14);
-  poleSign(k,-72,z+67,32,2.43,5.43,k.art.sign('ICELAND','#e5f9fd','#225b85','shadow'),chrome);
-  for(const i of [-1,1]){parking(k,i*53,z+23,73,6+i);palm(k,i*85,z+53,15+i,i)}
-  return;
- }
+ if(kind==='ice')return buildIceland(k,o);
  if(kind==='utility'){
   k.block(0,0,0,w,d,h,0xc2a785);
   for(let j=0;j<4;j++)k.block(0,z+.52+j,.04,19-3*j,1.12,h-1-j*.32,j%2?cream:0xa48b66);

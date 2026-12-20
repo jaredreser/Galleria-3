@@ -1,3 +1,7 @@
+import {nearBalboaRush,valleyLandmarks,valleyPoint} from '../dist/valley-places-plan.mjs';
+import {cabinets} from '../dist/balboa-stops-plan.mjs';
+import {onParkingDrive} from '../dist/lower-plaza-plan.mjs';
+import {onSepulvedaParking} from '../dist/sepulveda-parking-plan.mjs';
 import {inCut,tunnelCeiling} from '../dist/valley-grid.mjs';
 import {valleyLocation,valleyArea} from '../dist/valley-directory.mjs';
 // Runs the actual controller functions from walk.mjs without a browser or GPU.
@@ -215,7 +219,7 @@ function harness(){
  const ctx={inCut,tunnelCeiling,valleyLocation,valleyArea,...travel,...arrivals,...plan,...driving,...nature,...modern,...tower,...district,...castleArcade,...castleGrounds,...hayvenhurstReveal,T,deloreanHome,deloreanStop,archiveViews,isOnMallRoof,insideTowerRecords,insideAnimationStudio,gelsonsMarket,gelsonsInside,montanaBank,montanaBankInside,executiveParking,executiveParkingStops,neighborhoodStop,vanNuysAirport,airportStops,airwolfHome,airwolfStop,cartoonVehicleStops,insideCornerOffice,roofServiceLanding,
   movieStops,movieById,filmObstacle,publicPhones,christmasCourt,holidayObstacle,modernChristmasCourt,modernNorthernCourt,modernChristmasDisplay,modernHolidayObstacle,houseOfBilliards,insideHouseOfBilliards,blockbusterVideo,insideBlockbusterVideo,protectorStop,nearProtector,camarilloExit,freewayDeck,freewayPassageCeiling,
   imperialRooftop,imperialRooftopHeight,imperialRooftopStop,imperialGloveStop,
-  retailLandmarks:[...northRetailSites,...neighborhoodRetailStores],northRetailCeiling,
+  retailLandmarks:[...northRetailSites,...neighborhoodRetailStores],northRetailCeiling,onParkingDrive,onSepulvedaParking,
   valleyCollege,valleyCollegeStops,valleyCollegeContains,valleyCollegeAthleticsContains,valleyCollegeCeiling,
   gymRope:createGymRopeClimb(),gymRopePose:null,insideGymnasticsBuilding,
   fashionSquare,fashionSquareStops,fashionSquareContains,fashionSquareInside,fashionSquareCeiling,
@@ -248,6 +252,7 @@ function harness(){
   window,location,URL,history:{state:null,replaceState(state,title,url){calls.bookmarks++;location.href=url}},
   setTimeout:()=>1,clearTimeout(){},performance:{now:()=>1000},
   currentMap:()=>0,renderMap(){calls.renderMap++},setFilming(on){root.classList.toggle('filming',on)},
+  nearBalboaRush,rushGame:null,createBalboaRush:()=>({ready(){this.active=true},close(){this.active=false}}),
   canyon:{ready(){calls.canyonReady=(calls.canyonReady||0)+1;this.active=true},close(){calls.canyonClosed=(calls.canyonClosed||0)+1;this.active=false}},
   pinball:{ready(){calls.pinballReady=(calls.pinballReady||0)+1;this.active=true},close(){calls.pinballClosed=(calls.pinballClosed||0)+1;this.active=false}},
   createFelixPinball(selector,onPlay){calls.pinballOnPlay=onPlay;return ctx.pinball},
@@ -1238,6 +1243,36 @@ for(const era of ['brick','photo']){
  assert.equal(a.progress.snapshot().percent,count,'Stale hidden-game callbacks do not grant extra discoveries');
 }
 console.log('Playable arcade routing passed: Felix in the 1980s, Thunder Blade in the 1990s, blocked in later/earlier scenes, and cleanup on dialog/panel/era transitions.');
+
+// The new street arcade offers its own game only at the controls. Reuse the
+// production HUD, action, dialog, era and cleanup paths in every built era.
+for(const era of ['brick','photo','modern']){
+ const test=harness(),a=test.ctx,af=test.flow;
+ assert(af.changeFinish(era));a.ready=true;a.timeTravel=travel.unlockTimeTravel(a.timeTravel);
+ const setPose=point=>{[a.x,a.z]=plan.world(point);a.y=a.eyeY=0;af.actualUpdateLabels()};
+ const arcade=valleyLandmarks.find(o=>o.id==='family-fun-arcade');
+ assert(af.go(af.linkedPlace(arcade.id)));af.actualUpdateLabels();
+ assert.equal(test.get('location-name').textContent,arcade.name);
+ assert(!a.nearVisit);
+ let first;
+ cabinets((x,z,d,i)=>{if(!first&&x===-10&&i%6===1)first=valleyPoint(arcade,x+5,z)});
+ setPose(first);assert.equal(a.nearVisit?.id,'balboa-rush');
+ af.openVisit();assert(a.rushGame.active&&!test.get('rush-content').hidden);
+ assert(!a.canyon.active&&!a.pinball.active);
+ a.panel.close();assert(!a.rushGame.active);
+ setPose(valleyPoint(arcade,0,25));assert(!a.nearVisit);
+ setPose(first);af.openVisit();
+ assert(af.changeFinish(era==='modern'?'brick':'modern'));
+ assert(!a.rushGame.active&&!a.panel.open);
+ assert(Math.hypot(...plan.grid([a.x,a.z]).map((v,i)=>v-first[i]))<.001);
+ assert(af.changeFinish(era));
+ const retail=af.linkedPlace('barnes-noble');
+ assert.equal(retail.id,'cvs');assert(af.go(retail));af.actualUpdateLabels();
+ assert.equal(test.get('location-name').textContent,era==='modern'?'CVS':'Barnes & Noble');
+ assert(af.go(af.linkedPlace('comic-kid')));af.actualUpdateLabels();
+ assert.equal(test.get('location-name').textContent==='Comic Kid',era!=='modern');
+}
+console.log('Balboa cabinet interaction, cleanup, fixed position and shop names passed in three eras.');
 
 // Castle Park is a physical mixed-era arcade. Its actual location controls the
 // exception to Time-Out's decade routing, including in the open-air 2000s.

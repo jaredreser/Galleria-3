@@ -318,7 +318,7 @@ export function districtHeight(x,z,previous,rise,openTunnel=false,modern=false){
  const blockbuster=blockbusterHeight(x,z,previous);
  if(blockbuster!==undefined)return blockbuster;
  if(station76GroundBlocked(x,z,previous)||ihopGroundBlocked(x,z,previous)||mcdonaldsGroundBlocked(x,z,previous))return null;
- if(gelsonsGroundBlocked(x,z,previous)||montanaBankGroundBlocked(x,z,previous)||neighborhoodGroundBlocked(x,z,previous))return null;
+ if(gelsonsGroundBlocked(x,z,previous)||montanaBankGroundBlocked(x,z,previous)||neighborhoodGroundBlocked(x,z,previous,1.64,false,modern))return null;
  if(mobilGroundBlocked(x,z,previous)||carWashGroundBlocked(x,z,previous))return null;
  const theatre=laReinaHeight(x,z,previous);
  if(theatre!==undefined)return theatre;

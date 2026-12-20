@@ -52,7 +52,7 @@ const entries=[
  ['st-mary',1,'Sepulveda · north of Station 88','St. Mary'],
  ['sherman-oaks-plaza',1,'Van Nuys · north of the 101','Plaza Building'],
  ['casa-vega',1,'Ventura · east of Casa de Cadillac','Casa Vega'],
- ['iceland',5,'Burbank · east of Van Nuys','Iceland'],
+ ['iceland',5,'Van Nuys · east side near Burbank','Iceland'],
  ['van-nuys-wash',5,'Van Nuys · north of Burbank','Car wash'],
  ['sherman-oaks-hospital',1,'Van Nuys · north of the 101','Hospital'],
  ['sherman-oaks-park',1,'Van Nuys · east side','VNSO Park'],
@@ -101,17 +101,20 @@ const entries=[
  ['encino-place',2,'Ventura · between Marshalls and IHOP','Encino Place'],
  ['valley-inn',1,'Ventura · just west of the 405','Valley Inn'],
  ['baxter-northup',1,'Ventura · next to Union Bank Plaza','Baxter Music'],
- ['in-n-out',1,'4444 Van Nuys · across from Hamburger Hamlet','In-N-Out']
+ ['in-n-out',1,'4444 Van Nuys · across from Hamburger Hamlet','In-N-Out'],
+ ['family-fun-arcade',4,'Balboa · west side at the north end','Family Fun'],
+ ['comic-kid',4,'Balboa · east side north of Victory','Comic Kid'],
+ ['cvs',2,'16461 Ventura · Hayvenhurst',null,[-975,386.8]]
 ];
 const catalog=new Map([...places,...modernPlaces].map(p=>[p.id,p]));
 export function getValleyDirectory(era){
  if(era==='wilderness')return [];
- return entries.map(([key,region,address,short,point,featured])=>{
+ return entries.filter(([key])=>era!=='modern'||key!=='comic-kid').map(([key,region,address,short,point,featured])=>{
   const id=key==='galleria'?era==='modern'?'modern-corner':'ventura-view':key;
   const source=placeForEra(catalog.get(id),era),site=valleyLandmarks.find(o=>o.id===id);
   const name=key==='galleria'?'Sherman Oaks Galleria':key==='castle-park'&&era==='brick'?'Malibu Castle':valleyName(source,era);
   const label=key==='van-nuys-assembly'&&era==='modern'?name:key==='sherman-theatre'&&era!=='brick'?'15052 Ventura':key==='castle-park'&&era==='brick'?name:key==='sepulveda-drive-in'&&era!=='brick'?'Plaza':key==='sherman-oaks-cinema'&&era==='modern'?'Shops':short;
-  return {id,key,name,label,address,region,featured:!!featured,point:point??(site?[site.x,site.z]:source.p),source};
+  return {id,key,name,label:label??name,address,region,featured:!!featured,point:point??(site?[site.x,site.z]:source.p),source};
  });
 }
 // A visit often places the player across the road, in front of a
@@ -129,7 +132,7 @@ const short=s=>s.replace(/ (Bl|Av|St)$/,'');
 export function valleyLocation(x,z,y,era,viewId){
  const arrival=activeArrival(era,viewId),active=arrival?.source;
  if(active&&arrival.key!=='galleria'&&Math.abs(y-(active.height??0))<.44&&Math.hypot(x-active.p[0],z-active.p[1])<13)return arrival.name;
- const at=valleyLandmarks.find(o=>near(x,z,o.lot));
+ const at=valleyLandmarks.find(o=>!(o.earlyOnly&&era==='modern')&&near(x,z,o.lot));
  if(at&&y<at.h+3)return valleyName(at,era);
  // This narrow path runs between two existing storefronts, beyond
  // the courtyard's rectangular lot. The approach keeps its own name.

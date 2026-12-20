@@ -2,6 +2,18 @@
 
 The [street grid](SOURCES.md) and the [existing landmarks](compact.md) set the scale. These additions fit inside the same rectangle. The addresses below locate the originals. Directions in the game describe the shorter drive. The buildings, lettering, instruments, carousel, murals and landscaping use local geometry and original artwork. The photographs remain with their sources.
 
+## Balboa and the new signs
+
+The street guide uses the same eight roads and map edge. Later photos establish visible details. The dates and placements below describe how those details are used in the game.
+
+| Stop | Photo evidence | Game placement and interpretation |
+| --- | --- | --- |
+| 51 · Valley Presbyterian Hospital | The [Valley history archive](https://waterandpower.org/museum/Early_Views_of_the_San_Fernando_Valley_10_of_10.html) and [hospital footage](https://www.valleypres.org/video-center/careers-at-valley-presbyterian-hospital/employee-culture-at-valley-presbyterian-hospital/) show the round buildings. | The game faces Sepulveda. A two-line sign projects over the drive so that the taller drum, palms and flags leave the full name visible. |
+| 58 · Iceland Ice Skating Center | [Mark Peacock’s 2016 close-up](https://www.flickr.com/photos/7623944@N03/34911090410) shows separate mint letters with slim gold edges on a cream pole sign. Compare [the rink’s own photo](https://valleyskating.com/wp-content/uploads/2025/03/photo.webp) of four skaters on sweeping stripes and the words ICE SKATING RINK. | Both designs were drawn for the game. The original pole sign inspired the extra copy beside the mural on the west wall. This combined layout lets drivers see both designs from Van Nuys. A dated ’80s view of that wall remains unconfirmed. |
+| 92 · Family Fun Arcade | [Granada Hills entrance in 2011](https://www.flickr.com/photos/tonyle222/5938695299/), [preserved lightbox](https://www.flickr.com/photos/thomashawk/48010354706/), [indoor skyline](https://www.flickr.com/photos/notorious_scott/2272224823/) and [2012 event photo](https://arcadeheroes.com/2012/09/24/family-fun-arcade-to-close-in-january-2013/). | The lettering, ribbed fascia, bronze frames, rack, address 10363 and illuminated skyline come from these views. The actual site is farther north on Balboa. In the game the arcade is at the last west-side lot beyond Heart’s. The cabinets, mini-game and floor plan are original. |
+| 93 · Comic Kid | The closed shop appears in [directory results](https://www.yellowpages.com/van-nuys-ca/jay-company-comics) at 16935 Vanowen. [Plaza photographs](https://www.loopnet.com/Listing/16935-Vanowen-St-Van-Nuys-CA/16549640/) show cream trim and arched, stepped stucco parapets. | The game moves the entrance onto the east side of Balboa a little north of Victory, facing west. The precise suite and lettering are unverified. The yellow title, window cards and comic artwork are original. Open in the ’80s and ’90s only. |
+| 94 · Barnes & Noble | [January 2009 view at the Encino store](https://www.flickr.com/photos/dcjulian/3178951409/) and [indoor shelving](https://www.flickr.com/photos/ccmonty/483499263/). | Tall glazed arch, cream lettering, Café and Music scripts, layered red tile and open gable on the existing closed storefront. The game shows the bookseller in the ’80s and ’90s and CVS in the 2000s. The real store was still visible there in 2009. |
+
 ## Across the north end
 
 | Stop | What to look for | Reference and placement |

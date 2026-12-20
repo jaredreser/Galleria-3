@@ -194,7 +194,7 @@ export function baseFlightSolidHeight(x,z,modern=false,wilderness=false,ignoreSt
  lift(mcdonaldsFlightHeight(x,z,modern,{vehicle}));
  lift(montanaBankFlightHeight(x,z,{vehicle}));
  lift(executiveParkingSolidHeight(x,z,{vehicle}));
- lift(neighborhoodSolidHeight(x,z,{vehicle}));
+ lift(neighborhoodSolidHeight(x,z,{vehicle,modern}));
  lift(scatteredHouseSolidHeight(x,z));
  lift(gelsonsFlightHeight(x,z,{vehicle}));
  lift(carWashFlightHeight(x,z,{vehicle}));

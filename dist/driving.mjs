@@ -325,7 +325,7 @@ function support(x,z,previous,blocked,offroad=false,wilderness=false,modern=fals
  if(billiardsVehicleBlocked(x,z,previous,bodyHeight)||blockbusterVehicleBlocked(x,z,previous,bodyHeight)||mulberryVehicleBlocked(x,z,previous,bodyHeight))return passage??null;
  if(station76VehicleBlocked(x,z,previous,bodyHeight)||churchVehicleBlocked(x,z,previous,bodyHeight))return passage??null;
  if(ihopVehicleBlocked(x,z,previous,bodyHeight)||mcdonaldsVehicleBlocked(x,z,previous,bodyHeight))return passage??null;
- if(gelsonsVehicleBlocked(x,z,previous,bodyHeight)||montanaBankVehicleBlocked(x,z,previous,bodyHeight)||neighborhoodGroundBlocked(x,z,previous,bodyHeight,true)||airportGroundBlocked(x,z,previous,bodyHeight,true))return passage??null;
+ if(gelsonsVehicleBlocked(x,z,previous,bodyHeight)||montanaBankVehicleBlocked(x,z,previous,bodyHeight,true)||neighborhoodGroundBlocked(x,z,previous,bodyHeight,true,modern)||airportGroundBlocked(x,z,previous,bodyHeight,true))return passage??null;
  if(genestaParkVehicleBlocked(x,z,previous,bodyHeight))return passage??null;
  if(carWashGroundBlocked(x,z,previous,true)||previous+bodyHeight+.05>carWashCanopyCeiling(x,z,{vehicle:true}))return passage??null;
  if(mobilGroundBlocked(x,z,previous,true)||previous+bodyHeight+.05>mobilCanopyCeiling(x,z)||laReinaVehicleBlocked(x,z,bodyHeight))return passage??null;

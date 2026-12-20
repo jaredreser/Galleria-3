@@ -19,7 +19,7 @@ export const heritageDisplays=[
  {id:'fitzgerald',p:losEncinosParkPoint(-23.0,59.0),y:0,yaw:venturaYaw,aim:[0,1.61,-.10],eras:developed(),
   clue:'Find a typewriter in the quiet western garden at Los Encinos, near the path to the adobe.'},
  {id:'burroughs',p:infillPoint(cvs,6.5,-cvs.depth/2-2.2),y:0,yaw:storeFront(cvs),aim:[0,1.40,.13],eras:developed(),
-  clue:'A jungle-green book and a curling vine stand in the CVS forecourt on western Ventura.'},
+  clue:'Look for a jungle-green book beside a curling vine at 16461 Ventura, near Hayvenhurst.'},
  {id:'wonderful-life',p:laReinaPoint(7.4,-.65),y:0,yaw:southFront,aim:[.43,1.45,.045],eras:developed(),
   clue:'Look for a silver bell and a Bedford Falls keepsake in La Reina’s forecourt.'},
  {id:'jaws',p:blockbusterPoint(3.75,2.25),y:0,yaw:southFront,aim:[.78,1.40,.16],eras:developed(),

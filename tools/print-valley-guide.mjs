@@ -70,6 +70,13 @@ const landmarks=[
  ['encino-place','Watch the carousel under the lights by IHOP.'],
  ['corbin-bowl','Find four round signs spelling BOWL on Balboa.']
 ];
+const fiveStops=[
+ ['valley-presbyterian','Look for the name above the patient drop-off on Sepulveda.',.42],
+ ['iceland','See the mint letters and four painted skaters from Van Nuys Boulevard.'],
+ ['cvs','Return to Ventura and Hayvenhurst in the 2000s for CVS.'],
+ ['comic-kid','Head north from Victory. Find the yellow letters on the right.'],
+ ['family-fun-arcade','At the north end of Balboa, try an orange RUSH cabinet.']
+];
 async function loadTour(stops){
  assert.equal(new Set(stops.map(([key])=>key)).size,stops.length);
  return Promise.all(stops.map(async([key,direction,focus=.5])=>{
@@ -91,6 +98,8 @@ const names={
 };
 // Keep the actual lot visible at the end of a short leader in clusters.
 const offsets={
+ 'family-fun-arcade':[-3,-4],
+ 'cvs':[7,-3],
  'ventura-van-nuys':[1,-2],
  'great-wall':[3,5],
  'pollard-chevrolet':[5,4],
@@ -171,15 +180,19 @@ function draw(g,pdf,pictures,detail=false){
  label('S H E R M A N   O A K S',117,31,'bold 17px Arial',gold);
  label('GALLERIA 3',115,65,'bold 39px Arial',paper);
  line(372,19,372,85,1,'#81a890');
- label(detail?'Valley landmarks':pictures?'Around the Valley':'San Fernando Valley',406,52,'italic bold 66px Georgia',paper,'left',740);
- label(detail?'1980s   /   CLOSE UP':pictures?'1980s   /   ROAD TRIP':'1980s   /   STREET GUIDE',1666,35,'bold 26px Arial',gold,'right');
+ const five=pictures?.length===5;
+ label(five?'Balboa & beyond':detail?'Valley landmarks':pictures?'Around the Valley':'San Fernando Valley',406,52,'italic bold 66px Georgia',paper,'left',740);
+ label(five?'1980s   /   LOCAL STOPS':detail?'1980s   /   CLOSE UP':pictures?'1980s   /   ROAD TRIP':'1980s   /   STREET GUIDE',1666,35,'bold 26px Arial',gold,'right');
  label((pictures?pictures.length:entries.length)+' STOPS    •    LOS ANGELES, CA',1666,70,'bold 18px Arial',paper,'right');
  horizon(g);
  if(pictures){
-  const columns=4,stride=1660/columns,rows=detail?4:3;
-  assert.equal(pictures.length,columns*rows);
+  const rows=detail?4:3;
+  assert.equal(pictures.length,five?5:4*rows);
   for(const [index,{place,number,image,direction,focus}] of pictures.entries()){
-   const x=30+stride*(index%columns),y=135+900/rows*Math.floor(index/columns),w=stride-20,h=detail?173:226;
+   const columns=five?(index<2?2:3):4,stride=1660/columns;
+   const column=five&&index>=2?index-2:index%columns;
+   const x=30+stride*column,y=five?(index<2?135:626):135+900/rows*Math.floor(index/columns);
+   const w=stride-20,h=five?(index<2?411:320):detail?173:226;
    const c=palette[place.region];
    const ch=image.width*h/w;
    g.drawImage(image,0,(image.height-ch)*focus,image.width,ch,x,y,w,h);
@@ -235,7 +248,7 @@ function draw(g,pdf,pictures,detail=false){
     const u=mx+a+dx,v=my+b+dy;
     const i=numbers.get(key);
     pins.push({u,v,a:mx+a,b:my+b,id,c,i,leader:Math.hypot(dx,dy)>12});
-    const row=column===0?16.63:17;
+    const row=column===0?16:16.70;
     if(j%2===0)rect(x,y,w,row,'#f7efd9');
     badge(x+17,y+row/2,i,c);
     label(names[key]??name,x+38,y+row/2,'15.3px Arial',ink,'left',w-41);
@@ -262,7 +275,7 @@ function draw(g,pdf,pictures,detail=false){
 }
 const pdf=new PDFDocument({title:'Galleria 3  •  San Fernando Valley street guide',creator:'Galleria 3',
  subject:'1980s map, visitor directory and road trip',encodingQuality:88,compressionLevel:9});
-for(const stops of [null,tour,landmarks]){
+for(const stops of [null,tour,landmarks,fiveStops]){
  const pictures=stops&&await loadTour(stops);
  const g=pdf.beginPage(1224,792);
  g.scale(.72,.72);draw(g,true,pictures,stops===landmarks);pdf.endPage();

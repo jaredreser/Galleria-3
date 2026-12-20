@@ -8,12 +8,15 @@ import {buildMotors} from './valley-motors.mjs';
 import {buildCivic} from './valley-civic.mjs';
 import {buildRoadside} from './valley-roadside.mjs';
 import {buildInNOut} from './in-n-out.mjs';
+import {buildFamilyFun,buildComicKid} from './balboa-stops.mjs';
 import {asphalt} from './valley-fixtures.mjs';
 const civic=new Set(['domes','temple','pub','telco','plaza','school','church','bank','highrise','masonic','post','round','hall','court','hospital']);
 const roadside=new Set(['donuts','beeps','diner','fox','cinema','screen','wagon','dogs','burgers','tile','market','streamline','heart','liquor']);
 export function buildLandmark(k,o){
  const {w,d,apron,kind}=o;
  if(kind==='in-n-out')return buildInNOut(k,o);
+ if(kind==='family-arcade')return buildFamilyFun(k,o);
+ if(kind==='comic-shop')return buildComicKid(k,o);
  if(buildVentura(k,o)||buildGrounds(k,o))return;
  if(apron){
   k.slab(0,apron*.5,w+2*(o.pad??6),d+apron,civic.has(kind)?0xb8b5a3:asphalt,.014,true);

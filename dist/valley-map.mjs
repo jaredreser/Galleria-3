@@ -63,7 +63,7 @@ export function fitValleyView(width,height,entries){
  const zoom=Math.min(2.8,(width-51)/(scale*Math.max(1,hiX-loX)),(height-50)/(scale*Math.max(1,hiZ-loZ)));
  return zoom>1?{zoom,center:[(loX+hiX)/2,(loZ+hiZ)/2]}:{zoom:1,center:valleyMidpoint};
 }
-export function paintValleyMap(g,width,height,{center,zoom=1,entries=[],active,player,heading=0,markers=[]}={}){
+export function paintValleyMap(g,width,height,{center,zoom=1,entries=[],active,player,heading=0,markers=[],era='brick'}={}){
  const frame=valleyProjection(width,height,zoom,center);
  const {project:P,scale:k}=frame,small=width<409||height<379,marks=[],taken=[];
  const [left,top]=P([w,n]),[right,bottom]=P([e,s]);
@@ -124,7 +124,7 @@ export function paintValleyMap(g,width,height,{center,zoom=1,entries=[],active,p
  for(const bounds of valleyCollege.grounds)rect(bounds,'#e4d6b8');
  rect(fashionSquare.bounds,'#e4d6b8');
  for(const site of northRetailSites)rect(site.lot,'#e4d6b8');
- for(const o of valleyLots)if(o.h>0)rect(o.bounds,o.name?'#c6ac8a':'#e5d6ba');
+ for(const o of valleyLots)if(o.h>0&&!(o.earlyOnly&&era==='modern'))rect(o.bounds,o.name?'#c6ac8a':'#e5d6ba');
  for(const house of scatteredHouses)rect(house.bounds,'#d8ccac');
  for(const b of districtBuildings)if(b.bounds)rect(b.bounds,'#cab796');
  for(const b of vanNuysAirport.buildings)rect(b.bounds,'#a5a89b');

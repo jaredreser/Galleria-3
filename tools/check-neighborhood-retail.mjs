@@ -7,8 +7,8 @@ import {worldDamage} from '../dist/world-damage.mjs';
 import {venturaCenterZ,onVentura} from '../dist/road-grid.mjs';
 import {createDriveState,advanceCar,fleetHomes,carBody} from '../dist/driving.mjs';
 
-assert.equal(neighborhoodBuildings.length,32,'Retail conversions must preserve the existing parcel count');
-assert.deepEqual(neighborhoodBuildings.map(b=>b.id),Array.from({length:32},(_,i)=>'infill-'+(i+1)),'Existing infill identities must stay stable');
+assert.equal(neighborhoodBuildings.length,33,'Keep the 32 infill sites and the Madison apartments');
+assert.deepEqual(neighborhoodBuildings.map(b=>b.id),[...Array.from({length:32},(_,i)=>'infill-'+(i+1)),'the-madison'],'Existing infill identities must stay stable');
 assert.deepEqual(neighborhoodRetailStores.map(b=>[b.id,b.infillId]),[['cvs','infill-25'],['fedex','infill-26'],['marshalls','infill-27']]);
 assert.deepEqual(neighborhoodRetailStops,neighborhoodRetailStores.map(b=>b.visitorStop));
 assert(neighborhoodRetailStores[0].width*neighborhoodRetailStores[0].depth>12.8*10.4*2.5,'CVS needs a visibly larger building');
@@ -30,7 +30,8 @@ const shape=(poly,holes,y,m)=>{
 };
 const quad=(ps,m)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([0,1,2,0,2,3].flatMap(i=>ps[i].toArray()),3));g.computeVertexNormals();add(g,m);g.dispose()};
 const canvasMap=(width,height,draw)=>{
- const context=new Proxy({}, {get:()=>()=>{},set:()=>true});draw(context,width,height);
+ const noop=()=>{},context=new Proxy({measureText:text=>({width:text.length*16}),createLinearGradient:()=>({addColorStop:noop})},
+  {get:(o,k)=>o[k]??noop,set:()=>true});draw(context,width,height);
  const texture=new T.CanvasTexture({width,height});canvases.push(texture);return texture;
 };
 const snowCaps=material('test snow caps',0xffffff,{side:T.DoubleSide});
@@ -103,4 +104,4 @@ for(const b of neighborhoodRetailStores.filter(b=>b.id==='cvs'||b.id==='fedex'))
   assert(reached,b.name+' has continuous bidirectional access from Ventura');frontageDrives++;
  }
 }
-console.log(`Neighborhood retail passed: 32 stable parcels, 3 closed conversions, ${arrivalChecks} era arrivals, ${signRays} outward unlit wordmarks with exact atlas aspect, ${wallRays} opaque door rays, ${roofRays} roof-clearance rays, ${frontageWalkingSamples} Ventura walking samples, ${frontageFloorRays} actual forecourt rays, ${frontageDrives} continuous car/truck arrival/departure trips, and one reused sign texture.`);
+console.log(`Neighborhood retail passed: 33 stable parcels, 3 closed conversions, ${arrivalChecks} era arrivals, ${signRays} outward unlit wordmarks with exact atlas aspect, ${wallRays} opaque door rays, ${roofRays} roof-clearance rays, ${frontageWalkingSamples} Ventura walking samples, ${frontageFloorRays} actual forecourt rays, ${frontageDrives} continuous car/truck arrival/departure trips, and one reused sign texture.`);

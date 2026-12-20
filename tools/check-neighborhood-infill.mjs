@@ -140,12 +140,13 @@ for(const era of ['brick','photo','modern']){
   walk(loop,era);walk([...loop].reverse(),era);
   const samples=[];
   for(const u of [-w+.08,-w*.5,0,w*.5,w-.08])for(const v of [-d-.08,-d+.1,0,d-.1,d+.08])samples.push([u,v]);
+  if(b.brand==='cvs')for(const v of [-9.45,-9,-8.74,-8.5,-7.5])samples.push([0,v],[1.5,v]);
   if(b.style==='spanish-office')for(let u=-w+.1;u<w;u+=.5)samples.push([u,0]);
   if(b.awning)for(const u of [-w+.6,0,w-.6])for(const v of [-d-.87,-d-.80,-d-.50,-d-.20])samples.push([u,v]);
   for(const [u,v] of samples){
-   const p=infillPoint(b,u,v),hit=vertical(p,b.roofHeight+2,down,b.roofHeight+2,meshes).find(hit=>hit.point.y>.2);
+   const p=infillPoint(b,u,v),hit=vertical(p,14,down,14,meshes).find(hit=>hit.point.y>.2);
    if(!hit)continue;
-   const actual=hit.point.y,solid=neighborhoodSolidHeight(...p),flight=baseFlightSolidHeight(...p,era==='modern');
+   const actual=hit.point.y,solid=neighborhoodSolidHeight(...p,{modern:era==='modern'}),flight=baseFlightSolidHeight(...p,era==='modern');
    expect(Number.isFinite(solid)&&solid+.012>=actual,era+' '+b.id+' solid height '+solid+' misses actual '+actual.toFixed(4)+' at local '+[u,v]);
    expect(flight+.012>=actual,era+' '+b.id+' flight clearance misses actual roof/overhang');roofRays++;
    signature.push([b.id,u.toFixed(3),v.toFixed(3),actual.toFixed(4)]);
@@ -179,7 +180,11 @@ for(const era of ['brick','photo','modern']){
  }
  eraSignatures.push(signature);
 }
-expect(JSON.stringify(eraSignatures[0])===JSON.stringify(eraSignatures[1])&&JSON.stringify(eraSignatures[1])===JSON.stringify(eraSignatures[2]),'Infill changes geometry between developed eras');
+expect(JSON.stringify(eraSignatures[0])===JSON.stringify(eraSignatures[1]),'Infill changes geometry between the 1980s and 1990s');
+const store=neighborhoodBuildings.find(b=>b.brand==='cvs');
+const signature=(i,main)=>JSON.stringify(eraSignatures[i].filter(([id])=>(id===store.id)===main));
+expect(signature(1,false)===signature(2,false),'Only the Ventura bookseller changes in the 2000s');
+expect(signature(1,true)!==signature(2,true),'The taller Barnes & Noble entrance is missing');
 for(const b of neighborhoodBuildings)expect(baseFlightSolidHeight(...b.p,false,true)===wildernessSolidHeight(...b.p),b.id+' leaves a phantom solid in wilderness');
 for(const home of fleetHomes){
  const car=createDriveState(home);

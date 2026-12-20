@@ -132,6 +132,10 @@ function streetside(at){
  // runway approach clear. Gaps in the trees open views across the basin.
  const near=(x,z,[w,n,e,s],m)=>x>w-m&&x<e+m&&z>n-m&&z<s+m;
  function reserved(x,z){
+  // Drivers need a clear view of the west rink sign and the lettering
+  // over the hospital's drop-off, including from the opposite lane.
+  if(x>vanNuysX&&x<1139&&Math.abs(z+1313)<119||
+     x>501&&x<550&&Math.abs(z+2501)<165)return true;
   return (z>=freewayDeck.north&&z<=freewayDeck.south&&Math.abs(x+142-westShift(z))<62)||
    basinRoads.some(r=>r.points.some((p,i)=>i&&streetSegmentDistance(x,z,r.points[i-1],p)<r.halfWidth+8))||
    entranceBoards.some(b=>Math.abs(x-b.x)<32&&Math.abs(z-b.z)<85)||

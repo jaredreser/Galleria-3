@@ -31,23 +31,31 @@ assert.equal(new Set(ids(places)).size,prior.length+additions.size);
 // In addition to the imported bookmarks, preserve the first Galleria 3
 // release (b871de4). Compare sorted IDs so stops may move and change names.
 const expanded=new Set([
+ 'comic-kid','family-fun-arcade',
  'ventura-van-nuys','sherman-theatre','la-frite','mels-drive-in','hamburger-hamlet','sherman-oaks-newsstand','in-n-out',
  'casa-vega','sherman-oaks-plaza','reseda-theater','pacific-telephone','irelands-32','st-mary',
  'valley-beth-shalom','sunkist','sepulveda-garden','encino-little-league','home-savings','balboa-sports',
  'hearts-coffee','aero-squadron','van-nuys-brewery','sound-city','galpin-ford','van-nuys-assembly',
  'wagon','valley-plaza','great-wall','circus-liquor','van-nuys-library','corbin-bowl','encino-place','valley-inn','baxter-northup'
 ]);
-function checkExisting(items,size,expected){
- const all=ids(items),existing=all.filter(id=>!expanded.has(id)).sort();
+function checkExisting(items,size,expected,era){
+ const all=ids(items),later=new Set(expanded);
+ // The original #cvs link is newly listed in the public Valley guide.
+ if(era)later.add('cvs');
+ if(era==='modern'){
+  later.delete('comic-kid');
+  assert(!all.includes('comic-kid'),'Comic Kid is absent in the 2000s');
+ }
+ const existing=all.filter(id=>!later.has(id)).sort();
  assert.equal(existing.length,size);
  assert.equal(digest(existing),expected,'A pre-existing bookmark disappeared');
- for(const id of expanded)assert(all.includes(id),'Missing map stop '+id);
+ for(const id of later)assert(all.includes(id),'Missing map stop '+id);
 }
 checkExisting([...places,...modernPlaces],210,'efc666dcf927342c6285cc744a3c2618cc40a20fdc552cbbf5b7ad770425a8d3');
 for(const era of ['brick','photo','modern']){
  checkExisting(getValleyDirectory(era),57,era==='modern'
   ?'e7e8b6cb68b00a6dd1fb3453434264d3a6270270937a6231d30043494d9ed738'
-  :'ef23fbaf0474c7e0714026a360da443bdfa3dc5c7f93609c1e579975e83a785b');
+  :'ef23fbaf0474c7e0714026a360da443bdfa3dc5c7f93609c1e579975e83a785b',era);
 }
 
 // Use the production link resolver, visit action, walking support, and

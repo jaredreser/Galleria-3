@@ -1,6 +1,6 @@
 # Galleria 3
 
-Explore a compact, playable San Fernando Valley around the Sherman Oaks Galleria. Walk through the original mall in the 1980s or 1990s, switch to the open-air 2000s, or unlock a trip back to the 1880s. The developed eras share a road network and 91 public destinations. The 1880s landscape keeps its own trails.
+Explore a compact, playable San Fernando Valley around the Sherman Oaks Galleria. Walk through the original mall in the 1980s or 1990s, switch to the open-air 2000s, or unlock a trip back to the 1880s. The ’80s and ’90s have 94 public stops. The 2000s have 93 on the same streets. The 1880s landscape keeps its own trails.
 
 | Ventura & Sepulveda | Sherman Way east of the runway |
 | --- | --- |
@@ -15,6 +15,12 @@ Explore a compact, playable San Fernando Valley around the Sherman Oaks Galleria
 | ![A short illustrated history of California beside the wash](dist/valley-views/great-wall.webp) | ![The carousel and cream arcade at Encino Place](dist/valley-views/encino-place.webp) |
 | **Hamburger Hamlet** | **In-N-Out Burger** |
 | ![Hamburger Hamlet on the west side of Van Nuys](dist/valley-views/hamburger-hamlet.webp) | ![Crossed palms and red awnings at 4444 Van Nuys](dist/valley-views/in-n-out.webp) |
+| **Iceland from Van Nuys** | **Valley Presbyterian Hospital** |
+| ![Iceland’s mint letters and four painted skaters on the blue west wall](dist/valley-views/iceland.webp) | ![The hospital entrance and new sign in front of both round buildings](dist/valley-views/valley-presbyterian.webp) |
+| **Comic Kid** | **Family Fun Arcade** |
+| ![The yellow Comic Kid sign facing west on Balboa](dist/valley-views/comic-kid.webp) | ![The Family Fun Arcade lightbox above the open doors](dist/valley-views/family-fun-arcade.webp) |
+| **Ventura at Hayvenhurst in the ’80s and ’90s** | **The same address in the 2000s** |
+| ![Barnes and Noble Booksellers in Encino](dist/valley-views/cvs.webp) | ![CVS on the same lot](dist/valley-views/cvs-modern.webp) |
 
 ## Start exploring
 
@@ -32,6 +38,16 @@ You keep your heading and position where the building or ground permits. A missi
 - The DeLorean can travel while driving or flying. If a new building covers the road, you may arrive hovering above it. Fly to open ground and choose **Land**. Other vehicles stay in the developed Valley.
 - Choose **Return to trail** or press **M** in the 1880s to visit the clearing. Go east past the general store to the wagon and working wind pump. Go west toward the sheep pasture and the adobe at **Rancho Los Encinos**.
 - Visit the south shore of **Lake Balboa** and switch to the 1880s to see a seasonal wash. At Los Encinos, the small spring-fed pond dates to 1874. See [the historical sources and scenery notes](tools/reference/valley/landscape.md).
+
+### North on Balboa
+
+Start at **Barnes & Noble** on Ventura near Hayvenhurst. The `#cvs` and `#barnes-noble` links both take you to the same sidewalk. Switch to the 2000s to see CVS in its place.
+
+Head west to Balboa, then turn north. Look right just past Victory for **Comic Kid** in the 1980s and 1990s. Walk between the display windows to find the back issues and the spinner rack. Continue north past Heart’s Coffee Shop to **Family Fun Arcade** at the end of the road on your left.
+
+Inside, walk up to an orange **RUSH** display and press **Space** or tap **Play Balboa Rush**. Move one lane at a time with A and D, the arrow keys, or the Left and Right buttons. Collect 10 tokens in 24 seconds. Each cone costs one token. You can pause or replay without changing your exploration journal.
+
+[See the photos and placement notes for these stops, Iceland and Valley Presbyterian](tools/reference/valley/icons.md#balboa-and-the-new-signs).
 
 ### Short trips around the Valley
 
@@ -58,9 +74,9 @@ Allow about five minutes to cover 2.3 miles at 28 mph, slowing down at turns. Th
 
 ### Take a map along
 
-The [printable 1980s street guide](docs/valley-guide.pdf) shows every public stop, grouped by neighborhood. The second page follows the loop in 12 street views. The third shows 16 landmarks up close. Each number matches a pin on the map. Print on 11 × 17 inch paper or choose **Fit** for letter size. Open Maps in the game and search for a name from the guide. Some signs and stores change when you switch decades.
+The [printable 1980s street guide](docs/valley-guide.pdf) shows every public stop, grouped by neighborhood. The second page follows the loop in 12 street views. The third shows 16 landmarks up close. Page four covers the five stops on Balboa, Ventura, Van Nuys and Sepulveda. Each number matches a pin on the map. Print on 11 × 17 inch paper or choose **Fit** for letter size. Open Maps in the game and search for a name from the guide. Some signs and stores change when you switch decades.
 
-[![Map of the San Fernando Valley with 91 numbered stops](docs/valley-guide.png)](docs/valley-guide.pdf)
+[![Map of the San Fernando Valley with 94 numbered stops](docs/valley-guide.png)](docs/valley-guide.pdf)
 
 ## Geography
 

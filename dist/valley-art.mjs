@@ -38,7 +38,10 @@ export function createValleyArt(){
   // Keep the longest lines and custom art at full resolution. Size
   // shorter signs by their longest line to leave room for other facades.
   const rows=String(label).split('|'),letters=Math.max(...rows.map(row=>row.length));
-  const width=style==='letter'?70:Math.min(letters<=12?128:w,Math.max(68,11*letters+14));
+  // Size the texture by ink, without changing the type or proportions
+  // on the actual buildings. Narrow glyphs need fewer horizontal texels.
+  const pixels=row=>11*row.length-5*(row.match(/ /g)||[]).length-4*(row.match(/[iIl1.,’]/g)||[]).length;
+  const width=style==='letter'?70:Math.min(letters<=12?128:w,Math.max(62,12+Math.max(...rows.map(pixels))));
   return tile([label,bg,fg,style].join('|'),g=>{
    g.fillStyle=bg;g.fillRect(0,0,w,h);
    const street=style==='street',script=style==='script',cinema=style==='cinema',framed=style==='frame'||street;

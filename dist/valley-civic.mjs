@@ -99,21 +99,26 @@ function hospital(k,o){
   k.block(x,z-11,h,25,19,.92,fog);
  }
  k.block(3,36,0,41,48,11.45,band);
- k.label(3,60.25,7.28,39,2.9,k.art.sign('VALLEY PRESBYTERIAN|H O S P I T A L','#dfd9cc','#304842'));
- k.block(3,73,3.72,66,38,.46,white);
+ // The southern drum projects past the lobby. Carry the name across
+ // the street edge of the canopy, clear of both cylinders and the flags.
+ k.block(3,74,3.72,66,40,.46,white);
+ k.block(3,89,4.18,62,9,3.17,band);
+ k.block(3,89,7.35,63,10,.19,white);
+ k.block(3,93.55,4.34,60.8,.36,2.9,0x395758);
+ k.label(3,93.83,4.43,60,2.72,k.art.sign('VALLEY PRESBYTERIAN|H O S P I T A L','#f4f0df','#163f46'));
  for(const i of [-1,1]){
-  k.block(3+i*31,87,0,1.5,1.5,3.97,band);
-  k.label(3+i*13,92.15,3.73,16,.45,k.art.sign(i===1?'EMERGENCY':'ADMITTING','#ae2f26','#fff3df'));
+  k.block(3+i*30,89,0,2,2,3.97,band);
+  k.label(3+i*16,94.12,3.73,19,.45,k.art.sign(i===1?'EMERGENCY':'ADMITTING','#ae2f26','#fff3df'));
  }
  door(k,3,60,17);
  k.slab(0,118,270,102,0x9a988a,.025);
  for(const i of [-1,1]){
   parking(k,i*83,102,95,15+i);
   k.slab(i*79,146,102,26,grass,.038);
-  for(let j=0;j<3;j++)palm(k,i*(44+j*34),145,9+j*2.8,i+j);
+  palm(k,i*108,142,11.8,i);palm(k,i*123,152,14.6,i+1);
   hedge(k,i*78,156,78,4);
  }
- flag(k,33,128,10);flag(k,40,128,9.3);
+ flag(k,85,115,10);flag(k,96,115,9.3);
 }
 // Two very different street entrances. The prewar Van Nuys building
 // has paired sash windows, reeded piers and a recessed red double door.

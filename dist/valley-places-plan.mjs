@@ -8,6 +8,7 @@ import {parkFloor,velodrome,recreationCenter} from './valley-recreation-plan.mjs
 // Placement and architectural sources are in tools/reference/valley.
 import {addValleyFootprint} from './valley-additions-plan.mjs';
 import {burgerLot,burgerFootprint} from './in-n-out-plan.mjs';
+import {balboaFootprint,nearRush} from './balboa-stops-plan.mjs';
 import {valleyBlocks} from './valley-blocks.mjs';
 const sides={S:[1,0],E:[0,1],N:[-1,0],W:[0,-1]};
 export function valleyPoint({x,z,face='S'},u,v){
@@ -106,7 +107,7 @@ export const valleyLandmarks=[
  site('balboa-sports','Balboa Sports Center','rec',-1518,-1544,'E',104,69,7.37,21),
  // North of Sherman Way. Fold Saticoy, Raymer, Cabrito and Roscoe
  // onto the existing approaches, keeping the runway corridor clear.
- site('hearts-coffee','Heart’s Coffee Shop','coffee',-1545,-3005,'E',118,72,4.18,51),
+ site('hearts-coffee','Heart’s Coffee Shop','coffee',-1545,-2925,'E',118,72,4.18,51),
  site('aero-squadron','94th Aero Squadron','squadron',-1071,-2959,'W',185,76,4.8,61),
  site('van-nuys-brewery','Anheuser-Busch Brewery','brewery',-93,-2992,'S',119,141,18.4,36),
  site('sound-city','Sound City Studios','studio',333,-2996,'E',134,134,7.75,56),
@@ -123,7 +124,9 @@ export const valleyLandmarks=[
  site('encino-place','Encino Place','carousel',-720,288,'S',142,78,10.4,16),
  site('valley-inn','The Valley Inn','inn',-222,645,'N',104,64,4.1,22),
  site('baxter-northup','Baxter Northup Music Co.','music',751,457,'S',56,98,6.62,9,{pad:4}),
- site('in-n-out','In-N-Out Burger','in-n-out',1655,309,'W',64,82,6.72,0,{yard:burgerLot})
+ site('in-n-out','In-N-Out Burger','in-n-out',1655,309,'W',64,82,6.72,0,{yard:burgerLot}),
+ site('family-fun-arcade','Family Fun Arcade','family-arcade',-1544,-3037,'E',76,84,5.96,45,{pad:4}),
+ site('comic-kid','Comic Kid','comic-shop',-1321,-2343,'W',60,56,5.96,38,{earlyOnly:true})
 ];
 // Keep the passage, roof and visual canopy together when moving the wash.
 // Horizontal values are relative to the storefront. Heights are in metres.
@@ -135,6 +138,8 @@ const [washW,washN,washE,washS]=valleyRect(wash,washBay.u,washBay.v,washBay.widt
 export const chevronPlan=Object.freeze({
  service:[-11,-41,84,42,4.8],islands:[[-24,18],[20,18]],canopy:[-2,18,90,47],bottom:4.93,top:5.6
 });
+const familyFun=valleyLandmarks.find(o=>o.kind==='family-arcade');
+export const nearBalboaRush=(x,z,y)=>nearRush(familyFun,x,z,y);
 const chevron=valleyLandmarks.find(o=>o.kind==='chevron');
 const [cw,cn,ce,cs]=valleyRect(chevron,...chevronPlan.canopy);
 const insideChevron=(x,z)=>x>=cw&&x<=ce&&z>=cn&&z<=cs;
@@ -151,7 +156,7 @@ const views=[
  ['valley-presbyterian',[512,-2496],.129,62],['sepulveda-drive-in',[497,-2534],.064],
  ['fox-van-nuys',[1103,-2280],.165],['firestone',[1071,-2358]],['harts',[1082,-2184]],
  ['van-nuys-city-hall',[1058,-2027],.225,65],['law-dogs',[1097,-2060]],
- ['pollard-chevrolet',[1076,-1835]],['bills-burgers',[1054,-1809]],['iceland',[1120,-1483],.08,60,[1233,-1364]],
+ ['pollard-chevrolet',[1076,-1835]],['bills-burgers',[1054,-1809]],['iceland',[1054,-1395],.054,48,[1147,-1329]],
  ['van-nuys-wash',[1065,-1523]],['sherman-oaks-hospital',[1077,-1138],.15,66],
  ['sherman-oaks-park',[1197,-952],.018,61,[1204,-1091]],['lamplighter',[1071,-864]],['sherman-oaks-cinema',[1559,82],.064],
  ['sherman-theatre',[942,563],.084,55,[909,651]],['la-frite',[1022,619],.069,58,[1066,529]],
@@ -165,7 +170,7 @@ const views=[
  ['sepulveda-garden',[-1411,-584],.051,57,[-1268,-470]],
  ['encino-little-league',[-1075,-589],.052,67,[-957,-552]],
  ['home-savings',[-1647,433],.083,63,[-1717,524]],['balboa-sports',[-1413,-1486],.104,61,[-1481,-1544]],
- ['hearts-coffee',[-1411,-2954],.1,61,[-1490,-3007]],
+ ['hearts-coffee',[-1411,-2874],.1,61,[-1490,-2927]],
  ['aero-squadron',[-1199,-3013],.102,65,[-1116,-2961]],
  ['van-nuys-brewery',[-168,-2837],.22,66,[-91,-2966]],
  ['sound-city',[482,-3026],.097,60,[394,-2992]],
@@ -180,14 +185,18 @@ const views=[
  ['encino-place',[-720,375],.168,68,[-721,306]],
  ['valley-inn',[-234,515],.097,58,[-221,612]],
  ['baxter-northup',[793,580],.095,43,[751,503]],
- ['in-n-out',[1556,332],.091,51,[1611,309]]
+ ['in-n-out',[1556,332],.091,51,[1611,309]],
+ ['family-fun-arcade',[-1426,-3014],.082,42,[-1502,-3037]],
+ ['comic-kid',[-1414,-2318],.087,45,[-1349,-2343]]
 ];
 export const valleyStops=[
  makeStop('ventura-van-nuys','Ventura & Van Nuys',[vanNuysVenturaX-59,venturaCenterZ(vanNuysVenturaX)-.06*59+27],[1627,579],.094,68),
  {...makeStop('sherman-tunnel','Sherman Way runway tunnel',[-1015,-2689],[-657,-2691],-.022,61),height:tunnelHeight(-1015)},
  ...views.map(([id,p,pitch,fov,look])=>{
-  const {name,x,z}=valleyLandmarks.find(l=>l.id===id);
-  return makeStop(id,name,p,look??[x,z],pitch,fov);
+  const {name,x,z,earlyOnly}=valleyLandmarks.find(l=>l.id===id);
+  const stop=makeStop(id,name,p,look??[x,z],pitch,fov);
+  if(earlyOnly)stop.eraOverrides={modern:{name:'Balboa Boulevard'}};
+  return stop;
  })
 ];
 export function valleyName(site,era){
@@ -219,6 +228,7 @@ for(const o of valleyLots){
  const rect=(u,v,w,d,h,disc=false,bottom=0,profile)=>occupy(valleyRect(o,u,v,w,d),h,o.id,disc,bottom,profile);
  const z=o.d/2;
  if(o.kind==='in-n-out'){burgerFootprint(o,rect);continue}
+ if(o.kind==='family-arcade'||o.kind==='comic-shop'){balboaFootprint(o,rect);continue}
  if(addValleyFootprint(o,rect))continue;
  if(o.id==='birmingham-high'){
   // The Victory entrance has a gatehouse, two shorter wings and a
@@ -272,8 +282,18 @@ for(const o of valleyLots){
    const t=(o.z-v+z)/(o.d+6);
    return Math.abs(o.x-x+3*t)<=o.w/2?3.58+(o.h-3.58)*t:undefined;
   });
+ }else if(o.kind==='ice'){
+  rect(0,0,o.w,o.d,o.h);
+  rect(0,z,75,8,5.06);
+  rect(o.w/2+1.64,-10,3.33,62,.68);
+  rect(-72,z+67,2.2,2.2,5.73,true);
+  rect(-72,z+67,21,2.26,8.79,false,4.69);
  }else if(o.kind==='round'){
   rect(0,-39,248,80,9.5);rect(-59,17,106,106,11,true);rect(55,15,124,124,25.5,true);
+  rect(3,36,41,48,11.45);
+  rect(3,74,66,40,4.18,false,3.72);
+  rect(3,89,63,10,7.54,false,4.18);
+  for(const side of [-1,1])rect(3+side*30,89,2,2,3.97);
  }else if(o.kind==='hall'){
   rect(0,0,124,88,8.5);rect(0,-4,79,72,29);rect(0,-4,58,55,32.8);
  }else if(o.kind==='court-yard'){

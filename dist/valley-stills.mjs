@@ -15,15 +15,15 @@ const byEra=new Map([
  ["sepulveda-dam","",""],
  ["castle-park","photo","photo"],
  ["pollard-chevrolet","",""],
- ["encino-velodrome","photo","photo"],
+ ["encino-velodrome","photo","modern"],
  ["balboa-sports","",""],
  ["home-savings","",""],
  ["valley-beth-shalom","","modern"],
  ["station-83","",""],
- ["balboa-donuts","",""],
+ ["balboa-donuts","","modern"],
  ["birmingham-high","",""],
- ["balboa-golf","photo","photo"],
- ["woodley-lakes","",""],
+ ["balboa-golf","photo","modern"],
+ ["woodley-lakes","","modern"],
  ["tillman","photo","photo"],
  ["wildlife-lake","photo","photo"],
  ["flyaway","","modern"],
@@ -91,7 +91,10 @@ const byEra=new Map([
  ["encino-place","",""],
  ["valley-inn","",""],
  ["baxter-northup","photo","modern"],
- ["in-n-out","",""]
+ ["in-n-out","",""],
+ ["family-fun-arcade","",""],
+ ["comic-kid","",null],
+ ["cvs","","modern"]
 ].map(([key,photo,modern])=>[key,{brick:'',photo,modern}]));
 export function valleyStillPath(id,era,light){
  if(era!=='brick'&&era!=='photo'&&era!=='modern')return;
@@ -100,6 +103,6 @@ export function valleyStillPath(id,era,light){
  if(corner&&light!=='day')return;
  const key=corner?'galleria':id;
  const suffix=byEra.get(key)?.[era];
- if(suffix===undefined)return;
+ if(suffix==null)return;
  return './valley-views/'+key+(suffix?'-'+suffix:'')+'.webp';
 }

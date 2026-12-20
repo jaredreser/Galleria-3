@@ -104,7 +104,7 @@ const areas=[
  {...area('van-nuys-airport','Van Nuys Airport',vanNuysAirport.discovery,developed,vanNuysAirport.discovery.radius),contains:(x,z)=>{const [w,n,e,s]=vanNuysAirport.bounds;return x>=w&&x<=e&&z>=n&&z<=s}},
  ...basinStops.map(stop=>area(stop.id,stop.name,stop,developed,16)),
  {...area(genestaPark.id,genestaPark.name,{p:genestaPark.discoveryPoint,height:0},developed,12),contains:(x,z)=>genestaParkContains(x,z)},
- ...[...northRetailStops,...neighborhoodRetailStops].map(stop=>area(stop.id,stop.name,stop,developed,11)),
+ ...[...northRetailStops,...neighborhoodRetailStops].map(stop=>area(stop.id,stop.id==='cvs'?'16461 Ventura · Barnes & Noble / CVS':stop.name,stop,developed,11)),
  ...valleyCollegeStops.map(stop=>area(stop.id,stop.name,stop,developed,11)),
  ...fashionSquareStops.map(stop=>({...area(stop.id,stop.name,stop,developed,11),...(stop.outdoor===false?{contains:fashionSquareInside}:{})})),
  area('ventura-trail','1880s Ventura trail',trailArrival,['wilderness'],12),

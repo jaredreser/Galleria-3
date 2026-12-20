@@ -44,9 +44,12 @@ const aliases={
  'corbin-bowl':'bowling lanes Tarzana',
  'encino-place':'merry go round carousel',
  'valley-inn':'The Valley Inn Sherman Oaks Avenue',
- 'baxter-northup':'Baxter Northup music guitar instruments repair rental lessons'
+ 'baxter-northup':'Baxter Northup music guitar instruments repair rental lessons',
+ 'comic-kid':'Comic Kid comics comic books Vanowen',
+ 'family-fun-arcade':'Family Fun Arcade Granada Hills 10363 pinball video games'
 };
-const searchText=o=>clean([o.name,o.address,o.label,valleyDistricts[o.region],aliases[o.key]||''].join(' '));
+const searchText=o=>clean([o.name,o.address,o.label,valleyDistricts[o.region],aliases[o.key]||'',
+ o.key==='cvs'?(o.name==='CVS'?'pharmacy':'books bookstore booksellers Barnes and Noble'):''].join(' '));
 const limit=z=>Math.max(1,Math.min(6,z));
 // The guide is constructed on first use. The 3D scene does no map work
 // while moving around the Valley. List buttons also provide keyboard access.
@@ -54,7 +57,7 @@ export function createValleyGuide($,go){
  const canvas=$('valley-chart'),g=canvas.getContext('2d'),container=$('valley-guide');
  const query=$('valley-search'),areas=$('valley-area'),list=$('valley-places'),card=$('valley-card');
  let entries=[],filtered=[],player,heading,center=valleyMidpoint,zoom=1,frame,active='',hover='',moved=false,pending=false;
- let width=0,height=0,drag=null,fitResults=false;
+ let width=0,height=0,drag=null,fitResults=false,period;
  const rows=new Map(),pointers=new Map();
  function draw(){
   pending=false;if(container.hidden||!canvas.clientWidth)return;
@@ -68,7 +71,7 @@ export function createValleyGuide($,go){
    canvas.width=Math.round(width*density);canvas.height=Math.round(height*density);
   }
   g.setTransform(canvas.width/width,0,0,canvas.height/height,0,0);
-  frame=paintValleyMap(g,width,height,{center,zoom,entries:filtered,active:active||hover,player,heading});
+  frame=paintValleyMap(g,width,height,{center,zoom,entries:filtered,active:active||hover,player,heading,era:period});
   center=frame.center;
   $('valley-less').disabled=zoom<=1;$('valley-more').disabled=zoom>=6;
  }
@@ -194,6 +197,6 @@ export function createValleyGuide($,go){
  if(typeof ResizeObserver!=='undefined')new ResizeObserver(redraw).observe(canvas);
  else window.addEventListener('resize',redraw);
  return {show(era,p,yaw){
-  entries=getValleyDirectory(era);player=p;heading=yaw;pointers.clear();drag=null;reset();
+  period=era;entries=getValleyDirectory(era);player=p;heading=yaw;pointers.clear();drag=null;reset();
  }};
 }

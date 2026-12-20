@@ -32,7 +32,7 @@
   <div id="loading" role="status" class="valley-opening">
    <div class="opening-title"><span>Los Angeles, California</span><strong>San Fernando Valley</strong></div>
    <img src="./valley-horizon.svg" alt="" width="990" height="310">
-   <div class="opening-note">Opening Galleria 3…<small>Choose <b>Maps</b> to explore 91 stops.</small></div>
+   <div class="opening-note">Opening Galleria 3…<small>Choose <b>Maps</b> to explore over 90 stops.</small></div>
   </div>
   <aside id="graphics-recovery" aria-label="3D view recovery" hidden>
    <p id="graphics-recovery-message" role="status" aria-live="polite"></p>
@@ -123,6 +123,12 @@
    <div class="visit-actions"><button type="button" id="flip-tape">Turn tape over</button></div>
   </section>
   <section id="history-content" hidden aria-label="History of the Sherman Oaks Galleria"></section>
+  <section id="rush-content" hidden>
+   <canvas id="rush-screen" width="480" height="272" aria-label="Balboa Rush driving game" aria-describedby="rush-rules rush-score"></canvas>
+   <div class="visit-actions canyon-controls"><button id="rush-left" type="button" aria-keyshortcuts="ArrowLeft A">Left</button><button id="rush-start" type="button">Start</button><button id="rush-right" type="button" aria-keyshortcuts="ArrowRight D">Right</button></div>
+   <p id="rush-rules">Collect 10 gold tokens in 24 seconds. Cones cost one token. Change lanes with the arrow keys, A and D, or the buttons above.</p>
+   <p id="rush-score" role="status"></p>
+  </section>
   <section id="canyon-content" hidden>
    <canvas id="canyon-screen" width="420" height="242" tabindex="0" aria-label="Thunder Blade flight display" aria-describedby="canyon-rules"></canvas>
    <p id="canyon-rules">Fly through eight gold rings in 24 seconds. Steer with A and D, the arrow keys, or the buttons below.</p>
@@ -348,7 +354,8 @@
    <p><strong>Malibu Castle</strong> becomes <strong>Sherman Oaks Castle Park</strong> in the later eras. Follow Sepulveda north past the 777 Motor Inn and under the 101. The castle is on the left before the river. Walk through the arcade to reach its miniature-golf gardens.</p>
    <p>Castle Park brings together <strong>38 upright games from the 1980s and 1990s</strong>, plus playable Felix pinball and Thunder Blade, in every mall era. Its 18 compact golf holes are scenery to explore, with a windmill, dragon castle, barn, lighthouse, candy house, and haunted house.</p>
    <p>Continue north across the river to <strong>LAFD Fire Station 88</strong>, on the west side of Sepulveda. Truck 88 is available from the start on the station's front apron. Its red ladder truck has a playful viewpoint about 80 feet up. Walk beside the cab and press Space to drive, then drag the scene to look around from the ladder top. Stop before pressing Space to return to the ground.</p>
-   <p>Just north of the fire station, find <strong>Target</strong>, followed by <strong>Wendy’s</strong>. A large <strong>Costco Wholesale</strong> stands across Sepulveda from Wendy’s. Along the north side of western Ventura, look for <strong>CVS</strong>, <strong>FedEx</strong> and the larger <strong>Marshalls</strong>. Continue west past Encino Executive Plaza to <strong>Genesta Park</strong>. These six stores have exterior signs and closed storefronts; explore their sidewalks and parking areas.</p>
+   <p>Just north of the fire station, find <strong>Target</strong>, followed by <strong>Wendy’s</strong>. A large <strong>Costco Wholesale</strong> stands across Sepulveda from Wendy’s. On western Ventura, look for <strong>Barnes &amp; Noble</strong> in the ’80s and ’90s or <strong>CVS</strong> in the 2000s, followed by <strong>FedEx</strong> and <strong>Marshalls</strong>. These six storefronts are best seen from the sidewalk. Continue west past Encino Executive Plaza to <strong>Genesta Park</strong>.</p>
+   <p>Head north on Balboa from Victory. In the ’80s and ’90s, step inside <strong>Comic Kid</strong> on the right. Keep going to the very north end for <strong>Family Fun Arcade</strong> on the left. Walk up to an orange <strong>RUSH</strong> cabinet to play a short race up Balboa.</p>
    <p><strong>Los Encinos State Historic Park</strong> is just east of Balboa, on the north side of Ventura. Follow the trail to the long white adobe, spring-fed pond and Garnier Building. Approach either park sign and press <strong>Space</strong> or tap the history button to read about Siutcanga and Rancho Encino. In the 1880s, follow the path north from the Ventura trail.</p>
    <p>Head east on Burbank past Van Nuys Boulevard and Ireland’s 32. The <strong>Los Angeles Valley College</strong> campus is on the north side of Burbank. Walk through the quad, visit the gymnastics building or cross Victory to the running track at <strong>Monarch Stadium</strong>. Drive up the bleachers for a stadium jump.</p>
    <p>The <strong>Sepulveda apartments</strong> face Fire Station 88 across the boulevard. Look for the tan two-story facade, central gable, hedge-lined walk and tall palms.</p>

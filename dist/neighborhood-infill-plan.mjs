@@ -75,9 +75,13 @@ export const neighborhoodBuildings=Object.freeze(seeds.map((seed,i)=>{
    b.frontageDriveRoute=Object.freeze([infillPoint(b,0,-depth/2-b.frontageDepth-5.8),infillPoint(b,0,-depth/2-4.8)]);
   }
   const arrival=Object.freeze(infillPoint(b,0,-depth/2-b.viewDistance));
-  b.visitorStop=Object.freeze({id:b.retailId,name:b.name,directoryName:b.name+' · '+b.sector,
+  // One bookmark, sidewalk, arrival and discovery across the tenant change.
+  const books={name:'Barnes & Noble',directoryName:'Barnes & Noble · '+b.sector,pitch:.28};
+  const retailName={name:b.name,directoryName:b.name+' · '+b.sector,pitch:.14};
+  b.visitorStop=Object.freeze({id:b.retailId,...retailName,
+   ...(b.brand==='cvs'?{eraOverrides:{brick:books,photo:books,modern:retailName}}:{}),
    p:arrival,target:Object.freeze(infillPoint(b,0,-depth/2)),
-   height:onVentura(...arrival)?-.11:0,level:0,pitch:.14,fov:b.fov,outdoor:true,regional:true,shared:true});
+   height:onVentura(...arrival)?-.11:0,level:0,fov:b.fov,outdoor:true,regional:true,shared:true});
  }
  if(b.residential)b.visitorStop=Object.freeze({id:b.id,name:b.name,directoryName:b.name+' · Sepulveda apartments',
   p:Object.freeze(infillPoint(b,0,-depth/2-12)),target:Object.freeze(infillPoint(b,0,-depth/2)),
@@ -98,10 +102,18 @@ const flightBounds=neighborhoodBuildings.map(b=>{
  const m=1.1/scale,[w,n,e,s]=b.bounds;return [w-m,n-m,e+m,s+m];
 });
 
-export function neighborhoodGroundBlocked(x,z,h=0,bodyHeight=1.64,vehicle=false){
+// In the two mall eras the central tiled entrance and open bell gable
+// rise above the flat roof. Keep their clearance local to the front bay.
+function storeHeight(b,u,v,modern){
+ if(b.brand!=='cvs'||modern)return b.roofHeight;
+ if(Math.abs(u)<=2.04&&v>=-9.58&&v<=-8.32)return 10.64;
+ if(Math.abs(u)<=5.09&&v<=-4.2)return 8.65;
+ return b.roofHeight;
+}
+export function neighborhoodGroundBlocked(x,z,h=0,bodyHeight=1.64,vehicle=false,modern=false){
  for(const b of neighborhoodBuildings){
   const [u,v]=infillLocal(b,x,z),w=b.width/2,d=b.depth/2;
-  if(Math.abs(u)<=w+.25&&Math.abs(v)<=d+.25&&h<b.roofHeight+.05&&h+bodyHeight>-.05)return true;
+  if(Math.abs(u)<=w+.25&&Math.abs(v)<=d+.25&&h<storeHeight(b,u,v,modern)+.05&&h+bodyHeight>-.05)return true;
   if(b.awning&&Math.abs(u)<w-.45&&v< -d&&v> -d-.93&&h<2.99&&h+bodyHeight>2.60)return true;
   if(b.style==='walkup'&&Math.abs(u)<w-.41&&v< -d&&v> -d-.84){
    if(h<4.01&&h+bodyHeight>3.83)return true;
@@ -110,7 +122,7 @@ export function neighborhoodGroundBlocked(x,z,h=0,bodyHeight=1.64,vehicle=false)
  }
  return false;
 }
-export function neighborhoodSolidHeight(x,z,{vehicle=false}={}){
+export function neighborhoodSolidHeight(x,z,{vehicle=false,modern=false}={}){
  let top;
  for(let i=0;i<neighborhoodBuildings.length;i++){
   const bounds=flightBounds[i];
@@ -119,7 +131,7 @@ export function neighborhoodSolidHeight(x,z,{vehicle=false}={}){
   const [u,v]=infillLocal(b,x,z),w=b.width/2,d=b.depth/2;
   if(Math.abs(u)<=w+.25&&Math.abs(v)<=d+.25){
    const height=b.style==='spanish-office'?b.height+1.3*(1-Math.min(1,Math.abs(u)/w)):
-    b.style==='midcentury'?b.height+.20+.85*Math.min(1,Math.abs(u)/w):b.roofHeight;
+    b.style==='midcentury'?b.height+.20+.85*Math.min(1,Math.abs(u)/w):storeHeight(b,u,v,modern);
    top=Math.max(top??0,height+.05);
   }
   if(b.awning&&Math.abs(u)<w-.45&&v< -d&&v> -d-.93)top=Math.max(top??0,2.99);

@@ -66,7 +66,9 @@ const sizes=[[286,295],[344,390],[450,300],[575,546],[790,680],[966,1026]];
 const near=(a,b)=>assert(Math.abs(a-b)<1e-6,a+' vs '+b);
 for(const era of ['brick','photo','modern']){
  const entries=getValleyDirectory(era),keys=entries.map(o=>o.key);
- assert.equal(new Set(keys).size,91);
+ assert.equal(new Set(keys).size,era==='modern'?93:94);
+ assert.equal(keys.includes('comic-kid'),era!=='modern');
+ assert.equal(entries.find(o=>o.key==='cvs').name,era==='modern'?'CVS':'Barnes & Noble');
  for(const [width,height] of sizes)for(let i=1;i<valleyDistricts.length;i++){
   const selected=entries.filter(o=>o.region===i);
   const {center,zoom}=fitValleyView(width,height,selected);
@@ -79,7 +81,7 @@ for(const era of ['brick','photo','modern']){
  for(const [width,height] of sizes){
   const canvas=createCanvas(width,height),g=canvas.getContext('2d');
   for(const zoom of [1,1.45,2.75,6]){
-   const frame=paintValleyMap(g,width,height,{zoom,entries,player:[150,195],heading:.01});
+   const frame=paintValleyMap(g,width,height,{zoom,entries,player:[150,195],heading:.01,era});
    assert(frame.marks.length,'Empty chart');counts.maps++;
    for(const [x,z] of [[w,n],[e,s],[1660,-4150],[-1060,538]]){
     const [a,b]=frame.local(frame.project([x,z]));near(a,x);near(b,z);
@@ -143,6 +145,9 @@ for(const era of ['brick','photo','modern']){
   ['Baseball','encino-little-league'],['Tower Records','sherman-oaks-newsstand'],['Chevron','ventura-van-nuys'],
   ['LA River','los-angeles-river'],['Carousel','encino-place'],['clown','circus-liquor'],
   ['In-N-Out','in-n-out'],['In and Out Burger','in-n-out'],['4444 Van Nuys','in-n-out'],
+  ['Granada Hills','family-fun-arcade'],['Family Fun Arcade','family-fun-arcade'],
+  ['16461 Ventura','cvs'],['Ice skating','iceland'],['Presbyterian','valley-presbyterian'],
+  ...(era==='modern'?[['CVS','cvs']]:[['comic books','comic-kid'],['Barnes and Noble','cvs']]),
   ['Judith Baca','great-wall'],['GM','van-nuys-assembly'],['The Plant','van-nuys-assembly'],
   ['Arbys','wagon'],['biplane','aero-squadron'],['Cabrito','sound-city'],['guitar','baxter-northup'],['Civic Center','van-nuys-city-hall'],['Ventura and Sepulveda','galleria']
  ]){

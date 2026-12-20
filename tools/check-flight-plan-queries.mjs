@@ -20,12 +20,15 @@ function oldPalmHeight(x,z){return oldStem(x,z,.04)?.height}
 function oldPalmBlocked(x,z,y=0,bodyHeight=1.64,margin=.14){
  const t=oldStem(x,z,margin);return !!t&&y<t.height&&y+bodyHeight>0;
 }
-function oldNeighborhoodHeight(x,z){
+function oldNeighborhoodHeight(x,z,modern=false){
  let top;
  for(const b of neighborhoodBuildings){
   const [u,v]=infillLocal(b,x,z),w=b.width/2,d=b.depth/2;
   if(Math.abs(u)<=w+.25&&Math.abs(v)<=d+.25){
-   const height=b.style==='spanish-office'?b.height+1.3*(1-Math.min(1,Math.abs(u)/w)):
+   const shop=b.brand==='cvs'&&!modern;
+   const height=shop&&Math.abs(u)<=2.04&&v>=-9.58&&v<=-8.32?10.64:
+    shop&&Math.abs(u)<=5.09&&v<=-4.2?8.65:
+    b.style==='spanish-office'?b.height+1.3*(1-Math.min(1,Math.abs(u)/w)):
     b.style==='midcentury'?b.height+.20+.85*Math.min(1,Math.abs(u)/w):b.roofHeight;
    top=Math.max(top??0,height+.05);
   }
@@ -82,9 +85,14 @@ for(const b of neighborhoodBuildings){
  const w=b.width/2,d=b.depth/2;
  const us=[0,...[-w-.25,-w+.41,-w+.45,w-.45,w-.41,w+.25].flatMap(edge)];
  const vs=[0,...[-d-.93,-d-.84,-d-.76,-d-.25,-d,d+.25].flatMap(edge)];
+ if(b.brand==='cvs'){
+  us.push(...[-5.09,-2.04,2.04,5.09].flatMap(edge));
+  vs.push(...[-9.58,-8.32,-4.2].flatMap(edge));
+ }
  for(const u of us)for(const v of vs){
   const [x,z]=infillPoint(b,u,v);
   compare(neighborhoodSolidHeight,oldNeighborhoodHeight,x,z,b.id+' rotated wall/awning/balcony');counts.neighborhood++;
+  if(b.brand==='cvs')assert.equal(neighborhoodSolidHeight(x,z,{modern:true}),oldNeighborhoodHeight(x,z,true),'CVS stays flat');
  }
 }
 

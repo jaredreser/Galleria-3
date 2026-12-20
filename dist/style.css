@@ -271,12 +271,14 @@ html,body{margin:0;height:100%}
 #galleria-window.cycling .desktop-hint,#galleria-window.cycling .mobile-hint{display:none}
 #galleria-window.cycling .hint:after{content:"W/S pedal · A/D steer · Space brakes"}
 @media(pointer:coarse),(max-width:620px){#galleria-window #bike-controls{top:9px;left:9px;gap:5px}#galleria-window #bike-controls button{min-height:42px}#galleria-window.cycling .hint:after{content:"Arrows to cycle · Brake to stop";font-size:11px}}
-#galleria-window #canyon-screen{width:100%;height:auto;max-height:44vh;object-fit:contain;background:#132b34;display:block;image-rendering:pixelated}
-#galleria-window #canyon-rules{font-size:14px;line-height:1.45;margin-top:10px}
+#galleria-window #canyon-screen,#galleria-window #rush-screen{width:100%;height:auto;max-height:44vh;object-fit:contain;background:#132b34;display:block;image-rendering:pixelated}
+#galleria-window #rush-screen{background:#1c153a}
+#galleria-window #rush-start{background:var(--ink);color:#fff9d9;min-width:92px}
+#galleria-window #canyon-rules,#galleria-window #rush-rules{font-size:14px;line-height:1.45;margin-top:10px}
 #galleria-window .canyon-controls{justify-content:center}
 #galleria-window .canyon-controls button{min-height:44px;touch-action:none;user-select:none}
 #galleria-window #canyon-start{background:#294c4e;color:#fff8dc}
-#galleria-window #canyon-score{font:600 13px/1.4 monospace;color:var(--ink)}
+#galleria-window #canyon-score,#galleria-window #rush-score{font:600 13px/1.4 monospace;color:var(--ink)}
 #galleria-window .canyon-note{font-size:13px;line-height:1.4;margin-top:12px}
 
 #galleria-window dialog.pinball-player{width:min(820px,94%);padding:22px;overscroll-behavior:contain}
