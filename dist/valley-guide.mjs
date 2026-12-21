@@ -29,6 +29,7 @@ const aliases={
  'victory-76':'Union 76 service station',
  'food-4-less':'Food For Less supermarket groceries',
  'toys-r-us':'Toys R Us toy store',
+ 'sherman-muffler':'Muffler Man Kevin lumberjack axe statue auto repair 15237 Sherman Way',
  'kimberly-woods':'apartments apartment complex',
  '99-cents':'99 cent store 99¢ Only Store dollar store',
  'country-general-store':'western wear cowboy boots',

@@ -28,6 +28,8 @@ The 1980s and 1990s guide lists 130 stops. The 2000s guide lists 129, with CVS a
 
 The yellow house, its pool, carport and bookmark moved east together. Its rear garden ends seven tracing units inside the boundary. Take the last right from Burbank toward Fashion Square. The mailbox comes before the parking sign, which now stands by the north lot. The house stays out of the public list. The Valley tree palettes now use green foliage, and both sides of Beeps use the same five evenly spaced medallions.
 
+The Muffler Man stands at the east end of the auto shop at 15237 Sherman Way. The two street photographs show his dark cap, curled moustache, white work shirt, jeans, boots and opposite hand positions. The red single-bit axe is a requested addition. `muffler-man.mjs` models it and the hands in one tilted coordinate frame. The geometry joins the shop’s existing batches. The shop, Kimberly Woods, Fickett Towers and 20 / 20 Video stills all show him. Maps search keeps the `sherman-muffler` address and journal key.
+
 ## Valley corners
 
 - The [corner notes](tools/reference/valley/corners.md) and [street references](tools/reference/valley/streets.md) cover 34 corner entries on the same eight roads. `valley-corners-plan.mjs` supplies the buildings, street-facing directions, visitor positions and directory rows. `corner-fixtures-plan.mjs` describes the fuel islands, drive clearances, courtyards, signs and roofs. Keep each model and its solids in the same local coordinates.
@@ -79,7 +81,7 @@ From Burbank, the west side runs north past Continental Coin & Jewelry, Target, 
 
 - `dist/valley-grid.mjs` defines the world boundary, main coordinates and Sherman Way grades. Coordinates are in the existing tracing grid, 0.31 metres per unit. X increases east and Z increases south. Y and vertical clearances are in metres.
 - `road-grid.mjs`, `regional-access-plan.mjs`, `surface-streets-plan.mjs`, `regional-roads-plan.mjs` and `freeway-plan.mjs` define the major corridors, shorter links, pavement, crossings and ramps. `sherman-underpass.mjs` draws the lower road. A height probe under the runway must preserve its previous elevation.
-- `valley-places-plan.mjs` holds visitor stops, occupied lots and collision queries. `valley-blocks.mjs` supplies secondary facades. `valley-recreation-plan.mjs` defines the velodrome and garden bridge. Named sites, traffic signals, yards, parks and shops use a shared indexed mesh builder and one sign atlas. Fine detail draws near the camera. The shared 2048 × 2048 atlas uses 251 of 256 cells, with some signs sharing a single cell. Check the packed index range, atlas capacity, mobile texture sizes and camera visibility before adding scenery.
+- `valley-places-plan.mjs` holds visitor stops, occupied lots and collision queries. `valley-blocks.mjs` supplies secondary facades. `valley-recreation-plan.mjs` defines the velodrome and garden bridge. Named sites, traffic signals, yards, parks and shops use a shared indexed mesh builder and one sign atlas. Fine detail draws near the camera. The shared 2048 × 2048 atlas uses 252 of 256 cells, with some signs sharing a single cell. Check the packed index range, atlas capacity, mobile texture sizes and camera visibility before adding scenery.
 - `valley-ventura.mjs` builds the intersection and theater row. `valley-districts.mjs` and `valley-grounds.mjs` cover the schools, additional commercial and civic buildings, sports and gardens. `valley-edges.mjs` supplies planted edges and turnarounds.
 - `valley-additions-plan.mjs` shares the shop fixtures, covered passages, roof profiles and era changes with `valley-music.mjs`, `valley-north.mjs`, `valley-east.mjs` and `valley-ventura-west.mjs`. The 1990s factory represents the early part of the decade. Its public key stays `van-nuys-assembly` when it becomes The Plant.
 - The path between Marshalls and IHOP leads to Encino Place. Keep its arcade east of the dam jump approach. The carousel has a fixed fence and four moving batches, including two sets of alternating horses. `advanceCarousel` runs only within 36 metres, below 15 metres and with the court in front or nearby. The existing frame loop skips it while a panel is open or the player is in the wilderness. It is scenery.
@@ -92,7 +94,7 @@ From Burbank, the west side runs north past Continental Coin & Jewelry, Target, 
 
 The entry page requests the main scene modules early. The small sunset drawing in `valley-horizon.svg` appears while the scene loads. The first render hides it and the still-view controller removes the title styling. The scene uses the original animation loop. Distant palms switch to simplified meshes and enclosed shop details drop out of exterior views when walls are intact.
 
-The 1980s geometry check reports about 120.1 MiB of unique geometry buffers. The street geometry accounts for 11.45 MiB. Its signs and windows still share one 2048 × 2048 texture, with narrower panels packed across rows. The carousel reuses this sheet. The compact texture check estimates 145.2 MiB for its separate mobile workload. These figures exclude some browser and driver costs.
+The 1980s geometry check reports about 120.3 MiB of unique geometry buffers. The street geometry accounts for 12.20 MiB. Its signs and windows still share one 2048 × 2048 texture, with narrower panels packed across rows. The carousel reuses this sheet. The compact texture check estimates 145.2 MiB for its separate mobile workload. These figures exclude some browser and driver costs.
 
 When a desktop browser offers idle callbacks and Three.js supports early texture upload, `drive-textures.mjs` prepares the existing sign and campus textures one sheet at a time. A pending job yields to movement, input or a busy frame. Performance mode, compact graphics, coarse pointers and devices reporting under 4 GB of memory use normal on-demand uploads. No extra scene is rendered. Check actual navigation on the target device for frame timing.
 
@@ -114,7 +116,7 @@ Run the relevant Node scripts from the repository root. The game is buildless. T
 | All bookmark arrivals, saved discovery IDs and vehicle rewards | `node tools/check-valley-bookmarks.mjs` |
 | Opening screen, daylight stills, lighting modes and unlocks | `node tools/check-sky-fallback.mjs` |
 | Driver and pedestrian access to new sites, era geometry, Beeps letters, foliage and animated carousel | `node tools/check-valley-additions.mjs` |
-| Sightlines from both lanes, store doors, fixtures and time-travel recovery | `node tools/check-valley-shops.mjs` |
+| Both lanes, Muffler Man framing and axe visibility, store doors, fixtures and time-travel recovery | `node tools/check-valley-shops.mjs` |
 | Playable cabinet and controls | `node tools/check-balboa-rush.mjs`, `node tools/check-time-travel-flow.mjs` |
 | Fashion Square galleries, through routes, mall parking, sightlines and time travel | `node tools/check-fashion-square.mjs`, `node tools/check-era-arrival.mjs` |
 | Ventura storefronts, local roof shapes and flight clearance | `node tools/check-neighborhood-retail.mjs`, `node tools/check-neighborhood-infill.mjs`, `node tools/check-flight-plan-queries.mjs` |

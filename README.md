@@ -96,7 +96,8 @@ Inside, walk up to an orange **RUSH** display and press **Space** or tap **Play 
 ### Sherman Way to Van Nuys
 
 - Pass the blue **Del Taco** sign. At the McDonald’s golden arches, take the northeast corner at Sherman Way for the second **In-N-Out**. Visit `#in-n-out-balboa` for a walk through the dining room or a loop around the drive-through.
-- Go east on Sherman Way. **Food 4 Less** is just before Hayvenhurst and **Balboa Donuts** is across the intersection on the same side of Sherman Way. Head through the tunnel and look across from Beeps for the 7-Eleven and the rainbow entrance to **Toys “R” Us**. Between the muffler shop and Fickett Towers, walk through the gate at **Kimberly Woods** to the pool.
+- Go east on Sherman Way. **Food 4 Less** is just before Hayvenhurst and **Balboa Donuts** is across the intersection on the same side of Sherman Way. Head through the tunnel and look across from Beeps for the 7-Eleven and the rainbow entrance to **Toys “R” Us**.
+- Look up at the **Muffler Man** holding a red axe by the auto shop at 15237 Sherman Way. Search Maps for **lumberjack** or open `#sherman-muffler` for a view from across the street. Just east of him, walk through the gate at **Kimberly Woods** to the pool.
 - Turn south on Van Nuys. **Country General Store** is just past the pink 99¢ signs at Victory. At Burbank, look for the KFC bucket on the west and the Mercedes star just past Mobil on the east. Continue past the old Burger King sign to Lamplighter. Near Ventura, stop at **Gelson’s**. From `#gelsons-van-nuys` walk straight through the green entrance. The produce tables are on your left and the checkouts are on your right. Back on Van Nuys, **Best Buy** is between the market and the first In-N-Out.
 
 [Photos and placement notes for the corners](tools/reference/valley/corners.md)

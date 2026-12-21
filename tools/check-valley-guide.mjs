@@ -173,6 +173,7 @@ for(const era of ['brick','photo','modern']){
   ['Mobil Hayvenhurst','mobil-victory'],['Balboa CVS','balboa-cvs'],['Juanitos','juanitos'],
   ['Sepulveda Dam Recreation Center','sepulveda-recreation'],['Continental Coin','continental-coin'],
   ['99 cent store','99-cents'],['KFC','kfc'],['Mercedes dealership','keyes-european'],
+  ['Muffler Man','sherman-muffler'],['lumberjack','sherman-muffler'],['15237 Sherman Way','sherman-muffler'],
   ['Big Mac','mcdonalds-sherman'],['Toys R Us','toys-r-us'],['Kimberly Woods','kimberly-woods'],
   ['Balboa In N Out','in-n-out-balboa'],['Gelsons Van Nuys','gelsons-van-nuys'],
   ['Granada Hills','family-fun-arcade'],['Family Fun Arcade','family-fun-arcade'],

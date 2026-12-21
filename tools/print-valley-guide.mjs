@@ -102,7 +102,7 @@ const east=[
  ['mobil-flyaway','Pass the tunnel and the FlyAway turnoff.',.04],
  ['seven-sherman','Find the stripes across from Beeps.',0],
  ['toys-r-us','Keep going east to the rainbow entrance.',.22],
- ['kimberly-woods','Just past the muffler shop, before Fickett.'],
+ ['kimberly-woods','Just past the Muffler Man, before Fickett.'],
  ['99-cents','Turn south on Van Nuys and cross Victory.'],
  ['country-general-store','Look for the stagecoaches at number 6279.',.18],
  ['kfc','Find the striped bucket on Burbank.',.02],
@@ -165,7 +165,7 @@ async function loadTour(stops){
 const names={
  'ventura-restaurants':'Ventura · IHOP & McDonald’s',
  'gymnastics-building':'Gymnastics Building',
- 'sherman-muffler':'Sherman Way Muffler Shop',
+ 'sherman-muffler':'Muffler Man · Sherman Way',
  'sherman-tunnel':'Sherman Way Runway Tunnel',
  'interchange-overlook':'101 / 405 Interchange',
  'st-mary':'St. Mary Byzantine Cathedral',

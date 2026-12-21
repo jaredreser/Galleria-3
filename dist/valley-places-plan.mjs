@@ -142,6 +142,8 @@ export const valleyLandmarks=[
  site('comic-kid','Comic Kid','comic-shop',-1336,-2367,'W',60,56,5.96,25,{earlyOnly:true,pad:2}),
  ...cornerSites.map(({args})=>site(...args))
 ];
+// Centre of the Muffler Man's support and the height of his boot plate.
+export const mufflerStand=Object.freeze({u:67,v:51,deck:3.84});
 // Keep the passage, roof and visual canopy together when moving the wash.
 // Horizontal values are relative to the storefront. Heights are in metres.
 export const washBay=Object.freeze({u:29,v:-3,width:63,depth:98,bottom:4.54,top:4.91});
@@ -167,7 +169,7 @@ const views=[
  ['balboa-golf',[-1141,-1464],.072,65,[-1222,-1550]],['encino-velodrome',[-1768,-2028],-.079,73,[-1695,-2109]],
  ['woodley-lakes',[-786,-1969],-.064,60,[-843,-2011]],['japanese-garden',[-595,-1870],.025,56,[-570,-2045]],
  ['tillman',[-469,-2058],.086,66],['flyaway',[-205,-2939],.071,55,[-305,-2975]],['beeps',[-164,-2687],.121,65],
- ['sherman-muffler',[664,-2681],.119,61,[644,-2765]],['fickett-towers',[1042,-2666],.305,60,[953,-2757]],
+ ['sherman-muffler',[753,-2681],.154,29.5,[692,-2751]],['fickett-towers',[1042,-2666],.305,60,[953,-2757]],
  ['valley-presbyterian',[512,-2496],.129,62],['sepulveda-drive-in',[497,-2534],.064],
  ['fox-van-nuys',[1103,-2280],.165],['firestone',[1071,-2358]],['harts',[1082,-2184]],
  ['van-nuys-city-hall',[1058,-2027],.225,65],['law-dogs',[1097,-2028]],

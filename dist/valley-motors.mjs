@@ -1,5 +1,6 @@
 import {buildIceland} from './iceland.mjs';
-import {washBay} from './valley-places-plan.mjs';
+import {buildMufflerMan} from './muffler-man.mjs';
+import {washBay,mufflerStand} from './valley-places-plan.mjs';
 import {cream,white,asphalt,steel,chrome,glass,ink,rust,palm,shadeTree,hedge,door,lamp,poleSign,parking,parkedCar,wheel} from './valley-fixtures.mjs';
 
 function showroom(k,o){
@@ -108,9 +109,10 @@ function service(k,o){
   // The signage hangs just below the pleated sheet-metal parapet.
   k.block(0,z,h-.25,w,2.16,1.08,0xdfdace);
   k.trim(()=>{for(let i=-44;i<=44;i++)k.block(i*1.84,z+1.04,h-.28,.33,.32,1.1,0xbfb9a9)});
-  k.block(-8,z+1.7,h-1.37,86,1.82,1.7,0x746042);
-  k.label(-8,z+2.64,h-1.32,85,1.58,k.art.sign(sign,bg,'#801d14'));
-  k.label(48,z+1.69,h-1.28,24,1.52,k.art.sign('AUTO|REPAIR',bg,'#44361b'));
+  k.block(-12,z+1.7,h-1.37,86,1.82,1.7,0x746042);
+  k.label(-12,z+2.64,h-1.32,85,1.58,k.art.sign(sign,bg,'#801d14'));
+  k.block(43,z+1.7,h-1.37,23.6,1.82,1.7,0x746042);
+  k.label(43,z+2.64,h-1.32,23,1.58,k.art.sign('AUTO REPAIR',bg,'#44361b'));
  }else k.label(0,z+1.24,h-1.28,w*.63,.84,k.art.sign(sign,bg,'#fff7d6',tires?'script':'bold'));
  if(fire){
   k.block(-w*.344,z-.28,0,6,6,6.6,0x92533e);
@@ -134,44 +136,7 @@ function service(k,o){
    poleSign(k,-w*.32,z+apron-4,43,2.9,6.76,art,chrome,1);
    k.label(-w*.32,z+apron-3,6.76,42,2.9,art);
    palm(k,w*.42,z+apron-8,14,4);
-  }else{
-   // Sherman Way. Oversize boots, cuffs and a white tee on a steel
-   // pedestal. The pale blue work trousers are deliberately sun-faded.
-   const x=67,v=z+13,skin=0xc6a17e,hair=0x4e4339,denim=0x83a0b1,boot=0x403e3a;
-   k.drum(x,v,0,1.18,1.18,3.67,0x68747a,8);
-   k.block(x,v,3.58,14.3,7,.26,chrome);
-   k.bar([x-6,3.63,v],[x,2.82,v],.17,chrome);
-   k.bar([x+6,3.63,v],[x,2.82,v],.17,chrome);
-   for(const i of [-1,1]){
-    const shoe=x+i*3.08;
-    k.block(shoe,v+.93,3.82,3.42,6.82,.42,boot);
-    k.drum(shoe,v,4.2,1.62,1.7,.41,boot,7);
-    k.bar([shoe,4.55,v],[x+i*1.8,6.48,v],.92,denim);
-    k.drum(shoe,v,4.48,1.84,1.91,.28,0xa2b8c5,8);
-    const shoulder=[x+i*3.34,8.18,v],elbow=[x+i*4.86,6.98,v+1.06],hand=[x+i*4.33,7.17-i*.26,v+5.13];
-    k.bar(shoulder,elbow,.59,0xdfdcd0);
-    k.bar(elbow,hand,.48,skin);
-    k.drum(hand[0],hand[2],hand[1]-.25,1.02,1.28,.49,skin,7);
-   }
-   k.drum(x,v,6.05,3.76,2.36,.57,denim,10);
-   k.drum(x,v,6.63,3.7,2.26,1.68,white,10,1.29);
-   k.drum(x,v,8.31,4.79,2.92,.26,white,10,.46);
-   k.drum(x,v,8.42,1.33,1.78,.54,skin,8);
-   k.drum(x,v,8.69,1.74,1.85,1.06,skin,10,1.22);
-   k.drum(x,v-.5,9.49,2.25,2.29,.51,hair,10,.72);
-   k.drum(x,v-.5,9.98,1.62,1.68,.15,hair,10,.56);
-   k.bar([x-8,7.65,v+5],[x+8,6.69,v+5],.36,chrome);
-   k.bar([x-1,7.23,v+5],[x+3.2,6.98,v+5],.71,steel);
-   k.trim(()=>{
-    k.block(x,v+1.95,9.03,.55,.81,.37,skin);
-    for(const i of [-1,1]){
-     k.block(x+i*.88,v+1.86,9.31,.91,.59,.135,hair);
-     k.bar([x,9,v+2.2],[x+i*1.4,8.85,v+1.61],.14,hair);
-     k.block(x+i*1.93,v+.16,9.12,.48,1.61,.61,hair);
-     k.bar([x+i*1.65,8.42,v+1.48],[x,8.04,v+2.76],.115,0xbab7af);
-    }
-   });
-  }
+  }else if(muffler)buildMufflerMan(k,mufflerStand);
  }
 }
 function flyaway(k,o){

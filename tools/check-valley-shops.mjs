@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import * as T from '../dist/vendor/three.module.min.js';
 import {world,heightAt} from '../dist/plan.mjs';
-import {valleyLandmarks,valleyPoint,valleyHeight,valleyRoof,nearBalboaRush} from '../dist/valley-places-plan.mjs';
-import {balboaX,victoryZ,vanNuysX,valleyBounds} from '../dist/valley-grid.mjs';
+import {valleyLandmarks,valleyPoint,valleyHeight,valleyRoof,nearBalboaRush,mufflerStand} from '../dist/valley-places-plan.mjs';
+import {balboaX,shermanZ,victoryZ,vanNuysX,valleyBounds} from '../dist/valley-grid.mjs';
 import {getValleyDirectory,valleyLocation} from '../dist/valley-directory.mjs';
 import {buildValley} from '../dist/valley-streetscape.mjs';
 import {worldDamage} from '../dist/world-damage.mjs';
@@ -60,6 +60,42 @@ for(const era of ['brick','photo','modern']){
    }
   }
  }
+ // The old bookmark ended at the garage doors, cropping out the statue.
+ // Test the real shop mesh from the guide and both directions of traffic.
+ const shop=site('sherman-muffler'),view=stop(shop.id).source;
+ const stand=valleyPoint(shop,mufflerStand.u,mufflerStand.v);
+ const base=vector(stand,mufflerStand.deck);
+ const eye=vector(view.p,(view.height??0)+1.64),aim=vector(view.target,eye.y);
+ aim.y+=eye.distanceTo(aim)*Math.tan(view.pitch);
+ // The portrait lens preserves a 1.6-wide field across the image.
+ for(const aspect of [1.6,1.78,.46]){
+  const fov=aspect>=1.6?view.fov:2*Math.atan(Math.tan(view.fov*Math.PI/360)*1.6/aspect)*180/Math.PI;
+  const camera=new T.PerspectiveCamera(fov,aspect,.14,2250);
+  camera.position.copy(eye);camera.lookAt(aim);camera.updateMatrixWorld();
+  for(const p of [[0,6.3,0],[-2.75,4,1.12],[2.4,3.35,1.12],[.92,0,.52],[-.92,0,.52]]){
+   const q=base.clone().add(new T.Vector3(...p)).project(camera);
+   assert(Math.abs(q.x)<.94&&Math.abs(q.y)<.94&&q.z<1,'Muffler Man cropped at '+aspect+' in '+era);
+  }
+ }
+ for(const from of [view.p,[stand[0]-40,shermanZ+10],[stand[0]+40,shermanZ-10]]){
+  const point=vector(from,from===view.p?eye.y:1.25);
+  // Red cheek, bright steel edge and the wood between the hands.
+  for(const [label,dx,dy,visibleColor] of [
+   ['axe head',-1.95,4.36,(r,g,b)=>r>.3&&g<.08&&b<.06],
+   ['cutting edge',-2.142,3.582,(r,g,b)=>r>.35&&g>.45&&b>.5],
+   ['handle',0,3.91,(r,g,b)=>r>.4&&g>.12&&g<.4&&b<.08]
+  ]){
+   const delta=base.clone().add(new T.Vector3(dx,dy,1.123)).sub(point);
+   ray.set(point,delta.clone().normalize());ray.near=.01;ray.far=delta.length()+.21;
+   const hit=ray.intersectObjects(meshes,false)[0];
+   assert(hit&&Math.abs(hit.distance-delta.length())<.35,era+' obscured '+label+' from '+from);
+   const c=hit.object.geometry.attributes.color,i=hit.face.a;
+   assert(visibleColor(c.getX(i),c.getY(i),c.getZ(i)),era+' wrong surface on '+label+' from '+from);
+   sightlines++;
+  }
+ }
+ for(const u of [-53,29,32.5,53.5])visible(shop,view.p,u,shop.d/2+2.64,5.31);
+ walk(shop,[[79,65],[79,51],[79,44],[57,44],[57,61],[0,61]]);
  for(const u of [-17,0,17])visible(arcade,stop(arcade.id).source.p,u,43.85,4.44);
  walk(arcade,[[0,55],[0,27],[0,-28],[23,-28],[23,21],[0,21],[-23,21],[-23,-28],[0,-28],[0,58]]);
  assert.equal(valleyLocation(arcade.x,arcade.z,0,era),arcade.name);
