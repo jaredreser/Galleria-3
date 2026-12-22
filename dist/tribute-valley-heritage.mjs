@@ -24,7 +24,7 @@ export const heritageDisplays=[
  {id:'wonderful-life',p:laReinaPoint(7.4,-.65),y:0,yaw:southFront,aim:[.43,1.45,.045],eras:developed(),
   clue:'Look for a silver bell and a Bedford Falls keepsake in La Reina’s forecourt.'},
  {id:'jaws',p:blockbusterPoint(3.75,2.25),y:0,yaw:southFront,aim:[.78,1.40,.16],eras:developed(),
-  clue:'There is a shark fin in a tiny pool outside Blockbuster Video.'},
+  clue:'Look for a shark fin in a tiny pool outside Blockbuster, or Koo Koo Roo in the 2000s.'},
  {id:'forty-year-old-virgin',p:infillPoint(fedex,-3.6,-fedex.depth/2-2.2),y:0,yaw:storeFront(fedex),aim:[.58,1.65,.12],eras:developed(),
   clue:'Look for a red bicycle and a Smart Tech display beside FedEx on western Ventura.'},
  {id:'encino-man',p:infillPoint(marshalls,8.5,-marshalls.depth/2-2.2),y:0,yaw:storeFront(marshalls),aim:[0,1.72,.415],eras:developed(),

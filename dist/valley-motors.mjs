@@ -134,7 +134,6 @@ function service(k,o){
   if(tires){
    const art=k.art.sign('Firestone',bg,'#fff4e2','script');
    poleSign(k,-w*.32,z+apron-4,43,2.9,6.76,art,chrome,1);
-   k.label(-w*.32,z+apron-3,6.76,42,2.9,art);
    palm(k,w*.42,z+apron-8,14,4);
   }else if(muffler)buildMufflerMan(k,mufflerStand);
  }

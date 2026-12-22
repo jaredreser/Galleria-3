@@ -144,7 +144,7 @@ export function streetShapes(rings){
 
 // Round the actual route, retaining its endpoints and elevations. Tight short
 // jogs keep a bounded bevel instead of producing an inverted inner curve.
-export function roundStreetPath(points,halfWidth){
+export function roundStreetPath(points,halfWidth,bendRadius=halfWidth*1.65){
  if(points.length<3)return points.map(p=>[...p]);
  const closed=key(points[0])===key(points.at(-1)),path=closed?points.slice(0,-1):points,result=closed?[]:[[...points[0]]];
  for(let i=closed?0:1;i<(closed?path.length:path.length-1);i++){
@@ -152,7 +152,7 @@ export function roundStreetPath(points,halfWidth){
   u[0]/=al;u[1]/=al;v[0]/=bl;v[1]/=bl;
   const angle=Math.atan2(cross(u,v),u[0]*v[0]+u[1]*v[1]),tangent=Math.tan(Math.abs(angle)/2);
   if(Math.abs(angle)<.025||Math.abs(angle)>Math.PI-.1){result.push([...p]);continue}
-  const radius=Math.min(halfWidth*1.65,al*.42/tangent,bl*.42/tangent);
+  const radius=Math.min(bendRadius,al*.42/tangent,bl*.42/tangent);
   if(radius<halfWidth*1.12){result.push([...p]);continue}
   const cut=radius*tangent,sign=Math.sign(angle),start=[p[0]-u[0]*cut,p[1]-u[1]*cut],center=[start[0]-u[1]*radius*sign,start[1]+u[0]*radius*sign];
   const begin=Math.atan2(start[1]-center[1],start[0]-center[0]),count=Math.ceil(Math.abs(angle)/(Math.PI/30));

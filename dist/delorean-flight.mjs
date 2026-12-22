@@ -185,7 +185,7 @@ export function baseFlightSolidHeight(x,z,modern=false,wilderness=false,ignoreSt
  lift(churchFlightHeight(x,z,{vehicle}));
  lift(mcgeesFlightHeight(x,z,{vehicle}));
  lift(billiardsFlightHeight(x,z,{vehicle}));
- lift(blockbusterFlightHeight(x,z,{vehicle}));
+ lift(blockbusterFlightHeight(x,z));
  lift(mulberryFlightHeight(x,z,{vehicle}));
  lift(cadillacFlightHeight(x,z,{vehicle}));
  lift(ihopFlightHeight(x,z,{vehicle}));

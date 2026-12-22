@@ -63,7 +63,7 @@ const stateAt=(source,era='photo',extra={})=>{
 const byId=new Map([...places,...modernPlaces].map(place=>[place.id,place]));
 const props=movieStops.filter(p=>p.id!=='time-machine');
 assert.deepEqual(Object.fromEntries(Object.entries(explorationCatalog).map(([k,v])=>[k,v.length])),
- {areas:108,sights:141,interactions:20,readings:60,props:16,cars:fleetHomes.length,
+ {areas:108,sights:146,interactions:20,readings:66,props:16,cars:fleetHomes.length,
   specials:fleetHomes.filter(home=>home.id||home.profile==='DeLorean').length,
   eggs:51,eras:4,portals:1});
 for(const [group,items] of Object.entries(explorationCatalog)){

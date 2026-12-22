@@ -6,6 +6,7 @@ import {easternHouse} from './eastern-house-plan.mjs';
 // The stretches with no shopfronts in Encino and along the river have
 // their own planting patterns. Keep each opening and sightline deliberate.
 import {valleyLots,valleyStops} from './valley-places-plan.mjs';
+import {regionalAccessRoadAt} from './regional-access-plan.mjs';
 import {streetSegmentDistance} from './street-geometry.mjs';
 import {pointNearRiver} from './regional-roads-plan.mjs';
 import {shadeTree,palm,hedge,white,asphalt,chrome} from './valley-fixtures.mjs';
@@ -20,6 +21,7 @@ const cypress=[0x243729,0x40583b,0x678451];
 // The video shop and northern retail lots have separate mesh builders.
 const shopEdges=[...northRetailSites,twentyVideo];
 function open(x,z,r){
+ if(z< -786&&z> -970&&x< -995&&x> -1450&&regionalAccessRoadAt(x,z,r+7))return false;
  if(shopEdges.some(({lot:[a,b,c,d]})=>x>a-r&&x<c+r&&z>b-r&&z<d+r))return false;
  if(valleyLots.some(({lot:[a,b,c,d]})=>x>a-r&&x<c+r&&z>b-r&&z<d+r))return false;
  if(valleyStops.some(s=>streetSegmentDistance(x,z,s.p,s.target)<r+3))return false;

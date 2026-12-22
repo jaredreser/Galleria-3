@@ -1201,11 +1201,12 @@ function streetLocation(gx,gz){
  if(viewId===retrowaveHorizon.id&&Math.hypot(gx-retrowaveHorizon.p[0],gz-retrowaveHorizon.p[1])<12&&Math.abs(y-retrowaveHorizon.height)<.35)return retrowaveHorizon.name;
  if(!in2000s()&&Math.hypot(gx-publicPhones.target[0],gz-publicPhones.target[1])<13)return publicPhones.name;
  for(const {visitorStop} of streetLandmarks){
-  if(Math.hypot(gx-visitorStop.p[0],gz-visitorStop.p[1])<12)return visitorStop.name;
+  if(Math.hypot(gx-visitorStop.p[0],gz-visitorStop.p[1])<12)return placeForEra(visitorStop,timeTravel.era).name;
  }
  if(Math.hypot(gx-venturaDiningStop.p[0],gz-venturaDiningStop.p[1])<9)return venturaDiningStop.name;
  for(const site of boulevardParcels){
-  if(inRect(gx,gz,site.lot)&&inside(gx,gz,site.lotOutline))return site.name;
+  if(inRect(gx,gz,site.lot)&&inside(gx,gz,site.lotOutline))
+   return site.visitorStop?.eraOverrides?placeForEra(site.visitorStop,timeTravel.era).name:site.name;
  }
  const westCorner=cornersPlaceAt(gx,gz);if(westCorner)return westCorner;
  if(inRect(gx,gz,gelsonsMarket.lot)&&inside(gx,gz,gelsonsMarket.lotOutline))return gelsonsMarket.visitorStop.name;
@@ -1374,8 +1375,8 @@ function updateLabels(){
   currentShop=null;nearVisit=null;bikeAction='';botGreeted=false;
   for(const id of ['browse-stock','arcade-lineup','visit-action','bot-message','holiday-visit','roof-next','booth-seat','pop-fries','lift-controls','bike-controls','screen-portal-hint'])setHudProperty($(id),'hidden',true);
   const era=in2000s()?'2000s':finishChoice.value==='brick'?'1980s':'1990s';
-  setHudProperty($('level'),'textContent',era+(inMarket?' · SALES FLOOR':inBilliards?' · POOL HALL':inBlockbuster?' · VIDEO STORE':inBank?' · BANK LOBBY':inExecutiveParking?' · PARKING GARAGE':inFashion?' · FASHION SQUARE':inGym?' · GYMNASIUM':' · ANIMATION STUDIO'));
-  setHudProperty($('location-name'),'textContent',inBranch?vanNuysMarket.name:inMarket?gelsonsMarket.visitorStop.name:inBilliards?'House of Billiards · Green tables & lounge':inBlockbuster?'Blockbuster Video · VHS shelves':inBank?'Valley Bank · Lobby':inExecutiveParking?streetLocation(towerX,towerZ):inFashion?fashionSquare.location(towerX,towerZ,y,finishChoice.value==='brick',in2000s()):inGym?(gymRope.active()?'Gymnastics building · Northwest ropes':'Gymnastics building · Training floor'):'Imperial Bank · Warner Bros. animation studio');
+  setHudProperty($('level'),'textContent',era+(inMarket?' · SALES FLOOR':inBilliards?' · POOL HALL':inBlockbuster?(in2000s()?' · RESTAURANT':' · VIDEO STORE'):inBank?' · BANK LOBBY':inExecutiveParking?' · PARKING GARAGE':inFashion?' · FASHION SQUARE':inGym?' · GYMNASIUM':' · ANIMATION STUDIO'));
+  setHudProperty($('location-name'),'textContent',inBranch?vanNuysMarket.name:inMarket?gelsonsMarket.visitorStop.name:inBilliards?'House of Billiards · Green tables & lounge':inBlockbuster?placeForEra(blockbusterVideo.interiorStop,timeTravel.era).name:inBank?'Valley Bank · Lobby':inExecutiveParking?streetLocation(towerX,towerZ):inFashion?fashionSquare.location(towerX,towerZ,y,finishChoice.value==='brick',in2000s()):inGym?(gymRope.active()?'Gymnastics building · Northwest ropes':'Gymnastics building · Training floor'):'Imperial Bank · Warner Bros. animation studio');
   updateCarPrompt(towerX,towerZ);return;
  }
  if(in2000s()){

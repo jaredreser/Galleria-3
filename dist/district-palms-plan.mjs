@@ -146,6 +146,9 @@ for(let row=0,z=-1685;z>-3040;row++,z-=253)for(let col=0,x=-1510;x<1510;col++,x+
  if((row+col)%4===0)continue;
  seed([x+Math.sin(row*3.7+col*4.1)*24,z+Math.cos(row*2.7-col*5.3)*29],'northern-neighborhood',true);
 }
+// Frame the west side of the field office without planting in its
+// circulation loop, along the test lane or at the two curb cuts.
+for(const z of [-2153,-2048])seed([24,z],'northern-neighborhood',true);
 const palms=[];
 let palmIndex=0;
 for(const {p,zone,gelsons} of candidates){
@@ -159,7 +162,7 @@ for(const {p,zone,gelsons} of candidates){
  // Reuse the seed for each palm’s height and variation along Ventura.
  if(zone==='ventura'){
   const shift=p[1]<venturaCenterZ(p[0])?(p[0]===754?-27:p[0]===715?-10:p[0]===-728?-8:0):
-   p[0]===-221?24:p[0]===-182?9:0;
+   p[0]===-1352?-15:p[0]===-1313?16:p[0]===-221?24:p[0]===-182?9:0;
   if(shift)site=[p[0]+shift,p[1]+.06*shift];
  }
  // Move the fan displaced by Target to the open ground south of Burbank.

@@ -4,7 +4,7 @@ The eight stops on page 10 of the [street guide](../../../docs/valley-guide.pdf)
 
 ## 140 · Tapia Brothers Farm
 
-At Burbank and Hayvenhurst, the stand faces north and a second board faces the avenue. The green slab letters, warm white background and red accent come from a seasonal sign on the [farm’s page](https://www.facebook.com/TapiaBrosFarm/). The produce wording and proportions are an interpretation. The open shed, rafters, bins, hanging garlic and stocked shelves follow [a view inside the stand](https://www.flickr.com/photos/sjb5/8192758464/). Look for the [tractor](https://www.flickr.com/photos/kevinnolte/15248091216/), [pumpkins](https://www.flickr.com/photos/sjb5/8192759126/) and a few rows of corn from the [October patch at 5251 Hayvenhurst](https://momsla.com/best-pumpkin-patches-in-los-angeles/).
+At the bend on Hayvenhurst south of the dam, the stand faces north and a second board faces the avenue. The green slab letters, warm white background and red accent come from a seasonal sign on the [farm’s page](https://www.facebook.com/TapiaBrosFarm/). The produce wording and proportions are an interpretation. The open shed, rafters, bins, hanging garlic and stocked shelves follow [a view inside the stand](https://www.flickr.com/photos/sjb5/8192758464/). Look for the [tractor](https://www.flickr.com/photos/kevinnolte/15248091216/), [pumpkins](https://www.flickr.com/photos/sjb5/8192759126/) and a few rows of corn from the [October patch at 5251 Hayvenhurst](https://momsla.com/best-pumpkin-patches-in-los-angeles/).
 
 ## 141 · Boston Market
 
@@ -24,7 +24,7 @@ The [Encino registration](https://data.lacity.org/resource/r4uk-afju.json?locati
 
 ## 145 · Phở 999
 
-The [restaurant](https://www.pho999vannuys.com/) is at 6411 Sepulveda. Its [city record](https://data.lacity.org/resource/r4uk-afju.json?location_account=0000806396-0001-1) starts in March 1998. Compare the [two enamel signs](https://s7.localdatacdn.com/ca/van-nuys/4910499/original/q7slTBz3kN.jpg), [dormers and eaves](https://s10.localdatacdn.com/ca/van-nuys/4910499/original/YlovoucNjb.jpg) and [window neon](https://img02.restaurantguru.com/c3e6-Pho-999-view.jpg). The blue lines pair “Bò Bảy Món” with “7 Courses of Beef.” A repeat of the first panel on the south wall helps approaching drivers on Victory. The existing 20/20 Video stays on the northeast corner.
+The [restaurant](https://www.pho999vannuys.com/) is at 6411 Sepulveda. Its [city record](https://data.lacity.org/resource/r4uk-afju.json?location_account=0000806396-0001-1) starts in March 1998. Compare the [two enamel signs](https://s7.localdatacdn.com/ca/van-nuys/4910499/original/q7slTBz3kN.jpg), [dormers and eaves](https://s10.localdatacdn.com/ca/van-nuys/4910499/original/YlovoucNjb.jpg) and [window neon](https://img02.restaurantguru.com/c3e6-Pho-999-view.jpg). The blue lines pair “Bò Bảy Món” with “7 Courses of Beef.” A repeat of the first panel on the south wall helps approaching drivers on Victory. The restaurant moved a little north to make room for Subway at the corner. The existing 20/20 Video stays on the northeast corner.
 
 ## 146 and 147 · Encino Place
 

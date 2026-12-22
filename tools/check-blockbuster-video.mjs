@@ -50,38 +50,69 @@ function beam(a,ay,b,by,r,m,rect=false){const p=at(a,ay),q=at(b,by),d=q.clone().
 function panel(a,b,y,h,d,m){const dx=(b[0]-a[0])*scale,dz=(b[1]-a[1])*scale;box([(a[0]+b[0])/2,(a[1]+b[1])/2],y,Math.hypot(dx,dz),h,d,m,-Math.atan2(dz,dx))}
 function shape(poly,holes,y,m){const pts=p=>p.map(([x,z])=>new T.Vector2(x*scale,-z*scale));const s=new T.Shape(pts(poly));s.holes=holes.map(p=>new T.Path(pts(p)));const g=new T.ShapeGeometry(s);g.rotateX(-Math.PI/2);add(g,m,new T.Vector3(0,y,0));g.dispose()}
 function canvasMap(w,h,paint){const ctx=new Proxy({},{get:(_,k)=>k==='fillText'?s=>labels.push(s):()=>{},set:()=>true});paint(ctx,w,h);return new T.CanvasTexture({width:w,height:h})}
-buildBlockbusterVideo({material,box,panel,beam,cylinder,shape,add,at,canvasMap});scene.updateMatrixWorld(true);
-const ticketFace=scene.children.find(o=>o.material?.name==='Blockbuster classic ticket face');
-assert(ticketFace?.material.isMeshBasicMaterial,'Backlit sign artwork must retain its ink colors independently of scene lights');
-assert.equal(ticketFace.material.toneMapped,false,'Exposure and tone mapping must not bleach the ticket colors');
-assert.equal(ticketFace.material.transparent,false,'The ticket colors remain solid rather than translucent');
-assert.equal(ticketFace.material.opacity,1);
-assert(ticketFace.material.map&&ticketFace.geometry.index.count>0,'The actual ticket front cap carries the colored artwork');
-const ray=new T.Raycaster(),down=new T.Vector3(0,-1,0),upward=new T.Vector3(0,1,0);
-function cast(p,y,dir,max){ray.set(at(p,y),dir);ray.near=0;ray.far=max;return ray.intersectObject(scene,true)}
-let walked=0;
-for(const route of [site.walkRoute,site.aisleRoute,site.sidewalkRoute])for(let i=1;i<route.length;i++){
- const a=route[i-1],b=route[i],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])*scale/.12);
- for(let j=0;j<=n;j++){
-  const p=a.map((x,k)=>x+(b[k]-x)*j/n);assert(!blockbusterGroundBlocked(...p),'Public route blocked at '+p);
-  assert.equal(blockbusterHeight(...p),0);const hit=cast(p,1.64,down,2)[0];
-  assert(hit&&Math.abs(hit.point.y)<.025,'Route must match the actual floor at '+p);
-  const head=cast(p,1.72,upward,3)[0];assert(!head||head.point.y>=3.0,'Insufficient visible headroom');walked++;
+for(const modern of [false,true]){
+ const name=modern?'Koo Koo Roo':'Blockbuster';
+ const draw=build=>build(),skip=()=>{};
+ scene.clear();labels.length=0;
+ buildBlockbusterVideo({material,box,panel,beam,cylinder,shape,add,at,canvasMap,
+  historic:modern?skip:draw,modernOnly:modern?draw:skip});
+ scene.updateMatrixWorld(true);
+ const ticket=scene.children.find(o=>o.material?.name==='Blockbuster classic ticket face');
+ const kitchen=scene.children.find(o=>o.material?.name==='Koo Koo Roo California Kitchen');
+ assert.equal(!!ticket,!modern);
+ assert.equal(!!kitchen,modern);
+ const sign=modern?kitchen:ticket;
+ assert(sign?.material.isMeshBasicMaterial,'Backlit sign artwork must retain its ink colors independently of scene lights');
+ assert.equal(sign.material.toneMapped,false,'Exposure and tone mapping must not bleach the sign colors');
+ assert.equal(sign.material.transparent,false,'The sign colors remain solid rather than translucent');
+ assert.equal(sign.material.opacity,1);
+ assert(sign.material.map&&sign.geometry.index.count>0,'The actual front panel carries the colored artwork');
+ const ray=new T.Raycaster(),down=new T.Vector3(0,-1,0),upward=new T.Vector3(0,1,0);
+ function cast(p,y,dir,max){ray.set(at(p,y),dir);ray.near=0;ray.far=max;return ray.intersectObject(scene,true)}
+ let walked=0;
+ for(const route of [site.walkRoute,site.aisleRoute,site.sidewalkRoute])for(let i=1;i<route.length;i++){
+  const a=route[i-1],b=route[i],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])*scale/.12);
+  for(let j=0;j<=n;j++){
+   const p=a.map((x,k)=>x+(b[k]-x)*j/n);assert(!blockbusterGroundBlocked(...p),'Public route blocked at '+p);
+   assert.equal(blockbusterHeight(...p),0);const hit=cast(p,1.64,down,2)[0];
+   assert(hit&&Math.abs(hit.point.y)<.025,'Route must match the actual floor at '+p);
+   const head=cast(p,1.72,upward,3)[0];assert(!head||head.point.y>=3.0,'Insufficient visible headroom');walked++;
+  }
  }
+ const doorStart=site.point(0,3),doorEnd=site.point(0,6),direction=at(doorEnd,1.64).sub(at(doorStart,1.64));
+ assert.equal(cast(doorStart,1.64,direction.clone().normalize(),direction.length()).length,0,'Central door must be physically open');
+ for(const r of site.racks){
+  const p=site.point(r.u,r.v+(modern?r.depth/6:0));
+  assert(blockbusterGroundBlocked(...p));
+  assert(blockbusterVehicleBlocked(...p));
+  const hit=cast(p,2.5,down,3)[0];
+  assert(hit.point.y>1.59&&hit.point.y<1.64,name+' shelf or booth divider height');
+  if(modern&&r===site.racks[1]){
+   const table=cast(site.point(r.u,r.v),2.5,down,3)[0];
+   assert(Math.abs(table.point.y-.84)<.03,'The middle booth gets a table');
+  }
+ }
+ for(const local of [[-5.8,12],[5.8,12],[0,20.5],[-3,4.1],[4.2,6.0],[0,20.0]])assert(blockbusterGroundBlocked(...site.point(...local)),'Solid fixture/wall must block walking');
+ assert(!blockbusterVehicleBlocked(...site.point(0,3.0),0,2.9),'Ordinary cars clear the awning height');
+ assert(blockbusterVehicleBlocked(...site.point(0,3.0),0,3.3),'Tall bodies must hit the awning');
+ assert(blockbusterVehicleBlocked(...site.point(0,3.65),4.0,2.0),'Flying body must hit the shop sign');
+ assert(!blockbusterGroundBlocked(...site.point(0,3.65)),'Walking route must stay open under the sign');
+ for(const p of [site.point(0,12),site.point(3.5,17.3),site.point(0,3.65)]){
+  const top=blockbusterFlightHeight(...p),hit=cast(p,9,down,11)[0];assert(hit&&Math.abs(hit.point.y-top)<.065,'Flight roof/sign height must match rendered solid geometry');
+ }
+ assert.equal(labels.includes('VIDEO RENTALS'),!modern);
+ assert.equal(labels.includes('BE KIND · REWIND'),!modern);
+ assert.equal(labels.includes('ORDER HERE'),modern);
+ if(modern){
+  for(const label of ['CHICKEN','SALADS','SIDES','PICK UP'])assert(labels.includes(label));
+ }else{
+  assert(labels.includes('RETURNS')&&labels.includes('NEW RELEASES')&&labels.includes('CHECKOUT'));
+ }
+ const service=site.point(3.5,17.3);
+ assert(blockbusterVehicleBlocked(...service,site.roof,1));
+ assert(!blockbusterVehicleBlocked(...service,site.hvacTop+.01,1));
+ assert.equal(blockbusterFlightHeight(...site.point(0,3.65)),site.sign.top);
+ assert.equal(site.interiorStop.shared,true);
+ let triangles=0;const mats=new Set(),textures=new Set();scene.traverse(o=>{if(!o.isMesh)return;triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;mats.add(o.material);if(o.material.map)textures.add(o.material.map)});
+ console.log(name+' passed', {walked,approachSamples,triangles,materials:mats.size,textures:textures.size});
 }
-const doorStart=site.point(0,3),doorEnd=site.point(0,6),direction=at(doorEnd,1.64).sub(at(doorStart,1.64));
-assert.equal(cast(doorStart,1.64,direction.clone().normalize(),direction.length()).length,0,'Central door must be physically open');
-for(const r of site.racks){const p=site.point(r.u,r.v);assert(blockbusterGroundBlocked(...p));assert(blockbusterVehicleBlocked(...p));const hit=cast(p,2.5,down,3)[0];assert(hit.point.y>1.59&&hit.point.y<1.64,'Shelf collision should match rendered height')}
-for(const local of [[-5.8,12],[5.8,12],[0,20.5],[-3,4.1],[4.2,6.0],[0,20.0]])assert(blockbusterGroundBlocked(...site.point(...local)),'Solid fixture/wall must block walking');
-assert(!blockbusterVehicleBlocked(...site.point(0,3.0),0,2.9),'Ordinary cars clear the awning height');
-assert(blockbusterVehicleBlocked(...site.point(0,3.0),0,3.3),'Tall bodies must hit the awning');
-assert(blockbusterVehicleBlocked(...site.point(0,3.65),4.0,2.0),'Flying body must hit the ticket sign');
-assert(!blockbusterGroundBlocked(...site.point(0,3.65)),'Walking route must stay open under the sign');
-for(const p of [site.point(0,12),site.point(3.5,17.3),site.point(0,3.65)]){
- const top=blockbusterFlightHeight(...p),hit=cast(p,9,down,11)[0];assert(hit&&Math.abs(hit.point.y-top)<.065,'Flight roof/sign height must match rendered solid geometry');
-}
-assert(labels.includes('VIDEO RENTALS')&&labels.includes('RETURNS')&&labels.includes('BE KIND · REWIND'));
-assert(labels.includes('NEW RELEASES')&&labels.includes('CHECKOUT'));
-assert.equal(site.interiorStop.shared,true);
-let triangles=0;const mats=new Set(),textures=new Set();scene.traverse(o=>{if(!o.isMesh)return;triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;mats.add(o.material);if(o.material.map)textures.add(o.material.map)});
-console.log(`Blockbuster passed: ${walked} actual floor/headroom probes, ${approachSamples} west sidewalk approach samples across three eras, two clear VHS aisles, open doorway, solid racks/walls/checkout, sign and awning flight clearance, ${triangles} triangles, ${mats.size} materials, ${textures.size} textures.`);

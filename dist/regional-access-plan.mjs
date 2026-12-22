@@ -1,5 +1,5 @@
 import {streetJoinHeight} from './road-grid.mjs';
-import {valleyBounds,balboaX,vanNuysX,vanNuysVenturaX,victoryZ,shermanZ,burbankZ,airportHayvenhurstX,tunnel} from './valley-grid.mjs';
+import {valleyBounds,balboaX,vanNuysX,vanNuysVenturaX,victoryZ,shermanZ,burbankZ,airportHayvenhurstX,hayvenhurstTurn as turn,tunnel} from './valley-grid.mjs';
 import {freewayVehiclePassages,freewayDeck,freewayPassageCeiling,westShift} from './freeway-plan.mjs';
 import {riverCenterZ,riverHalfWidth,pointNearRiver} from './regional-roads-plan.mjs';
 import {vanNuysAirport,airportPoint} from './van-nuys-airport-plan.mjs';
@@ -9,15 +9,15 @@ import {roundStreetPath,onStreetSurface,streetSurface} from './street-geometry.m
 // drive to an attraction, a car park, or the stunt ramp.
 const freeze=Object.freeze,M=.31,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const point=p=>freeze([...p]);
-const road=(id,name,points,halfWidth=18)=>freeze({id,name,halfWidth,controlPoints:freeze(points.map(point)),points:freeze(roundStreetPath(points,halfWidth).map(point)),height:0});
-// Place the eight main streets on one street graph. Hayvenhurst stops
-// at the basin, then resumes at Victory by the airport. The cut and cover
+const road=(id,name,points,halfWidth=18,radius)=>freeze({id,name,halfWidth,controlPoints:freeze(points.map(point)),points:freeze(roundStreetPath(points,halfWidth,radius).map(point)),height:0});
+// Place the eight main streets on one street graph. Hayvenhurst turns west
+// before the dam, then resumes at Victory by the airport. The cut and cover
 // section of Sherman Way has its own lower surface under the runway.
 const [w,n,e,s]=valleyBounds,airportGate=airportPoint(501,-1030);
 export const regionalAccessRoads=freeze([
  road('balboa','Balboa Boulevard',[[balboaX,n],[balboaX,535],[-1460,700],[-1525,960],[-1540,1180]],30),
  road('hayvenhurst-north','Hayvenhurst Avenue',[[airportHayvenhurstX,victoryZ],[airportHayvenhurstX,n]],23),
- road('hayvenhurst-south','Hayvenhurst Avenue',[[-1060,195],[-1060,-1350]],22),
+ road('hayvenhurst-south','Hayvenhurst Avenue',[[turn.x,195],[turn.x,turn.z],[balboaX,turn.z]],turn.halfWidth,turn.radius),
  road('van-nuys','Van Nuys Boulevard',[[vanNuysX,n],[vanNuysX,-300],[1115,-185],[1200,-112],[1445,12],[1545,112],[vanNuysVenturaX,183],[vanNuysVenturaX,1002]],32),
  road('burbank','Burbank Boulevard',[[w,-1420],[-1320,-1420],[-1060,-1350],[-890,-1400],[-660,-1400],[-535,burbankZ],[e,burbankZ]],26),
  road('victory','Victory Boulevard',[[w,victoryZ],[e,victoryZ]],31),

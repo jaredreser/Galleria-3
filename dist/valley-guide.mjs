@@ -7,6 +7,12 @@ import {paintValleyMap,fitValleyView,valleyHit,valleyMidpoint} from './valley-ma
 const clean=v=>v.toLowerCase().replace(/\band\b/g,'').replace(/\bhavenhurst\b/g,'hayvenhurst')
  .replace(/\b(avenue|ave|av|boulevard|blvd|bl)\b/g,'').replace(/[^a-z0-9]+/g,'');
 const aliases={
+ 'springbok':'Springbok Bar and Grill restaurant rugby South African pub 16153 Victory',
+ 'subway-victory':'Subway sandwiches Victory boulevard Sepulveda Pho 999',
+ 'cvs-sepulveda':'CVS pharmacy Sherman Way',
+ 'mcdonalds-sepulveda':'Golden arches Big Mac Sherman Way McDonalds',
+ 'first-financial':'First Financial Plaza 16830 Ventura Balboa Pepperdine University Equinox Campbellsville',
+ 'balboa-golf':'Balboa Encino golf driving range practice tees Burbank',
  'tillman':'Donald C Tillman water treatment plant Victory',
  'dennys-burbank':'Denny’s diner breakfast Sepulveda Burbank',
  'van-nuys-dmv':'Department of Motor Vehicles drivers license 14920 Vanowen',
@@ -22,7 +28,7 @@ const aliases={
  'jerrys-deli':'Jerrys Famous Deli delicatessen Encino 16650 Ventura Balboa',
  'thrifty':'Thrifty Drugstore drugs pharmacy ice cream Sherman Way Sepulveda 7110 Sepulveda',
  'fotomat':'Foto Matt Foto Mat photo mat photomat film developing drive up booth',
- 'wherehouse':'The Wherehouse Records Warehouse Music CDs tapes video',
+ 'wherehouse':'The Wherehouse Records Warehouse Music CDs tapes video 15232 Sherman Way',
  'pep-boys':'Pepboys auto parts service center 7650 Van Nuys',
  'johnny-rockets':'Johnnie Rockets Johnny Rockets Encino Center diner hamburgers',
  'balboa-bank':'16861 Ventura offices Encino Center',
@@ -45,7 +51,8 @@ const aliases={
  'balboa-cvs':'CVS pharmacy drugstore',
  'victory-76':'Union 76 service station',
  'food-4-less':'Food For Less supermarket groceries',
- 'toys-r-us':'Toys R Us toy store',
+ 'toys-r-us':'Toys R Us toy store Vallarta Supermarkets groceries 16040 Sherman Way',
+ 'blockbuster-video':'Blockbuster Video VHS Koo Koo Roo California Kitchen chicken Cuckoo',
  'sherman-muffler':'Muffler Man Kevin lumberjack axe statue auto repair 15237 Sherman Way',
  'kimberly-woods':'apartments apartment complex',
  '99-cents':'99 cent store 99¢ Only Store dollar store',

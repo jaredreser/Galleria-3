@@ -208,6 +208,11 @@ assert(!requested.includes('./photo-views/weather-atrium-street.webp'),'Current 
 for(const era of ['brick','photo','modern'])for(const mode of modes)for(const id of ['inside-house-of-billiards','inside-blockbuster-video']){
  const draw=show(era,mode,id,true);
  assert.equal(draw?.src,'./photo-views/'+id+'.webp','An indoor shop should retain its fallback view');
+ if(id==='inside-blockbuster-video'){
+  assert.equal($(id+'-files').dataset.eras,'historic-modern');
+  assert.deepEqual(Array.from(draw.values.slice(0,4)),[era==='modern'?960:0,0,960,576],
+   'Use the restaurant instead of the VHS floor in the 2000s');
+ }
  assert.equal(still.hidden,false);
 }
 // Four wider views can see small parts of the secret neighborhood. They have

@@ -67,8 +67,10 @@ const sizes=[[286,295],[344,390],[450,300],[575,546],[790,680],[966,1026]];
 const near=(a,b)=>assert(Math.abs(a-b)<1e-6,a+' vs '+b);
 for(const era of ['brick','photo','modern']){
  const entries=getValleyDirectory(era),keys=entries.map(o=>o.key);
- assert.equal(new Set(keys).size,era==='modern'?146:147);
+ assert.equal(new Set(keys).size,era==='modern'?151:152);
  assert.equal(keys.includes('comic-kid'),era!=='modern');
+ assert.equal(entries.find(o=>o.key==='blockbuster-video').name,era==='modern'?'Koo Koo Roo':'Blockbuster Video');
+ assert.equal(entries.find(o=>o.key==='toys-r-us').name,era==='modern'?'Vallarta Supermarkets':'Toys “R” Us');
  assert.equal(entries.find(o=>o.key==='cvs').name,era==='modern'?'CVS':'Barnes & Noble');
  for(const [width,height] of sizes)for(let i=1;i<valleyDistricts.length;i++){
   const selected=entries.filter(o=>o.region===i);
@@ -131,7 +133,7 @@ for(const era of ['brick','photo','modern']){
  assert.equal(area.children.length,valleyDistricts.length+2);
  assert.deepEqual(area.children.slice(-2).map(o=>o.value),['unvisited','unread']);
  const prev=ctx.progress.snapshot();
- area.value='unread';area.onchange();flush();assert.equal(list.children.length,24);
+ area.value='unread';area.onchange();flush();assert.equal(list.children.length,30);
  area.value='unvisited';area.onchange();flush();assert.equal(list.children.length,entries.length);
  assert(list.children.some(row=>row.children[1]?.textContent.includes('Walk inside the Encino market.')));
  assert.deepEqual(ctx.progress.snapshot(),prev,'Filtering the map gives no credit');
@@ -141,9 +143,9 @@ for(const era of ['brick','photo','modern']){
  ctx.panel.close();open();
  assert.equal(list.children.filter(row=>row.dataset.visited==='true').length,5);
  area.value='unvisited';area.onchange();flush();assert.equal(list.children.length,entries.length-5);
- area.value='unread';area.onchange();flush();assert.equal(list.children.length,24);
+ area.value='unread';area.onchange();flush();assert.equal(list.children.length,30);
  ctx.progress.discover('readings','story-can-am');ctx.panel.close();open();
- area.value='unread';area.onchange();flush();assert.equal(list.children.length,23);
+ area.value='unread';area.onchange();flush();assert.equal(list.children.length,29);
  search.value='Can-Am';search.oninput();flush();assert(!list.children[0].onclick);
  get('valley-reset').onclick();flush();ctx.progress.reset();
  for(let i=1;i<valleyDistricts.length;i++){
@@ -153,13 +155,17 @@ for(const era of ['brick','photo','modern']){
  }
  get('valley-reset').onclick();flush();
  search.value='history';search.oninput();flush();
- assert.equal(list.children.length,24,'The story route finds all 24 cards');
+ assert.equal(list.children.length,30,'The story route finds all 30 cards');
  counts.searches++;
  for(const term of ['victory','van nuys','sepulveda','hayvenhurst','ventura','sherman way','burbank','balboa','bills']){
   search.value=term;search.oninput();flush();
   assert(list.children[0]?.onclick,'No result for '+term);counts.searches++;
  }
  for(const [term,key] of [
+  ['Springbok','springbok'],['Rugby','springbok'],['Subway Victory','subway-victory'],
+  ['CVS Sepulveda','cvs-sepulveda'],['Big Mac Sepulveda','mcdonalds-sepulveda'],
+  ['Pepperdine','first-financial'],['driving range','balboa-golf'],
+  ['Vallarta','toys-r-us'],['Koo Koo Roo','blockbuster-video'],['Cuckoo','blockbuster-video'],
   ['Tapia Brothers','tapia-bros'],['farm produce','tapia-bros'],['Boston Market','boston-market'],
   ['Lana Thai','lana-thai'],['Lannathai','lana-thai'],['Lanna Thai','lana-thai'],
   ['Pho 999','pho-999'],['Phở 999','pho-999'],['Pho999','pho-999'],['Vietnamese food','pho-999'],

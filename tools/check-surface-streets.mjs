@@ -144,7 +144,7 @@ for(const road of all){
 }
 // Intersection probes deliberately avoid triangle edges. A second pavement
 // face at the same point would expose a coplanar overlap after unioning.
-for(const center of [[-1060,-1350],[-1420,-1420],[1080,-2240],[1080,-1480],[-1420,-2700],[501,-2700],[501,-2240],[501,-1480],[501,569],[-1060,195],[-1060,1332]]){
+for(const center of [surfaceStreets.find(r=>r.id==='hayvenhurst-south').points.at(-1),[-1420,-1420],[1080,-2240],[1080,-1480],[-1420,-2700],[501,-2700],[501,-2240],[501,-1480],[501,569],[-1060,195],[-1060,1332]]){
  for(let x=-27;x<=27;x+=6)for(let z=-27;z<=27;z+=6){
   const p=[center[0]+x+.173,center[1]+z+.291],found=hits(p);if(!found.length)continue;
   assert.equal(found.length,1,'Overlapping pavement faces at '+p);stats.duplicatePavementSamples++;stats.junctionRays++;

@@ -29,7 +29,7 @@ function stopAndExit(car,era){
 // The service stations, monument, apartments and In-N-Out have other
 // approaches. Use open spaces between the actual pillars and planters.
 const stores=valleyLandmarks.filter(o=>o.corner&&!['union','mobil','basin-board','woods','in-n-out','tennis'].includes(o.kind));
-assert.equal(stores.length,31);
+assert.equal(stores.length,41);
 function parkAtStore(o,era){
  const tag=era.name+' '+o.id;
  if(o.id==='dennys'){
@@ -45,14 +45,18 @@ function parkAtStore(o,era){
   assert(car.x<x-10,tag+' cannot reverse out of the bay');
   return;
  }
- const offset=({'van-nuys-dmv':24,'jerrys-deli':-30})[o.id]??0;
+ const offset=({'van-nuys-dmv':5,'jerrys-deli':-30,'springbok':5})[o.id]??0;
  const p=valleyPoint(o,offset,o.d/2+o.apron+13),[x,z]=valleyPoint(o,offset,0);
  const yaw=Math.atan2(x-p[0],p[1]-z);
  const car=createDriveState({p,yaw,y:onBoulevard(...p)?-.11:0});
  step(car,{forward:true},era,135);
  const distance=()=>Math.hypot(car.x-x,car.z-z)-o.d/2;
  // The yellow gable at Best Buy projects in front of the main wall.
- const before=distance(),gap=before-(o.kind==='best'?4.95:0);
+ const before=distance();
+ // Some entrances open onto an interior fixture instead of a blank wall.
+ // Measure from its leading edge, with the same bumper tolerance.
+ const edge={best:4.95,farm:12.75-o.d/2,thai:5.6-o.d/2};
+ const gap=before-(edge[o.kind]??0);
  assert.equal(car.speed,0,tag+' did not stop at the building');
  assert(gap>6&&gap<9,tag+' body clearance at the front wall '+gap);
  stopAndExit(car,era);

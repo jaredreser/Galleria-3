@@ -20,7 +20,10 @@ const project=(id,u,v)=>valleyPoint(landmark(id),u,v);
 const court=landmark('encino-place'),shop=landmark('subway'),lakeside=landmark('el-torito');
 const thai=landmark('lana-thai'),market=landmark('gelsons-van-nuys');
 assert.equal(thai.face,'E');assert.equal(market.face,'W');
-assert(thai.lot[2]<market.lot[0]&&thai.z>market.lot[1]&&thai.z<market.lot[3]);
+// Both frontages follow the bend of Van Nuys. The outward normal of
+// the Thai dining room must point toward the grocery store across the road.
+const [ax,az]=valleyPoint(thai,0,1),dx=market.x-thai.x,dz=market.z-thai.z;
+assert(thai.lot[2]<market.lot[0]&&((ax-thai.x)*dx+(az-thai.z)*dz)/Math.hypot(dx,dz)>.95);
 assert.equal(shop.face,'N');assert(shop.lot[1]>venturaCenterZ(shop.x)+40);
 assert(shop.lot[0]>hayvenhurstRoad.centerX&&shop.lot[2]<streetGrid.sepulveda[0]);
 assert(Math.abs(shop.x-court.x-galleryCourt.center)*.31<16);
@@ -33,22 +36,30 @@ assert.equal(plaza.floors,6);assert.equal(plaza.footprint.length,21);
 assert(plaza.bounds[1]>lakeside.lot[3],'Clear the entire patio and the office return');
 assert.equal(landmark('wagon').z,-2600+32);
 
-// Frozen from 7472ebd. Retain all existing public names, district numbers,
-// addresses, bookmarks and arrivals, except the translated wagon viewpoint.
+// Freeze the v15 directory, except for the requested edits to these
+// addresses. Keep checking their original slot, id, name and region too.
+const moved=new Set(['home-savings','balboa-golf','sepulveda-drive-in','best-buy','gelsons-van-nuys',
+ 'van-nuys-dmv','thrifty','fotomat','wherehouse','tapia-bros','lana-thai','pho-999']);
+const changedAddress=new Set(['home-savings','balboa-golf','van-nuys-dmv','thrifty','fotomat','wherehouse',
+ 'tapia-bros','pho-999']);
+function proof({key,id,name,label,address,region,source},modern){
+ const changedName=key==='balboa-golf'||modern&&(key==='blockbuster-video'||key==='toys-r-us');
+ return [key,id,changedName?null:name,changedName?null:label,
+  changedAddress.has(id)||modern&&id==='mels-drive-in'?null:address,region,moved.has(id)?null:source.p];
+}
 const prior={
- brick:'b7ecd11256dd8a51f2594423553f83f5765c45df4c9554ed7932a7bf4aa8a0dd',
- photo:'20f10a22486719b6af2f5e7e96f256d1c489bc3d1cda7888defc18c969f973e2',
- modern:'0736c2a8d42897629509b517dcbe299aa3b43e4d85c4df04af50f0429f9f5feb'
+ brick:'0a4b8e3640752f8465536a5753b72a7fcc44bc19e78ee0477e081607c60d94ae',
+ photo:'920fcaae8a1fbfa1f60ebf9f711fd88232c299ad792c3bd3570df665ce786118',
+ modern:'9ae25045f1366a35c4c3ae1c3527bd5cf97c482855b399b4a9a61e631a00a8d8',
 };
 let steps=0,approaches=0;
 for(const [era,hash] of Object.entries(prior)){
  const modern=era==='modern',brick=era==='brick';
  worldDamage.setEra(era);
  const entries=getValleyDirectory(era);
- const previous=entries.slice(0,-8).map(({key,id,name,label,address,region,source})=>
-  [key,id,name,label,address,region,id==='wagon'?null:source.p]);
+ const previous=entries.slice(0,-5).map(o=>proof(o,modern));
  assert.equal(createHash('sha256').update(JSON.stringify(previous)).digest('hex'),hash);
- assert.deepEqual(entries.slice(-8).map(e=>e.id),added);
+ assert.deepEqual(entries.slice(-13,-5).map(e=>e.id),added);
  const stop=id=>entries.find(q=>q.id===id);
  assert(stop('cpk').point[0]<court.x&&court.x<stop('chin-chin').point[0]);
  const foot=(x,z)=>heightAt(x,z,0,0,brick,modern);
@@ -103,4 +114,4 @@ for(const [era,hash] of Object.entries(prior)){
   assert(!nearbyValleyStory(...stop(id).source.p,0,era),id+' should keep its own arrival');
 }
 assert.equal(getValleyDirectory('wilderness').length,0);
-console.log({steps,approaches,previousAddresses:139,added:added.length});
+console.log({steps,approaches,previousAddresses:147,diningStops:added.length});

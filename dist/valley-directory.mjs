@@ -4,7 +4,7 @@ import {places,placeForEra} from './plan.mjs';
 import {modernPlaces} from './modern-galleria-plan.mjs';
 import {galleryCourt} from './valley-additions-plan.mjs';
 import {valleyName,valleyLandmarks,courtTenants} from './valley-places-plan.mjs';
-import {cornerEntries,infillEntries} from './valley-corners-plan.mjs';
+import {cornerEntries,infillEntries,crossStreetEntries} from './valley-corners-plan.mjs';
 import {valleyJunctions} from './valley-junctions.mjs';
 import {onSepulveda,onVentura,venturaCenterZ} from './road-grid.mjs';
 
@@ -28,12 +28,12 @@ const entries=[
  ['pollard-chevrolet',5,'Van Nuys · south of City Hall','Auto Row',null,1],
  ['encino-velodrome',2,'West of Balboa · banked track','Velodrome',null,1],
  ['balboa-sports',2,'Burbank · just west of Balboa','Sports Center'],
- ['home-savings',2,'Ventura · just east of Balboa','Home Savings'],
+ ['home-savings',2,'Ventura · behind the Encino Oak','Home Savings'],
  ['valley-beth-shalom',2,'Ventura · west of the 405','Beth Shalom'],
  ['station-83',2,'Balboa · north of Ventura','Station 83'],
  ['balboa-donuts',4,'Hayvenhurst & Sherman Way · southeast corner','Donuts'],
  ['birmingham-high',4,'Victory & Balboa · northwest corner','Birmingham High'],
- ['balboa-golf',3,'Burbank · east of Balboa','Balboa Golf'],
+ ['balboa-golf',3,'Balboa & Burbank · practice tees east of the park sign','Driving range'],
  ['woodley-lakes',3,'Victory · basin entrance','Woodley Lakes'],
  ['tillman',3,'Victory · beside the garden','Tillman'],
  ['wildlife-lake',3,'Burbank · reserve boardwalk','Wildlife Lake',[-460,-1694]],
@@ -110,7 +110,9 @@ const entries=[
  ['chamberlain',1,'14724 Ventura · beside Union Bank Plaza','14724 Ventura'],
  ['pink-cadillac',2,'West Ventura · north side beyond Road Closed','Pink Cadillac',[-1794,365]],
  ...infillEntries,
- ...courtTenants.map(({id,address,label,point})=>[id,2,address,label,point])
+ ...courtTenants.map(({id,address,label,point})=>[id,2,address,label,point]),
+ ...crossStreetEntries,
+ ['first-financial',2,'16830 Ventura · Balboa & Ventura southeast corner','First Financial']
 ];
 const catalog=new Map([...places,...modernPlaces].map(p=>[p.id,p]));
 export function getValleyDirectory(era){
@@ -119,7 +121,8 @@ export function getValleyDirectory(era){
   const id=key==='galleria'?era==='modern'?'modern-corner':'ventura-view':key;
   const source=placeForEra(catalog.get(id),era),site=valleyLandmarks.find(o=>o.id===id);
   const name=key==='galleria'?'Sherman Oaks Galleria':key==='castle-park'&&era==='brick'?'Malibu Castle':valleyName(source,era);
-  const label=key==='david-park'?(era==='modern'?'Tony Yoo':'David Park'):key==='van-nuys-assembly'&&era==='modern'?name:key==='sherman-theatre'&&era!=='brick'?'15052 Ventura':key==='castle-park'&&era==='brick'?name:key==='sepulveda-drive-in'&&era!=='brick'?'Plaza':key==='sherman-oaks-cinema'&&era==='modern'?'Shops':short;
+  if(key==='mels-drive-in'&&era==='modern')address='Ventura · east of Koo Koo Roo';
+  const label=key==='toys-r-us'&&era==='modern'?'Vallarta':key==='blockbuster-video'&&era==='modern'?'Koo Koo Roo':key==='david-park'?(era==='modern'?'Tony Yoo':'David Park'):key==='van-nuys-assembly'&&era==='modern'?name:key==='sherman-theatre'&&era!=='brick'?'15052 Ventura':key==='castle-park'&&era==='brick'?name:key==='sepulveda-drive-in'&&era!=='brick'?'Plaza':key==='sherman-oaks-cinema'&&era==='modern'?'Shops':short;
   return {id,key,name,label:label??name,address,region,featured:!!featured,point:point??(site?[site.x,site.z]:source.p),source};
  });
 }

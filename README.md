@@ -1,6 +1,6 @@
 # Galleria 3
 
-Explore a compact, playable San Fernando Valley around the Sherman Oaks Galleria. Walk through the original mall in the 1980s or 1990s, switch to the open-air 2000s, or unlock a trip back to the 1880s. The ’80s and ’90s have 147 public stops. The 2000s have 146 on the same streets. The 1880s landscape keeps its own trails.
+Explore a compact, playable San Fernando Valley around the Sherman Oaks Galleria. Walk through the original mall in the 1980s or 1990s, switch to the open-air 2000s, or unlock a trip back to the 1880s. The ’80s and ’90s have 152 public stops. The 2000s have 151 on the same streets. The 1880s landscape keeps its own trails.
 
 | Ventura & Sepulveda | Sherman Way east of the runway |
 | --- | --- |
@@ -42,14 +42,35 @@ Explore a compact, playable San Fernando Valley around the Sherman Oaks Galleria
 | **North side of Ventura, looking past Road Closed** | **South side of Ventura** |
 | ![Twin pairs of headlights on the Pink Cadillac Building](dist/valley-views/pink-cadillac.webp) | ![The roof sign at Corbin Bowl](dist/valley-views/corbin-bowl.webp) |
 
+## A drive through three decades
+
+Start at **First Financial Plaza** on the southeast corner of Ventura and Balboa. Walk up to the canopy at 16830, then look up at the university sign. West of Balboa, the path by the Encino Oak leads to the farm mural at **Home Savings**.
+
+| Ventura at Balboa | Van Nuys Boulevard |
+| --- | --- |
+| ![Brick towers and folded windows at First Financial Plaza](dist/valley-views/first-financial.webp) | ![Manny, Moe and Jack above the parts counter at Pep Boys](dist/valley-views/pep-boys.webp) |
+| **Driving range at Balboa and Burbank** | **Springbok on Burbank** |
+| ![Shaded tees and targets at the driving range](dist/valley-views/balboa-golf.webp) | ![Flags and a green patio at Springbok Bar and Grill](dist/valley-views/springbok.webp) |
+
+Try `#inside-blockbuster-video` in the 1990s. Switch to the 2000s while standing in the aisle. The rental counter becomes a pickup counter, with a salad bar and booths where the shelves stood. Look for the chicken, salad and pita on the menu. Switch back to rewind.
+
+| Earlier decades | Same spot in the 2000s |
+| --- | --- |
+| ![Ticket over Blockbuster Video](dist/valley-views/blockbuster-video.webp) | ![Koo Koo Roo with the chicken in the first O](dist/valley-views/blockbuster-video-modern.webp) |
+| ![Toys “R” Us on Sherman Way](dist/valley-views/toys-r-us.webp) | ![Vallarta’s arched entrance and tile panels](dist/valley-views/toys-r-us-modern.webp) |
+
+The final era includes later storefronts. Vallarta opened at the former toy store in 2022. The game pairs Koo Koo Roo with Blockbuster to bring two memories of Ventura together. See the [building, sign and tenant references](tools/reference/valley/valley-revisited.md).
+
 ## A drive past the storefronts
 
 | Ventura west of Balboa | Burbank at Sepulveda |
 | --- | --- |
 | ![Chevys Fresh Mex on the north side of Ventura](dist/valley-views/chevys.webp) | ![Denny’s on the southwest corner](dist/valley-views/dennys-burbank.webp) |
-| ![Jerry’s round sign and black awnings beside The Printing House](dist/valley-views/jerrys-deli.webp) | ![Mobil on the southeast corner with the DMV just beyond](dist/valley-views/mobil-sepulveda.webp) |
+| ![Jerry’s round sign and black awnings beside The Printing House](dist/valley-views/jerrys-deli.webp) | ![Mobil on the southeast corner of Burbank and Sepulveda](dist/valley-views/mobil-sepulveda.webp) |
 
-On Victory, look south for the **Tillman Water Reclamation Plant**. From there, head north on Sepulveda to Sherman Way. Drive past either window of **Fotomat** beside **Thrifty**. Across Sepulveda, look for **Wherehouse Music** opposite the Muffler Man. Stay there and change decades to see the signs change. Continue east and turn left on Van Nuys for **Pep Boys**.
+On Victory, look south for the **Tillman Water Reclamation Plant**. East of the 405, follow the arrows around the **Van Nuys DMV**. Continue east to Jack in the Box. Cross Victory to reach **Subway** and **Phở 999** on the west side of Sepulveda.
+
+Follow Sepulveda north past **Thrifty** to the McDonald’s and CVS facing each other at Sherman Way. Turn left to see **Wherehouse Music** and the yellow **Fotomat** roof. Head east and turn left on Van Nuys for **Pep Boys**. Look for the change in Manny’s face between the ’80s and ’90s.
 
 [See the storefront photographs and location notes.](tools/reference/valley/storefronts.md)
 
@@ -59,7 +80,7 @@ On Victory, look south for the **Tillman Water Reclamation Plant**. From there, 
 | --- | --- |
 | ![CPK’s yellow terrace on the left, the carousel in the middle and Chin Chin’s red awning on the right](dist/valley-views/encino-place.webp) | ![El Torito’s red bull and striped umbrellas beside the pond](dist/valley-views/el-torito.webp) |
 
-Start at **Tapia Brothers Farm** on the southwest corner of Burbank and Hayvenhurst. Walk through the produce stand, then head south to **El Torito** by the Los Encinos pond. At **Encino Place**, look to the upper west terrace for **California Pizza Kitchen** and the ground floor on the east for **Chin Chin**. **Subway** is across Ventura between Valley Bank and the car wash.
+Start at **Tapia Brothers Farm** on the inside of the Hayvenhurst bend toward Balboa. Walk through the produce stand, then head south to **El Torito** by the Los Encinos pond. At **Encino Place**, look to the upper west terrace for **California Pizza Kitchen** and the ground floor on the east for **Chin Chin**. **Subway** is across Ventura between Valley Bank and the car wash.
 
 Look across Van Nuys from Gelson’s for **Lana Thai**. The sign spells it **Lannathai**, just like the matchbook. Walk inside to see the pool. At Victory and Sepulveda, find **Phở 999** opposite 20/20 Video. At Sherman Way and Van Nuys, **Boston Market** is just north of Arby’s.
 
@@ -73,9 +94,9 @@ Use **W A S D** or the arrow keys to walk. Drag the scene to look around. Stand 
 
 ### Stories and vehicle rewards
 
-Search Maps for **history** to find sixteen short reads. Stand near **Can-Am Recording Studios** on Victory and press **Space** to read about Tupac, Snoop Doggy Dogg and Tha Dogg Pound. Use **I** in a vehicle or tap **Read about**. Try **Sound City Studios** on Sepulveda next.
+Search Maps for **history** to find 30 short reads. Stand near **Can-Am Recording Studios** on Victory and press **Space** to read about Tupac, Snoop Doggy Dogg and Tha Dogg Pound. Use **I** in a vehicle or tap **Read about**. Try **Sound City Studios** on Sepulveda next.
 
-Open **Explored** for a checklist. Each completed goal counts once toward the 503 total. All 147 map stops count, including a few where you need to walk inside. Use **Maps → All areas → Unvisited map stops** for the current era. Check the journal for more places along the boulevards, in the Galleria and on the 1880s trail.
+Open **Explored** for a checklist. Each completed goal counts once toward the 514 total. All 152 map stops count, including a few where you need to walk inside. Use **Maps → All areas → Unvisited map stops** for the current era. Check the journal for more places along the boulevards, in the Galleria and on the 1880s trail.
 
 Visiting a place and opening its story are separate goals. **Unread street stories** in Maps lists the roadside stories you still need. Read the Galleria and Los Encinos histories at their displays. Look for 34 Valley tributes, then open their stories at the exhibits or through the visitor guide. All 60 readings are required for 100%.
 
@@ -156,9 +177,9 @@ Allow about five minutes to cover 2.3 miles at 28 mph, slowing down at turns. Th
 
 ### Take a map along
 
-The [printable 1980s street guide](docs/valley-guide.pdf) shows every public stop, grouped by neighborhood. Pages two and three cover 32 stops from Balboa to Van Nuys. Page four follows Sepulveda south from Victory and turns east on Ventura. Page five follows the loop in 12 street views. Pages six and seven show 22 more landmarks up close. Page eight pairs 16 local histories with 1990s street views. Page nine follows the new storefronts from Ventura to Van Nuys. Page ten pairs eight favorite food stops with a detail to look for at each one. Each number matches a pin on the map. Print on 11 × 17 inch paper or choose **Fit** for letter size. Open Maps in the game and search for a name from the guide. Some signs and stores change when you switch decades.
+The [printable 1980s street guide](docs/valley-guide.pdf) shows every public stop, grouped by neighborhood. Pages two and three cover 32 stops from Balboa to Van Nuys. Page four follows Sepulveda south from Victory and turns east on Ventura. Page five follows the loop in 12 street views. Pages six and seven show 22 more landmarks up close. Page eight pairs 16 local histories with 1990s street views. Page nine follows the new storefronts from Ventura to Van Nuys. Page ten features eight favorite food stops. Page eleven revisits the Valley in the 2000s. Each number matches a pin on the map. Print on 11 × 17 inch paper or choose **Fit** for letter size. Open Maps in the game and search for a name from the guide. Some signs and stores change when you switch decades.
 
-[![Map of the San Fernando Valley with 147 numbered stops](docs/valley-guide.png)](docs/valley-guide.pdf)
+[![Map of the San Fernando Valley with 152 numbered stops](docs/valley-guide.png)](docs/valley-guide.pdf)
 
 ## Geography
 
@@ -171,7 +192,7 @@ The playable area measures about 1.19 by 1.42 km. The Galleria and its interior 
 | Sepulveda Boulevard | Burbank Boulevard |
 | Van Nuys Boulevard | Ventura Boulevard |
 
-Hayvenhurst has **two separate sections**. The southern road ends at Burbank, and the airport section resumes at Victory. Use Balboa or Sepulveda to cross the basin. Burbank bends through the floodplain, Ventura angles along the foothills, and the river passes under bridges and through the dam. The 101, the 405 and their connecting ramps are drivable.
+Hayvenhurst has **two separate sections**. Drive north past Tapia Brothers and follow the left curve to Balboa before the dam. The airport section starts at Victory. Use Balboa or Sepulveda to cross the basin. Burbank bends through the floodplain, Ventura angles along the foothills, and the river passes under bridges and through the dam. The 101, the 405 and their connecting ramps are drivable.
 
 The map draws on [geographic data](tools/reference/valley/SOURCES.md), [architectural references](tools/reference/valley/landmarks.md), [street photographs](tools/reference/valley/compact.md) and [roadside landmark notes](tools/reference/valley/icons.md). See the [uncompressed study area](tools/reference/valley/reference.png). These are interpretive models. Buildings from nearby streets share a frontage on the eight main roads. Some addresses and dates are approximate. Most new buildings are exterior landmarks. The 58-vehicle fleet, exploration rewards and hidden finds remain separate from the public map.
 

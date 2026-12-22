@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {SCALE,heightAt} from '../dist/plan.mjs';
 import {advanceCar,createDriveState,fleetHomes,vehicleGroundHeight} from '../dist/driving.mjs';
 import {worldDamage} from '../dist/world-damage.mjs';
-import {valleyBounds,balboaX,vanNuysX,shermanZ,victoryZ,burbankZ,airportHayvenhurstX,tunnel,tunnelHeight} from '../dist/valley-grid.mjs';
+import {valleyBounds,balboaX,vanNuysX,shermanZ,victoryZ,burbankZ,hayvenhurstTurn,airportHayvenhurstX,tunnel,tunnelHeight} from '../dist/valley-grid.mjs';
 import {hayvenhurstRoad,onBoulevard,venturaCenterZ,sepulvedaCenterX} from '../dist/road-grid.mjs';
 import {valleyLots,valleyLandmarks,valleyPoint,valleyRoof,valleyHeight,washBay,chevronPlan,valleyName} from '../dist/valley-places-plan.mjs';
 import {valleyJunctions} from '../dist/valley-junctions.mjs';
@@ -45,8 +45,15 @@ for(const blvd of ['Balboa Bl','Hayvenhurst Av','Sepulveda Bl','Van Nuys Bl']){
  for(const cross of ['Sherman Way','Victory Bl','Burbank Bl','Ventura Bl']){
   // Original mall and mansion signals have their own detailed models.
   if(cross==='Ventura Bl'&&['Hayvenhurst Av','Sepulveda Bl'].includes(blvd))continue;
+  const moved=blvd==='Hayvenhurst Av'&&cross==='Burbank Bl';
   const j=valleyJunctions.filter(v=>v.north===blvd&&v.east===cross);
-  assert.equal(j.length,1,blvd+' & '+cross);
+  assert.equal(j.length,moved?0:1,blvd+' & '+cross);
+  if(moved){
+   const t=valleyJunctions.find(v=>v.north==='Balboa Bl'&&v.east===blvd);
+   assert.deepEqual([t.x,t.z,t.missing],[balboaX,hayvenhurstTurn.z,'W']);
+   assert.deepEqual(named('hayvenhurst-south').at(-1),[t.x,t.z]);
+   assert(t.z-t.halfZ>basinDam.bounds[3]);
+  }
  }
 }
 assert.equal(stats.bridges,3);
@@ -132,7 +139,8 @@ const legs=[
  ['Chevron pump aisle',valleyPoint(chevron,-2,6),valleyPoint(chevron,-2,107)],
  ['Balboa',[balboaX,north+78],[balboaX,355]],
  ['Hayvenhurst (airport)',[airportHayvenhurstX,shermanZ-28],[airportHayvenhurstX,victoryZ-18]],
- ['Hayvenhurst (Encino)',[hay,-1324],[hay,1320]],
+ ['Hayvenhurst (Encino)',[hay,hayvenhurstTurn.z+69],[hay,1320]],
+ ['Hayvenhurst (farms)',[balboaX,hayvenhurstTurn.z],[hay-65,hayvenhurstTurn.z]],
  ['Sepulveda',[sep,north+78],[sep,727]],['Van Nuys',[vanNuysX,north+78],[vanNuysX,-310]],
  ['Van Nuys by Ventura',[1560,210],[1560,945]],
  ['Sherman Way',[west+75,shermanZ],[named('sherman-east').at(-1)[0]-50,shermanZ]],

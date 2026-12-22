@@ -15,7 +15,7 @@ export function createValleyArt(){
   const start=half?Math.min:Math.max;
   // A pair of labels can leave slightly different end points. A full
   // tile starts past both ends, wasting at most one narrow gutter.
-  let row=rows.findIndex(([a,b])=>(half||Math.abs(a-b)<=16)&&start(a,b)+width<=tw);
+  let row=rows.findIndex(([a,b])=>(half||Math.abs(a-b)<=32)&&start(a,b)+width<=tw);
   if(row<0){row=rows.length;rows.push([0,0])}
   const lanes=rows[row],lane=half&&lanes[1]<lanes[0]?1:0;
   const x=start(...lanes),y=row*h+lane*h/2,scale=half ? .5 : 1;
@@ -67,7 +67,7 @@ export function createValleyArt(){
     }
     g.fillStyle=fg;g.fillText(rows[i],0,0);g.restore();
    }
-  },width,rows.length===1&&letters>=11&&(style==='bold'||style==='serif'));
+  },width,rows.length===1&&letters>=7&&style!=='letter'&&style!=='script');
  }
  function pane(type='store',rows=1,count=8){
   // Reuse the same painted row for different window counts. Each row

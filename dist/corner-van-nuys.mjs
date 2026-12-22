@@ -223,9 +223,8 @@ function market(k,{w,d,h}){
  // Van Nuys sweeps northeast of the cinema before meeting this facade.
  // Cut the parking apron on the same diagonal as the outer sidewalk.
  const apron=(x,z,y=.013)=>[x,y,z];
- k.quad(apron(-59,173),apron(34.5,79.5),apron(-59,79.5),null,asphalt,k.art.blank,true);
- k.quad(apron(-40,164),apron(-18,142),apron(-23,137),apron(-45,159),asphalt,k.art.blank,true);
- k.bar(apron(-15,126,.045),apron(30,81,.045),.086,chrome);
+ k.quad(apron(-58,108),apron(7,108),apron(46.5,68.5),apron(-58,68.5),asphalt,k.art.blank,true);
+ k.bar(apron(9,106,.045),apron(43,72,.045),.086,chrome);
  k.slab(-30,82,45,6,0xc9b99d,.044);
  parkingRow(k,-30,96,4,marketStalls);
  parkingRow(k,-28,v+16.59,3,[[0,0xc2c1ba]]);

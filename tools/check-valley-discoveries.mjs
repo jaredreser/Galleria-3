@@ -32,7 +32,7 @@ for(const o of westScenery){
   assert(o.lot[0]>=e||o.lot[1]>=s||o.lot[2]<=w||o.lot[3]<=n,'Distant building overlaps '+o.name);
 }
 const areas=new Set(catalog.areas.map(o=>o.id)),sights=new Set(catalog.sights.map(o=>o.id));
-assert.equal(sights.size,141);
+assert.equal(sights.size,146);
 for(const id of sights)assert(!areas.has(id));
 const make=(storage=null)=>createExplorationProgress({catalog,storage});
 const sample=(observer,era,[gx,gz],height)=>observer.sample({gx,gz,height,era});
@@ -41,7 +41,7 @@ let stories=0,arrivals=0;
 for(const era of ['brick','photo','modern']){
  const stops=getValleyDirectory(era);
  const ids=new Set(stops.map(o=>o.key));
- assert.equal(stops.length,era==='modern'?146:147);
+ assert.equal(stops.length,era==='modern'?151:152);
  assert(!ids.has('seven-victory'));
  for(const goal of catalog.sights)assert.equal(ids.has(goal.id),!goal.p&&goal.eras.includes(era));
  for(const {id,p:point} of streetFronts){
@@ -81,8 +81,8 @@ for(const era of ['brick','photo','modern']){
   stories++;
  }
 }
-assert.equal(arrivals,365);assert.equal(stories,72);
-assert.equal(p.snapshot().counts.sights.found,141,'One journal entry per address');
+assert.equal(arrivals,380);assert.equal(stories,87);
+assert.equal(p.snapshot().counts.sights.found,146,'One journal entry per address');
 assert(p.snapshot().percent<100);
 const modern=make();
 sample(createExplorationObserver(modern),'modern',getValleyDirectory('brick').find(o=>o.key==='comic-kid').source.p,0);
@@ -141,7 +141,7 @@ const old={areas:catalog.areas.slice(0,28).map(a=>a.id),sights:['can-am'],eggs:[
 let saved=JSON.stringify({version:2,discovered:old,unlockedVehicles:previous});
 const storage={getItem:()=>saved,setItem:(_,value)=>{saved=value}};
 const resumed=make(storage),state=resumed.snapshot();
-assert.equal(state.totalGoals,503);assert.equal(state.totalFound,33);
+assert.equal(state.totalGoals,514);assert.equal(state.totalFound,33);
 assert.deepEqual(state.discovered.readings,['read-galleria-history','read-los-encinos']);
 assert.deepEqual(state.discovered.interactions,['ride-glass-lift']);
 assert.deepEqual(state.unlockedVehicles,previous);
@@ -175,9 +175,9 @@ for(const [group,list] of Object.entries(all))for(const id of list){
  if(group==='specialFound')continue; // A driven specialty car is already found.
  const journal=make({getItem:()=>JSON.stringify({version:3,discovered}),setItem(){}});
  const almost=journal.snapshot();
- assert.equal(almost.totalFound,502);assert.equal(almost.percent,99,group+' '+id);
+ assert.equal(almost.totalFound,513);assert.equal(almost.percent,99,group+' '+id);
  assert(journal.discover(group,id));assert.equal(journal.snapshot().percent,100);
  assert(!journal.discover(group,id));withheld++;
 }
-assert.equal(withheld,503-catalog.specials.length);
+assert.equal(withheld,514-catalog.specials.length);
 console.log({arrivals,stories,route,sights:sights.size,withheld,total:state.totalGoals});

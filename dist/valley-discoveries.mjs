@@ -1,3 +1,4 @@
+import {blockbusterVideo} from './blockbuster-video-plan.mjs';
 import {getValleyDirectory,valleyDistricts} from './valley-directory.mjs';
 import {valleyLandmarks,valleyPoint,courtTenants} from './valley-places-plan.mjs';
 
@@ -6,6 +7,7 @@ import {valleyLandmarks,valleyPoint,courtTenants} from './valley-places-plan.mjs
 const visits=getValleyDirectory('brick'),sites=new Map(valleyLandmarks.map(o=>[o.id,o]));
 const developed=['brick','photo','modern'],classic=developed.slice(0,2);
 const renamed={
+ 'toys-r-us':'Toys “R” Us / Vallarta Supermarkets',
  'david-park':'David Park / Tony Yoo Tae Kwon Do',
  'van-nuys-assembly':'GM Van Nuys Assembly / The Plant'
 };
@@ -30,7 +32,7 @@ export const areaForAddress=key=>areaNames.get(key)??key;
 export const approachHints=Object.freeze({
  'gelsons-market':'Walk inside the Encino market.',
  'house-of-billiards':'Step inside the pool hall.',
- 'blockbuster-video':'Head inside the video store.',
+ 'blockbuster-video':'Step inside Blockbuster or Koo Koo Roo.',
  'mulberry-pizza':'Walk up to the front door.',
  'genesta-park':'Follow the path into the park.',
  'newcastle-towers':'Enter the ground-floor garden court.',
@@ -97,6 +99,9 @@ for(const {source,key:id} of visits){
  index({id,earlyOnly,p:source.p,h:source.height??0,r:site?.scenic?55:close?30:46});
  if(id==='pho-999'||id==='lana-thai')
   index({id,p:valleyPoint(site,0,site.d/2+47),h:0,r:32});
+ if(id==='blockbuster-video'){
+  for(const z of [3,11,18])index({id,p:blockbusterVideo.point(0,z),h:0,r:25});
+ }
  if(id==='subway')index({id,p:valleyPoint(site,0,site.d/2+26),h:0,r:22});
  // The garden walk and Victory are on opposite sides of the plant.
  if(id==='tillman'){
@@ -113,7 +118,11 @@ for(const {source,key:id} of visits){
  if(id==='thrifty')index({id,p:valleyPoint(site,44,site.d/2+7),h:0,r:24});
  if(id==='wherehouse')for(const u of [-48,48])
   index({id,p:valleyPoint(site,u,site.d/2+6),h:0,r:23});
- if(id==='tapia-bros')for(const u of [-58,-12,31,62])index({id,p:valleyPoint(site,u,4),h:0,r:28});
+ if(id==='tapia-bros'){
+  for(const u of [-58,-12,31,62])index({id,p:valleyPoint(site,u,4),h:0,r:28});
+  index({id,p:valleyPoint(site,-90,62),h:0,r:52});
+  index({id,p:valleyPoint(site,-31,150),h:0,r:37});
+ }
  if(id==='lana-thai')index({id,p:[site.x,site.z],h:0,r:23});
  if(id==='el-torito')for(const u of [-29,29])index({id,p:valleyPoint(site,u,31),h:0,r:22});
  // Keep the street and the doors connected across the studio parking lot.

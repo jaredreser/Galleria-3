@@ -148,7 +148,7 @@ const areas=[
  {...area('castle-park-arcade','Inside Castle Park arcade',castleArcadeStop,developed,8),contains:insideCastleArcade},
  {...area(gelsonsMarket.id,gelsonsMarket.visitorStop.name,{p:gelsonsMarket.interiorCenter,height:0},developed,25),contains:gelsonsInside},
  {...area('house-of-billiards','Inside House of Billiards',houseOfBilliards.interiorStop,developed,9),contains:insideHouseOfBilliards},
- {...area('blockbuster-video','Inside Blockbuster Video',blockbusterVideo.interiorStop,developed,7),contains:insideBlockbusterVideo},
+ {...area('blockbuster-video','Inside Blockbuster / Koo Koo Roo',blockbusterVideo.interiorStop,developed,7),contains:insideBlockbusterVideo},
  area('mulberry-pizza','Mulberry Street Pizza',{p:mulberryPizza.walkRoute[1],height:0},developed,9),
  {...area('ventura-bank-interior','Inside Valley Bank',montanaBank.interiorStop,developed,6),contains:montanaBankInside},
  area('la-reina-theatre','La Reina Theatre frontage',laReinaPlan.visitorStop,developed,11),

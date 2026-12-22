@@ -1,3 +1,5 @@
+import {trace} from './modern-store-signs.mjs';
+import {ninetyNine} from './valley-brand-traces.mjs';
 import {ink,white,steel} from './valley-fixtures.mjs';
 import {oval,type,path,signFace} from './valley-signs.mjs';
 import {line,print,storefront} from './corner-kit.mjs';
@@ -107,28 +109,24 @@ function country(k,{w,d}){
  }
 }
 function discount(k,{w,d,h}){
- const v=d/2,blue=0x253980,pink=0xdf2486,tag=signFace(k,'99-cents',213,2,(g,w,h)=>{
-  g.scale(w/209,h/112);
-  g.fillStyle='#272178';g.fillRect(-4,-4,217,120);
-  g.strokeStyle='#ff6aae';g.lineWidth=3.5;g.strokeRect(3,3,203,106);
-  oval(g,61,54,52,48,'#eb2980','#fffcdb',3);
-  type(g,'99',55,58,73,79,'#fffdee','italic 900');
-  type(g,'¢',96,41,34,28,'#fffdee');
-  type(g,'ONLY',157,41,35,87,'#fffefa','italic 900');
-  type(g,'STORES',156,73,27,92,'#ff96cb','italic 900');
+ const v=d/2,blue=0x253980,pink=0xdf2486,tag=signFace(k,'99-cents',202,2,(g,w,h)=>{
+  // White oval cabinet on the magenta fascia. Fit the three paths
+  // together so the word Only cuts across the second digit.
+  oval(g,w/2,h/2,w*.496,h*.499,'#fffcf1','#dc1883',3);
+  trace(g,ninetyNine,3,9,w-6,h-18);
  });
  k.block(0,0,.02,w,d,h-.64,0xe7ddc5,null,null,0xa9a291);
  k.block(0,0,.03,w+.33,d+.33,.78,blue);
  k.block(0,0,4.72,w+.65,d+.65,.66,pink);
  k.block(0,0,5.33,w+1.35,d+1.35,.48,blue);
  storefront(k,w-6,v+.22,blue,3.02,-13,10);
- k.block(0,v+1.12,3.1,w+1,4.63,1.4,blue);
+ k.block(0,v+1.12,3.1,w+1,4.63,1.4,pink);
  k.block(0,v+1.13,3.02,w+1.14,4.81,.22,pink);
- k.block(0,v-.75,2.72,26,9.32,3.58,blue);
- tag(0,v+4.08,2.79,25.72,3.51);
+ k.block(0,v-.75,2.72,24,9.32,3.58,pink);
+ tag(0,v+4.08,2.28,23.3,4.17);
  for(const i of [-1,1]){
-  tag(i*(w/2+.75),2,1.56,25.03,3.49,i===1?1:3);
-  k.label(i*25,v+3.59,3.39,20.84,.97,line(k,'99¢ ONLY',null,'#fff8f3',101,'italic 900'));
+  tag(i*(w/2+.75),2,1.56,24.62,4.4,i===1?1:3);
+  k.wall(i*25,v+3.59,3.32,22.8,.09,undefined,0,white);
   k.trim(()=>{for(let j=0;j<3;j++)k.block(i*(20+6*j),v+3,.04,.86,.86,.93,pink)});
  }
 }

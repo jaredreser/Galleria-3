@@ -24,8 +24,14 @@ const g=createCanvas(1120,672).getContext('2d');
 // A sign, tree or a car changing in any one area warrants a new frame.
 const proof=createCanvas(224,134).getContext('2d');
 proof.imageSmoothingQuality='high';
-// Keep the three original Firestone slots on the changed Sherman Way block.
-const keepAll=new Set(['galleria','lake-balboa','sherman-oaks-cinema','casa-de-cadillac','la-reina-theatre','firestone']);
+// Keep published picture URLs after a change of neighbors. Always check
+// the actual pixels on period signs, even when a detail such as Manny's
+// cigar is smaller than the downsampled image comparison can detect.
+const keepAll=new Set([
+ 'galleria','lake-balboa','sherman-oaks-cinema','casa-de-cadillac','la-reina-theatre','firestone',
+ 'balboa-golf','hamburger-hamlet','pollard-chevrolet','sepulveda-recreation',
+ 'pep-boys','toys-r-us','blockbuster-video'
+]);
 function matches(a,b){
  for(let i=0;i<a.length;i++)if(Math.abs(a[i]-b[i])>41)return false;
  return true;

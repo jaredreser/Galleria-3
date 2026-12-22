@@ -77,7 +77,34 @@ function tractor(k,x,z){
 }
 export function farmStand(k,{w,d}){
  const {u,span,posts,bins,eave,peak}=stall,title=board(k),produce=fruit(k),shelf=pantry(k);
- k.slab(0,4,w+5,d+11,0xbc9866,.012);
+ // The east driveway reaches Hayvenhurst before it turns west. The
+ // gravel spur leads back to Balboa under the raised 101 deck.
+ k.slab(-48,46,86,52,0xc4ab83,.008);
+ k.slab(-37,103,27,106,0xc4ab83,.009);
+ k.slab(19,37,123,32,0xae966c,.007);
+ k.slab(-69,38,46,24,0xc4ab83,.011);
+ for(const z of [25,70]){
+  k.slab(-51,z,79,1.8,0xa9916b,.014);
+  k.slab(-51,z-5,79,1.8,0xa9916b,.014);
+ }
+ for(let j=0;j<=4;j++)k.slab(-71+10*j,31,.39,17,0xf5dd9c,.023);
+ k.slab(0,4,w+5,d+11,0xbc9866,.015);
+ // North of the tractor, a low fence with a gap at the side driveway.
+ for(const [lo,hi] of [[-18,17],[53,110]]){
+  for(const y of [.46,.88])k.bar([-82,y,lo],[-82,y,hi],.093,white);
+  for(let i=0;i<5;i++){
+   const z=lo+i*(hi-lo)/4;
+   k.block(-82,z,0,.78,.82,1.08,barn);
+  }
+ }
+ // A cut-in through the fence leads to the gravel and produce bins.
+ for(let j=0;j<3;j++){
+  const u=-58-j*7;
+  k.slab(u,100,5.9,55,0x9e7442,.022);
+  for(const s of [-1,1])k.quad([u+2.7*s,.03,73],[u+2.7*s,.03,127],[u,.69,127],[u,.69,73],j%2?0x688134:0x7d913a);
+ }
+ k.block(-82,92,.99,1.3,25,1.33,wood);
+ k.label(-82.73,92,1.03,24.64,1.25,title,3);
  k.slab(u,0,span+5,38,0xb5a485,.028);
  k.shadow(u,0,span+14,49,true);
  k.wall(u,-17,.03,span,3.48,undefined,0,wood);

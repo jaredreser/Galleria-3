@@ -1,4 +1,4 @@
-import {velodrome,trackHeight,tennisCourt,recreationCenter} from './valley-recreation-plan.mjs';
+import {velodrome,trackHeight,tennisCourt,recreationCenter,teePosts,gardenSign} from './valley-recreation-plan.mjs';
 import {valleyLandmarks} from './valley-places-plan.mjs';
 import {cream,white,ink,glass,grass,chrome,steel,rust,palm,shadeTree,hedge,door,lamp,parking,poleSign} from './valley-fixtures.mjs';
 
@@ -36,6 +36,50 @@ function golfCart(g,x,z){
   }
  });
 }
+// Burbank Boulevard looks straight down the practice field between the
+// open tee bays. Beyond the short end net the river channel stays open.
+function practiceTees(k){
+ const green=0x214b3d,post=0x536356;
+ k.slab(0,-10,143,120,0x789843,.024,true);
+ for(let i=-3;i<=3;i++)k.slab(i*18,-14,9,102,0x86a651,.03);
+ for(const [x,z,r,c] of [[-38,-40,14,0xf6bb4c],[0,-14,10,0xf8f2de],[36,-33,12,0x2c7cbc],[-30,9,9,0xc43731]]){
+  k.disk(x,z,.041,r,r,c,16);k.disk(x,z,.046,r-1.47,r-1.47,0x92bc61,16);
+  k.bar([x,.04,z],[x,2.76,z],.055,cream);
+  k.quad([x,2.73,z],[x+4,2.43,z+.65],[x,2.12,z],null,c);
+ }
+ for(let i=-2;i<=2;i++)k.block(i*34.5,-66,0,.76,.76,8.9,post);
+ const cable=(a,b)=>{
+  const mid=[(a[0]+b[0])/2,8.17,(a[2]+b[2])/2];
+  k.bar(a,mid,.045,post);k.bar(mid,b,.045,post);
+ };
+ for(let j=-2;j<2;j++)cable([j*34.5,8.81,-66],[(j+1)*34.5,8.81,-66]);
+ k.tintedPane(0,-66,.05,138,8.08,0);
+ for(const s of [-1,1]){
+  const x=s*69;
+  k.tintedPane(x,-6,.05,120,8.04,s<0?1:3);
+  for(let j=1;j<=4;j++){
+   const z=-66+j*30;
+   k.block(x,z,0,.83,.83,8.9,post);cable([x,8.81,z-30],[x,8.81,z]);
+  }
+ }
+ k.slab(0,55,140,38,0xc2b79c,.038);
+ for(const x of teePosts)k.block(x,55,.03,.95,.95,3.67,green);
+ for(let j=0;j<8;j++){
+  const x=(j-3.5)*13.5;
+  k.slab(x,43,11.56,10.22,0x22644a,.049);
+  k.block(x+4.6,43,.054,1.1,5.7,.13,ink);
+  k.trim(()=>{
+   for(let n=-2;n<3;n++)k.block(x+4.6,43+n*.91,.19,.41,.45,.14,cream);
+   k.drum(x-4.4,48,.07,.63,.63,.45,0xbc4736,6,1.3);
+  });
+ }
+ for(let j=-4;j<=4;j++)k.block(j*13.5,43,.05,.56,11,.67,0x1c4538);
+ k.block(0,50,3.44,112,19,.26,green);
+ k.slab(0,50,112,19,0x3d7558,3.71,true);
+ k.block(0,59.1,2.46,47,1.05,1.29,green);
+ k.label(0,59.75,2.54,45.8,1.12,k.art.sign('DRIVING RANGE','#224939','#fff4cb','serif'));
+ golfCart(k,61,59);
+}
 function golf(at){
  // The short seventh hole is one of the walking stops off Woodley.
  const hole=at(-811,-1989,'S',.81);
@@ -47,42 +91,35 @@ function golf(at){
  golfCart(at(-812,-2004,'S',-.64),0,0);
  // Balboa and Encino occupy the floodplain south of the river.
  for(const [i,[x,z,len,w]] of [
-  [-1325,-1570,194,73],[-1141,-1548,169,72],[-1047,-1520,160,68],
+  [-1339,-1570,142,50],[-1091,-1548,134,60],[-1030,-1520,126,48],
   [-991,-1510,142,45],[-821,-2089,194,60],[-786,-1838,215,62],
   [-718,-1753,157,50],[-757,-1580,102,55]
  ].entries())course(at(x,z),i,0,0,len,w);
+ const range=valleyLandmarks.find(o=>o.kind==='range');
+ practiceTees(at(range.x,range.z));
  for(const o of valleyLandmarks.filter(o=>o.kind==='club')){
   const g=at(o.x,o.z,o.face),w=o.w,d=o.d,h=o.h,v=d*.5;
-  if(o.id==='balboa-golf'){
-   g.block(0,0,0,w,d,h,cream,g.art.pane('office',1,8),g.art.pane('store'));
-   g.hip(0,0,h,w+12,d+19,1.71,0x645541,.62);
-   for(let j=-3;j<=3;j++)g.block(j*w/6,v+7,0,1.1,1.2,h,0x71513d);
-   g.block(0,v+9,h-1.3,w+8,1.11,1.46,0x385042);
-   g.label(0,v+9.72,h-1.22,w*.81,1.31,g.art.sign('BALBOA     •     ENCINO','#2b483c','#e9dbb6','serif'));
-  }else{
-   // Woodley has a compact starter's window and a separate cart return.
-   // The lake behind this low roof remains visible on the approach.
-   g.block(0,0,0,w,d,h,0xcbb58b,undefined,g.art.pane('store'),0x99856a);
-   g.block(0,0,h-.48,w+4,d+3,.49,0x36524d);
-   g.wall(-23,v+.09,.81,34,2.71,g.art.pane('cafe',1,5));
-   g.block(-23,v+1,.81,36,3,.18,white);
-   g.block(-12,v+5,3.54,72,12,.44,0x205961);
-   for(const x of [-42,11])g.bar([x,0,v+8],[x,3.69,v+8],.15,white);
-   g.block(26,v+1,.02,26,7,5.67,0x275250);
-   g.label(26,v+4.59,2.16,24,1.57,g.art.sign('WOODLEY LAKES','#285649','#eee5af','serif'));
-   g.trim(()=>{
-    for(let i=0;i<5;i++)g.block(26,v+4.7,1.52-i*.26,23,.34,.06,0x8fa68a);
-    g.block(-24,v+21,.29,26,3,.16,cream);
-    for(const x of [-34,-14])g.block(x,v+21,.03,.51,2.12,.29,steel);
-   });
-  }
+  // Woodley has a compact starter's window and a separate cart return.
+  // The lake behind this low roof remains visible on the approach.
+  g.block(0,0,0,w,d,h,0xcbb58b,undefined,g.art.pane('store'),0x99856a);
+  g.block(0,0,h-.48,w+4,d+3,.49,0x36524d);
+  g.wall(-23,v+.09,.81,34,2.71,g.art.pane('cafe',1,5));
+  g.block(-23,v+1,.81,36,3,.18,white);
+  g.block(-12,v+5,3.54,72,12,.44,0x205961);
+  for(const x of [-42,11])g.bar([x,0,v+8],[x,3.69,v+8],.15,white);
+  g.block(26,v+1,.02,26,7,5.67,0x275250);
+  g.label(26,v+4.59,2.16,24,1.57,g.art.sign('WOODLEY LAKES','#285649','#eee5af','serif'));
+  g.trim(()=>{
+   for(let i=0;i<5;i++)g.block(26,v+4.7,1.52-i*.26,23,.34,.06,0x8fa68a);
+   g.block(-24,v+21,.29,26,3,.16,cream);
+   for(const x of [-34,-14])g.block(x,v+21,.03,.51,2.12,.29,steel);
+  });
   door(g,0,v+.2,9);
   for(const j of [-1,1]){
    parking(g,j*w*.32,v+25,w*.31,6+j);
    shadeTree(g,j*(w*.5+4),v+3,10,2+j);
   }
-  if(o.id==='woodley-lakes')golfCart(g,-8,v+36);
-  else for(let j=0;j<2;j++)golfCart(g,14+j*8,v+48);
+  golfCart(g,-8,v+36);
 
  }
  for(let i=0;i<4;i++){
@@ -284,9 +321,12 @@ function recPark(at){
  park.label(0,1.27,.29,37.9,1.35,park.art.sign('VAN NUYS • SHERMAN OAKS|RECREATION CENTER','#27533e','#fff8dd','serif'));
 }
 export function gateGarden(k){
- k.block(-735,-2110,0,2,38,1.13,0x866e51);
- k.label(-736.18,-2110,1.29,34,1.14,k.art.sign('THE JAPANESE GARDEN','#3d543e','#fff6ca','serif'),3);
- for(const z of [-2127,-2093])k.block(-735,z,0,2.8,2.69,2.7,0x695030);
+ const {x,z}=gardenSign;
+ k.block(x,z,.01,64,3.2,.44,0x8d8575);
+ k.block(x,z,1.03,58,1.82,1.72,0x364d3d);
+ k.block(x,z,2.75,63,3.65,.23,0x423832);
+ k.label(x,z-1.03,1.18,55,1.44,k.art.sign('THE JAPANESE GARDEN','#3d543e','#fff6ca','serif'),2);
+ for(const u of [-29,29])k.block(x+u,z,0,2.7,2.6,2.8,0x695030);
 }
 function lake(at){
  // Tree-lined walk with flowering cherries in the later decades.

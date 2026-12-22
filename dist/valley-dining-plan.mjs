@@ -59,6 +59,9 @@ export function diningSolids({w,d,kind,h},rect){
    return true;
   case 'farm':{
    const {u,eave,peak,span,posts,bins}=stall;
+   rect(-82,-.5,.8,35.6,1.08);
+   rect(-82,81.5,.8,57.6,1.08);
+   over(-82,92,1.3,25,.99,2.32);
    over(u,0,span+5,40,eave,peak);
    rect(u,-17,span,3,3.53);
    for(const x of posts)for(const z of [-14,14])rect(x,z,1.06,1.06,eave);

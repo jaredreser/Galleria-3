@@ -1,3 +1,6 @@
+import {trace} from './modern-store-signs.mjs';
+import {bankMonogram,bankName,bankModern} from './valley-brand-traces.mjs';
+import {print} from './corner-kit.mjs';
 // The long vertical piers and stepped crown of the 1932–33 Municipal
 // Building contrast with the later courthouse slab on Sylmar Avenue.
 import {cream,white,ink,chrome,glass,steel,grass,palm,shadeTree,hedge,door,arch,parking} from './valley-fixtures.mjs';
@@ -264,7 +267,19 @@ export function buildCivic(k,o){
  if(bank){
   k.block(0,z+.4,0,44,1.8,h,0xaa5936);
   for(const i of [-1,0,1])k.wall(i*12,z+1.54,1.1,11,6.5,k.art.pane('cafe',2,4),0,i===0?0xdca154:0x94d3bd);
+  // The name belongs to the outside of the canopy, clear of the colonnade.
   k.block(0,z+5,h-.24,w+3,25,.48,white);
+  k.block(0,z+16.85,h-2.38,w+3,1.35,2.46,white);
+  k.period('early',()=>{
+   const ba=print(k,'ba-monogram',64,g=>{g.scale(248/66,1);trace(g,bankMonogram,0,0,66,56)});
+   const name=print(k,'ba-name',252,g=>{g.scale(1,56/24);trace(g,bankName,0,0,248,24)},true);
+   k.label(-36,z+17.78,h-2.27,8.04,2.14,ba);
+   k.label(4.5,z+17.78,h-2.2,68.63,2.02,name);
+  });
+  k.period('modern',()=>{
+   const wordmark=print(k,'ba-flag',256,g=>{g.scale(1,56/32);trace(g,bankModern,0,0,248,32)});
+   k.label(0,z+17.78,h-2.31,56.5,2.26,wordmark);
+  });
   for(let i=-3;i<=3;i++)k.block(i*17.7,z+14,0,2.7,3.2,h,white);
  }else if(kind==='church'){
   k.hip(0,0,h-.2,w+3,d+3,3.52,0x875739,.86);
@@ -280,7 +295,7 @@ export function buildCivic(k,o){
  k.block(0,z+ext,3.27,Math.min(72,w*.6),9,.49,clinic?0xab4033:chrome);
  door(k,0,z+ext,12,2.85);
  const text=clinic?'SHERMAN OAKS HOSPITAL':name.toUpperCase();
- k.label(0,z+ext+4.65,3.18,Math.min(65,w*.58),1.31,k.art.sign(text,clinic?'#9b362e':bank?'#e9e9da':'#244250',bank?'#a72a27':'#fff4d8'));
+ if(!bank)k.label(0,z+ext+4.65,3.18,Math.min(65,w*.58),1.31,k.art.sign(text,clinic?'#9b362e':'#244250','#fff4d8'));
  if(clinic){
   k.label(0,z+3.7,h-2.42,76,2.28,k.art.sign('SHERMAN OAKS HOSPITAL','#f2eade','#214d69'));
   k.block(-w*.39,z+2,h-3.7,3.4,1.5,3,0xb72424);k.block(-w*.39,z+2.2,h-2.73,9.7,1,1.14,0xb72424);

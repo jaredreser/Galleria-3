@@ -7,7 +7,8 @@ import {freewayDeck,freewayRamps,rampSection,westShift} from './freeway-plan.mjs
 import {venturaCenterZ,sepulvedaCenterX} from './road-grid.mjs';
 import {districtBuildings} from './district-plan.mjs';
 import {basinTrails,basinCreek,basinLakes,basinDam} from './sepulveda-basin-plan.mjs';
-import {valleyLots} from './valley-places-plan.mjs';
+import {plazaOutline} from './financial-plaza-plan.mjs';
+import {valleyLots,valleyPoint} from './valley-places-plan.mjs';
 import {valleyCollege} from './valley-college-plan.mjs';
 import {fashionSquare} from './fashion-square-plan.mjs';
 import {vanNuysAirport} from './van-nuys-airport-plan.mjs';
@@ -103,6 +104,7 @@ export function paintValleyMap(g,width,height,{center,zoom=1,entries=[],active,p
  rect([-1815,-2616,-1455,-2271],'#c6d8aa');
  rect(genestaPark.lot,green);rect(losEncinosPark.lot,green);
  for(const {kind,x,z,bounds} of valleyLots){
+  if(kind==='range')rect(bounds,green);
   if(kind==='plots'){
    rect(bounds,green);
    for(let j=-1;j<=1;j++)for(const i of [-1,1])rect([x+j*69-25,z+i*58-34,x+j*69+25,z+i*58+34],'#9aad70');
@@ -124,7 +126,10 @@ export function paintValleyMap(g,width,height,{center,zoom=1,entries=[],active,p
  for(const bounds of valleyCollege.grounds)rect(bounds,'#e4d6b8');
  rect(fashionSquare.bounds,'#e4d6b8');
  for(const site of northRetailSites)rect(site.lot,'#e4d6b8');
- for(const o of valleyLots)if(o.h>0&&!(o.earlyOnly&&era==='modern'))rect(o.bounds,o.name?'#c6ac8a':'#e5d6ba');
+ for(const o of valleyLots)if(o.h>0&&o.kind!=='range'&&!(o.earlyOnly&&era==='modern')){
+  if(o.kind==='financial')poly(plazaOutline.map(p=>valleyPoint(o,...p)),'#c6ac8a');
+  else rect(o.bounds,o.name?'#c6ac8a':'#e5d6ba');
+ }
  for(const house of scatteredHouses)rect(house.bounds,'#d8ccac');
  for(const b of districtBuildings)if(b.bounds)rect(b.bounds,'#cab796');
  for(const b of vanNuysAirport.buildings)rect(b.bounds,'#a5a89b');

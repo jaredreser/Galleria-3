@@ -1,3 +1,4 @@
+import {financialPlaza} from './financial-plaza.mjs';
 import {buildVenturaWest} from './valley-ventura-west.mjs';
 import {buildEast} from './valley-east.mjs';
 import {buildNorth} from './valley-north.mjs';
@@ -15,6 +16,8 @@ const civic=new Set(['domes','temple','pub','telco','plaza','school','church','b
 const roadside=new Set(['donuts','beeps','diner','fox','cinema','screen','wagon','dogs','burgers','market','streamline','heart','liquor']);
 export function buildLandmark(k,o){
  const {w,d,apron,kind}=o;
+ if(kind==='range')return;
+ if(kind==='financial')return financialPlaza(k,o);
  if(kind==='in-n-out')return buildInNOut(k,o);
  if(o.corner)return buildCorner(k,o);
  if(kind==='family-arcade')return buildFamilyFun(k,o);

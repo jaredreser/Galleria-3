@@ -298,6 +298,8 @@ function savings(k,{w,d,h}){
  k.block(-32,v+1.22,h-1.21,43,1.69,1.11,plaster);
  k.label(-32,v+2.17,h-1.19,41,1.06,k.art.sign('HOME SAVINGS','#f6f0da','#493129','serif'));
  k.slab(-33,v+17,33,49,0xc8c1b0,.033);
+ // Link the bank courtyard to Ventura, just west of the Encino Oak.
+ k.slab(-29,v+87.5,9,93,0xc8c1b0,.033);
  for(const x of [-63,56]){
   k.block(x,v+5,0,21,8,.57,stone);hedge(k,x,v+5,20,7,1.05);
   shadeTree(k,x,v+7,7.9,2,7.66);

@@ -1,3 +1,4 @@
+import {buildVallarta} from './vallarta.mjs';
 import {white,hedge,palm,shadeTree} from './valley-fixtures.mjs';
 import {oval,path,type,signFace,cabinet} from './valley-signs.mjs';
 import {print,storefront,line,parkingRow} from './corner-kit.mjs';
@@ -53,7 +54,12 @@ function playWindow(g){
   for(let i=0;i<2;i++)oval(g,x+i*18,40,6,6,'#27263a','#fcd036',2.6);
  }
 }
-function toys(k,{d,w,h}){
+function toys(k,o){
+ k.period('early',()=>toyStore(k,o));
+ k.period('modern',()=>buildVallarta(k,o));
+ for(const s of [-1,1])parkingRow(k,s*25,o.d/2+14,2,s===1?[[1,0x3066a4]]:[[0,0x8e3633]]);
+}
+function toyStore(k,{d,w,h}){
  const v=d/2,rafter=0x60412d,red=0xb92626,cream=0xfff3cc;
  const logo=signFace(k,'toy-letters',256,2,letters);
  const toys=print(k,'toy-blocks',154,playWindow);
@@ -96,7 +102,6 @@ function toys(k,{d,w,h}){
  k.block(x,z,6.02,2.07,26.5,2.69,cream);
  for(const s of [-1,1])logo(x+s*1.16,z,6.12,25.79,2.47,s===1?1:3);
  for(let i=0;i<6;i++)k.block(x,z,5.26+i*.13,2.09,26.5,.132,spectrum[5-i]);
- for(const s of [-1,1])parkingRow(k,s*25,v+14,2,s===1?[[1,0x3066a4]]:[[0,0x8e3633]]);
 }
 function woods(k,{w,d,h}){
  const x=w/2-12,z=d/2,ivory=0xecd7b9,tile=0x99553c,walnut=0x56392c;

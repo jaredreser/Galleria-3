@@ -1,5 +1,7 @@
+import {trace} from './modern-store-signs.mjs';
+import {pepTrio} from './valley-brand-traces.mjs';
 // Single, street-facing branches on Sherman Way and Van Nuys. The
-// photo kiosk shares the Thrifty parking lot. All print is drawn locally.
+// photo kiosk sits alongside the record store. All print is drawn locally.
 import {ink,white,chrome,asphalt,door,parkedCar} from './valley-fixtures.mjs';
 import {channelLetters,signFace,oval,path,type} from './valley-signs.mjs';
 import {line,print,storefront} from './corner-kit.mjs';
@@ -216,7 +218,20 @@ function pepBoys(k,{w,d,h}){
  door(k,-9,v+.33,12,3);
  for(const x of [-72,-58,-43,-29,-15,-2,15])k.block(x,v+.3,.03,.72,.66,3.62,blue);
  // Raised red block letters set across the front and returning around the corner.
- channelLetters(k,'PEP BOYS',-28,v+4.51,3.89,9.37,2.71,scarlet);
+ // Manny lost his cigar in 1990. Keep the same faces and fascia
+ // across the change, including the black outline on his round glasses.
+ for(const era of ['brick','late'])k.period(era,()=>{
+  const trio=signFace(k,'pep-trio-'+era,236,2,(g,w,h)=>{
+   trace(g,pepTrio,0,0,w,h);
+   if(era==='brick'){
+    path(g,[[32,85],[35,89],[12,108],[7,102]],'#854028','#1f1714',2.5);
+    path(g,[[11,100],[15,105],[12,107],[8,102]],'#ded5be');
+    path(g,[[8,103],[11,107],[8,106],[7,104]],'#eb4921');
+   }
+  });
+  trio(-58.3,v+4.58,3.68,23.1,3.02);
+ });
+ channelLetters(k,'PEP BOYS',-14,v+4.51,3.89,7.56,2.64,scarlet);
  for(const s of [-1,1]){
   channelLetters(k,'PEP BOYS',s*(a+.72),0,4.08,7.46,2.4,scarlet,s>0?1:3);
   k.block(s*a,v+1,.04,1.14,6,6.7,blue);

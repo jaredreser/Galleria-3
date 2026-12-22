@@ -5,6 +5,9 @@
 export const valleyBounds=Object.freeze([-1815,-3090,2035,1480]);
 export const balboaX=-1420,vanNuysX=1080,vanNuysVenturaX=1560,victoryZ=-2240,shermanZ=-2700,burbankZ=-1480;
 export const airportHayvenhurstX=-1200;
+// From Ventura, bend west along the south edge of the dam, short of
+// the embankment. The T and the road share the same curb coordinates.
+export const hayvenhurstTurn={x:-1060,z:-884,halfWidth:22,radius:60};
 export const north405=valleyBounds[1]+50;
 export const tunnel=Object.freeze({z:shermanZ,west:-1150,westPortal:-935,eastPortal:-435,east:-220,
  halfWidth:29,floor:-5.8,ceiling:-.6});

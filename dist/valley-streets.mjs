@@ -14,7 +14,7 @@ import {encinoOakReservedAt} from './encino-oak-plan.mjs';
 import {pointNearRiver,regionalRoads} from './regional-roads-plan.mjs';
 import {streetSegmentDistance} from './street-geometry.mjs';
 import {districtPalms} from './district-palms-plan.mjs';
-import {valleyBounds,balboaX,vanNuysX,vanNuysVenturaX,shermanZ,victoryZ,burbankZ,tunnel} from './valley-grid.mjs';
+import {valleyBounds,balboaX,vanNuysX,vanNuysVenturaX,shermanZ,victoryZ,burbankZ,hayvenhurstTurn,tunnel} from './valley-grid.mjs';
 import {ink,white,chrome,steel,palm,shadeTree} from './valley-fixtures.mjs';
 
 const curbColor=0xb9b2a4;
@@ -53,17 +53,13 @@ function junction(at,o,index){
   const cross=ns?east:north;
   const k=at(x,z,face);
   const approach=east==='Ventura Bl'?(north==='Balboa Bl'?'balboa':'van-nuys'):null;
-  const basinCorner=north==='Hayvenhurst Av'&&east==='Burbank Bl';
   function warp(u,v){
    let dx=side*(ns?u:v),dz=side*(ns?v:-u);
    if(approach){
     const p=bend(approach,1,z+dz);
     if(p)dx=p[0]-x+p[1]*dx;
    }
-   if(basinCorner){
-    const [center,scale]=bend('burbank',0,x+dx);
-    dz=center-z+scale*dz;
-   }else dz+=slope*dx;
+   dz+=slope*dx;
    return ns?[dx*side,dz*side]:[-dz*side,dx*side];
   }
   // Mast and arm go on the far corner, facing approaching traffic.
@@ -139,7 +135,8 @@ function streetside(at){
   if(basinInsideRect(x,z,basinDam.bounds,14)||northRetailReservedAt(x,z,4)||twentyVideoReservedAt(x,z,4))return true;
   // Leave the DMV entrance, the deli and the two awnings next door
   // visible from both lanes. The Encino Oak has its own companion palm.
-  if(z>burbankZ&&z<burbankZ+55&&x>710&&x<880||
+  if(z>shermanZ&&z<shermanZ+73&&x>148&&x<204||
+     z>victoryZ&&z<victoryZ+55&&x>31&&x<257||
      x<-1620&&z>venturaCenterZ(x)&&z<venturaCenterZ(x)+66)return true;
   // Drivers need a clear view of the west rink sign and the lettering
   // over the hospital's drop-off, including from the opposite lane.
@@ -181,7 +178,7 @@ function streetside(at){
  const [west,north,east]=valleyBounds;
  row(balboaX,north+40,400,0,30);row(vanNuysX,north+40,-333,0,32,61);
  row(vanNuysVenturaX,192,558,0,32,61);
- row(-1200,north+60,victoryZ-50,0,23);row(-1060,-1250,-14,0,22);
+ row(-1200,north+60,victoryZ-50,0,23);row(hayvenhurstTurn.x,hayvenhurstTurn.z+103,-14,0,22);
  row(501,north+60,-1940,0,38,71);
  row(west+35,shermanZ,1360,1,29,69);row(west+48,victoryZ,east-45,1,31,85);
  row(-330,burbankZ,east-40,1,26,91);
@@ -214,5 +211,15 @@ function principalWalks(at){
 }
 export function buildStreets(at){
  valleyJunctions.forEach((o,i)=>junction(at,o,i));
+ // Warn approaching drivers before the uninterrupted bend. Westbound
+ // chevrons sit outside the shoulder, with their backs toward the dam.
+ const {x,z}=hayvenhurstTurn;
+ const k=at(x,z);
+ for(const [u,v,a] of [[29,44,-.26],[10,-8,-.72],[-42,-29,-.08]]){
+  k.bar([u,0,v],[u,2.52,v],.084,steel);
+  k.wall(u,v,1.34,3.3,1.29,undefined,0,0xfbc329,a);
+  const p=(l,h)=>[u+l*Math.cos(a)+.11*Math.sin(a),1.34+h,v-l*Math.sin(a)+.11*Math.cos(a)];
+  for(const end of [.08,1.21])k.quad(p(.08,.64),p(1.39,end),p(.11,end),p(-1.36,.64),ink);
+ }
  streetside(at);principalWalks(at);
 }

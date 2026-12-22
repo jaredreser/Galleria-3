@@ -2,7 +2,7 @@
 // Encino grocery runs use metres east and south, aligned with Ventura there.
 // Align their main aisle with the doors and the coolers with the back wall.
 export const vanNuysMarket=Object.freeze({
- id:'gelsons-van-nuys',name:'Gelson’s · Van Nuys',x:1667,z:63,w:116,d:105,h:6.4,
+ id:'gelsons-van-nuys',name:'Gelson’s · Van Nuys',x:1590,z:-20,w:116,d:105,h:6.4,
  ceiling:5.58,portal:10.65,jamb:2.45,
 });
 const {x,z,w,d,ceiling}=vanNuysMarket;

@@ -15,9 +15,11 @@ const destinations={
  sacramento:['405','NORTH','Sacramento'],
  santaMonica:['405','SOUTH','Santa Monica']
 };
-function panel(k,id,turn){
+// The route shield and destination are identical on both signs. Keep
+// them at full resolution, giving the two arrows their own narrow strip.
+function panel(k,id,turn,u,z,y,width,h){
  const [route,dir,town]=destinations[id],interstate=route==='405';
- return k.art.tile('guide-'+id+turn,g=>{
+ function paint(g){
   const paper='#fffdec';
   g.fillStyle='#086646';g.fillRect(0,0,256,64);
   g.lineWidth=1.56;g.strokeStyle=paper;g.strokeRect(7,7,242,50);
@@ -49,7 +51,12 @@ function panel(k,id,turn){
    if(i===0)g.moveTo(x,y);else g.lineTo(x,y);
   }
   g.closePath();g.fill();g.restore();
- });
+ }
+ const name=k.art.tile('guide-'+id,g=>{g.scale(256/216,1);paint(g)},216);
+ const arrow=k.art.tile('guide-turn-'+turn,g=>{g.scale(256/48,1);g.translate(-208,0);paint(g)},48);
+ const dw=width*40/248;
+ k.label(u-dw/2,z,y,width-dw,h,name);
+ k.label(u+(width-dw)/2,z,y,dw,h,arrow);
 }
 // Use the actual deck samples for height and heading. Offsets are applied
 // before the first merge segment, while both shoulders are still solid.
@@ -97,7 +104,7 @@ function gantry(at,{x,z,h,w,yaw,through,exit}){
  for(const [i,key] of [through,exit].entries()){
   const width=w*.54,u=(i?.799:.237)*w;
   k.block(u,1,base,width,.61,2.18,steel);
-  k.label(u,1.43,base+.048,width-.19,2.08,panel(k,key,i===1));
+  panel(k,key,i===1,u,1.43,base+.048,width-.19,2.08);
   k.trim(()=>{
    for(const j of [-1,1]){
     const a=u+width*j*.33;

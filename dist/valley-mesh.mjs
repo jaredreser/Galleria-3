@@ -206,6 +206,13 @@ export function createValleyMesh(parent,world){
    if(len<.00001)return;
    const u=flat?z/flat:1,v=flat?-x/flat:0;
    function pt(p,i,j){return [p[0]+r*(i*u+j*v*y/len)/M,p[1]+r*j*flat/len,p[2]+r*(i*v-j*u*y/len)/M]}
+   // Brackets, wires and thin railings share a double-sided material.
+   // Cross two diagonal planes through the same four corners, retaining
+   // the silhouette at every angle with half the indices and vertices.
+   if(width<=.074){
+    for(const j of [-1,1])quad(pt(a,1,j),pt(a,-1,-j),pt(d,-1,-j),pt(d,1,j),color);
+    return;
+   }
    for(const [i,j] of [[1,1],[1,-1],[-1,-1],[-1,1]])quad(pt(a,i,j),pt(a,j,-i),pt(d,j,-i),pt(d,i,j),color);
   }
   return {art,trim,period,turntable,quad,canopy,slab,shadow,wall,tintedPane,label,lightPanel,block,disk,drum,hip,bar};

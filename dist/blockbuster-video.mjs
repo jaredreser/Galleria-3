@@ -1,4 +1,5 @@
 import * as T from './vendor/three.module.min.js';
+import {chickenKitchen} from './koo-koo-roo.mjs';
 import {blockbusterVideo as site} from './blockbuster-video-plan.mjs';
 
 // Classic torn-ticket sign, based on surviving store signs rather than a
@@ -50,7 +51,7 @@ function cassetteArtwork(g,w,h){
   g.fillStyle='#f1c82e';g.fillRect(x+3,3,cell-6,h*.055);g.fillStyle='#173d76';g.font='bold 11px Arial';g.fillText('VHS',x+cell/2,h*.044);
  });
 }
-export function buildBlockbusterVideo({material,box,panel,beam,cylinder,shape,add,at,canvasMap}){
+export function buildBlockbusterVideo({material,box,panel,beam,cylinder,shape,add,at,canvasMap,historic=draw=>draw(),modernOnly=()=>{}}){
  const {point,shell:[w,n,e,b],racks,sign}=site,yaw=Math.PI-Math.atan(.06),up=new T.Vector3(0,1,0);
  const mat=(name,color,opts={})=>material('Blockbuster '+name,color,opts);
  const blue=mat('royal blue fascia',0x064bb7,{roughness:.78}),yellow=mat('golden yellow trim',0xffda00,{roughness:.78});
@@ -75,7 +76,7 @@ export function buildBlockbusterVideo({material,box,panel,beam,cylinder,shape,ad
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(points.flatMap(([u,v,y])=>at(point(u,v),y).toArray()),3));
   if(uv)g.setAttribute('uv',new T.Float32BufferAttribute(uv.flat(),2));g.setIndex(indices);g.computeVertexNormals();add(g,m);g.dispose();
  }
- function art(a,b,y,h,m,uv=[0,1]){surface([[...a,y-h/2],[...b,y-h/2],[...b,y+h/2],[...a,y+h/2]],[0,1,2,0,2,3],m,[[uv[0],0],[uv[1],0],[uv[1],1],[uv[0],1]])}
+ function art(a,b,y,h,m,uv=[0,1],lo=0,hi=1){surface([[...a,y-h/2],[...b,y-h/2],[...b,y+h/2],[...a,y+h/2]],[0,1,2,0,2,3],m,[[uv[0],lo],[uv[1],lo],[uv[1],hi],[uv[0],hi]])}
  function label(text,u,v,y,width,height,paper='#0953a1',ink='#ffdb36'){
   const tex=canvasMap(768,128,(g,W,H)=>{g.fillStyle=paper;g.fillRect(0,0,W,H);g.textAlign='center';g.textBaseline='middle';g.font='bold 70px Arial';g.fillStyle=ink;g.fillText(text,W/2,H*.54,W*.95)});
   const m=mat(text+' lettering',0xffffff,{map:tex,roughness:.66,emissive:0xffffff,emissiveIntensity:.18});
@@ -84,7 +85,7 @@ export function buildBlockbusterVideo({material,box,panel,beam,cylinder,shape,ad
  floor(...site.lotLocal,.004,sidewalk);
  for(const v of [.1,2.0,4.0])panel(point(-6.45,v),point(6.45,v),.012,.008,.02,seam);
  for(const u of [-6,-3,0,3,6])panel(point(u,.1),point(u,4.0),.012,.008,.02,seam);
- floor(w,n,e,b,.009,carpet);
+ historic(()=>floor(w,n,e,b,.009,carpet));
  for(const u of [w,e])block(u,(n+b)/2,2.25,.24,4.5,b-n,pale);
  block(0,b,2.25,e-w,4.5,.24,pale);
  for(const [a,z] of [[w,-site.doorHalf],[site.doorHalf,e]]){
@@ -94,8 +95,10 @@ export function buildBlockbusterVideo({material,box,panel,beam,cylinder,shape,ad
   block((a+z)/2,n-.04,.47,z-a,.07,.08,dark);block((a+z)/2,n-.04,3.05,z-a,.085,.08,dark);
  }
  for(const u of [-site.doorHalf,site.doorHalf])block(u,n,1.52,.095,3.04,.12,dark);
- block(0,n-.015,3.78,e-w,1.44,.27,blue);
- block(0,n-.17,4.47,e-w+.12,.065,.36,yellow);
+ historic(()=>{
+  block(0,n-.015,3.78,e-w,1.44,.27,blue);
+  block(0,n-.17,4.47,e-w+.12,.065,.36,yellow);
+ });
  floor(w-.08,n-.08,e+.08,b+.08,site.roof,roofMat);
  floor(w+.13,n+.05,e-.13,b-.13,site.ceiling,ceiling);
  for(let v=n+1.25;v<b;v+=1.25)panel(point(w+.13,v),point(e-.13,v),site.ceiling-.003,.008,.016,seam);
@@ -103,77 +106,80 @@ export function buildBlockbusterVideo({material,box,panel,beam,cylinder,shape,ad
  for(const u of [-3.9,0,3.9])for(const v of [7.2,12.2,17.2])block(u,v,3.80,.20,.06,1.75,lamp);
  const [hw,hn,he,hb]=site.hvac;block((hw+he)/2,(hn+hb)/2,(site.roof+site.hvacTop)/2,he-hw,site.hvacTop-site.roof,hb-hn,steel);
  for(let v=hn+.1;v<hb;v+=.15)block((hw+he)/2,v,site.hvacTop+.004,he-hw-.15,.008,.04,dark);
- // Continuous blue awning and thin yellow lip retain the old video-store silhouette.
- const [aw,af,ae,ab]=site.awning;
- surface([[aw,af,3.19],[ae,af,3.19],[ae,ab,3.57],[aw,ab,3.57]],[0,1,2,0,2,3],blue);
- block(0,af,3.12,ae-aw,.20,.13,blue);block(0,af-.02,3.025,ae-aw,.04,.14,yellow);
- for(const u of [-5.7,5.7])rod(u,ab,3.48,u,af,3.13,.035,dark);
- label('VIDEO RENTALS',0,af-.071,3.14,4.6,.16);
- // The actual sign body is cut to the ticket outline, including its scallops.
- const shapeSign=new T.Shape(ticket.map(([x,y])=>new T.Vector2((x-.5)*sign.width,(.5-y)*sign.height)));
- const signGeo=new T.ExtrudeGeometry(shapeSign,{depth:sign.depth,steps:1,bevelEnabled:false});
- // The printed acrylic front is the housing's actual front cap, not a decal
- // placed almost coplanar over a second solid yellow cap. Split those cap
- // triangles into their own material and give them normalized artwork UVs.
- const pos=signGeo.getAttribute('position'),front=[],housing=[];
- for(let i=0;i<pos.count;i+=3){
-  const dest=[0,1,2].every(j=>Math.abs(pos.getZ(i+j)-sign.depth)<1e-6)?front:housing;
-  dest.push(i,i+1,i+2);
- }
- const faceGeo=signGeo.clone(),faceUV=[];
- for(let i=0;i<pos.count;i++)faceUV.push(pos.getX(i)/sign.width+.5,pos.getY(i)/sign.height+.5);
- faceGeo.setAttribute('uv',new T.Float32BufferAttribute(faceUV,2));faceGeo.setIndex(front);faceGeo.clearGroups();
- signGeo.setIndex(housing);signGeo.clearGroups();
- const signAt=at(point(sign.u,sign.v),(sign.bottom+sign.top)/2),signYaw=new T.Quaternion().setFromAxisAngle(up,yaw);
- add(signGeo,yellow,signAt,signYaw);add(faceGeo,ticketInk,signAt,signYaw);signGeo.dispose();faceGeo.dispose();
- // Return hatch beside the glass entry is a recognizable late-night detail.
- block(1.78,n-.145,1.05,.70,.76,.16,steel);block(1.78,n-.235,1.20,.53,.12,.035,dark);
- label('RETURNS',1.78,n-.263,1.48,.77,.16,'#e0d9a8','#154b87');
- label('BE KIND · REWIND',-3.20,n-.081,2.69,3.25,.30);
- label('MOVIES · GAMES',3.48,n-.081,2.69,3.15,.30);
- label('NEW RELEASES',0,b-.255,2.75,8.5,.44);
- // A pair of double-sided VHS gondolas flank the clear center aisle. Six
- // jacket designs are repeated in the shared atlas to keep the model light.
- racks.forEach((r,ri)=>{
-  const front=r.v-r.depth/2,back=r.v+r.depth/2;
-  block(r.u,r.v,.07,r.width+.06,.14,r.depth,navy);
-  block(r.u,r.v,.88,.10,1.46,r.depth,navy);
-  for(const end of [front,back])block(r.u,end,.87,r.width,1.46,.12,navy);
-  for(const y of [.28,.68,1.08,1.48]){
-   block(r.u,r.v,y,r.width,.055,r.depth,white);
-   for(let j=0;j<19;j++)for(const side of [-1,1]){
-    const v=front+.23+j*.38,u=r.u+side*(r.width/2-.065),i=(j+ri*2+Math.round(y*10))%6;
-    block(u,v,y+.18,.075,.30,.205,dark);
-    const pu=u+side*.041,a=[pu,v+(side<0?-.1:.1)],b=[pu,v+(side<0?.1:-.1)];
-    art(a,b,y+.18,.29,vhsInk,[i/6,(i+1)/6]);
+ modernOnly(()=>chickenKitchen({site,material,canvasMap,block,art,surface,rod,floor,cylinder,steel,dark,glass,white,lamp}));
+ historic(()=>{
+  // Continuous blue awning and thin yellow lip retain the old video-store silhouette.
+  const [aw,af,ae,ab]=site.awning;
+  surface([[aw,af,3.19],[ae,af,3.19],[ae,ab,3.57],[aw,ab,3.57]],[0,1,2,0,2,3],blue);
+  block(0,af,3.12,ae-aw,.20,.13,blue);block(0,af-.02,3.025,ae-aw,.04,.14,yellow);
+  for(const u of [-5.7,5.7])rod(u,ab,3.48,u,af,3.13,.035,dark);
+  label('VIDEO RENTALS',0,af-.071,3.14,4.6,.16);
+  // The actual sign body is cut to the ticket outline, including its scallops.
+  const shapeSign=new T.Shape(ticket.map(([x,y])=>new T.Vector2((x-.5)*sign.width,(.5-y)*sign.height)));
+  const signGeo=new T.ExtrudeGeometry(shapeSign,{depth:sign.depth,steps:1,bevelEnabled:false});
+  // The printed acrylic front is the housing's actual front cap, not a decal
+  // placed almost coplanar over a second solid yellow cap. Split those cap
+  // triangles into their own material and give them normalized artwork UVs.
+  const pos=signGeo.getAttribute('position'),front=[],housing=[];
+  for(let i=0;i<pos.count;i+=3){
+   const dest=[0,1,2].every(j=>Math.abs(pos.getZ(i+j)-sign.depth)<1e-6)?front:housing;
+   dest.push(i,i+1,i+2);
+  }
+  const faceGeo=signGeo.clone(),faceUV=[];
+  for(let i=0;i<pos.count;i++)faceUV.push(pos.getX(i)/sign.width+.5,pos.getY(i)/sign.height+.5);
+  faceGeo.setAttribute('uv',new T.Float32BufferAttribute(faceUV,2));faceGeo.setIndex(front);faceGeo.clearGroups();
+  signGeo.setIndex(housing);signGeo.clearGroups();
+  const signAt=at(point(sign.u,sign.v),(sign.bottom+sign.top)/2),signYaw=new T.Quaternion().setFromAxisAngle(up,yaw);
+  add(signGeo,yellow,signAt,signYaw);add(faceGeo,ticketInk,signAt,signYaw);signGeo.dispose();faceGeo.dispose();
+  // Return hatch beside the glass entry is a recognizable late-night detail.
+  block(1.78,n-.145,1.05,.70,.76,.16,steel);block(1.78,n-.235,1.20,.53,.12,.035,dark);
+  label('RETURNS',1.78,n-.263,1.48,.77,.16,'#e0d9a8','#154b87');
+  label('BE KIND · REWIND',-3.20,n-.081,2.69,3.25,.30);
+  label('MOVIES · GAMES',3.48,n-.081,2.69,3.15,.30);
+  label('NEW RELEASES',0,b-.255,2.75,8.5,.44);
+  // A pair of double-sided VHS gondolas flank the clear center aisle. Six
+  // jacket designs are repeated in the shared atlas to keep the model light.
+  racks.forEach((r,ri)=>{
+   const front=r.v-r.depth/2,back=r.v+r.depth/2;
+   block(r.u,r.v,.07,r.width+.06,.14,r.depth,navy);
+   block(r.u,r.v,.88,.10,1.46,r.depth,navy);
+   for(const end of [front,back])block(r.u,end,.87,r.width,1.46,.12,navy);
+   for(const y of [.28,.68,1.08,1.48]){
+    block(r.u,r.v,y,r.width,.055,r.depth,white);
+    for(let j=0;j<19;j++)for(const side of [-1,1]){
+     const v=front+.23+j*.38,u=r.u+side*(r.width/2-.065),i=(j+ri*2+Math.round(y*10))%6;
+     block(u,v,y+.18,.075,.30,.205,dark);
+     const pu=u+side*.041,a=[pu,v+(side<0?-.1:.1)],b=[pu,v+(side<0?.1:-.1)];
+     art(a,b,y+.18,.29,vhsInk,[i/6,(i+1)/6]);
+    }
+   }
+   block(r.u,r.v,1.595,r.width+.035,.045,r.depth,yellow);
+  });
+  const [bw,bn,be,bb]=site.backShelf;
+  block(0,(bn+bb)/2,1.10,be-bw,2.2,bb-bn,navy);
+  for(const y of [.25,.70,1.15,1.60,2.05]){
+   block(0,bn-.015,y,be-bw,.05,.42,white);
+   for(let j=0;j<27;j++){
+    const u=bw+.25+j*.40,i=j%6;block(u,bn-.055,y+.18,.23,.31,.055,dark);
+    art([u-.115,bn-.086],[u+.115,bn-.086],y+.18,.30,vhsInk,[i/6,(i+1)/6]);
    }
   }
-  block(r.u,r.v,1.595,r.width+.035,.045,r.depth,yellow);
+  const [cw,cn,ce,cb]=site.counter;
+  block((cw+ce)/2,(cn+cb)/2,.52,ce-cw,1.04,cb-cn,blue);
+  block((cw+ce)/2,(cn+cb)/2,1.09,ce-cw+.10,.10,cb-cn+.08,yellow);
+  block(4.8,6.1,1.36,.43,.44,.41,dark);block(4.8,5.88,1.39,.34,.25,.018,navy);
+  block(4.1,5.91,1.17,.55,.065,.26,white);
+  label('CHECKOUT',4.38,cn-.063,.65,1.70,.30);
+  // Front window display faces out to Ventura; it uses the same VHS artwork.
+  for(const side of [-1,1]){
+   const u=side*3.65;
+   block(u,n+.32,.72,2.65,.12,.44,blue);
+   for(let i=0;i<5;i++){
+    const x=u-1.04+i*.52,index=(i+(side>0?1:0))%6;
+    block(x,n+.30,1.03,.34,.49,.10,dark);
+    art([x-.17,n+.244],[x+.17,n+.244],1.03,.48,vhsInk,[index/6,(index+1)/6]);
+   }
+  }
  });
- const [bw,bn,be,bb]=site.backShelf;
- block(0,(bn+bb)/2,1.10,be-bw,2.2,bb-bn,navy);
- for(const y of [.25,.70,1.15,1.60,2.05]){
-  block(0,bn-.015,y,be-bw,.05,.42,white);
-  for(let j=0;j<27;j++){
-   const u=bw+.25+j*.40,i=j%6;block(u,bn-.055,y+.18,.23,.31,.055,dark);
-   art([u-.115,bn-.086],[u+.115,bn-.086],y+.18,.30,vhsInk,[i/6,(i+1)/6]);
-  }
- }
- const [cw,cn,ce,cb]=site.counter;
- block((cw+ce)/2,(cn+cb)/2,.52,ce-cw,1.04,cb-cn,blue);
- block((cw+ce)/2,(cn+cb)/2,1.09,ce-cw+.10,.10,cb-cn+.08,yellow);
- block(4.8,6.1,1.36,.43,.44,.41,dark);block(4.8,5.88,1.39,.34,.25,.018,navy);
- block(4.1,5.91,1.17,.55,.065,.26,white);
- label('CHECKOUT',4.38,cn-.063,.65,1.70,.30);
- // Front window display faces out to Ventura; it uses the same VHS artwork.
- for(const side of [-1,1]){
-  const u=side*3.65;
-  block(u,n+.32,.72,2.65,.12,.44,blue);
-  for(let i=0;i<5;i++){
-   const x=u-1.04+i*.52,index=(i+(side>0?1:0))%6;
-   block(x,n+.30,1.03,.34,.49,.10,dark);
-   art([x-.17,n+.244],[x+.17,n+.244],1.03,.48,vhsInk,[index/6,(index+1)/6]);
-  }
- }
  return site;
 }

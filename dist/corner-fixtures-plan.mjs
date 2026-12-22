@@ -36,7 +36,7 @@ export const diners={
 };
 export const dinerSpan=kind=>({del:17.94,dennys:17.58,chicken:20.04,jack:15.26})[kind]??13.8;
 export function dinerPost({id,w,d,apron}){
- const side=['mcdonalds-sherman','kfc','dennys','dennys-burbank','del-taco','burger-king'].includes(id)?-1:1;
+ const side=['mcdonalds-sherman','mcdonalds-sepulveda','kfc','dennys','dennys-burbank','del-taco','burger-king'].includes(id)?-1:1;
  return [side*(w/2-6.4),d/2+apron-3.9];
 }
 export function dinerSolids(o,rect){
@@ -64,8 +64,24 @@ export const gymParking=[[25,1,0x4d6873],[45,2,0xaca9a1],[-25,3,0xb8a661],[-55,4
 export const marketStalls=[[0,0x375c70],[2,0xaea995]];
 export const showroomRow=[[0,0x202933],[1,0xc9cacb],[3,0x4b535c],[4,0xd6d4d0]];
 export const showroomFront=(u,v)=>v-9*(u/30)**2;
-export const dmvPosts=[[-75,6.1],[5,6.1],[75,6.1],[1,18],[47,18]];
-export const dmvBollards=[-70,-62,-54,-46,-38,-30,-22,-14,-6,4,11,40,48,55,62,69,76];
+export const dmvPosts=[[-43,6.1],[-8,6.1],[17,6.1],[43,6.1],[-9.3,18],[17.3,18]];
+export const dmvBollards=[-40,-34,-28,-22,-16,-10,-4,13,19,25,31,37,43];
+// u runs west on the north-facing lot. Tilt the stalls along the loop.
+// Centre of first parking space, number, direction, slant and occupied bays.
+export const dmvRows=[
+ [80,-42,14,true,.44,[0,3,4,9,12]],
+ [-77,-35,9,true,-.46,[1,4,7]],
+ [-92,-35,9,true,.46,[2,5,6,8]],
+ [-93,82,3,false,-.44,[0,2]],
+ [-39,97,9,false,-.46,[0,8]],
+ [-71,-74,16,false,.47,[0,4,8,10,13]]
+];
+export function dmvStalls(draw){
+ for(const [a,b,n,side,slant,parked] of dmvRows){
+  const angle=slant+(side?Math.PI/2:0),c=Math.cos(angle),s=Math.sin(angle);
+  for(let i=0;i<n;i++)draw(a+(side?0:i*9.65),b+(side?i*9.65:0),c,s,i,parked.includes(i),i===n-1);
+ }
+}
 export const pepStalls=[[-54,1,0x842421],[-24,2,0xdecba0],[64,3,0x315c8b]];
 
 // Follow the actual street furniture. In particular, a landscaped lot,
@@ -77,15 +93,34 @@ export function cornerSolids(o,rect){
  const car=(x,z,i=1)=>rect(x,z,i%2?5.9:6.2,i%3?15.4:13.8,i%4?1.4:1.6);
  if(diners[kind])return dinerSolids(o,rect);
  if(kind==='union'||kind==='mobil')return stationSolids(o,rect);
+ if(kind==='springbok'){
+  rect(0,0,w,d,4.12);
+  over(0,-4,w-8,45,4.1,4.58);over(12,-5,28,16,4.56,5.34);
+  over(0,v+3,w+1,10,3.2,4.5);
+  rect(-22.5,v+11,45,1.74,1.67);rect(27.5,v+11,35,1.74,1.67);
+  for(const u of [-38,-26,24,32,39])rect(u,v+8,4.82,4.82,2.92);
+  for(const s of [-1,1]){
+   rect(s*(w/2-1),v+5,2.5,10,3.32);rect(s*(w/2-3),v+10,5,3.6,1.67);
+  }
+  return;
+ }
  if(kind==='dmv'){
   rect(0,0,w,d,3.42);
   over(0,3,w+11.5,d+11.5,3.34,h);
-  over(24,v+14,53.4,16.4,3.35,h);
-  rect(12,-2,62.2,50.2,h+2.32);
-  rect(25,28,13,10,h+1.92);
-  for(const [x,z] of dmvPosts)rect(x,v+z,2.48,2.71,3.43);
+  over(4,v+14,35,16.4,3.35,h);
+  rect(4,0,38.9,43,h+2.32);
+  rect(5,28,11,10,h+1.92);
+  for(const [x,z] of dmvPosts)rect(x,v+z,1.88,2.01,3.43);
   for(const x of dmvBollards)rect(x,v+8.8,.65,.65,1.12);
-  for(const s of [-1,1])for(let j=-2;j<=2;j++)rect(s*(w/2+4),j*20-8,2.07,2.18,3.47);
+  for(const s of [-1,1])for(let j=-2;j<=2;j++)rect(s*(w/2+4),j*17,2.07,2.18,3.47);
+  dmvStalls((u,v,c,s,i,parked)=>{
+   if(!parked)return;
+   const dx=3*Math.abs(c)+7.1*Math.abs(s),dz=7.1*Math.abs(c)+3*Math.abs(s);
+   rect(u,v,dx*2,dz*2,1.43,false,0,(x,z)=>{
+    const a=o.x-x-u,b=o.z-z-v;
+    if(Math.abs(c*a-s*b)<=3&&Math.abs(s*a+c*b)<=7.1)return 1.43;
+   });
+  });
   return;
  }
  if(kind==='chevys'){
@@ -240,8 +275,8 @@ export function cornerSolids(o,rect){
    over(-19,v+20,15,2.29,2.77,7.61);
    break;
   case 'cvs-balboa':
-   for(const [index] of pharmacyStalls)car(91+(index-3.5)*10,-16,index+1);
-   for(const [u,v] of [[52,43],[123,43],[130,-5]])rect(u,v,5,5,.85);
+   if(!o.compactLot)for(const [index] of pharmacyStalls)car(91+(index-3.5)*10,-16,index+1);
+   if(!o.compactLot)for(const [u,v] of [[52,43],[123,43],[130,-5]])rect(u,v,5,5,.85);
    for(const s of [-1,1])rect(s*18.95,v+2.42,3.68,5,4.04);
    over(0,v+3.55,43,6.22,3.47,h);
    break;

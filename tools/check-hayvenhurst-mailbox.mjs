@@ -92,7 +92,7 @@ for(const oldVisits of [false,true]){
  const h=setup({storage});assertLocked(h);
  assert.deepEqual(h.ctx.progress.snapshot().discovered.areas,oldVisits?hayvenhurstHouseIds:[]);
  assert.equal(h.ctx.progress.has('eggs','roof-mixtape'),oldVisits);
- assert.equal(h.ctx.progress.snapshot().totalGoals,503);
+ assert.equal(h.ctx.progress.snapshot().totalGoals,514);
  pass((oldVisits?'Older house visits and cassette':'Fresh journal')+' remain locked without fabricated mailbox credit');
 }
 

@@ -1,4 +1,4 @@
-import {balboaX,vanNuysX,vanNuysVenturaX,shermanZ,airportHayvenhurstX,victoryZ,burbankZ} from './valley-grid.mjs';
+import {balboaX,vanNuysX,vanNuysVenturaX,shermanZ,airportHayvenhurstX,hayvenhurstTurn,victoryZ,burbankZ} from './valley-grid.mjs';
 import {venturaCenterZ} from './road-grid.mjs';
 
 // Ventura at Sepulveda and at Hayvenhurst have their original hand-built
@@ -15,8 +15,10 @@ export const valleyJunctions=crossings.flatMap(([east,cz,halfZ],row)=>
  streets.flatMap(([north,baseX,w],col)=>{
   if(row===3&&(col===1||col===2))return [];
   const hay=col===1,ventura=row===3;
-  const x=ventura&&col===3?vanNuysVenturaX:hay&&row===2?-1060:baseX;
-  const z=ventura?venturaCenterZ(x):row===2&&col<2?(hay?-1352:-1420):cz;
-  return [{north,east,x,z,halfX:hay&&row===2?22:w,halfZ,
-   missing:hay?['','S','N'][row]:null,slope:ventura?.06:0}];
+  if(hay&&row===2)return [{north:'Balboa Bl',east:'Hayvenhurst Av',x:balboaX,z:hayvenhurstTurn.z,
+   halfX:30,halfZ:hayvenhurstTurn.halfWidth,missing:'W',slope:0}];
+  const x=ventura&&col===3?vanNuysVenturaX:baseX;
+  const z=ventura?venturaCenterZ(x):row===2&&col===0?-1420:cz;
+  return [{north,east,x,z,halfX:w,halfZ,
+   missing:hay?['','S'][row]:null,slope:ventura?.06:0}];
  }));

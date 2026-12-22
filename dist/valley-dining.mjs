@@ -66,12 +66,12 @@ function pho(k,{w,d}){
  // Two distinct enamel cabinets between brick piers, each with its
  // own second line. Dormers, overlapping shingles and rafter ends.
  const panels=noodleSigns(k);
- // Wrap the end unit toward Victory, so an eastbound driver can also
- // see which business is at the intersection before turning left.
+ // Use the exposed west bay for the return facing Victory. Subway now
+ // sits in front of the east bay.
  k.wall(-w/2-.08,0,.08,d,.37,undefined,3,0x774535);
  k.wall(-w/2-.08,0,5.38,d,.21,undefined,3,0x60382e);
- k.label(-w/2-.21,14,2.67,30,1.97,panels[0],3);
- for(const z of [-35,-18,-3,31])k.block(-w/2,z,.04,1.3,2.11,5.42,0x8b4531);
+ k.label(-w/2-.21,-19,2.67,30,1.97,panels[0],3);
+ for(const z of [-35,-3,12,31])k.block(-w/2,z,.04,1.3,2.11,5.42,0x8b4531);
  for(const [i,sgn] of [-1,1].entries()){
   const x=sgn*18;
   k.block(x,v-1.7,5.33,7,6.6,1.03,0x563f38);
@@ -180,8 +180,12 @@ function lakeside(k,{w,d}){
    k.wall(u,v+.29,.18,16.7,.16,undefined,0,wood);
   }
  }
- // A second sign reads on the Hayvenhurst approach.
- k.label(0,-v-.12,1.57,28,1.99,sign,2);
+ // Only the lake entrance carries the bull. Hayvenhurst sees the
+ // back wall, with a pair of shuttered kitchen windows in the stucco.
+ for(const u of [-23,23]){
+  k.wall(u,-v-.13,1.48,12,1.18,k.art.pane('cafe',1,3),2);
+  k.block(u,-v-.47,1.32,13.4,1.08,.16,clay);
+ }
  door(k,0,v+.27,7.4,2.59);
  for(const x of verandaPosts){
   k.block(x,v+10,0,1,1,3.19,wood);

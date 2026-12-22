@@ -97,7 +97,7 @@ function seven(k,{w,d,h,id}){
  k.block(x,z,0,2.38,2.38,.5,chrome);
  for(const i of [-1,1])logo(x+i*.71*Math.sin(angle),z+i*.71*Math.cos(angle),4.3,14.92,4.68,i===1?0:2,angle);
 }
-function pharmacy(k,{w,d,h}){
+function pharmacy(k,{w,d,h,compactLot}){
  const v=d/2,cvs=print(k,'cvs',242,g=>{
   type(g,'CVS',50,29,49,97,'#ca181e');
   type(g,'pharmacy',175,32,32,142,'#ca181e','bold');
@@ -117,6 +117,7 @@ function pharmacy(k,{w,d,h}){
  for(const s of [-1,1])k.block(s*18.95,v+2.42,.02,3.68,5,4.02,0xac5135);
  k.label(0,v+4.71,4.28,40,2.38,cvs);
  k.block(0,v+5,3.49,36,3.33,.3,red);
+ if(compactLot)return;
  k.slab(89,12,90,84,asphalt,.012,true);
  k.slab(89,52.5,90,3,0xc4bcaa,.023);
  parkingRow(k,91,-16,8,pharmacyStalls);

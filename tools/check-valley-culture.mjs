@@ -34,6 +34,11 @@ const movie=stories.find(t=>t.id==='pta-valley-films');
 assert.equal(movie.clue,'Three Valley films share a clapperboard display outside 20 / 20 Video on the northeast corner of Sepulveda and Victory.');
 assert.equal(movie.yaw,-Math.PI/2,'The clapperboard faces west toward Sepulveda');
 movie.clue='Three Valley films share a clapperboard display on the west side of 20 / 20 Video, north of Costco.';
+// The pool is unchanged. Check the second tenant explicitly before
+// comparing all other fields with the original, single-tenant clue.
+const jaws=stories.find(t=>t.id==='jaws');
+assert.equal(jaws.clue,'Look for a shark fin in a tiny pool outside Blockbuster, or Koo Koo Roo in the 2000s.');
+jaws.clue='There is a shark fin in a tiny pool outside Blockbuster Video.';
 assert.equal(hash(JSON.stringify(stories)),'3c8cb3203c1b369ba908b851e3a0024c2234043f59a5f89b2f3dbd25ca6031aa',
  'All 34 clues, stories, sources, era rules and saved IDs match the last release including its Hayvenhurst bookshop clue');
 

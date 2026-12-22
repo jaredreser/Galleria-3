@@ -5,6 +5,22 @@ export function trackHeight(r,a){
  const amount=r<velodrome.inner?0:r>1?(1.095-r)/.095:(r-velodrome.inner)/(1-velodrome.inner);
  return Math.max(0,amount)*(.23+1.24*Math.cos(a)**2);
 }
+export const gardenSign={x:-654,z:-2191};
+export const teePosts=[-54,-27,0,27,54];
+export function rangeSolids(rect){
+ // The open stalls and turf stay accessible. Only the side and end nets,
+ // tee dividers, shade posts and the small sign carry a collision.
+ for(const side of [-1,1])rect(side*69,-6,1.1,122,8.9);
+ rect(0,-66,139,.95,8.9);
+ for(const x of teePosts){
+  rect(x,55,1,1,3.74);
+  rect(x,43,.72,11,.72);
+ }
+ rect(0,50,112,19,3.86,false,3.44);
+ rect(0,59.1,47,1,3.6,false,2.46);
+ for(const x of [-13.5,13.5,-40.5,40.5])rect(x,43,.6,11,.72);
+ rect(61,59,6,8,1.92);
+}
 export const gardenPool={x:-528,z:-1965,rx:142,rz:88};
 export function pondRadius(a){return 1+.091*Math.cos(3*a)+.082*Math.sin(5*a)-.09*Math.sin(2*a)}
 export function pondEdge(a,r=1){

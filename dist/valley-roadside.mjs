@@ -156,8 +156,8 @@ function driveIn(k,o){
   k.block(0,0,0,o.w,o.d,17,0xa79884);
   k.wall(0,z+.33,1.8,o.w-9,14.69,undefined,0,0xeeeada);
   k.block(0,0,16.87,o.w+1,17,.33,cream);
-  for(let i=-5;i<=5;i++)k.bar([i*22,0,-25],[i*22,16,-8],.43,0x776e61);
-  const x=87,v=o.apron-21;
+  for(let i=-4;i<=4;i++)k.bar([i*22,0,-19],[i*22,16,-8],.43,0x776e61);
+  const x=-61,v=o.apron-21;
   k.block(x,v,0,3,3,7,chrome);
   k.block(x,v,3.4,54,3,4.2,cream);
   k.block(x,v,7.6,46,3,1.32,cream);
@@ -165,8 +165,8 @@ function driveIn(k,o){
   k.label(x,v+1.68,6.08,51,1.49,k.art.sign('DRIVE IN THEATRE','#f4deae','#723126'));
   k.label(x,v+1.68,3.61,51,2.37,k.art.sign('DOUBLE FEATURE|IN CAR HEATERS','#fff4cc','#922728','cinema'));
   for(let i=0;i<8;i++)k.block(x+31,v,3.63+i*.57,12,.7,.19,chrome);
-  for(let j=0;j<5;j++)for(let i=-7;i<=7;i++){
-   const u=i*14,f=58+43*j;
+  for(let j=0;j<4;j++)for(let i=-6;i<=6;i++){
+   const u=i*14,f=34+34*j;
    k.slab(u,f,1,4,cream,.036);
    k.bar([u,0,f],[u,1.12,f],.063,chrome);
    k.block(u,f,.98,1,.72,.28,ink);
@@ -176,7 +176,7 @@ function driveIn(k,o){
  k.period('late',()=>{
   k.block(0,0,0,o.w,o.d,o.h,0xbdad98,k.art.pane('office',4,12));
   k.label(0,z+.23,9.48,95,2.81,k.art.sign('SEPULVEDA PLAZA','#304a4a','#eee6c5'));
-  for(const i of [-1,1])for(let j=0;j<5;j++)palm(k,i*72,49+j*51,10+2*j,j);
+  for(const i of [-1,1])for(let j=0;j<5;j++)palm(k,i*75,32+j*31,10+2*j,j);
  });
 }
 export function buildRoadside(k,o){
