@@ -13,13 +13,14 @@ import {forecourt} from './corner-kit.mjs';
 import {fieldOffice} from './van-nuys-dmv.mjs';
 import {encinoRestaurants} from './encino-restaurants.mjs';
 import {valleyShops} from './valley-shops.mjs';
+import {valleyDining} from './valley-dining.mjs';
 
-const builders={'can-am':canAm,fitness:laFitness,tennis:balboaTennis,dmv:fieldOffice,
+const builders={...valleyDining,'can-am':canAm,fitness:laFitness,tennis:balboaTennis,dmv:fieldOffice,
  ...venturaCorners,...burbankCorners,...stationCorners,...restaurantCorners,...plazaCorners,
  ...victoryCorners,...shermanCorners,...vanNuysCorners,...encinoRestaurants,...valleyShops};
 export function buildCorner(k,o){
  const draw=builders[o.kind];
  if(!draw)throw new Error('Unknown Valley corner '+o.id);
- if(!['basin-board','mobil','union','tennis','fotomat'].includes(o.kind))forecourt(k,o);
+ if(!['basin-board','mobil','union','tennis','fotomat','farm','lakeside','subway'].includes(o.kind))forecourt(k,o);
  draw(k,o);
 }

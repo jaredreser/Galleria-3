@@ -3,18 +3,19 @@
 import {type,oval} from './valley-signs.mjs';
 import {asphalt,ink,steel,white,chrome,door,parkedCar} from './valley-fixtures.mjs';
 
-export function print(k,key,width,draw){
+export function print(k,key,width,draw,half=false){
  return k.art.tile('corner-'+key,g=>{
   g.clearRect(0,0,256,64);g.translate(4,4);
   g.textBaseline='middle';g.textAlign='center';g.lineJoin='round';g.lineCap='round';
   draw(g);
- },width);
+ },width,half);
 }
+// Long single-line subtitles share the paired 32px shelves.
 export function line(k,text,bg,fg,width=152,font='900',family='Arial, sans-serif'){
  return print(k,[text,bg,fg,font,family].join(':'),width,g=>{
   if(bg){g.fillStyle=bg;g.fillRect(-4,-4,256,64)}
   type(g,text,124,30,47,239,fg,font,family);
- });
+ },width>=84);
 }
 export function forecourt(k,o){
  const w=o.w+2*o.pad,a=o.apron,z=o.d/2;

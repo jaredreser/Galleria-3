@@ -27,7 +27,7 @@ function contour(g,d){
   if(op==='M')g.moveTo(...v);else if(op==='L')g.lineTo(...v);else if(op==='C')g.bezierCurveTo(...v);else if(op==='Q')g.quadraticCurveTo(...v);else g.closePath();
  }
 }
-function trace(g,art,x,y,w,h,recolor){
+export function trace(g,art,x,y,w,h,recolor){
  const [a,b,c,d]=art.box,s=Math.min(w/(c-a),h/(d-b));
  g.save();g.translate(x+(w-(c-a)*s)/2-a*s,y+(h-(d-b)*s)/2-b*s);g.scale(s,s);
  for(const [fill,rule,outline] of art.parts){contour(g,outline);g.fillStyle=typeof recolor==='function'?recolor(fill):recolor||fill;g.fill(rule)}

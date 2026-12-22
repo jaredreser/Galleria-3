@@ -21,7 +21,7 @@ import {worldDamage} from '../dist/world-damage.mjs';
 import {advanceCar,createDriveState,vehicleGroundHeight} from '../dist/driving.mjs';
 
 const lot=id=>valleyLandmarks.find(o=>o.id===id),corners=valleyLots.filter(o=>o.corner);
-assert.equal(corners.length,43);assert.equal(cornerSites.length,corners.length);
+assert.equal(corners.length,49);assert.equal(cornerSites.length,corners.length);
 const bounds=id=>id==='twenty-video'?twentyVideo.lot:lot(id).lot;
 const count={corners:0,stations:0,drives:0,frames:0,walks:0,rays:0,aisleRays:0};
 const northeast=[1,-1],southeast=[1,1],southwest=[-1,1],northwest=[-1,-1];
@@ -38,17 +38,21 @@ junction(balboaX,venturaCenterZ(balboaX),'johnny-rockets','balboa-bank','home-sa
 junction(balboaX,valleyJunctions.find(j=>j.x===balboaX&&j.east==='Burbank Bl').z,'balboa-tennis','sepulveda-recreation','mobil-burbank');
 junction(balboaX,victoryZ,'birmingham-high','juanitos');
 junction(501,burbankZ,'continental-coin',null,'mobil-sepulveda','dennys-burbank');
-junction(501,victoryZ,null,'twenty-video',null,'jack-in-the-box');
+junction(501,victoryZ,'pho-999','twenty-video',null,'jack-in-the-box');
 junction(balboaX,shermanZ,'mobil-balboa','in-n-out-balboa','balboa-cvs','mcdonalds-sherman');
 junction(airportHayvenhurstX,victoryZ,'mobil-victory','victory-76');
 junction(airportHayvenhurstX,shermanZ,null,'dennys','balboa-donuts','food-4-less');
 junction(vanNuysX,victoryZ,null,null,null,'99-cents');
 junction(vanNuysX,burbankZ,null,null,'mobil-van-nuys','kfc');
+const farmCrossing=valleyJunctions.find(j=>j.north==='Hayvenhurst Av'&&j.east==='Burbank Bl');
+junction(farmCrossing.x,farmCrossing.z,null,null,null,'tapia-bros');
+junction(vanNuysX,shermanZ,null,null,'boston-market');
 function south(...ids){
  for(let i=1;i<ids.length;i++)assert(bounds(ids[i-1])[3]<bounds(ids[i])[1],ids[i]+' should follow '+ids[i-1]+' southbound');
 }
 south('family-fun-arcade','mobil-balboa','mcdonalds-sherman','del-taco','birmingham-high');
 south('in-n-out-balboa','balboa-cvs','comic-kid','juanitos');
+south('boston-market','wagon','firestone','pacific-telephone');
 south('99-cents','country-general-store','law-dogs');
 south('mobil-van-nuys','keyes-european','iceland');
 south('sherman-oaks-hospital','burger-king','lamplighter');
@@ -245,6 +249,24 @@ for(const era of ['brick','photo','modern']){
   visible('juanitos',u*.5,33.34,5.1);
   visible('best-buy',u,57.02,6.55);
   visible('gelsons-van-nuys',-39.26+u,52.89,4.88);
+ }
+ // The upper lettering is mapped across a curved beam. Check both
+ // extreme letters and the middle from the street and the shop pin.
+ for(const i of [-1,0,1]){
+  const t=i*11/12;
+  const arc=41.85+3.5*(1-t*t)-Math.abs(i)*3.5/144;
+  for(const from of [stop('encino-place').source.p,stop('cpk').source.p])
+   visible('encino-place',-43+t*12,arc,6.53,from);
+  for(const from of [stop('encino-place').source.p,stop('chin-chin').source.p])
+   visible('encino-place',43+i*6.8,46.06,2.52,from);
+  visible('tapia-bros',-14+i*23,19.44,4.65);
+  visible('boston-market',i*4,23.46,5.12);
+  visible('boston-market',40.67,i*4,4.78,[1057,-2647]);
+  visible('el-torito',i*9,18.12,4.45);
+  visible('lana-thai',i*10,19.11,4.21);
+  visible('subway',i*7,16.97,4.88);
+  for(const s of [-1,1])visible('pho-999',s*15+i*9,38.62,4.35);
+  visible('pho-999',-31.21,14+i*9,3.66,[372,victoryZ]);
  }
  for(const [u,y] of [[-8,8.53],[-7,7.42],[-5,5.83],[-5,4.13],[2,2.45],[13,2.45]])
   visible('sepulveda-recreation',u*s,(y<3?7.96:6.54)*s,y*s);

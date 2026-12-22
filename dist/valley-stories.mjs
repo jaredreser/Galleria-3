@@ -67,6 +67,42 @@ add('wherehouse','Wherehouse Music','15232 Sherman Way · records and rentals',
  ['City of Los Angeles · 15232 Sherman Way','https://data.lacity.org/resource/r4uk-afju.json?street_address=15232%20SHERMAN%20WAY'],
  ['Wherehouse Entertainment · company history','https://en.wikipedia.org/wiki/Wherehouse_Entertainment']);
 
+// The family menu is a recollection. The location dates come separately
+// from the city ledger, where a registration can postdate a shop opening.
+const meals=['Observed Impulse · A Mother’s Day tribute','https://www.observedimpulse.com/2024/05/to-mom-on-mothers-day-tribute-to-meals.html'];
+const ledger=(address,account)=>['City of Los Angeles · '+address,'https://data.lacity.org/resource/r4uk-afju.json?location_account='+account];
+add('tapia-bros','Tapia Brothers Farm','5251 Hayvenhurst Avenue · Encino',
+ 'Walk under the roof between the two rows of produce bins. From the center aisle you can look straight out onto Burbank Boulevard. Here in Encino you can still buy produce at a farm stand in the middle of the city.\n\nIn October, families come back for the pumpkins, hayrides and corn maze. The little red tractor and rows of corn beside the stand give this corner a bit of that autumn afternoon.',
+ ['Tapia Bros. Farm','https://www.facebook.com/TapiaBrosFarm/'],
+ ['A visit to the stand','https://www.flickr.com/photos/sjb5/8192758464/'],
+ ['MomsLA · Encino pumpkin patch','https://momsla.com/best-pumpkin-patches-in-los-angeles/']);
+add('boston-market','Boston Market','14480 Sherman Way · Van Nuys',
+ 'Look for the red circle above the striped awnings. The banner across it promised “Home Style Meals.” In one Valley family, that meant rotisserie chicken, creamed spinach and steamed vegetables. Market sandwiches made the list, too.\n\nThe city’s record for this branch begins in 2001. On this trip through the Valley you can spot it in the earlier decades too. Head south along Van Nuys Boulevard for the Arby’s hat.',
+ ledger('14480 Sherman Way','0000491693-0001-1'),meals);
+add('lana-thai','Lannathai Restaurant','4457 Van Nuys Boulevard · Sherman Oaks',
+ 'Step through the middle doors and look down. The Mekpongsatorn family put a pool right in the dining room. The restaurant served Sherman Oaks from 1977 until a kitchen fire in September 2010. An old matchbook preserves the pointed letters and tiny flower above the i.\n\nThe family menu remembers this place as Lana Thai. Dinner meant pad Thai, tom yum soup, chicken satay skewers and prawn spring rolls.',
+ ['The family’s account of Lannathai','https://web.archive.org/web/20130522063054/http://www.noodlestar.info/about-us'],
+ ['Lannathai matchbook · Cardboard America','https://www.flickr.com/photos/hollywoodplace/24576326507/'],meals);
+add('subway','Subway','16060 Ventura Boulevard · Encino',
+ 'Mom’s order was a six-inch tuna sub with Fritos. Sometimes the next stop was Yogurt Zone for what the family called “Frogen Yozurt,” with nuts, fudge and the Hershey’s Kisses covered in little candy beads.\n\nThe two shops shared a street number on Ventura. Look back across the boulevard from the sandwich counter and you’ll see the carousel at Encino Place.',
+ ['Subway · Encino','https://restaurants.subway.com/united-states/ca/encino/16060-ventura-blvd'],
+ ledger('Yogurt Zone, suite 111','0000761201-0001-3'),meals);
+add('el-torito','El Torito','16817 Ventura Boulevard · Los Encinos',
+ 'A combination plate with beef tamales for the family, and cornmeal for the ducks. That last detail in a Mother’s Day memory puts this meal right beside the pond.\n\nLong before there were tables under umbrellas, a natural spring drew travelers to Rancho Los Encinos. Walk west from the patio to the water. Across the lawn, the long white adobe and the two-story stone building tell the story of the people who lived here.',
+ ['California State Parks · Los Encinos','https://www.parks.ca.gov/?page_id=619'],
+ ledger('16817 Ventura','0000375394-0001-1'),meals);
+add('pho-999','Phở 999','6411 Sepulveda Boulevard · Van Nuys',
+ 'Why are there two signs for one restaurant? Read the small blue line on each. Bò Bảy Món on the left becomes “7 Courses of Beef” on the right. The windows repeat the invitation in neon.\n\nThe city lists Phở 999 at this address in March 1998. On the corner of Victory and Sepulveda, the Vietnamese noodle house sits across the boulevard from 20/20 Video.',
+ ['Phở 999 · Van Nuys','https://www.pho999vannuys.com/'],
+ ledger('6411 Sepulveda','0000806396-0001-1'));
+add('cpk','California Pizza Kitchen','Encino Place · upstairs on the west side',
+ 'Look up from the carousel for the yellow umbrellas. From the curved balcony, diners could watch the courtyard below. The family’s favorites here paired a barbecue chicken chopped salad with a Thai pizza.\n\nThe city lists California Pizza Kitchen at 16101 Ventura in March 1992. Six months later, another family favorite turns up in the same building. Look for the red awning downstairs across the court.',
+ ledger('California Pizza Kitchen','0002170158-0009-6'),
+ ['Photograph of the Encino terrace','https://www.flickr.com/photos/target_man_2000/48320224182/'],meals);
+add('chin-chin','Chin Chin','Encino Place · downstairs on the east side',
+ 'Look for a pair of red chopsticks running through two rows of letters. Chin Chin’s city record puts it in suite 160 at 16101 Ventura in September 1992. The restaurant shared an address with California Pizza Kitchen on the other side of the carousel.\n\nThree dishes from this dining room made the Mother’s Day list. Black pepper steak, walnut shrimp and wonton soup were the family picks.',
+ ledger('Chin Chin, suite 160','0000038130-0001-5'),meals);
+
 export const valleyStories=Object.freeze([...stories.values()]);
 export const valleyStory=id=>stories.get(id);
 export function nearbyValleyStory(x,z,height,era){

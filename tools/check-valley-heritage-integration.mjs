@@ -138,7 +138,7 @@ pass('Deterministic wilderness trees outside the oak reservation are preserved e
 // Move just the single feather palm back into the previous lot. Its
 // original ID is filtered out there. Other seeded palms must not change.
 const palmURL=new URL('../dist/district-palms-plan.mjs',import.meta.url);
-const palmMove='encinoOakPoint(-19.5,12.33)';
+const palmMove='encinoOakPoint(-13.4,12.3)';
 const beforePalmMove=await moduleProbe(palmURL,'',text=>{
  assert.equal(text.split(palmMove).length,2,'Single palm offset');
  return text.replace(palmMove,'encinoOakPoint(-18,12.365093292655265)');

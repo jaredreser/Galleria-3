@@ -116,6 +116,9 @@ export function addValleyFootprint(o,rect){
    break;
   case 'carousel':{
    const g=galleryCourt;
+   rect(-g.wing,42,24,7,7.04,false,3.02);
+   rect(g.wing,42.6,18.6,7.2,3.62,false,2.18);
+   rect(31,16.5,6,25,3.12,false,2.25);
    rect(0,-26,w,26,h);
    for(const s of [-1,1]){
     rect(s*g.wing,12,18,54,h);

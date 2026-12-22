@@ -1,3 +1,4 @@
+import {courtDining} from './encino-court-dining.mjs';
 import {musicShop} from './valley-music.mjs';
 import {venturaCenterZ} from './road-grid.mjs';
 import {palm,shadeTree,hedge,door,parkedCar,cream,white,chrome,ink,steel,glass} from './valley-fixtures.mjs';
@@ -276,7 +277,7 @@ function encinoPlace(k,{x,z,w,h}){
    k.bar([s*29,3.39,-5+j*9],[s*29,4.25,-5+j*9],.05,ink);
    k.bar([s*(8+j*4.2),3.39,-5],[s*(8+j*4.2),4.25,-5],.05,ink);
   }
-  for(let j=0;j<14;j++){
+  if(s<0)for(let j=0;j<14;j++){
    const x=wing*s-8.4+j*1.2;
    k.quad([x,2.47,46],[x+1.2,2.47,46],[x+1.2,3.14,39],[x,3.14,39],j%2?blue:white);
   }
@@ -321,6 +322,7 @@ function encinoPlace(k,{x,z,w,h}){
    k.block(-29,v,.11,.44,6.88,1.04,0x715447);
   }
  });
+ courtDining(k,wing);
  merryGoRound(k);
  // Keep the arcade just east of Marshalls, clear of the dam jump approach.
  const half=galleryCourt.post;

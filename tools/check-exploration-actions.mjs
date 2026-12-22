@@ -422,7 +422,7 @@ for(const scenario of ['locked','not-driving','failed-play','one-track','fallbac
 }
 
 assert.equal(explorationCatalog.interactions.length,20,'Thirteen collections, six other activities and the mailbox');
-assert.equal(explorationCatalog.readings.length,52,'Every history and card has its own goal');
+assert.equal(explorationCatalog.readings.length,60,'Every history and card has its own goal');
 assert(explorationCatalog.interactions.some(item=>item.id==='open-hayvenhurst-mailbox'),'The new mailbox objective has its separate production-controller check');
 const files=['walk.mjs','vehicle-unlocks.mjs','exploration-progress.mjs','exploration-catalog.mjs','tribute-reader.mjs','car-mixtape.mjs','gymnastics-rope.mjs'];
 const sourceHashes=Object.fromEntries(await Promise.all(files.map(async name=>[name,createHash('sha256').update(await readFile(new URL('../dist/'+name,import.meta.url))).digest('hex')])));

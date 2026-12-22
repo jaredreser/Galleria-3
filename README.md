@@ -1,6 +1,6 @@
 # Galleria 3
 
-Explore a compact, playable San Fernando Valley around the Sherman Oaks Galleria. Walk through the original mall in the 1980s or 1990s, switch to the open-air 2000s, or unlock a trip back to the 1880s. The ’80s and ’90s have 139 public stops. The 2000s have 138 on the same streets. The 1880s landscape keeps its own trails.
+Explore a compact, playable San Fernando Valley around the Sherman Oaks Galleria. Walk through the original mall in the 1980s or 1990s, switch to the open-air 2000s, or unlock a trip back to the 1880s. The ’80s and ’90s have 147 public stops. The 2000s have 146 on the same streets. The 1880s landscape keeps its own trails.
 
 | Ventura & Sepulveda | Sherman Way east of the runway |
 | --- | --- |
@@ -53,6 +53,18 @@ On Victory, look south for the **Tillman Water Reclamation Plant**. From there, 
 
 [See the storefront photographs and location notes.](tools/reference/valley/storefronts.md)
 
+## Valley favorites
+
+| Encino Place | Los Encinos |
+| --- | --- |
+| ![CPK’s yellow terrace on the left, the carousel in the middle and Chin Chin’s red awning on the right](dist/valley-views/encino-place.webp) | ![El Torito’s red bull and striped umbrellas beside the pond](dist/valley-views/el-torito.webp) |
+
+Start at **Tapia Brothers Farm** on the southwest corner of Burbank and Hayvenhurst. Walk through the produce stand, then head south to **El Torito** by the Los Encinos pond. At **Encino Place**, look to the upper west terrace for **California Pizza Kitchen** and the ground floor on the east for **Chin Chin**. **Subway** is across Ventura between Valley Bank and the car wash.
+
+Look across Van Nuys from Gelson’s for **Lana Thai**. The sign spells it **Lannathai**, just like the matchbook. Walk inside to see the pool. At Victory and Sepulveda, find **Phở 999** opposite 20/20 Video. At Sherman Way and Van Nuys, **Boston Market** is just north of Arby’s.
+
+These eight stops appear in all three developed eras. Open **Read about** at each one to learn its history. Several of the stories share a favorite order from a Mother’s Day tribute. [See photographs, dates and notes on the signs.](tools/reference/valley/dining.md)
+
 ## Start exploring
 
 Choose **Maps**, then select a place from the list or tap a pin and choose **Visit**. Search by street or landmark, narrow the list to a neighborhood, or use **Find me** to center the map on your position. Drag to pan and pinch, scroll, or use the zoom buttons. **Full map** restores the overview. The blue arrow shows which direction you face. The other tabs open the Galleria floor plans.
@@ -63,9 +75,9 @@ Use **W A S D** or the arrow keys to walk. Drag the scene to look around. Stand 
 
 Search Maps for **history** to find sixteen short reads. Stand near **Can-Am Recording Studios** on Victory and press **Space** to read about Tupac, Snoop Doggy Dogg and Tha Dogg Pound. Use **I** in a vehicle or tap **Read about**. Try **Sound City Studios** on Sepulveda next.
 
-Open **Explored** for a checklist. Each completed goal counts once toward the 487 total. All 139 map stops count, including a few where you need to walk inside. Use **Maps → All areas → Unvisited map stops** for the current era. Check the journal for more places along the boulevards, in the Galleria and on the 1880s trail.
+Open **Explored** for a checklist. Each completed goal counts once toward the 503 total. All 147 map stops count, including a few where you need to walk inside. Use **Maps → All areas → Unvisited map stops** for the current era. Check the journal for more places along the boulevards, in the Galleria and on the 1880s trail.
 
-Visiting a place and opening its story are separate goals. **Unread street stories** in Maps lists the roadside stories you still need. Read the Galleria and Los Encinos histories at their displays. Look for 34 Valley tributes, then open their stories at the exhibits or through the visitor guide. All 52 readings are required for 100%.
+Visiting a place and opening its story are separate goals. **Unread street stories** in Maps lists the roadside stories you still need. Read the Galleria and Los Encinos histories at their displays. Look for 34 Valley tributes, then open their stories at the exhibits or through the visitor guide. All 60 readings are required for 100%.
 
 The first four vehicle rewards are spaced **90 seconds** apart. The next twelve take **two minutes** each. Every step also requires two more distinct journal goals. With enough discoveries, Airwolf arrives at **22 minutes** and the full collection at **30 minutes and 32 goals**. Active play pauses in menus, in background tabs and after 30 seconds without input. Extra time waiting for discoveries can fill only the current step.
 
@@ -144,9 +156,9 @@ Allow about five minutes to cover 2.3 miles at 28 mph, slowing down at turns. Th
 
 ### Take a map along
 
-The [printable 1980s street guide](docs/valley-guide.pdf) shows every public stop, grouped by neighborhood. Pages two and three cover 32 stops from Balboa to Van Nuys. Page four follows Sepulveda south from Victory and turns east on Ventura. Page five follows the loop in 12 street views. Pages six and seven show 22 more landmarks up close. Page eight pairs all 16 local histories with 1990s street views. Page nine follows the new storefronts from Ventura to Van Nuys. Each number matches a pin on the map. Print on 11 × 17 inch paper or choose **Fit** for letter size. Open Maps in the game and search for a name from the guide. Some signs and stores change when you switch decades.
+The [printable 1980s street guide](docs/valley-guide.pdf) shows every public stop, grouped by neighborhood. Pages two and three cover 32 stops from Balboa to Van Nuys. Page four follows Sepulveda south from Victory and turns east on Ventura. Page five follows the loop in 12 street views. Pages six and seven show 22 more landmarks up close. Page eight pairs 16 local histories with 1990s street views. Page nine follows the new storefronts from Ventura to Van Nuys. Page ten pairs eight favorite food stops with a detail to look for at each one. Each number matches a pin on the map. Print on 11 × 17 inch paper or choose **Fit** for letter size. Open Maps in the game and search for a name from the guide. Some signs and stores change when you switch decades.
 
-[![Map of the San Fernando Valley with 139 numbered stops](docs/valley-guide.png)](docs/valley-guide.pdf)
+[![Map of the San Fernando Valley with 147 numbered stops](docs/valley-guide.png)](docs/valley-guide.pdf)
 
 ## Geography
 

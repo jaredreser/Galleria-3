@@ -1,3 +1,4 @@
+import {diningSolids} from './valley-dining-plan.mjs';
 import {tennisCourt} from './valley-recreation-plan.mjs';
 import {groceryFootprints} from './gelsons-groceries.mjs';
 import {vanNuysMarket,marketLocal,serviceCounters} from './van-nuys-market-plan.mjs';
@@ -70,6 +71,7 @@ export const pepStalls=[[-54,1,0x842421],[-24,2,0xdecba0],[64,3,0x315c8b]];
 // Follow the actual street furniture. In particular, a landscaped lot,
 // covered entrance or balcony should not act like a solid building.
 export function cornerSolids(o,rect){
+ if(diningSolids(o,rect))return;
  const {w,d,h,kind,id}=o,v=d/2;
  const over=(x,z,w,d,bottom,top)=>rect(x,z,w,d,top,false,bottom);
  const car=(x,z,i=1)=>rect(x,z,i%2?5.9:6.2,i%3?15.4:13.8,i%4?1.4:1.6);

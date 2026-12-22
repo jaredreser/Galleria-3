@@ -62,6 +62,14 @@ add('thrifty','Thrifty Drug Store','thrifty',377,-2636,'N',143,35,6.65,12,5,'She
 add('fotomat','Fotomat','fotomat',249,-2639,'N',13,9,4.36,22,5,'Sherman Way · in the lot west of Thrifty','Fotomat',[232,-2690,.052,28,[248,-2641]],{pad:46, yard:[0,1,105,45]});
 add('wherehouse','Wherehouse Music','records',666,-2652,'N',141,22,6.76,6,5,'15232 Sherman Way · across from the Muffler Man','Wherehouse',[666,-2734,.093,67,[666,-2663]]);
 add('pep-boys','Pep Boys','pep-boys',958,-2942,'E',150,87,6.77,40,5,'Van Nuys · west side north of Sherman Way','Pep Boys',[1112,-2888,.113,51,[1004,-2931]]);
+// The farm and the Mexican restaurant open onto footpaths. The south-side
+// sandwich shop follows Ventura’s curb line.
+add('tapia-bros','Tapia Brothers Farm','farm',-1177,-1291,'N',160,42,6.3,11,3,'Burbank & Hayvenhurst · southwest corner','Tapia Bros.',[-1129,-1392,.057,54,[-1167,-1300]]);
+add('boston-market','Boston Market','boston',1159,-2636,'N',78,42,6.68,11,5,'Sherman Way & Van Nuys · southeast corner','Boston Market',[1082,-2716,.101,47,[1150,-2654]]);
+add('lana-thai','Lana Thai · Lannathai Restaurant','thai',1394,63,'E',46,30,5.31,8,1,'4457 Van Nuys · across from Gelson’s','Lana Thai',[1494,28,.049,32,[1409,64]],{pad:1});
+add('subway','Subway','subway',-769,604,'N',22,32,5.94,7,2,'Ventura · across from Encino Place by the car wash','Subway',[-756,526,.076,32,[-769,588]],{pad:1,yaw:Math.PI-Math.atan(.06)});
+add('el-torito','El Torito · Los Encinos','lakeside',-1117,239,'W',79,32,6.4,24,2,'Los Encinos · east bank of the pond','El Torito',[-1210,239,.084,45,[-1134,239]]);
+add('pho-999','Phở 999','pho',395,-2315,'E',62,74,6.73,23,5,'Victory & Sepulveda · northwest corner','Phở 999',[512,-2291,.077,46,[432,-2315]]);
 export const infillEntries=sites.slice(cornerEntries.length).map(o=>o.guide);
 export const cornerSites=sites;
 export const cornerViews=sites.map(({key,view:[x,z,pitch,fov,look]})=>[key,[x,z],pitch,fov,look]);

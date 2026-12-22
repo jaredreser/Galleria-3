@@ -139,7 +139,15 @@ const byEra=new Map([
  ["thrifty","photo","photo"],
  ["fotomat","photo","photo"],
  ["wherehouse","photo","modern"],
- ["pep-boys","",""]
+ ["pep-boys","",""],
+ ["tapia-bros","",""],
+ ["boston-market","",""],
+ ["lana-thai","","modern"],
+ ["subway","","modern"],
+ ["el-torito","","modern"],
+ ["pho-999","photo","photo"],
+ ["cpk","",""],
+ ["chin-chin","",""]
 ].map(([key,photo,modern])=>[key,{brick:'',photo,modern}]));
 export function valleyStillPath(id,era,light){
  if(era!=='brick'&&era!=='photo'&&era!=='modern')return;

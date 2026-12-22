@@ -24,7 +24,8 @@ const g=createCanvas(1120,672).getContext('2d');
 // A sign, tree or a car changing in any one area warrants a new frame.
 const proof=createCanvas(224,134).getContext('2d');
 proof.imageSmoothingQuality='high';
-const keepAll=new Set(['galleria','lake-balboa','sherman-oaks-cinema','casa-de-cadillac','la-reina-theatre']);
+// Keep the three original Firestone slots on the changed Sherman Way block.
+const keepAll=new Set(['galleria','lake-balboa','sherman-oaks-cinema','casa-de-cadillac','la-reina-theatre','firestone']);
 function matches(a,b){
  for(let i=0;i<a.length;i++)if(Math.abs(a[i]-b[i])>41)return false;
  return true;

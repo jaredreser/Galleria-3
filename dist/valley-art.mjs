@@ -13,7 +13,9 @@ export function createValleyArt(){
   // multi-line signs keep the full height, including across band seams.
   if(!Number.isInteger(width)||width<9||width>w)throw Error('Invalid Valley sign width');
   const start=half?Math.min:Math.max;
-  let row=rows.findIndex(([a,b])=>(half||a===b)&&start(a,b)+width<=tw);
+  // A pair of labels can leave slightly different end points. A full
+  // tile starts past both ends, wasting at most one narrow gutter.
+  let row=rows.findIndex(([a,b])=>(half||Math.abs(a-b)<=16)&&start(a,b)+width<=tw);
   if(row<0){row=rows.length;rows.push([0,0])}
   const lanes=rows[row],lane=half&&lanes[1]<lanes[0]?1:0;
   const x=start(...lanes),y=row*h+lane*h/2,scale=half ? .5 : 1;
@@ -38,7 +40,7 @@ export function createValleyArt(){
   for(let i=0;i<10;i++)g.fillRect(4+i*2.1,5+i,248-4.2*i,54-i*2);
  },96);
  function sign(label,bg='#183951',fg='#fff9da',style='bold'){
-  // Keep the full width for long lines and custom artwork. Size
+  // Keep full-width custom artwork and pack single lines in paired lanes. Size
   // shorter signs by their longest line to leave room for other facades.
   const rows=String(label).split('|'),letters=Math.max(...rows.map(row=>row.length));
   // Size the texture by ink, without changing the type or proportions
@@ -65,7 +67,7 @@ export function createValleyArt(){
     }
     g.fillStyle=fg;g.fillText(rows[i],0,0);g.restore();
    }
-  },width,rows.length===1&&letters>=12&&(style==='bold'||style==='serif'));
+  },width,rows.length===1&&letters>=11&&(style==='bold'||style==='serif'));
  }
  function pane(type='store',rows=1,count=8){
   // Reuse the same painted row for different window counts. Each row

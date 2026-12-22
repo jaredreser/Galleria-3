@@ -1,5 +1,5 @@
 import {getValleyDirectory,valleyDistricts} from './valley-directory.mjs';
-import {valleyLandmarks,valleyPoint} from './valley-places-plan.mjs';
+import {valleyLandmarks,valleyPoint,courtTenants} from './valley-places-plan.mjs';
 
 // Reuse the public views, including both legal overlooks at the barricade.
 // One discovery per address across time, even when a shop changes names.
@@ -80,10 +80,24 @@ for(const {source,key:id} of visits){
   index({id,p:source.p,h:source.height??0,r:40,earlyOnly:true});
   continue;
  }
+ const shop=courtTenants.find(t=>t.id===id);
+ if(shop){
+  // Keep the middle of the arcade and the carousel as Encino Place.
+  index({id,p:source.p,h:0,r:19});
+  index({id,p:[shop.point[0],shop.point[1]+14],h:0,r:17});
+  continue;
+ }
  const site=sites.get(id),earlyOnly=!!site?.earlyOnly;
  // A normal street pass, about 14 m either side of the public viewpoint.
  // Two distinct pockets let you look across Ventura in each direction.
- index({id,earlyOnly,p:source.p,h:source.height??0,r:site?.scenic?55:46});
+ // On opposite corners, tighten the camera radius and cover the
+ // restaurant side of the road separately. Keep Gelson’s, 20/20 Video
+ // and the center of Encino Place free of the restaurants' prompts.
+ const close=id==='subway'||id==='pho-999'||id==='lana-thai';
+ index({id,earlyOnly,p:source.p,h:source.height??0,r:site?.scenic?55:close?30:46});
+ if(id==='pho-999'||id==='lana-thai')
+  index({id,p:valleyPoint(site,0,site.d/2+47),h:0,r:32});
+ if(id==='subway')index({id,p:valleyPoint(site,0,site.d/2+26),h:0,r:22});
  // The garden walk and Victory are on opposite sides of the plant.
  if(id==='tillman'){
   index({id,p:[site.x,-2233],h:0,r:66});
@@ -99,6 +113,9 @@ for(const {source,key:id} of visits){
  if(id==='thrifty')index({id,p:valleyPoint(site,44,site.d/2+7),h:0,r:24});
  if(id==='wherehouse')for(const u of [-48,48])
   index({id,p:valleyPoint(site,u,site.d/2+6),h:0,r:23});
+ if(id==='tapia-bros')for(const u of [-58,-12,31,62])index({id,p:valleyPoint(site,u,4),h:0,r:28});
+ if(id==='lana-thai')index({id,p:[site.x,site.z],h:0,r:23});
+ if(id==='el-torito')for(const u of [-29,29])index({id,p:valleyPoint(site,u,31),h:0,r:22});
  // Keep the street and the doors connected across the studio parking lot.
  if(id==='can-am')index({id,p:[site.x,-2222],h:0,r:58});
 }

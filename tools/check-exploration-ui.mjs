@@ -120,8 +120,8 @@ for(const category of ['props','eggs','cars','specials'])for(const entry of uiCa
  assert(!content.textContent.includes(entry.label),'Hidden discovery names are not revealed in the journal: '+entry.label);
 }
 assert.match(content.textContent,/30 minutes of active play and 32 goals/);
-assert.equal(card('readings').querySelector('.progress-focus-count').textContent,'0 / 52');
-assert.equal(card('sights').querySelector('.progress-focus-count').textContent,'0 / 133');
+assert.equal(card('readings').querySelector('.progress-focus-count').textContent,'0 / 60');
+assert.equal(card('sights').querySelector('.progress-focus-count').textContent,'0 / 141');
 assert(one('progress-replay').hidden);
 const reads=createExplorationProgress({catalog:explorationCatalog,storage:null});
 const tribute=explorationCatalog.readings.find(r=>r.requiresEgg);

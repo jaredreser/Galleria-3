@@ -20,7 +20,7 @@ const ids=items=>items.map(o=>o.id);
 const catalogs=Object.fromEntries(Object.entries(explorationCatalog).map(([k,list])=>[k,ids(list)]));
 // Reconstruct the imported catalog for the frozen digest. Verify the new
 // street, area and reading additions separately from that historical list.
-assert.equal(catalogs.sights.length,133);assert.equal(catalogs.readings.length,52);
+assert.equal(catalogs.sights.length,141);assert.equal(catalogs.readings.length,60);
 assert.equal(catalogs.areas.length,108);
 assert(catalogs.readings.includes('read-galleria-history')&&catalogs.readings.includes('read-los-encinos'));
 const currentIds=Object.values(catalogs).flat().length;
@@ -42,6 +42,7 @@ assert.equal(new Set(ids(places)).size,prior.length+additions.size);
 // In addition to the imported bookmarks, preserve the first Galleria 3
 // release (b871de4). Compare sorted IDs so stops may move and change names.
 const expanded=new Set([
+ 'tapia-bros','boston-market','lana-thai','subway','el-torito','pho-999','cpk','chin-chin',
  'dennys-burbank','mobil-sepulveda','van-nuys-dmv','chevys','jerrys-deli','thrifty','fotomat','wherehouse','pep-boys',
  'johnny-rockets','balboa-bank','encino-76','printing-house','david-park',
  'continental-coin','sepulveda-recreation','mobil-burbank','juanitos','pink-cadillac','can-am','del-taco','jack-in-the-box','la-fitness','balboa-tennis','chamberlain',

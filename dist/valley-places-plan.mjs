@@ -62,7 +62,7 @@ export const valleyLandmarks=[
  site('valley-presbyterian','Valley Presbyterian Hospital','round',721,-2504,'W',258,158,25.5,92),
  site('sepulveda-drive-in','Sepulveda Drive-In','screen',164,-2478,'E',256,16,17,282,{pad:0}),
  // Van Nuys Boulevard, Sherman Way to the downtown shopping district.
- site('wagon','Arby’s Covered Wagon','wagon',1166,-2600,'W',77,55,5,26),
+ site('wagon','Arby’s Covered Wagon','wagon',1166,-2568,'W',77,55,5,26),
  site('firestone','Firestone','tires',1189,-2453,'W',128,81,5.8,34),
  site('van-nuys-bank','Bank of America','bank',961,-2478,'E',113,94,8.6,33),
  site('fox-van-nuys','Fox Van Nuys','fox',984,-2347,'E',94,101,9.7,13),
@@ -193,7 +193,7 @@ const views=[
  ['sound-city',[482,-3026],.097,60,[394,-2992]],
  ['galpin-ford',[496,-2891],.117,63,[591,-2963]],
  ['van-nuys-assembly',[1062,-2907],.12,65,[1184,-2910]],
- ['wagon',[1073,-2657],.141,64,[1131,-2601]],
+ ['wagon',[1073,-2625],.141,64,[1131,-2569]],
  ['valley-plaza',[1858,-2253],.292,62,[1961,-2153]],
  ['great-wall',[1987,-1827],.016,78,[2017,-1815]],
  ['circus-liquor',[1525,-1501],.105,57,[1617,-1419]],
@@ -208,6 +208,15 @@ const views=[
  ['comic-kid',[-1424,-2346],.087,47,[-1364,-2367]],
  ...cornerViews
 ];
+// Separate addresses on one existing courtyard. Both arrivals are on
+// the public walkway. Their plan points are on the two different wings.
+const court=valleyLandmarks.find(o=>o.kind==='carousel');
+export const courtTenants=[
+ {id:'cpk',name:'California Pizza Kitchen',label:'CPK',address:'Encino Place · upstairs on the west side',
+  point:valleyPoint(court,-43,38),p:valleyPoint(court,-48,80),target:valleyPoint(court,-43,40),pitch:.273,fov:43},
+ {id:'chin-chin',name:'Chin Chin',label:'Chin Chin',address:'Encino Place · ground floor on the east side',
+  point:valleyPoint(court,43,38),p:valleyPoint(court,48,77),target:valleyPoint(court,43,40),pitch:.099,fov:39}
+];
 export const valleyStops=[
  makeStop('ventura-van-nuys','Ventura & Van Nuys',[vanNuysVenturaX-59,venturaCenterZ(vanNuysVenturaX)-.06*59+27],[1627,579],.094,68),
  {...makeStop('sherman-tunnel','Sherman Way runway tunnel',[-1015,-2689],[-657,-2691],-.022,61),height:tunnelHeight(-1015)},
@@ -217,7 +226,8 @@ export const valleyStops=[
   if(id==='david-park')stop.eraOverrides={modern:{name:'Tony Yoo Tae Kwon Do'}};
   if(earlyOnly)stop.eraOverrides={modern:{name:'Balboa Boulevard'}};
   return stop;
- })
+ }),
+ ...courtTenants.map(({id,name,p,target,pitch,fov})=>makeStop(id,name,p,target,pitch,fov))
 ];
 export function valleyName(site,era){
  if(era==='modern'&&site.id==='david-park')return 'Tony Yoo Tae Kwon Do';

@@ -127,7 +127,7 @@ const sepulveda=[
  ['baxter-northup','On your right, walk in to see the blue guitar wall.'],
  ['hamburger-hamlet','Turn north at Van Nuys to reach the Hamlet.']
 ];
-// Keep prior page numbers stable. The last page follows the new stops
+// Keep prior page numbers stable. The storefront page follows the stops
 // west to east on each boulevard, with the existing neighbors for context.
 const storefronts=[
  ['printing-house','Start on Ventura beside the red printing awning.'],
@@ -161,8 +161,18 @@ const histories=[
  ['thrifty','How did ice cream sell drugstore goods?'],
  ['wherehouse','Change decades to see what’s in stock.']
 ];
-assert.deepEqual(histories.map(([id])=>id).sort(),entries.filter(o=>valleyStory(o.id)).map(o=>o.id).sort());
-const illustrated=new Set([...balboa,...east,...sepulveda,...histories,...storefronts].map(([id])=>id));
+const dining=[
+ ['tapia-bros','Burbank & Hayvenhurst','Walk between the produce bins and look','for the strings of garlic over the counter.'],
+ ['el-torito','East bank of the Los Encinos pond','Come for the beef tamales. Follow the path','from the patio to the ducks on the pond.'],
+ ['cpk','Encino Place · upstairs, west side','Look up for the yellow umbrellas. Try the','barbecue chicken salad and Thai pizza.'],
+ ['chin-chin','Encino Place · downstairs, east side','Cross the court for walnut shrimp and','black pepper steak under the red awning.'],
+ ['subway','Ventura · across from Encino Place','Mom’s order was a six-inch tuna sub','and a bag of Fritos.'],
+ ['lana-thai','Van Nuys · across from Gelson’s','Find the flower over the i. Step inside','to see the pool between the tables.'],
+ ['pho-999','Victory & Sepulveda · northwest','Read the blue lines on the signs to find','seven courses of beef in two languages.'],
+ ['boston-market','Sherman Way & Van Nuys · southeast','Find the stripes just north of Arby’s.','Remember the chicken and creamed spinach?']
+];
+assert.deepEqual([...histories,...dining].map(([id])=>id).sort(),entries.filter(o=>valleyStory(o.id)).map(o=>o.id).sort());
+const illustrated=new Set([...balboa,...east,...sepulveda,...histories,...storefronts,...dining].map(([id])=>id));
 for(const {key} of entries.slice(94))assert(illustrated.has(key),'Missing corner '+key);
 const sixStops=[
  ['valley-presbyterian','Read the name above the drop-off on Sepulveda.',.4],
@@ -174,13 +184,14 @@ const sixStops=[
 ];
 async function loadTour(stops){
  assert.equal(new Set(stops.map(([key])=>key)).size,stops.length);
- return Promise.all(stops.map(async([key,direction,focus=.5])=>{
+ return Promise.all(stops.map(async([key,direction,...details])=>{
   const number=numbers.get(key);
   assert(number,'Unlisted tour stop '+key);
-  const place=sorted[number-1],path=valleyStillPath(place.id,stops===histories?'photo':'brick','day');
+  const place=sorted[number-1],path=valleyStillPath(place.id,stops===histories||stops===dining?'photo':'brick','day');
   const image=await loadImage(readFileSync(new URL('../dist/'+path,import.meta.url)));
   assert.equal(image.width/image.height,5/3);
-  return {place,direction,focus,image,number};
+  const note=stops===dining?details:null,focus=note ? .5 : (details[0]??.5);
+  return {place,direction,focus,image,number,note};
  }));
 }
 const names={
@@ -195,14 +206,20 @@ const names={
  'mobil-burbank':'Mobil · Balboa & Burbank',
  'mobil-sepulveda':'Mobil · Burbank & Sepulveda',
  'wendys':'Wendy’s',
- 'chamberlain':'14724 Ventura · Chamberlain Tower'
+ 'chamberlain':'14724 Ventura · Chamberlain Tower',
+ 'lana-thai':'Lana Thai · Lannathai',
+ 'el-torito':'El Torito'
 };
 // Keep the actual lot visible at the end of a short leader in clusters.
 const offsets={
  'ventura-van-nuys':[0.4,-0.5],
  'balboa-donuts':[1.5,-0.6],
  'pacific-telephone':[0,1.4],
- 'firestone':[0,-1.4],
+ 'firestone':[3,.5],
+ 'wagon':[-3.4,.7],
+ 'boston-market':[1.5,-10.8],
+ 'sherman-oaks-cinema':[-.4,1.7],
+ 'lana-thai':[.8,-3.1],
  'law-dogs':[5,6.1],
  'iceland':[2.9,3.4],
  'lamplighter':[-0.8,4.8],
@@ -213,11 +230,15 @@ const offsets={
  'mulberry-pizza':[-1.2,-2.6],
  'genesta-park':[-3.2,-6.2],
  'gelsons-market':[-2,1.7],
- 'encino-car-wash':[9.5,3.8],
- 'ventura-restaurants':[-8.3,2.3],
+ 'encino-car-wash':[8.1,9.8],
+ 'ventura-restaurants':[-11.3,4.9],
+ 'valley-beth-shalom':[1.8,-1],
+ 'cpk':[-5.3,-.5],
+ 'chin-chin':[7.5,-2.7],
+ 'subway':[1,4.4],
  'hearts-coffee':[0,2.3],
  'corbin-bowl':[-1.8,-0.8],
- 'encino-place':[-1.2,-6.1],
+ 'encino-place':[-.4,-14.4],
  'in-n-out':[-0.4,1.6],
  'family-fun-arcade':[0,-2.3],
  'comic-kid':[-0.4,-7.3],
@@ -318,21 +339,32 @@ function draw(g,pdf,pictures,detail=false,heading=''){
  label('S H E R M A N   O A K S',117,31,'bold 17px Arial',gold);
  label('GALLERIA 3',115,65,'bold 39px Arial',paper);
  line(372,19,372,85,1,'#81a890');
- const six=pictures?.length===6,stories=heading==='Valley stories';
+ const six=pictures?.length===6,meals=heading==='Valley favorites',stories=meals||heading==='Valley stories';
  label(heading||(six?'Balboa & beyond':detail?'Valley landmarks':pictures?'Around the Valley':'San Fernando Valley'),406,52,'italic bold 66px Georgia',paper,'left',740);
- label(stories?'1990s   /   LOCAL HISTORY':six?'1980s   /   LOCAL STOPS':detail?'1980s   /   CLOSE UP':pictures?'1980s   /   ROAD TRIP':'1980s   /   STREET GUIDE',1666,35,'bold 26px Arial',gold,'right');
+ label(meals?'1990s   /   FAMILY TABLE':stories?'1990s   /   LOCAL HISTORY':six?'1980s   /   LOCAL STOPS':detail?'1980s   /   CLOSE UP':pictures?'1980s   /   ROAD TRIP':'1980s   /   STREET GUIDE',1666,35,'bold 26px Arial',gold,'right');
  label((pictures?pictures.length:entries.length)+' STOPS    •    LOS ANGELES, CA',1666,70,'bold 18px Arial',paper,'right');
  horizon(g);
  if(pictures){
-  const rows=six?2:detail?4:3,columns=six?3:4,stride=1660/columns;
+  const rows=six||meals?2:detail?4:3,columns=six?3:4,stride=1660/columns;
   assert.equal(pictures.length,columns*rows);
-  for(const [index,{place,number,image,direction,focus}] of pictures.entries()){
+  for(const [index,{place,number,image,direction,focus,note}] of pictures.entries()){
    const x=30+stride*(index%columns),y=135+900/rows*Math.floor(index/columns);
-   const w=stride-20,h=six?316:detail?173:226;
+   const w=stride-20,h=meals?w*3/5:six?316:detail?173:226;
    const c=palette[place.region];
    const ch=image.width*h/w;
    g.drawImage(image,0,(image.height-ch)*focus,image.width,ch,x,y,w,h);
    rect(x,y+h,w,3,c);
+   if(meals){
+    const top=y+h;
+    rect(x,top+3,w,178,'#f7efd9');
+    badge(x+26,top+35,number,c,false,11);
+    label(names[place.key]??place.name,x+52,top+36,'bold 24px Georgia',ink,'left',w-60);
+    label(direction,x+13,top+72,'bold 18px Arial',c,'left',w-23);
+    line(x+13,top+94,x+w-13,top+94,1,'#d5c7a5');
+    for(const [r,text] of note.entries())label(text,x+13,top+120+26*r,'18px Arial',ink,'left',w-23);
+    link(x,y,w,h+181,place.id,'1990s');
+    continue;
+   }
    const titleY=y+h+(detail?17:21);
    badge(x+12,titleY,number,c);
    label(names[place.key]??place.name,x+33,titleY,detail?'bold 18px Arial':'bold 21px Arial',ink,'left',w-33);
@@ -348,7 +380,7 @@ function draw(g,pdf,pictures,detail=false,heading=''){
    }else link(x,y,w,h+(detail?47:56),place.id,stories?'1990s':'1980s');
   }
   line(30,1036,1670,1036,1.4,'#b7ac8a');
-  label(stories?'Find “history” in Maps. Press Space on foot, I in a car, or tap Read about.':origin?(pictures.some(({place})=>['david-park','cvs'].includes(place.key))?'Select a picture to visit in the 1980s. Underlined captions take you to the 2000s.':'Select a picture to visit in the 1980s. Numbers match the street guide.'):'Read left to right. Numbers match the street guide.',30,1059,'bold 17px Arial',ink);
+  label(meals?(origin?'Select a picture to visit. ':'')+'Open the story with Space on foot, I in a car, or Read about on screen.':stories?'Find “history” in Maps. Press Space on foot, I in a car, or tap Read about.':origin?(pictures.some(({place})=>['david-park','cvs'].includes(place.key))?'Select a picture to visit in the 1980s. Underlined captions take you to the 2000s.':'Select a picture to visit in the 1980s. Numbers match the street guide.'):'Read left to right. Numbers match the street guide.',30,1059,'bold 17px Arial',ink);
   label('Galleria 3 scenes  •  Approximate daylight',1670,1059,'italic 17px Georgia',ink,'right');
   return;
  }
@@ -420,10 +452,10 @@ function draw(g,pdf,pictures,detail=false,heading=''){
 }
 const pdf=new PDFDocument({title:'Galleria 3  •  San Fernando Valley street guide',creator:'Galleria 3',
  subject:'1980s map, visitor directory, driving routes and 1990s local histories',encodingQuality:88,compressionLevel:9});
-for(const stops of [null,balboa,east,sepulveda,tour,landmarks,sixStops,histories,storefronts]){
+for(const stops of [null,balboa,east,sepulveda,tour,landmarks,sixStops,histories,storefronts,dining]){
  const pictures=stops&&await loadTour(stops);
  const g=pdf.beginPage(1224,792);
- const heading=stops===storefronts?'Valley storefronts':stops===histories?'Valley stories':stops===balboa?'North on Balboa':stops===east?'Across the Valley':stops===sepulveda?'South on Sepulveda':'';
+ const heading=stops===dining?'Valley favorites':stops===storefronts?'Valley storefronts':stops===histories?'Valley stories':stops===balboa?'North on Balboa':stops===east?'Across the Valley':stops===sepulveda?'South on Sepulveda':'';
  g.scale(.72,.72);
  draw(g,true,pictures,[balboa,east,landmarks,histories].includes(stops),heading);
  pdf.endPage();
