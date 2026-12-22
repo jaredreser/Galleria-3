@@ -2,6 +2,7 @@ import {vanNuysVenturaX,tunnelHeight} from './valley-grid.mjs';
 import {northRetailSites} from './north-retail-plan.mjs';
 import {worldDamage} from './world-damage.mjs';
 import {venturaCenterZ,onBoulevard} from './road-grid.mjs';
+import {regionalAccessHeight} from './regional-access-plan.mjs';
 import {parkFloor,velodrome,recreationCenter} from './valley-recreation-plan.mjs';
 // Coordinates share the original .31 m tracing grid. Heights are metres.
 // +v is the street-facing wall. Lots, facade directions, visitor views and
@@ -35,12 +36,11 @@ function site(id,name,kind,x,z,face,w,d,h,apron,extra={}){
  o.lot=o.yard?valleyRect(o,...o.yard):valleyRect(o,0,apron/2,w+(o.pad??6)*2,d+apron);
  return o;
 }
-const streetLevel=p=>onBoulevard(...p)?-.11:0;
+// Burbank blends into the lowered pavement at the Sepulveda intersection.
+const streetLevel=p=>onBoulevard(...p)?-.11:(regionalAccessHeight(...p,0)??0);
 const makeStop=(id,name,p,target,pitch=.06,fov=65)=>({id,name,p,target,pitch,fov,level:0,height:parkFloor(...p)??streetLevel(p),outdoor:true,regional:true,shared:true});
 export const valleyLandmarks=[
- // Balboa Boulevard. The velodrome, both parks and the cleaners flank
- // the street. The airfield side of the basin opens directly onto Victory.
- site('encino-cleaners','Ventura cleaners','tile',-1570,373,'S',48,44,4.4,8,{pad:2}),
+ // Balboa Boulevard. The airfield side of the basin opens onto Victory.
  site('station-83','Fire Station 83','fire',-1524,-210,'E',98,68,5.9,38),
  site('dwp-130','DWP Station 130','utility',-1324,-118,'W',68,70,6.7,28),
  site('balboa-golf','Balboa & Encino Golf Courses','club',-1220,-1558,'S',110,65,4.7,65,{roof:6.41}),
@@ -168,7 +168,7 @@ const views=[
  ['station-83',[-1402,-205],.073,58],['balboa-donuts',[-1212,-2655],.09,54,[-1151,-2621]],['birmingham-high',[-1552,-2225],.089,48,[-1600,-2341]],
  ['balboa-golf',[-1141,-1464],.072,65,[-1222,-1550]],['encino-velodrome',[-1768,-2028],-.079,73,[-1695,-2109]],
  ['woodley-lakes',[-786,-1969],-.064,60,[-843,-2011]],['japanese-garden',[-595,-1870],.025,56,[-570,-2045]],
- ['tillman',[-469,-2058],.086,66],['flyaway',[-205,-2939],.071,55,[-305,-2975]],['beeps',[-164,-2687],.121,65],
+ ['tillman',[-441,-2264],.138,61,[-425,-2189]],['flyaway',[-205,-2939],.071,55,[-305,-2975]],['beeps',[-164,-2687],.121,65],
  ['sherman-muffler',[753,-2681],.154,29.5,[692,-2751]],['fickett-towers',[1042,-2666],.305,60,[953,-2757]],
  ['valley-presbyterian',[512,-2496],.129,62],['sepulveda-drive-in',[497,-2534],.064],
  ['fox-van-nuys',[1103,-2280],.165],['firestone',[1071,-2358]],['harts',[1082,-2184]],

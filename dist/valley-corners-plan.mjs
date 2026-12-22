@@ -12,8 +12,8 @@ function add(id,name,kind,x,z,face,w,d,h,apron,region,address,short,view,extra={
 // Camera x, z, upward pitch, vertical field of view, optional focus point.
 // Public stops only. Two units share a party wall on the south side of Ventura.
 add('johnny-rockets','Johnny Rockets','rockets',-1499,363,'S',68,52,5.25,9,2,'Balboa & Ventura · northwest corner','Johnny Rockets',[-1454,449,.172,56,[-1486,382]],{pad:7});
-add('printing-house','The Printing House','printer',-1620,532,'N',40,44,5.36,9,2,'16938 Ventura · just west of Balboa','Printing House',[-1627,433,.058,42,[-1621,508]],{pad:0});
-add('david-park','David Park Tae Kwon Do','dojo',-1665,532,'N',50,44,5.44,9,2,'16940 Ventura · beside The Printing House',null,[-1642,416,.046,45,[-1644,508]],{pad:0});
+add('printing-house','The Printing House','printer',-1734,524,'N',40,44,5.36,9,2,'16938 Ventura · just west of Jerry’s','Printing House',[-1741,425,.058,42,[-1735,500]],{pad:0});
+add('david-park','David Park Tae Kwon Do','dojo',-1779,524,'N',50,44,5.44,9,2,'16940 Ventura · beside The Printing House',null,[-1756,408,.046,45,[-1758,500]],{pad:0});
 add('encino-76','Encino Union 76','union',-1506,548,'N',76,76,5.35,9,2,'Balboa & Ventura · southwest corner','Union 76',[-1450,431,.09,57,[-1502,531]]);
 add('balboa-bank','Encino Center offices','bank-brick',-1348,354,'S',67,76,15.24,13,2,'Balboa & Ventura · northeast corner','Encino Center',[-1426,471,.185,55,[-1354,377]]);
 add('continental-coin','Continental Coin & Jewelry Co.','continental',381,-1571,'S',126,66,8.56,22,5,'Sepulveda & Burbank · northwest corner','Continental Coin',[440,-1448,.121,58,[382,-1542]]);
@@ -33,7 +33,8 @@ add('in-n-out-balboa','In-N-Out Burger · Balboa','in-n-out',-1329,-2855,'W',64*
 add('balboa-cvs','CVS · Sherman Way','cvs-balboa',-1333,-2621,'W',82,60,7.6,24,4,'Balboa & Sherman Way · southeast corner','CVS',[-1423,-2688,.087,53,[-1358,-2627]],{yard:[45,12,178,84]});
 add('mcdonalds-sherman','McDonald’s · Sherman Way','arches',-1521,-2616,'N',92,58,5.05,21,4,'Balboa & Sherman Way · southwest corner','McDonald’s',[-1422,-2704,.078,56,[-1507,-2635]]);
 add('mobil-balboa','Mobil · Balboa and Sherman Way','mobil',-1503,-2782,'S',83,78,5.35,9,4,'Balboa & Sherman Way · northwest corner','Mobil',[-1465,-2679,.098,51,[-1501,-2772]]);
-add('dennys','Denny’s','dennys',-1101,-2792,'S',111,68,5.21,22,4,'Sherman Way · north side at Hayvenhurst','Denny’s',[-1198,-2694,.096,53,[-1105,-2763]]);
+const dinerSize=[111,68,5.21,22];
+add('dennys','Denny’s','dennys',-1101,-2792,'S',...dinerSize,4,'Sherman Way · north side at Hayvenhurst','Denny’s',[-1198,-2694,.096,53,[-1105,-2763]]);
 add('food-4-less','Food 4 Less','food',-1269,-2595,'E',132,60,7.54,14,4,'Hayvenhurst & Sherman Way · southwest corner','Food 4 Less',[-1178,-2685,.078,55,[-1235,-2599]]);
 add('mobil-flyaway','Mobil · FlyAway','mobil',-220,-2624,'N',74,69,5.35,9,4,'Sherman Way · southwest of Beeps','Mobil',[-154,-2701,.065,52,[-220,-2638]]);
 add('seven-sherman','7-Eleven · Sherman Way','seven',-130,-2622,'N',76,52,4.74,17,4,'Sherman Way · across from Beeps','7-Eleven',[-182,-2706,.07,49,[-116,-2646]]);
@@ -49,6 +50,18 @@ add('best-buy','Best Buy','best',1680,183,'W',96,103,8.57,24,1,'Van Nuys · nort
 add(market.id,market.name,'gelsons',market.x,market.z,'W',market.w,market.d,market.h,27,1,'Van Nuys · north of Best Buy','Gelson’s',[1518,52,.101,51,[1616,64]]);
 add('la-fitness','LA Fitness','fitness',343,-1848,'E',132,112,9.23,53,5,'Sepulveda · between Target and Wendy’s','LA Fitness',[501,-1798,.123,54,[398,-1848]]);
 add('balboa-tennis','Balboa Tennis Court','tennis',-1523,-1502,'E',76,134,8.82,4,3,'Balboa & Burbank · northwest corner','Tennis court',[-1496,-1466,-.045,56,[-1522,-1503]]);
-export const cornerSites=sites;
+// The two existing guide numbers after the first set of corners stay put.
 export const cornerEntries=sites.map(o=>o.guide);
+add('dennys-burbank','Denny’s · Burbank','dennys',394,-1393,'N',...dinerSize,1,'Burbank & Sepulveda · southwest corner','Denny’s',[455,-1501,.125,49,[407,-1429]]);
+add('mobil-sepulveda','Mobil · Burbank and Sepulveda','mobil',611,-1403,'N',106,70,5.35,10,1,'Burbank & Sepulveda · southeast corner','Mobil',[542,-1493,.084,54,[600,-1436]]);
+add('van-nuys-dmv','Van Nuys DMV','dmv',794,-1353,'N',156,105,4.63,37,5,'Burbank · just east of Mobil at Sepulveda','DMV',[757,-1517,.032,46,[790,-1412]],{pad:6});
+add('chevys','Chevys Fresh Mex','chevys',-1586,363.5,'S',77,49,7.9,12,2,'Ventura · west of Johnny Rockets','Chevys',[-1557,468,.115,40,[-1585,386]]);
+add('jerrys-deli','Jerry’s Famous Deli','jerrys',-1670,536.5,'N',85,51,5.66,10,2,'Ventura · between 76 and The Printing House','Jerry’s Deli',[-1617,422,.082,36,[-1668,508]],{pad:1});
+// The two west-side pads adjoin one another. The drive-in lot stays open.
+add('thrifty','Thrifty Drug Store','thrifty',377,-2636,'N',143,35,6.65,12,5,'Sherman Way · west of Sepulveda, beside Fotomat','Thrifty',[457,-2731,.049,49,[393,-2654]]);
+add('fotomat','Fotomat','fotomat',249,-2639,'N',13,9,4.36,22,5,'Sherman Way · in the lot west of Thrifty','Fotomat',[232,-2690,.052,28,[248,-2641]],{pad:46, yard:[0,1,105,45]});
+add('wherehouse','Wherehouse Music','records',666,-2652,'N',141,22,6.76,6,5,'15232 Sherman Way · across from the Muffler Man','Wherehouse',[666,-2734,.093,67,[666,-2663]]);
+add('pep-boys','Pep Boys','pep-boys',958,-2942,'E',150,87,6.77,40,5,'Van Nuys · west side north of Sherman Way','Pep Boys',[1112,-2888,.113,51,[1004,-2931]]);
+export const infillEntries=sites.slice(cornerEntries.length).map(o=>o.guide);
+export const cornerSites=sites;
 export const cornerViews=sites.map(({key,view:[x,z,pitch,fov,look]})=>[key,[x,z],pitch,fov,look]);

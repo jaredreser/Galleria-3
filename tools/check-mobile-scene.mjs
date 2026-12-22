@@ -19,6 +19,34 @@ assert(!guard.interrupted());guard.begin();assert(guard.interrupted());guard.cle
 guard.begin();t+=121000;assert(!guard.interrupted());
 const require=createRequire(resolve(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES||'node_modules','check.cjs'));
 const {createCanvas,Path2D}=require('@napi-rs/canvas');globalThis.Path2D=Path2D;
+// Exercise the two half-height sign lanes with real pixels. Make sure the
+// clip, UV inset and cache still agree after a WebGL context restoration.
+{
+ const {createValleyArt}=await import('../dist/valley-art.mjs');
+ globalThis.document={createElement:()=>createCanvas(1,1)};
+ const art=createValleyArt(),swatches=[];
+ for(let i=0;i<96;i++){
+  const color=[i+30,243-i,(i*97)%256],key='panel-'+i,half=i%3!==2;
+  const uv=art.tile(key,g=>{
+   g.fillStyle='rgb('+color.join(',')+')';
+   g.fillRect(-1,-1,258,66);
+  },77+(i*53)%179,half);
+  assert.equal(art.tile(key,assert.fail),uv);
+  assert.equal((uv[3]-uv[1])*2048,half?28:56);
+  swatches.push({uv,color});
+ }
+ const {map,restore}=art.finish(),{width,height}=map.image,ctx=map.image.getContext('2d');
+ assert.equal(width,mobile?1024:2048);
+ function verify(){
+  for(const {uv:[a,b,c,d],color} of swatches)
+   for(const x of [a,(a+c)/2,c])for(const y of [b,(b+d)/2,d])
+    assert.deepEqual([...ctx.getImageData(Math.floor(x*width),Math.floor((1-y)*height),1,1).data],[...color,255]);
+ }
+ verify();
+ ctx.resetTransform();ctx.clearRect(0,0,width,height);
+ restore();verify();map.dispose();
+ delete globalThis.document;
+}
 const list=[],signs=[];
 const noop=()=>{},gradient=()=>({addColorStop:noop});
 globalThis.document={createElement(tag){

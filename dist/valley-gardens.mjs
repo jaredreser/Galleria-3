@@ -1,6 +1,7 @@
 // Planted landscapes around the flood-control basin. The irregular shore,
 // moon bridge and banked track share their geometry with the physics code.
 import {gateGarden,buildParks} from './valley-parks.mjs';
+import {channelLetters,oval,path} from './valley-signs.mjs';
 import {gardenPool,pondEdge,moonBridge,gardenBridgeHeight} from './valley-recreation-plan.mjs';
 import {cream,white,ink,glass,steel,grass,palm,shadeTree,hedge} from './valley-fixtures.mjs';
 
@@ -80,6 +81,24 @@ function tillman(k){
  k.block(0,9,10.96,165,5,.34,cream);
  for(const x of [-65,-28,28,65])k.block(x,3,11.19,15,11,.76,0xafad9e);
  k.label(0,38.69,4.07,41,.43,k.art.sign('D. C. TILLMAN    •    WATER RECLAMATION','#8a815f','#f7eacc'));
+ // Victory sees the back of the administration building. These raised
+ // letters read from the north. Keep the glass garden elevation intact.
+ const dark=0x143b47;
+ k.wall(0,-39.12,1.04,155,2.66,k.art.pane('office',1,16),2,0x829dad);
+ k.wall(0,-39.12,9.08,155,1.31,k.art.pane('office',1,16),2,0x6d8583);
+ k.block(0,-39.28,4.08,159,.64,4.68,0xe2dcc6);
+ for(const y of [4.03,8.76])k.block(0,-39.52,y,160,1.17,.17,0x756e60);
+ for(let i=-4;i<=4;i++)k.block(19.3*i,-39.28,0,1.56,1.06,4.14,beige);
+ const water=k.art.tile('tillman-water',g=>{
+  g.clearRect(0,0,256,64);g.scale(4,1);
+  oval(g,32,32,27,27,'#0b566b');
+  path(g,[[32,10],[28,20,20,26,20,33],[20,50,44,50,44,33],[44,26,35,19,32,10]],'#f9f6e6');
+  for(const y of [32,39])path(g,[[10,y],[27,y-9,37,y+9,54,y]],null,'#4fb5b8',3,false);
+ },76);
+ k.label(56,-39.78,4.35,13.1,4.06,water,2);
+ channelLetters(k,'DONALD C TILLMAN',-7,-39.79,6.64,4.64,1.92,dark,2);
+ k.label(-7.21,-39.79,6.89,.81,.28,k.art.blank,2,dark);
+ channelLetters(k,'WATER RECLAMATION PLANT',-7,-39.79,4.31,4.24,1.81,dark,2);
  k.slab(0,52,188,22,0xc5b499,.022);
  for(const i of [-1,1])hedge(k,i*60,61,46,5,.92);
 }

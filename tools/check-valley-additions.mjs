@@ -134,7 +134,7 @@ for(const era of ['brick','photo','modern']){
  assert.equal(valleyArea(-720,288),'Encino');
  assert.equal(valleyLocation(-720,423,0,era),'Encino Place');
  assert.equal(valleyLocation(-720,490,0,era),'Ventura Boulevard');
- assert.equal(new Set(entries.map(o=>o.key)).size,modern?129:130);
+ assert.equal(new Set(entries.map(o=>o.key)).size,modern?138:139);
  for(const id of [...additions,'wagon']){
   const matches=entries.filter(o=>o.key===id);
   assert.equal(matches.length,1,id);

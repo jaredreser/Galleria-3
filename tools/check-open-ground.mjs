@@ -27,9 +27,9 @@ function stopAndExit(car,era){
  assert.equal(heightAt(...exit.p,exit.height,0,era.open,era.modern),exit.height,'The exit must lie on a real walking surface');
 }
 // The service stations, monument, apartments and In-N-Out have other
-// approaches. Here, follow the central aisle of each ordinary storefront.
+// approaches. Use open spaces between the actual pillars and planters.
 const stores=valleyLandmarks.filter(o=>o.corner&&!['union','mobil','basin-board','woods','in-n-out','tennis'].includes(o.kind));
-assert.equal(stores.length,23);
+assert.equal(stores.length,31);
 function parkAtStore(o,era){
  const tag=era.name+' '+o.id;
  if(o.id==='dennys'){
@@ -45,11 +45,12 @@ function parkAtStore(o,era){
   assert(car.x<x-10,tag+' cannot reverse out of the bay');
   return;
  }
- const p=valleyPoint(o,0,o.d/2+o.apron+13);
- const yaw=Math.atan2(o.x-p[0],p[1]-o.z);
+ const offset=({'van-nuys-dmv':24,'jerrys-deli':-30})[o.id]??0;
+ const p=valleyPoint(o,offset,o.d/2+o.apron+13),[x,z]=valleyPoint(o,offset,0);
+ const yaw=Math.atan2(x-p[0],p[1]-z);
  const car=createDriveState({p,yaw,y:onBoulevard(...p)?-.11:0});
  step(car,{forward:true},era,135);
- const distance=()=>Math.hypot(car.x-o.x,car.z-o.z)-o.d/2;
+ const distance=()=>Math.hypot(car.x-x,car.z-z)-o.d/2;
  // The yellow gable at Best Buy projects in front of the main wall.
  const before=distance(),gap=before-(o.kind==='best'?4.95:0);
  assert.equal(car.speed,0,tag+' did not stop at the building');

@@ -6,20 +6,23 @@ import {paintCanvas} from './mobile-graphics.mjs';
 export function createValleyArt(){
  const tw=2048,th=2048,w=256,h=64,cache=new Map(),tiles=[],rows=[];
  let cells=0;
- function tile(key,draw,width=w){
+ function tile(key,draw,width=w,half=false){
   if(cache.has(key))return cache.get(key);
-  // Pack along the entire row. A narrow panel can share the space
-  // beside a large mural without reserving a 256-pixel column.
+  // Each 64px shelf has two lanes. Long single lines of type can share
+  // the shelf at full horizontal resolution. Artwork, glazing and
+  // multi-line signs keep the full height, including across band seams.
   if(!Number.isInteger(width)||width<9||width>w)throw Error('Invalid Valley sign width');
-  let row=rows.findIndex(used=>used+width<=tw);
-  if(row<0){row=rows.length;rows.push(0)}
-  const x=rows[row],y=row*h;
-  if(y+h>th)throw Error('Valley sign sheet full at '+key);
-  rows[row]+=width;
-  cells=Math.max(cells,(tw/w)*row+Math.ceil(rows[row]/w));
-  // Four pixels of bleed between panels keep distant lettering tidy.
-  const uv=[(x+4)/tw,1-(y+h-4)/th,(x+width-4)/tw,1-(y+4)/th];
-  cache.set(key,uv);tiles.push({x,y,width,draw});return uv;
+  const start=half?Math.min:Math.max;
+  let row=rows.findIndex(([a,b])=>(half||a===b)&&start(a,b)+width<=tw);
+  if(row<0){row=rows.length;rows.push([0,0])}
+  const lanes=rows[row],lane=half&&lanes[1]<lanes[0]?1:0;
+  const x=start(...lanes),y=row*h+lane*h/2,scale=half ? .5 : 1;
+  if((row+1)*h>th)throw Error('Valley sign sheet full at '+key);
+  lanes[lane]=x+width;
+  if(!half)lanes[1]=x+width;
+  cells=Math.max(cells,(tw/w)*row+Math.ceil((x+width)/w));
+  const uv=[(x+4)/tw,1-(y+(h-4)*scale)/th,(x+width-4)/tw,1-(y+4*scale)/th];
+  cache.set(key,uv);tiles.push({x,y,width,scale,draw});return uv;
  }
  const blank=tile('white',g=>{g.fillStyle='#fff';g.fillRect(0,0,w,h)},24);
  blank[0]=blank[2]=12/tw;blank[1]=blank[3]=1-.5*h/th;
@@ -35,7 +38,7 @@ export function createValleyArt(){
   for(let i=0;i<10;i++)g.fillRect(4+i*2.1,5+i,248-4.2*i,54-i*2);
  },96);
  function sign(label,bg='#183951',fg='#fff9da',style='bold'){
-  // Keep the longest lines and custom art at full resolution. Size
+  // Keep the full width for long lines and custom artwork. Size
   // shorter signs by their longest line to leave room for other facades.
   const rows=String(label).split('|'),letters=Math.max(...rows.map(row=>row.length));
   // Size the texture by ink, without changing the type or proportions
@@ -62,7 +65,7 @@ export function createValleyArt(){
     }
     g.fillStyle=fg;g.fillText(rows[i],0,0);g.restore();
    }
-  },width);
+  },width,rows.length===1&&letters>=12&&(style==='bold'||style==='serif'));
  }
  function pane(type='store',rows=1,count=8){
   // Reuse the same painted row for different window counts. Each row
@@ -118,7 +121,7 @@ export function createValleyArt(){
  }
  function paint(g){
   for(const t of tiles){
-   g.save();g.translate(t.x,t.y);g.scale(t.width/w,1);g.beginPath();g.rect(0,0,w,h);g.clip();t.draw(g);g.restore();
+   g.save();g.translate(t.x,t.y);g.scale(t.width/w,t.scale);g.beginPath();g.rect(0,0,w,h);g.clip();t.draw(g);g.restore();
   }
  }
  return {blank,sign,pane,tile,shade,contact,finish(){

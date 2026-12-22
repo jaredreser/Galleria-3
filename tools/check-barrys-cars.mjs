@@ -32,7 +32,7 @@ assert.equal(crypto.createHash('sha256').update(JSON.stringify(models)).digest('
 const unchangedFleetSignature='97b006bcb7412cb17e67f5c499a27e031c4c4a9369a93202cc1e7a3c413972ca';
 assert.equal(signature(),unchangedFleetSignature,'All 58 vehicles match the Galleria 3 street plan');
 assert.equal(fleetHomes.length,58);
-assert.equal(createExplorationProgress({catalog:explorationCatalog,storage:null}).snapshot().totalGoals,475,'Both fixed cars remain outside the completion checklist');
+assert.equal(createExplorationProgress({catalog:explorationCatalog,storage:null}).snapshot().totalGoals,487,'Both fixed cars remain outside the completion checklist');
 assert.deepEqual(barrysCars.map(c=>c.id),['barrys-mercedes','barrys-land-cruiser']);
 assert.equal(barrysCars.length,2,'Exactly two fixed driveway cars');
 const frozenCars=JSON.stringify(barrysCars);

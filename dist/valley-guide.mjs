@@ -7,6 +7,15 @@ import {paintValleyMap,fitValleyView,valleyHit,valleyMidpoint} from './valley-ma
 const clean=v=>v.toLowerCase().replace(/\band\b/g,'').replace(/\bhavenhurst\b/g,'hayvenhurst')
  .replace(/\b(avenue|ave|av|boulevard|blvd|bl)\b/g,'').replace(/[^a-z0-9]+/g,'');
 const aliases={
+ 'tillman':'Donald C Tillman water treatment plant Victory',
+ 'dennys-burbank':'Denny’s diner breakfast Sepulveda Burbank',
+ 'van-nuys-dmv':'Department of Motor Vehicles drivers license 14920 Vanowen',
+ 'chevys':'Chevy Chevys Mexican restaurant Fresh Mex Balboa Ventura',
+ 'jerrys-deli':'Jerrys Famous Deli delicatessen Encino 16650 Ventura Balboa',
+ 'thrifty':'Thrifty Drugstore drugs pharmacy ice cream Sherman Way Sepulveda 7110 Sepulveda',
+ 'fotomat':'Foto Matt Foto Mat photo mat photomat film developing drive up booth',
+ 'wherehouse':'The Wherehouse Records Warehouse Music CDs tapes video',
+ 'pep-boys':'Pepboys auto parts service center 7650 Van Nuys',
  'johnny-rockets':'Johnnie Rockets Johnny Rockets Encino Center diner hamburgers',
  'balboa-bank':'16861 Ventura offices Encino Center',
  'printing-house':'print shop printers printinghouse.net rush jobs',

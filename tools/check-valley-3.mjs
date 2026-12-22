@@ -57,9 +57,10 @@ assert.deepEqual(regionalAccessRoads.filter(r=>r.halfWidth<22).map(r=>r.id),
  ['airport-approach','flyaway-entry','fashion-north','fashion-south','dam-runup']);
 assert.equal(new Set(valleyLandmarks.map(o=>o.name)).size,valleyLandmarks.length);
 // Recorded destinations in the first Valley release. Two invented
-// showroom copies were the only lots removed from the named collection.
+// showroom copies were retired, and Chevys now fills the cleaners' lot.
+assert(!valleyLandmarks.some(o=>o.id==='encino-cleaners'));
 for(const id of [
- 'encino-cleaners','station-83','dwp-130','balboa-golf','encino-velodrome',
+ 'chevys','station-83','dwp-130','balboa-golf','encino-velodrome',
  'birmingham-high','alta-dena','balboa-donuts','balboa-service','woodley-lakes',
  'japanese-garden','tillman','flyaway','beeps','sherman-muffler',
  'fickett-towers','masonic-center','church-on-the-way','valley-presbyterian','sepulveda-drive-in',

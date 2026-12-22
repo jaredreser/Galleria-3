@@ -52,6 +52,21 @@ add('van-nuys-city-hall','Van Nuys City Hall','Sylvan Street · 1932–33',
  'The building locals call Van Nuys City Hall is a branch of Los Angeles city government. Built in 1932 and 1933, the Van Nuys Municipal Building gave residents a place to take care of city business in the Valley.\n\nFind the arched doorway and follow the pale ribs up the eight-story tower. The dark vertical windows make it easy to distinguish from the broad courthouse nearby.',
  ['Pacific Coast Architecture Database · Municipal Building','https://pcad.lib.washington.edu/building/4425/']);
 
+add('tillman','Donald C. Tillman Water Reclamation Plant','Victory Boulevard · 1984 and 1991',
+ 'The letters on the north wall give away what’s behind the Japanese Garden. Four enormous screw pumps lift wastewater into the plant. Each pump is eight feet across. Screens catch trash, and grit settles out before the next round of treatment.\n\nLos Angeles built Tillman in two stages, completed in 1984 and 1991. Treating water here in the Valley took pressure off the sewers running all the way to the Hyperion plant in Playa del Rey.',
+ ['SuihoEn · How the Tillman plant works','https://thejapanesegarden.com/about-us/the-tillman-plant/']);
+add('thrifty','Thrifty Drug Store','Southern California · ice cream at the drugstore',
+ 'Look for the ice cream counter at the end of the windows. Those flat-topped scoops are a Thrifty trademark. The shape let a clerk stack a cylinder of Mint ’N Chip neatly on top of Chocolate Malted Krunch.\n\nThe Borun brothers started making ice cream in 1940. A cheap cone gave customers a reason to linger in their drugstores. Long after the Thrifty name came down from the buildings, it stayed on the ice cream.',
+ ['Thrifty Ice Cream · history and flavors','https://en.wikipedia.org/wiki/Thrifty_Ice_Cream']);
+add('fotomat','Fotomat','California · drive-through photo finishing',
+ 'Imagine dropping off a roll of film on your way home. You’d pull up beside the yellow roof, hand the roll through the little window and come back the next day to see how the pictures turned out.\n\nFotomat got its start in San Diego in the 1960s. A kiosk could fit in a shopping center parking lot, with room on both sides for cars. Try a slow lap around the booth beside Thrifty.',
+ ['A Valley Fotomat · Water and Power Associates','https://waterandpower.org/5%20Historic%20Photos%205/Fotomat2.jpg'],
+ ['Fotomat · the drive-through chain','https://en.wikipedia.org/wiki/Fotomat']);
+add('wherehouse','Wherehouse Music','15232 Sherman Way · records and rentals',
+ 'The city’s business records put a Wherehouse on this stretch of Sherman Way in 1978. From the windows full of record sleeves, look across the boulevard for the giant standing over the muffler shop.\n\nIn 1984 the chain began renting movies at 77 stores. Stay here and change decades. The red panels over the windows imagine how a record shop’s offerings changed from tapes to video, software and games.',
+ ['City of Los Angeles · 15232 Sherman Way','https://data.lacity.org/resource/r4uk-afju.json?street_address=15232%20SHERMAN%20WAY'],
+ ['Wherehouse Entertainment · company history','https://en.wikipedia.org/wiki/Wherehouse_Entertainment']);
+
 export const valleyStories=Object.freeze([...stories.values()]);
 export const valleyStory=id=>stories.get(id);
 export function nearbyValleyStory(x,z,height,era){

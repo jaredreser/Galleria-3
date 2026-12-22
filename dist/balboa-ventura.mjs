@@ -1,12 +1,13 @@
-// Ventura at Balboa. The corner clock, cleaner's pylon, paired storefronts
+// Ventura at Balboa. The corner clock, shared pylon, paired storefronts
 // and the ribbed brick office are based on the photographs in the source notes.
+import {chevysMark} from './encino-restaurants.mjs';
 import {drawTaekwondoSeal} from './taekwondo-seal.mjs';
 import {signFace,type,oval,path} from './valley-signs.mjs';
 import {print,line,clock,disc} from './corner-kit.mjs';
 import {ink,white,chrome,door,palm,hedge} from './valley-fixtures.mjs';
 
 const milk=0xfff9eb,blue=0x254469,red=0xc5262c,navy=0x203248;
-const cherry='#b41924',paper='#fffbed',denim='#1a416e';
+const paper='#fffbed';
 
 // Two connected rows of drawn lettering tilted on the yellow disc.
 // The long loop on the J descends behind the R as on the double pylon.
@@ -63,14 +64,8 @@ function rockets(k,{w,d,h}){
  for(const dir of [0,1])clock(k,dir?33.78:25,dir?17:25.81,5.59,5.73,dir);
  disc(k,21,b+2.2,4.37,10.1,navy);
  mark(21,b+2.46,2.65,13.1,3.47);
- // The stacked name and laundry panels exchange places on reverse.
- const cleaner=print(k,'encino-cleaners',134,g=>{
-  g.fillStyle=paper;g.fillRect(-4,-4,256,64);
-  g.save();g.scale(1.65,1);type(g,'ENCINO CENTER',75,6,10,138,cherry);g.restore();
-  g.scale(2.9,1);
-  type(g,'CLEANERS',42.6,19,18,80,denim);type(g,'&',42.6,32,10,25,denim);
-  type(g,'LAUNDRY',42.6,46.5,18,79,denim);
- });
+ // Both tenants face both directions on the old two-panel pylon.
+ const fresh=chevysMark(k);
  const px=-7,pz=16,base=9.35;
  for(const u of [-5.5,5.5])k.block(px+u,pz,h,2.1,3.7,base-h+.25,milk);
  k.block(px,pz,base-.25,16,7,.6,milk);
@@ -78,7 +73,7 @@ function rockets(k,{w,d,h}){
  for(const dir of [0,2]){
   const s=dir===0?1:-1;
   for(const i of [-1,1])k.block(px+i*8.13,pz+s*1.26,base+.23,15.53,.24,4.64,milk);
-  k.label(px-8.13,pz+s*1.48,base+.39,15.16,4.32,cleaner,dir);
+  fresh(px-8.13,pz+s*1.48,base+1.18,15.08,2.76,dir);
   mark(px+8.13,pz+s*1.49,base+.26,15.6,4.53,dir);
  }
  k.trim(()=>{

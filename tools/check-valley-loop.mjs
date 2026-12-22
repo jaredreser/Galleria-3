@@ -94,7 +94,7 @@ for(const era of ['brick','photo','modern']){
    if(steps%(fps/2)===0)observer.sample({era,gx:car.x,gz:car.z,height:car.y,yaw:car.yaw,cars});
    if(steps===600*fps){
     const {percent,counts,totalFound,totalGoals,unlockedVehicles}=progress.snapshot();
-    assert.equal(totalGoals,475);assert.equal(percent,Math.floor(totalFound*100/totalGoals));
+    assert.equal(totalGoals,487);assert.equal(percent,Math.floor(totalFound*100/totalGoals));
     assert(percent>0&&percent<30,'A drive alone must leave the majority of exploration to do');
     assert.equal(counts.readings.found,0,'No card has been opened');
     assert.equal(counts.cars.found,1);assert.equal(unlockedVehicles.length,6);

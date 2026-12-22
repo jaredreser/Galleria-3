@@ -35,7 +35,7 @@ export const diners={
 };
 export const dinerSpan=kind=>({del:17.94,dennys:17.58,chicken:20.04,jack:15.26})[kind]??13.8;
 export function dinerPost({id,w,d,apron}){
- const side=['mcdonalds-sherman','kfc','dennys','del-taco','burger-king'].includes(id)?-1:1;
+ const side=['mcdonalds-sherman','kfc','dennys','dennys-burbank','del-taco','burger-king'].includes(id)?-1:1;
  return [side*(w/2-6.4),d/2+apron-3.9];
 }
 export function dinerSolids(o,rect){
@@ -63,6 +63,9 @@ export const gymParking=[[25,1,0x4d6873],[45,2,0xaca9a1],[-25,3,0xb8a661],[-55,4
 export const marketStalls=[[0,0x375c70],[2,0xaea995]];
 export const showroomRow=[[0,0x202933],[1,0xc9cacb],[3,0x4b535c],[4,0xd6d4d0]];
 export const showroomFront=(u,v)=>v-9*(u/30)**2;
+export const dmvPosts=[[-75,6.1],[5,6.1],[75,6.1],[1,18],[47,18]];
+export const dmvBollards=[-70,-62,-54,-46,-38,-30,-22,-14,-6,4,11,40,48,55,62,69,76];
+export const pepStalls=[[-54,1,0x842421],[-24,2,0xdecba0],[64,3,0x315c8b]];
 
 // Follow the actual street furniture. In particular, a landscaped lot,
 // covered entrance or balcony should not act like a solid building.
@@ -72,6 +75,76 @@ export function cornerSolids(o,rect){
  const car=(x,z,i=1)=>rect(x,z,i%2?5.9:6.2,i%3?15.4:13.8,i%4?1.4:1.6);
  if(diners[kind])return dinerSolids(o,rect);
  if(kind==='union'||kind==='mobil')return stationSolids(o,rect);
+ if(kind==='dmv'){
+  rect(0,0,w,d,3.42);
+  over(0,3,w+11.5,d+11.5,3.34,h);
+  over(24,v+14,53.4,16.4,3.35,h);
+  rect(12,-2,62.2,50.2,h+2.32);
+  rect(25,28,13,10,h+1.92);
+  for(const [x,z] of dmvPosts)rect(x,v+z,2.48,2.71,3.43);
+  for(const x of dmvBollards)rect(x,v+8.8,.65,.65,1.12);
+  for(const s of [-1,1])for(let j=-2;j<=2;j++)rect(s*(w/2+4),j*20-8,2.07,2.18,3.47);
+  return;
+ }
+ if(kind==='chevys'){
+  rect(0,0,w,d,5.42);
+  rect(-23,v-6.5,25.64,16.7,h);
+  over(13,v-1,51,3.04,3.34,6.72);
+  over(14.5,v+4.8,51.3,9,2.77,3.79);
+  for(const x of [-9,7,22,37])rect(x,v+8,1.08,1.13,3.44);
+  rect(-24,v+8.14,29.5,1.76,1.01);rect(22,v+8.15,30,.85,1.01);
+  for(const [x,z] of [[-30,2],[-16,2],[11,4],[27,4]])rect(x,v+z,8.38,3.26,.83);
+  return;
+ }
+ if(kind==='jerrys'){
+  rect(0,0,w,d,3.75);
+  over(0,0,w+4,d+6,3.48,3.87);
+  rect(0,0,w+5,d+7,h,false,3.87,(x,z)=>3.87+(h-3.87)*Math.max(0,
+   Math.min(1-2*Math.abs(z-o.z)/(d+7),(1-2*Math.abs(x-o.x)/(w+5))/.35)));
+  rect(-23,0,9.5,9.5,7.82);rect(8,4,29,6.2,5.89);
+  over(10,v+2.25,52,2.36,3.4,4.38);
+  for(const u of [-16,-4,8,20,32])over(u,v+1.55,11.32,3.06,2.54,3.33);
+  rect(11,v+6.34,60.3,4.8,1.19);
+  rect(-23,v+6,1.06,1.06,6.27);
+  over(-23,v+6,7.1,12.1,4.76,8.58);over(-21.3,v+9.6,3.5,5.4,3.36,5);
+  return;
+ }
+ if(kind==='fotomat'){
+  rect(0,0,w,d,2.28);
+  for(const s of [-1,1]){
+   rect(s*7.93,0,2.66,7.12,.96);
+   over(0,s*(v+.13),4.13,2.25,.89,.98);
+  }
+  over(0,0,18.62,13.62,2.25,2.7);
+  // Both serving lanes pass under the eaves. Land on the roof itself
+  // when flying, including the four sloping faces around the flat top.
+  rect(0,0,19.96,14.94,h,false,2.65,(x,z)=>2.74+.54*Math.max(0,Math.min(3,
+   (9.85-Math.abs(o.x-x))/1.9,(7.34-Math.abs(o.z-z))/1.72)));
+  return;
+ }
+ if(kind==='pep-boys'){
+  rect(0,0,w,d,h);
+  over(0,2,w+1.67,d+5,3.45,h+.05);
+  over(-48,v-7,26.87,3.26,h,15.99);
+  for(const u of [-22,11])rect(u,v+4,2.54,2.54,1.12,true);
+  for(const [u,i] of pepStalls)car(u,v+20,i);
+  return;
+ }
+ if(kind==='records'){
+  rect(0,0,w,d,h);
+  over(0,v+1.78,w+1.53,3.63,2.83,h+.03);
+  for(const u of [-65,-36,-8,8,36,65])rect(u,v+2.36,1.01,1.24,2.9);
+  return;
+ }
+ if(kind==='thrifty'){
+  rect(0,0,w,d,h);
+  over(0,v+3.18,w+1.64,6.5,3.11,h+.03);
+  over(-65,v+9.2,1.64,9.6,2.26,9);
+  over(0,v+1.4,18,2.59,2.55,3.12);
+  for(const u of [-62,-11,11,64])rect(u,v+4.65,1.25,1.53,3.15);
+  rect(44,v+1.93,31,3.3,1.12);
+  return;
+ }
  if(kind==='can-am'){
   rect(0,0,w,d,h);
   for(const x of studioEntrances)over(x,v+4,21,8,2.72,6.27);

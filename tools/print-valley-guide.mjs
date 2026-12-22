@@ -28,7 +28,8 @@ if(origin){
 const width=1700,height=1100,ink='#143f36',paper='#fff9e9',gold='#ffd171';
 const entries=getValleyDirectory('brick');
 const palette=[ink,'#a63823','#66446a','#177046','#165a74','#96510b','#354a8a'];
-const groups=[[1,6],[4,3],[5,2]];
+// Pair neighboring districts to balance the three index columns.
+const groups=[[1,6],[4,2],[5,3]];
 // The tour runs clockwise. Its numbered pictures refer to the printed map,
 // so they remain useful when a paper copy is folded to the reverse side.
 // Keep the printed numbers from the first 90-stop film. File new stops
@@ -126,6 +127,22 @@ const sepulveda=[
  ['baxter-northup','On your right, walk in to see the blue guitar wall.'],
  ['hamburger-hamlet','Turn north at Van Nuys to reach the Hamlet.']
 ];
+// Keep prior page numbers stable. The last page follows the new stops
+// west to east on each boulevard, with the existing neighbors for context.
+const storefronts=[
+ ['printing-house','Start on Ventura beside the red printing awning.'],
+ ['jerrys-deli','Look east for the round sign and black awnings.',.42],
+ ['chevys','Across Ventura, find the curved red parapet.'],
+ ['johnny-rockets','Continue east to the corner of Balboa.',.25],
+ ['dennys-burbank','On Burbank, look south from Continental Coin.',.32],
+ ['mobil-sepulveda','Cross Sepulveda for the striped canopy.'],
+ ['van-nuys-dmv','The DMV is next door, east of the gas station.'],
+ ['tillman','Read the plant name from Victory Boulevard.',.44],
+ ['fotomat','Drive past either window beneath the yellow roof.'],
+ ['thrifty','Find the ice cream counter next door.'],
+ ['wherehouse','Cross Sepulveda. Look opposite the Muffler Man.'],
+ ['pep-boys','Turn north on Van Nuys for the rooftop sign.',.34]
+];
 const histories=[
  ['can-am','Tupac, Snoop and Tha Dogg Pound.'],
  ['birmingham-high','An Army hospital gave the school its name.'],
@@ -138,10 +155,14 @@ const histories=[
  ['van-nuys-assembly','Return in the 2000s to see The Plant.'],
  ['van-nuys-city-hall','Follow the ribs up the eight-story tower.',.24],
  ['pink-cadillac','Count four round headlights above the shops.',.27],
- ['corbin-bowl','Four rooftop circles spell BOWL.',.17]
+ ['corbin-bowl','Four rooftop circles spell BOWL.',.17],
+ ['tillman','Find out what four giant screw pumps do.',.44],
+ ['fotomat','A roll of film today, prints tomorrow.'],
+ ['thrifty','How did ice cream sell drugstore goods?'],
+ ['wherehouse','Change decades to see what’s in stock.']
 ];
 assert.deepEqual(histories.map(([id])=>id).sort(),entries.filter(o=>valleyStory(o.id)).map(o=>o.id).sort());
-const illustrated=new Set([...balboa,...east,...sepulveda,...histories].map(([id])=>id));
+const illustrated=new Set([...balboa,...east,...sepulveda,...histories,...storefronts].map(([id])=>id));
 for(const {key} of entries.slice(94))assert(illustrated.has(key),'Missing corner '+key);
 const sixStops=[
  ['valley-presbyterian','Read the name above the drop-off on Sepulveda.',.4],
@@ -172,6 +193,7 @@ const names={
  'mobil-victory':'Mobil · Hayvenhurst & Victory',
  'mobil-balboa':'Mobil · Balboa & Sherman Way',
  'mobil-burbank':'Mobil · Balboa & Burbank',
+ 'mobil-sepulveda':'Mobil · Burbank & Sepulveda',
  'wendys':'Wendy’s',
  'chamberlain':'14724 Ventura · Chamberlain Tower'
 };
@@ -201,9 +223,12 @@ const offsets={
  'comic-kid':[-0.4,-7.3],
  'cvs':[2,-1.7],
  'johnny-rockets':[3.2,6.2],
- 'printing-house':[4.3,-10],
- 'david-park':[-5.9,8.9],
- 'encino-76':[3.4,2.4],
+ 'printing-house':[12,-6.2],
+ 'david-park':[4.4,20.8],
+ 'chevys':[-14,0],
+ 'jerrys-deli':[11.7,13.8],
+ 'encino-76':[8.3,2.4],
+ 'fotomat':[-1,0],
  'continental-coin':[0.1,0.3],
  'juanitos':[-5.3,7.5],
  'del-taco':[1.2,3.1],
@@ -323,7 +348,7 @@ function draw(g,pdf,pictures,detail=false,heading=''){
    }else link(x,y,w,h+(detail?47:56),place.id,stories?'1990s':'1980s');
   }
   line(30,1036,1670,1036,1.4,'#b7ac8a');
-  label(stories?'Find “history” in Maps. Press Space on foot, I in a car, or tap Read about.':origin?'Select a picture to visit in the 1980s. Underlined captions take you to the 2000s.':'Read left to right. Numbers match the street guide.',30,1059,'bold 17px Arial',ink);
+  label(stories?'Find “history” in Maps. Press Space on foot, I in a car, or tap Read about.':origin?(pictures.some(({place})=>['david-park','cvs'].includes(place.key))?'Select a picture to visit in the 1980s. Underlined captions take you to the 2000s.':'Select a picture to visit in the 1980s. Numbers match the street guide.'):'Read left to right. Numbers match the street guide.',30,1059,'bold 17px Arial',ink);
   label('Galleria 3 scenes  •  Approximate daylight',1670,1059,'italic 17px Georgia',ink,'right');
   return;
  }
@@ -395,12 +420,12 @@ function draw(g,pdf,pictures,detail=false,heading=''){
 }
 const pdf=new PDFDocument({title:'Galleria 3  •  San Fernando Valley street guide',creator:'Galleria 3',
  subject:'1980s map, visitor directory, driving routes and 1990s local histories',encodingQuality:88,compressionLevel:9});
-for(const stops of [null,balboa,east,sepulveda,tour,landmarks,sixStops,histories]){
+for(const stops of [null,balboa,east,sepulveda,tour,landmarks,sixStops,histories,storefronts]){
  const pictures=stops&&await loadTour(stops);
  const g=pdf.beginPage(1224,792);
- const heading=stops===histories?'Valley stories':stops===balboa?'North on Balboa':stops===east?'Across the Valley':stops===sepulveda?'South on Sepulveda':'';
+ const heading=stops===storefronts?'Valley storefronts':stops===histories?'Valley stories':stops===balboa?'North on Balboa':stops===east?'Across the Valley':stops===sepulveda?'South on Sepulveda':'';
  g.scale(.72,.72);
- draw(g,true,pictures,[balboa,east,landmarks].includes(stops),heading);
+ draw(g,true,pictures,[balboa,east,landmarks,histories].includes(stops),heading);
  pdf.endPage();
 }
 writeFileSync(prefix+'.pdf',pdf.close());

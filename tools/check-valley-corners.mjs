@@ -13,6 +13,7 @@ import {balboaX,vanNuysX,victoryZ,shermanZ,burbankZ,airportHayvenhurstX,valleyBo
 import {regionalAccessRoads} from '../dist/regional-access-plan.mjs';
 import {valleyJunctions} from '../dist/valley-junctions.mjs';
 import {venturaCenterZ} from '../dist/road-grid.mjs';
+import {encinoOakReservedAt} from '../dist/encino-oak-plan.mjs';
 import {twentyVideo} from '../dist/twenty-video-plan.mjs';
 import {heritageDisplays} from '../dist/tribute-valley-heritage.mjs';
 import {buildValley} from '../dist/valley-streetscape.mjs';
@@ -20,7 +21,7 @@ import {worldDamage} from '../dist/world-damage.mjs';
 import {advanceCar,createDriveState,vehicleGroundHeight} from '../dist/driving.mjs';
 
 const lot=id=>valleyLandmarks.find(o=>o.id===id),corners=valleyLots.filter(o=>o.corner);
-assert.equal(corners.length,34);assert.equal(cornerSites.length,corners.length);
+assert.equal(corners.length,43);assert.equal(cornerSites.length,corners.length);
 const bounds=id=>id==='twenty-video'?twentyVideo.lot:lot(id).lot;
 const count={corners:0,stations:0,drives:0,frames:0,walks:0,rays:0,aisleRays:0};
 const northeast=[1,-1],southeast=[1,1],southwest=[-1,1],northwest=[-1,-1];
@@ -36,7 +37,7 @@ function junction(x,z,...ids){
 junction(balboaX,venturaCenterZ(balboaX),'johnny-rockets','balboa-bank','home-savings','encino-76');
 junction(balboaX,valleyJunctions.find(j=>j.x===balboaX&&j.east==='Burbank Bl').z,'balboa-tennis','sepulveda-recreation','mobil-burbank');
 junction(balboaX,victoryZ,'birmingham-high','juanitos');
-junction(501,burbankZ,'continental-coin');
+junction(501,burbankZ,'continental-coin',null,'mobil-sepulveda','dennys-burbank');
 junction(501,victoryZ,null,'twenty-video',null,'jack-in-the-box');
 junction(balboaX,shermanZ,'mobil-balboa','in-n-out-balboa','balboa-cvs','mcdonalds-sherman');
 junction(airportHayvenhurstX,victoryZ,'mobil-victory','victory-76');
@@ -63,8 +64,28 @@ assert(lot('country-general-store').x<vanNuysX&&lot('keyes-european').x>vanNuysX
 assert(lot('corbin-bowl').lot[0]-valleyBounds[0]<9);
 const [dojo,printer]=['david-park','printing-house'].map(lot);
 assert.equal(dojo.lot[2],printer.lot[0]);assert.equal(dojo.z,printer.z);
-assert(printer.lot[2]<lot('encino-76').lot[0]&&dojo.lot[0]>bounds('corbin-bowl')[2]);
-for(const o of [dojo,printer])assert(o.face==='N'&&o.lot[1]>venturaCenterZ(o.x));
+const deli=lot('jerrys-deli'),mex=lot('chevys');
+assert(dojo.lot[0]>bounds('corbin-bowl')[2]&&dojo.lot[0]>valleyBounds[0]);
+assert(printer.lot[2]<deli.lot[0]&&deli.lot[2]<lot('encino-76').lot[0]);
+for(const o of [dojo,printer,deli,lot('encino-76')])assert(o.face==='N'&&o.lot[1]>venturaCenterZ(o.x));
+for(let x=deli.lot[0];x<=deli.lot[2];x++)for(let z=deli.lot[1];z<=deli.lot[3];z++)
+ assert(!encinoOakReservedAt(x,z),'Keep the Encino Oak and its approach open');
+assert(mex.face==='S'&&mex.lot[3]<venturaCenterZ(mex.x));
+assert(mex.lot[2]<lot('johnny-rockets').lot[0]&&mex.lot[0]>lot('encino-tudor').lot[2]);
+// The new branch uses the same building and pole, facing the other way.
+const dinerShape=({kind,w,d,h,apron})=>[kind,w,d,h,apron];
+assert.deepEqual(dinerShape(lot('dennys-burbank')),dinerShape(lot('dennys')));
+assert.deepEqual(dinerPost(lot('dennys-burbank')),dinerPost(lot('dennys')));
+const office=lot('van-nuys-dmv');
+assert.deepEqual([office.x,office.z,office.w,office.d],[794,-1353,156,105]);
+for(const o of [lot('dennys-burbank'),lot('mobil-sepulveda'),office])
+ assert(o.face==='N'&&o.lot[1]>burbankZ);
+assert(lot('mobil-sepulveda').lot[2]<office.lot[0]&&office.lot[2]<lot('kfc').lot[0]);
+const booth=lot('fotomat'),drug=lot('thrifty'),records=lot('wherehouse'),auto=lot('pep-boys');
+for(const o of [booth,drug,records])assert(o.face==='N'&&o.lot[1]>shermanZ);
+assert(booth.lot[2]<drug.lot[0]&&drug.lot[2]<501&&records.lot[0]>501);
+assert(records.lot[0]<lot('sherman-muffler').x&&lot('sherman-muffler').x<records.lot[2]);
+assert(auto.face==='E'&&auto.lot[2]<vanNuysX&&auto.lot[3]<shermanZ);
 const block=['mobil-flyaway','seven-sherman','toys-r-us'].map(lot);
 assert(block.every(o=>o.face==='N'&&o.lot[1]>shermanZ));
 const flyaway=regionalAccessRoads.find(o=>o.id==='flyaway-entry').controlPoints[0][0];
@@ -93,8 +114,8 @@ const model=buildValley(scene,world);delete globalThis.document;
 const vector=(p,h)=>{const [x,z]=world(p);return new T.Vector3(x,h,z)};
 const ray=new T.Raycaster(),misses=[];
 const stations=corners.filter(o=>o.kind==='mobil'||o.kind==='union');
-assert.equal(stations.filter(o=>o.kind==='mobil').length,5);
-assert.equal(stations.length,7);
+assert.equal(stations.filter(o=>o.kind==='mobil').length,6);
+assert.equal(stations.length,8);
 const appointments=new Map();
 for(const era of ['brick','photo','modern']){
  const modern=era==='modern',brick=era==='brick',directory=getValleyDirectory(era);
@@ -157,6 +178,28 @@ for(const era of ['brick','photo','modern']){
  for(const u of [-11.18,.58])assert.equal(valleyHeight(...valleyPoint(monument,u*s,6*s),0,modern),null);
  assert.equal(valleyHeight(...valleyPoint(monument,5*s,7.13*s),0,modern,true,2.2*s),null);
  assert.equal(valleyHeight(...valleyPoint(monument,5*s,3*s),0,modern,true,2.2*s),undefined);
+ // Walk through the covered drop-off at the DMV and along both aisles
+ // at the kiosk. Check the roof and the clearance under the projections.
+ walk(office.id,24,office.d/2+1,office.d/2+40);
+ walk(deli.id,-30,deli.d/2+1,deli.d/2+16);
+ walk(mex.id,0,mex.d/2+1,mex.d/2+16);
+ const portico=valleyPoint(office,24,office.d/2+15);
+ assert.equal(valleyRoof(...portico,modern),office.h);
+ assert.equal(vehicleGroundHeight(...portico,0,{modern}),0);
+ assert.equal(valleyHeight(...portico,0,modern,true,3.6),null);
+ assert.equal(valleyRoof(booth.x,booth.z,modern),booth.h);
+ for(const side of [-1,1]){
+  const v=12.9*side;
+  const p=valleyPoint(booth,-34*side,v),end=valleyPoint(booth,34*side,v);
+  for(let u=-34;u<=34;u++)walk(booth.id,u,v,v);
+  const car=createDriveState({p,y:0,yaw:-Math.PI/2*side,profile:'coupe'});
+  for(let frame=0;frame<300&&Math.abs(car.x-end[0])>1.2;frame++){
+   advanceCar(car,{forward:true},1/60,brick,()=>false,false,modern);
+   count.frames++;
+  }
+  assert(Math.hypot(car.x-end[0],car.z-end[1])<=1.2,era+' cannot pass the booth on side '+side);
+  count.drives++;
+ }
  // Probe the roofs and the actual lane between the two fuel islands.
  for(const o of stations){
   const {pumps,roof:[,v],shop}=stationPlan(o),at=(u,v)=>valleyPoint(o,u,v);
@@ -214,7 +257,26 @@ for(const era of ['brick','photo','modern']){
  visible('kfc',0,32.63,4.46);
  visible('jack-in-the-box',0,35.41,4.81);
  visible('la-fitness',0,61.85,7.37);
- for(const [id,y] of [['del-taco',7.3],['jack-in-the-box',7.93],['kfc',7.28]]){
+ for(const u of [-16,0,16]){
+  visible(office.id,24+u,74.68,4.01);
+  visible(deli.id,10+u,29.09,3.88);
+  visible(records.id,4+u*2,14.51,5.31);
+  visible(auto.id,45+u,48.02,5.33);
+ }
+ visible(mex.id,-23,26.34,5.57);
+ visible(mex.id,13,25.39,5.87);
+ visible(booth.id,0,6.98,2.48);
+ visible(drug.id,-29,24.06,4.12);
+ visible(auto.id,-48,38.08,13.48);
+ visible('dennys-burbank',0,37.58,4.54);
+ // Each line must face both directions of Victory, even when the
+ // garden-side nameplate is out of view.
+ for(const p of [[-506,victoryZ+10],[-425,victoryZ],[-344,victoryZ-10]]){
+  for(const [text,spacing,y] of [['DONALD C TILLMAN',4.64,7.5],['WATER RECLAMATION PLANT',4.24,5.18]])
+   for(const [i,c] of [...text].entries())if(c!==' ')
+    visible('tillman',-7-(i-(text.length-1)/2)*spacing,-39.79,y,p);
+ }
+ for(const [id,y] of [['del-taco',7.3],['jack-in-the-box',7.93],['kfc',7.28],['dennys-burbank',7.49]]){
   const o=lot(id),[u,v]=dinerPost(o),turn=Math.sign(u)*(o.face==='N'?.58:.83);
   visible(id,u+.44*Math.sin(turn),v+.44*Math.cos(turn),y);
  }

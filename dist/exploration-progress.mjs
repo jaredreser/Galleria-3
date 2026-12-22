@@ -59,6 +59,8 @@ export function createExplorationProgress({catalog={},storage=defaultStorage(),
       if(!Array.isArray(ids))continue;
       for(const id of ids){
        if(allowed[group].has(id))found[group].add(id);
+       // A saved visit to the former Ventura cleaners still counts at this address.
+       else if(group==='sights'&&id==='encino-cleaners'&&allowed.sights.has('chevys'))found.sights.add('chevys');
        else if(data.version<3&&group==='interactions'&&allowed.readings.has(id)&&
         (id==='read-galleria-history'||id==='read-los-encinos'))found.readings.add(id);
       }

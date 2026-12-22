@@ -41,7 +41,6 @@ export const approachHints=Object.freeze({
 // as their facades. A route clue lets a player find each one in the world.
 const streetside=[
  ['encino-tudor','North side of Ventura, just east of Road Closed'],
- ['encino-cleaners','North side of Ventura, west of Johnny Rockets'],
  ['dwp-130','East side of Balboa, north of Ventura'],
  ['alta-dena','West side of Hayvenhurst, north of Victory'],
  ['balboa-service','East side at the north end of Balboa'],
@@ -85,10 +84,21 @@ for(const {source,key:id} of visits){
  // A normal street pass, about 14 m either side of the public viewpoint.
  // Two distinct pockets let you look across Ventura in each direction.
  index({id,earlyOnly,p:source.p,h:source.height??0,r:site?.scenic?55:46});
+ // The garden walk and Victory are on opposite sides of the plant.
+ if(id==='tillman'){
+  index({id,p:[site.x,-2233],h:0,r:66});
+  index({id,p:[-469,-2058],h:0,r:46});
+ }
  if(!site||site.scenic||site.apron<=0)continue;
  // A second approach covers the storefront when walking up to the door.
  const front=valleyPoint(site,0,site.d/2+Math.min(site.apron,13));
  index({id,earlyOnly,p:front,h:0,r:Math.min(39,site.w/2+6)});
+ // Let either service window, the ice cream counter or a record display
+ // bring up the same story as the main entrance. Keep the street radius.
+ if(id==='fotomat')index({id,p:[site.x,site.z],h:0,r:23});
+ if(id==='thrifty')index({id,p:valleyPoint(site,44,site.d/2+7),h:0,r:24});
+ if(id==='wherehouse')for(const u of [-48,48])
+  index({id,p:valleyPoint(site,u,site.d/2+6),h:0,r:23});
  // Keep the street and the doors connected across the studio parking lot.
  if(id==='can-am')index({id,p:[site.x,-2222],h:0,r:58});
 }

@@ -6,7 +6,7 @@ import {areaForAddress,streetFronts} from '../dist/valley-discoveries.mjs';
 import {createExplorationObserver,explorationCatalog as catalog} from '../dist/exploration-catalog.mjs';
 import {createExplorationProgress} from '../dist/exploration-progress.mjs';
 import {valleyBounds,balboaX,victoryZ} from '../dist/valley-grid.mjs';
-import {valleyLandmarks,valleyLots,westScenery} from '../dist/valley-places-plan.mjs';
+import {valleyLandmarks,valleyLots,valleyPoint,westScenery} from '../dist/valley-places-plan.mjs';
 import {venturaCenterZ} from '../dist/road-grid.mjs';
 import {heightAt} from '../dist/plan.mjs';
 import {nearbyValleyStory,valleyStory} from '../dist/valley-stories.mjs';
@@ -32,7 +32,7 @@ for(const o of westScenery){
   assert(o.lot[0]>=e||o.lot[1]>=s||o.lot[2]<=w||o.lot[3]<=n,'Distant building overlaps '+o.name);
 }
 const areas=new Set(catalog.areas.map(o=>o.id)),sights=new Set(catalog.sights.map(o=>o.id));
-assert.equal(sights.size,125);
+assert.equal(sights.size,133);
 for(const id of sights)assert(!areas.has(id));
 const make=(storage=null)=>createExplorationProgress({catalog,storage});
 const sample=(observer,era,[gx,gz],height)=>observer.sample({gx,gz,height,era});
@@ -41,7 +41,7 @@ let stories=0,arrivals=0;
 for(const era of ['brick','photo','modern']){
  const stops=getValleyDirectory(era);
  const ids=new Set(stops.map(o=>o.key));
- assert.equal(stops.length,era==='modern'?129:130);
+ assert.equal(stops.length,era==='modern'?138:139);
  assert(!ids.has('seven-victory'));
  for(const goal of catalog.sights)assert.equal(ids.has(goal.id),!goal.p&&goal.eras.includes(era));
  for(const {id,p:point} of streetFronts){
@@ -81,8 +81,8 @@ for(const era of ['brick','photo','modern']){
   stories++;
  }
 }
-assert.equal(arrivals,314);assert.equal(stories,36);
-assert.equal(p.snapshot().counts.sights.found,125,'One journal entry per address');
+assert.equal(arrivals,341);assert.equal(stories,48);
+assert.equal(p.snapshot().counts.sights.found,133,'One journal entry per address');
 assert(p.snapshot().percent<100);
 const modern=make();
 sample(createExplorationObserver(modern),'modern',getValleyDirectory('brick').find(o=>o.key==='comic-kid').source.p,0);
@@ -91,6 +91,22 @@ for(const text of ['Tupac','Snoop Doggy Dogg','Tha Dogg Pound','September 1996',
  assert(valleyStory('can-am').body.includes(text));
 for(const position of [[studio.x,victoryZ-10],[studio.x,studio.lot[1]+8],[studio.x,studio.z-16]])
  assert.equal(nearbyValleyStory(...position,0,'photo')?.id,'can-am');
+
+// Both lanes, the ice cream counter, the sleeve displays, and both sides
+// of the plant have to work in person without a directory jump.
+for(const era of ['brick','photo','modern'])for(const [id,u,v] of [
+ ['fotomat',0,12.9],['fotomat',0,-12.9],['thrifty',44,24],
+ ['wherehouse',50,17],['wherehouse',-50,17],['tillman',0,-47],
+ ['tillman',0,victoryZ-site('tillman').z],['tillman',-44,91]
+]){
+ const point=valleyPoint(site(id),u,v),probe=make();
+ assert.equal(heightAt(...point,0,0,era==='brick',era==='modern'),0,id+' approach');
+ sample(createExplorationObserver(probe),era,point,0);
+ assert.deepEqual(probe.snapshot().discovered.sights,[id]);
+ assert.equal(probe.snapshot().counts.readings.found,0);
+ assert.equal(nearbyValleyStory(...point,0,era)?.id,id);
+ assert.equal(nearbyValleyStory(...point,0,'wilderness'),null);
+}
 
 // Sample a few lanes at 5.58 m intervals, close to a half-second tick at
 // 25 mph. Do not grant credit for driving a car, props, or any other tasks.
@@ -125,7 +141,7 @@ const old={areas:catalog.areas.slice(0,28).map(a=>a.id),sights:['can-am'],eggs:[
 let saved=JSON.stringify({version:2,discovered:old,unlockedVehicles:previous});
 const storage={getItem:()=>saved,setItem:(_,value)=>{saved=value}};
 const resumed=make(storage),state=resumed.snapshot();
-assert.equal(state.totalGoals,475);assert.equal(state.totalFound,33);
+assert.equal(state.totalGoals,487);assert.equal(state.totalFound,33);
 assert.deepEqual(state.discovered.readings,['read-galleria-history','read-los-encinos']);
 assert.deepEqual(state.discovered.interactions,['ride-glass-lift']);
 assert.deepEqual(state.unlockedVehicles,previous);
@@ -140,6 +156,15 @@ const restored=make(storage);
 assert.deepEqual(restored.snapshot(),resumed.snapshot());assert.deepEqual(restored.takeVehicleUnlocks(),[]);
 restored.reset();assert.equal(make(storage).snapshot().counts.sights.found,0);
 
+// A visit to the old cleaner counts once even if both names are saved.
+for(const sights of [['encino-cleaners'],['chevys','encino-cleaners']]){
+ saved=JSON.stringify({version:3,discovered:{sights},vehicleSeconds:85});
+ const prior=make(storage);
+ assert.deepEqual(prior.snapshot().discovered.sights,['chevys']);
+ assert(!prior.discover('sights','chevys'));
+ assert(prior.discover('sights','jerrys-deli'));
+ assert.deepEqual(make(storage).snapshot().discovered.sights.sort(),['chevys','jerrys-deli']);
+}
 // Withhold every goal in turn, including each address and text as the
 // last missing item. Nothing else may compensate or round up to 100%.
 const all=Object.fromEntries(Object.entries(catalog).map(([g,entries])=>[g,entries.map(e=>e.id)]));
@@ -150,9 +175,9 @@ for(const [group,list] of Object.entries(all))for(const id of list){
  if(group==='specialFound')continue; // A driven specialty car is already found.
  const journal=make({getItem:()=>JSON.stringify({version:3,discovered}),setItem(){}});
  const almost=journal.snapshot();
- assert.equal(almost.totalFound,474);assert.equal(almost.percent,99,group+' '+id);
+ assert.equal(almost.totalFound,486);assert.equal(almost.percent,99,group+' '+id);
  assert(journal.discover(group,id));assert.equal(journal.snapshot().percent,100);
  assert(!journal.discover(group,id));withheld++;
 }
-assert.equal(withheld,475-catalog.specials.length);
+assert.equal(withheld,487-catalog.specials.length);
 console.log({arrivals,stories,route,sights:sights.size,withheld,total:state.totalGoals});

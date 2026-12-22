@@ -1,6 +1,6 @@
 # Valley stories
 
-Find **history** in the Valley map. Choose a landmark and press **Space** on foot or **I** in a vehicle. The **Read about** button opens the same text. Each card links to its sources. The final page of the [street guide](../../../docs/valley-guide.pdf) shows all twelve views.
+Find **history** in the Valley map. Choose a landmark and press **Space** on foot or **I** in a vehicle. The **Read about** button opens the same text. Each card links to its sources. Page eight of the [street guide](../../../docs/valley-guide.pdf) shows all sixteen views. The [storefront notes](storefronts.md) cover the four additional stories at Tillman, Fotomat, Thrifty and Wherehouse.
 
 ## Along Victory
 

@@ -12,7 +12,7 @@ import {buildInNOut} from './in-n-out.mjs';
 import {buildFamilyFun,buildComicKid} from './balboa-stops.mjs';
 import {asphalt} from './valley-fixtures.mjs';
 const civic=new Set(['domes','temple','pub','telco','plaza','school','church','bank','highrise','masonic','post','round','hall','court','hospital']);
-const roadside=new Set(['donuts','beeps','diner','fox','cinema','screen','wagon','dogs','burgers','tile','market','streamline','heart','liquor']);
+const roadside=new Set(['donuts','beeps','diner','fox','cinema','screen','wagon','dogs','burgers','market','streamline','heart','liquor']);
 export function buildLandmark(k,o){
  const {w,d,apron,kind}=o;
  if(kind==='in-n-out')return buildInNOut(k,o);

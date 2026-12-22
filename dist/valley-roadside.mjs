@@ -1,5 +1,5 @@
 import {signFace,type,path} from './valley-signs.mjs';
-import {cream,white,glass,ink,chrome,rust,palm,hedge,door,parkedCar,poleSign,awning,arch} from './valley-fixtures.mjs';
+import {cream,white,glass,ink,chrome,palm,hedge,door,parkedCar,poleSign,awning,arch} from './valley-fixtures.mjs';
 
 function beeps(k,o){
  const coral=0xd85383,rose=0xf78f9c,blue=0x297e87,z=o.d/2;
@@ -206,7 +206,7 @@ export function buildRoadside(k,o){
   }
  }else{
   const heart=kind==='heart',liquor=kind==='liquor',drug=kind==='streamline';
-  const title=heart?'HART’S  JEWELERS':liquor?'LIQUOR':drug?'REXALL  DRUGS':kind==='market'?'ALTA DENA MARKET':'CLEANERS';
+  const title=heart?'HART’S  JEWELERS':liquor?'LIQUOR':drug?'REXALL  DRUGS':'ALTA DENA MARKET';
   const bg=heart||liquor?'#aa2928':drug?'#e9e4d1':'#255950';
   k.block(0,1.4,3.14,w+4,d+5,1.31,heart?red:cream);
   k.label(0,z+4.08,3.25,w*.78,1.09,k.art.sign(title,bg,drug?'#203958':'#fff0c7',heart?'serif':'bold'));
@@ -224,9 +224,6 @@ export function buildRoadside(k,o){
   }else if(liquor){
    k.label(0,z+.1,h,53,1.52,k.art.sign('CHECKS CASHED','#0d756c','#faf0c6'));
    k.label(0,z+.1,h+1.5,29,1.88,k.art.sign('LIQUOR',bg,'#ffde9b','shadow'));
-  }else if(kind==='tile'){
-   k.hip(0,0,h,w+6,d+6,1.48,rust,.83);
-   awning(k,0,z+4.1,2.31,w+3,5,0xc6603e,0xaa4228,19);
   }else for(const i of [-1,1])parkedCar(k,i*21,z+12,3+i);
  }
 }

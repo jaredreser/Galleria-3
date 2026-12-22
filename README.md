@@ -1,6 +1,6 @@
 # Galleria 3
 
-Explore a compact, playable San Fernando Valley around the Sherman Oaks Galleria. Walk through the original mall in the 1980s or 1990s, switch to the open-air 2000s, or unlock a trip back to the 1880s. The ’80s and ’90s have 130 public stops. The 2000s have 129 on the same streets. The 1880s landscape keeps its own trails.
+Explore a compact, playable San Fernando Valley around the Sherman Oaks Galleria. Walk through the original mall in the 1980s or 1990s, switch to the open-air 2000s, or unlock a trip back to the 1880s. The ’80s and ’90s have 139 public stops. The 2000s have 138 on the same streets. The 1880s landscape keeps its own trails.
 
 | Ventura & Sepulveda | Sherman Way east of the runway |
 | --- | --- |
@@ -24,7 +24,7 @@ Explore a compact, playable San Fernando Valley around the Sherman Oaks Galleria
 | **Ventura at Hayvenhurst in the ’80s and ’90s** | **The same address in the 2000s** |
 | ![Barnes and Noble Booksellers in Encino](dist/valley-views/cvs.webp) | ![CVS on the same lot](dist/valley-views/cvs-modern.webp) |
 | **Johnny Rockets at Balboa and Ventura** | **Burbank at Balboa** |
-| ![The paired cleaners and diner sign, clock and umbrellas](dist/valley-views/johnny-rockets.webp) | ![The ribbed green Sepulveda Dam sign and its golf course arrow](dist/valley-views/sepulveda-recreation.webp) |
+| ![The shared Chevys and Johnny Rockets sign, clock and umbrellas](dist/valley-views/johnny-rockets.webp) | ![The ribbed green Sepulveda Dam sign and its golf course arrow](dist/valley-views/sepulveda-recreation.webp) |
 | **16938–16940 Ventura in the ’80s and ’90s** | **Same view in the 2000s** |
 | ![The Printing House and David Park Tae Kwon Do](dist/valley-views/david-park.webp) | ![The Printing House beside Tony Yoo Tae Kwon Do](dist/valley-views/david-park-modern.webp) |
 | **Sherman Way east of Beeps** | **Van Nuys south of Victory** |
@@ -42,6 +42,17 @@ Explore a compact, playable San Fernando Valley around the Sherman Oaks Galleria
 | **North side of Ventura, looking past Road Closed** | **South side of Ventura** |
 | ![Twin pairs of headlights on the Pink Cadillac Building](dist/valley-views/pink-cadillac.webp) | ![The roof sign at Corbin Bowl](dist/valley-views/corbin-bowl.webp) |
 
+## A drive past the storefronts
+
+| Ventura west of Balboa | Burbank at Sepulveda |
+| --- | --- |
+| ![Chevys Fresh Mex on the north side of Ventura](dist/valley-views/chevys.webp) | ![Denny’s on the southwest corner](dist/valley-views/dennys-burbank.webp) |
+| ![Jerry’s round sign and black awnings beside The Printing House](dist/valley-views/jerrys-deli.webp) | ![Mobil on the southeast corner with the DMV just beyond](dist/valley-views/mobil-sepulveda.webp) |
+
+On Victory, look south for the **Tillman Water Reclamation Plant**. From there, head north on Sepulveda to Sherman Way. Drive past either window of **Fotomat** beside **Thrifty**. Across Sepulveda, look for **Wherehouse Music** opposite the Muffler Man. Stay there and change decades to see the signs change. Continue east and turn left on Van Nuys for **Pep Boys**.
+
+[See the storefront photographs and location notes.](tools/reference/valley/storefronts.md)
+
 ## Start exploring
 
 Choose **Maps**, then select a place from the list or tap a pin and choose **Visit**. Search by street or landmark, narrow the list to a neighborhood, or use **Find me** to center the map on your position. Drag to pan and pinch, scroll, or use the zoom buttons. **Full map** restores the overview. The blue arrow shows which direction you face. The other tabs open the Galleria floor plans.
@@ -50,11 +61,11 @@ Use **W A S D** or the arrow keys to walk. Drag the scene to look around. Stand 
 
 ### Stories and vehicle rewards
 
-Search Maps for **history** to find twelve short reads. Stand near **Can-Am Recording Studios** on Victory and press **Space** to read about Tupac, Snoop Doggy Dogg and Tha Dogg Pound. Use **I** in a vehicle or tap **Read about**. Try **Sound City Studios** on Sepulveda next.
+Search Maps for **history** to find sixteen short reads. Stand near **Can-Am Recording Studios** on Victory and press **Space** to read about Tupac, Snoop Doggy Dogg and Tha Dogg Pound. Use **I** in a vehicle or tap **Read about**. Try **Sound City Studios** on Sepulveda next.
 
-Open **Explored** for a checklist. Each completed goal counts once toward the 475 total. All 130 map stops count, including a few where you need to walk inside. Use **Maps → All areas → Unvisited map stops** for the current era. Check the journal for more places along the boulevards, in the Galleria and on the 1880s trail.
+Open **Explored** for a checklist. Each completed goal counts once toward the 487 total. All 139 map stops count, including a few where you need to walk inside. Use **Maps → All areas → Unvisited map stops** for the current era. Check the journal for more places along the boulevards, in the Galleria and on the 1880s trail.
 
-Visiting a place and opening its story are separate goals. **Unread street stories** in Maps lists the twelve roadside stories you still need. Read the Galleria and Los Encinos histories at their displays. Look for 34 Valley tributes, then open their stories at the exhibits or through the visitor guide. All 48 readings are required for 100%.
+Visiting a place and opening its story are separate goals. **Unread street stories** in Maps lists the roadside stories you still need. Read the Galleria and Los Encinos histories at their displays. Look for 34 Valley tributes, then open their stories at the exhibits or through the visitor guide. All 52 readings are required for 100%.
 
 The first four vehicle rewards are spaced **90 seconds** apart. The next twelve take **two minutes** each. Every step also requires two more distinct journal goals. With enough discoveries, Airwolf arrives at **22 minutes** and the full collection at **30 minutes and 32 goals**. Active play pauses in menus, in background tabs and after 30 seconds without input. Extra time waiting for discoveries can fill only the current step.
 
@@ -133,9 +144,9 @@ Allow about five minutes to cover 2.3 miles at 28 mph, slowing down at turns. Th
 
 ### Take a map along
 
-The [printable 1980s street guide](docs/valley-guide.pdf) shows every public stop, grouped by neighborhood. Pages two and three cover 32 stops from Balboa to Van Nuys. Page four follows Sepulveda south from Victory and turns east on Ventura. Page five follows the loop in 12 street views. Pages six and seven show 22 more landmarks up close. Page eight pairs all 12 local histories with 1990s street views. Each number matches a pin on the map. Print on 11 × 17 inch paper or choose **Fit** for letter size. Open Maps in the game and search for a name from the guide. Some signs and stores change when you switch decades.
+The [printable 1980s street guide](docs/valley-guide.pdf) shows every public stop, grouped by neighborhood. Pages two and three cover 32 stops from Balboa to Van Nuys. Page four follows Sepulveda south from Victory and turns east on Ventura. Page five follows the loop in 12 street views. Pages six and seven show 22 more landmarks up close. Page eight pairs all 16 local histories with 1990s street views. Page nine follows the new storefronts from Ventura to Van Nuys. Each number matches a pin on the map. Print on 11 × 17 inch paper or choose **Fit** for letter size. Open Maps in the game and search for a name from the guide. Some signs and stores change when you switch decades.
 
-[![Map of the San Fernando Valley with 130 numbered stops](docs/valley-guide.png)](docs/valley-guide.pdf)
+[![Map of the San Fernando Valley with 139 numbered stops](docs/valley-guide.png)](docs/valley-guide.pdf)
 
 ## Geography
 

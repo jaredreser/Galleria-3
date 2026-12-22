@@ -137,6 +137,10 @@ function streetside(at){
   // Hayvenhurst's decorative row crosses the western climb. Reserve
   // the whole embankment plus room for an overhanging fan or streetlight.
   if(basinInsideRect(x,z,basinDam.bounds,14)||northRetailReservedAt(x,z,4)||twentyVideoReservedAt(x,z,4))return true;
+  // Leave the DMV entrance, the deli and the two awnings next door
+  // visible from both lanes. The Encino Oak has its own companion palm.
+  if(z>burbankZ&&z<burbankZ+55&&x>710&&x<880||
+     x<-1620&&z>venturaCenterZ(x)&&z<venturaCenterZ(x)+66)return true;
   // Drivers need a clear view of the west rink sign and the lettering
   // over the hospital's drop-off, including from the opposite lane.
   if(x>vanNuysX&&x<1139&&Math.abs(z+1237)<115||

@@ -4,7 +4,7 @@ import {places,placeForEra} from './plan.mjs';
 import {modernPlaces} from './modern-galleria-plan.mjs';
 import {galleryCourt} from './valley-additions-plan.mjs';
 import {valleyName,valleyLandmarks} from './valley-places-plan.mjs';
-import {cornerEntries} from './valley-corners-plan.mjs';
+import {cornerEntries,infillEntries} from './valley-corners-plan.mjs';
 import {valleyJunctions} from './valley-junctions.mjs';
 import {onSepulveda,onVentura,venturaCenterZ} from './road-grid.mjs';
 
@@ -108,7 +108,8 @@ const entries=[
  ['cvs',2,'16461 Ventura · Hayvenhurst',null,[-975,386.8]],
  ...cornerEntries,
  ['chamberlain',1,'14724 Ventura · beside Union Bank Plaza','14724 Ventura'],
- ['pink-cadillac',2,'West Ventura · north side beyond Road Closed','Pink Cadillac',[-1794,365]]
+ ['pink-cadillac',2,'West Ventura · north side beyond Road Closed','Pink Cadillac',[-1794,365]],
+ ...infillEntries
 ];
 const catalog=new Map([...places,...modernPlaces].map(p=>[p.id,p]));
 export function getValleyDirectory(era){
